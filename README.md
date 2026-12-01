@@ -9,11 +9,12 @@ disk with its own period `mke2fs`, writes its own `fstab` and network
 configuration, and installs its own boot loader, so nothing has to be guessed
 from the host side.
 
-**Status: untested.** The scripts are syntax-checked only. File names and
-checksums come from the Debian archive's own `md5sum.txt`. The installer
-walkthrough below follows the step order in the potato install manual; the
-finer details are from memory and marked as such. Record what actually happens
-in `docs/INSTALL-NOTES.md`.
+**Status.** The build scripts (`fetch.sh`, `mkiso.sh`, `mkdisk.sh`,
+`install.sh`) have each been used once, by hand; `docs/INSTALL-NOTES.md`
+records what happened. `run.sh` and the helpers for working in the guest have
+been used headless and are covered by the tests in `tests/`. The installer
+walkthrough below follows the step order in the potato install manual; its
+finer details are from memory. Correct this file when the machine disagrees.
 
 ## Prerequisites
 
@@ -119,8 +120,8 @@ apt-get update
 Once that works, enable the serial console (next section) so that every copy
 of the image can be reached from the host without the QEMU window. Then shut
 down with `shutdown -h now`. The installed kernel has no power management, so
-the guest stops at a "halted" message and QEMU keeps running; quit QEMU at
-that point. Then keep a copy of the disk as the golden image:
+the guest stops at the message `Power down.` and QEMU keeps running; quit QEMU
+at that point. Then keep a copy of the disk as the golden image:
 
 ```
 cp images/potato.qcow2 images/potato-base.qcow2
@@ -141,8 +142,29 @@ This works even when guest networking is broken. Root may be refused on the
 serial line; log in as the ordinary user and use `su`.
 
 The QEMU monitor is on `127.0.0.1:2301` in the same way. After the guest has
-halted, connect there and type `quit` to stop the virtual machine. A real `telnetd` inside the
-guest (forwarded to host port 2323) can come later via `apt-get`.
+printed `Power down.`, connect there and type `quit` to stop the virtual
+machine.
+
+## Working in the guest from the host
+
+With the guest running headless (`scripts/run.sh -display none`):
+
+```
+scripts/guest-run 'uname -a'                    # as miles, on the serial console
+scripts/guest-run --via telnet --root 'id'      # as root, through telnetd
+scripts/qemu-monitor 'info status'              # a QEMU monitor command
+scripts/guest-screen /tmp/screen.png            # a picture of the guest's screen
+```
+
+`guest-run` prints the command's output and exits with its status; its own
+comment explains how and what the limits are. `--via telnet` needs `telnetd`
+in the guest (`apt-get install telnetd`), which QEMU forwards to host port
+2323. CLAUDE.md has the procedure for stopping the guest safely and the
+things about the serial console that are easy to get wrong.
+
+`tests/guest-run.test.sh`, `tests/guest-run.test.sh telnet` and
+`tests/monitor.test.sh` check the helpers against a running guest. They need
+Python 3 on the host and nothing else.
 
 ## If something does not work
 

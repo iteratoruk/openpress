@@ -130,22 +130,46 @@ configuration **(proposed)**.
 
 ## 6. Software
 
-Versions are those of the story's January 2000 installation. What the guest
-actually provides must be checked there.
+The first table gives the versions of the story's January 2000 installation
+beside what the guest's package archive actually offers. The archive is
+potato 2.2r7; everything in the "potato offers" column was read from it with
+`apt-cache` in the guest on 1 December 2026. "Installed" means installed in
+the guest and run there at least once.
 
-| Component | Version | Notes |
-|---|---|---|
-| Debian GNU/Linux | 2.2 "potato" | Kernel 2.2, glibc 2.1 |
-| Java | Blackdown Java 2 SDK 1.2.2 | A release candidate in January 2000; needs glibc 2.1.2 or later |
-| Servlet container | Tomcat 3.0 | Servlet 2.2, JSP 1.1 |
-| Web server | Apache 1.3 | Connected to Tomcat by mod_jserv |
-| Database | PostgreSQL 6.5.3 | |
-| Scripting | Python 1.5.2, Perl 5.005 | Python for builds and operations |
-| Typesetting | teTeX, with pdfTeX and dvips | GNU Ghostscript, not Aladdin |
-| Images | ImageMagick | |
-| Search | ht://Dig 3.1 | |
-| Mail | Postfix | |
-| Version control | CVS 1.10 | |
+| Component | In the story | Potato offers | State |
+|---|---|---|---|
+| Debian GNU/Linux | 2.2 "potato", kernel 2.2, glibc 2.1 | Kernel 2.2.19-compact (built 9 June 2001), `libc6` 2.1.3-20 | Installed |
+| Java | Blackdown Java 2 SDK 1.2.2, a release candidate; needs glibc 2.1.2 or later | No Java 2 at all. `jdk1.1` 1.1.8v1-3 in non-free (JDK 1.1); `kaffe` 1.0.5e; `jikes` 1.10; `gcj` 2.95.2; `guavac` 1.2 | Needs a period tarball. The glibc requirement is met |
+| Servlet container | Tomcat 3.0 (Servlet 2.2, JSP 1.1) | No Tomcat. `jserv` 1.1-3 in contrib, a Servlet 2.0 engine, which contains `/usr/lib/apache/1.3/mod_jserv.so` | Tomcat needs a period tarball |
+| Web server | Apache 1.3, connected by mod_jserv | `apache` 1.3.9-14.1, `apache-dev` 1.3.9-14.1; mod_jserv as above | Not installed |
+| Database | PostgreSQL 6.5.3 | `postgresql` 6.5.3-27, `postgresql-client`, `postgresql-dev`; `libpgjava` 6.5.3-2 in contrib (a JDBC driver, already built) | Not installed |
+| Scripting | Python 1.5.2 | `python-base` 1.5.2-10potato11. There is no package called `python` | Installed |
+| Scripting | Perl 5.005 | `perl-5.005` 5.005.03-7.1. The package called `perl` is an empty 5.004 placeholder | Installed |
+| Typesetting | teTeX with pdfTeX and dvips | `tetex-base` 1.0-10, `tetex-bin` 1.0.6-7 (has `pdftex`, `pdflatex`, `dvips`, `bibtex`), `tetex-extra` 1.0-10 | Not installed |
+| PostScript | GNU Ghostscript, not Aladdin | `gs` 5.10-10.1 (GNU); `gs-aladdin` 5.50-8 in non-free | Not installed |
+| Images | ImageMagick | `imagemagick` 4.2.8-9 | Not installed |
+| Search | ht://Dig 3.1 | `htdig` 3.1.5-2.0potato.1 | Not installed |
+| Mail | Postfix | `postfix` 0.0.19991231pl11-2, the snapshot of 31 December 1999. Potato's usual mail system, `exim` 3.12, is not installed either | Not installed; the guest has no mail system |
+| Version control | CVS 1.10 | `cvs` 1.10.7-9 | Installed; no repository yet |
+| C compiler and make | not stated | `gcc` 2.95.2-13.1, `binutils` 2.9.5.0.37-1, `make` 3.79.1-1.potato.1, `libc6-dev` 2.1.3-20 | Installed |
+| SGML parser | `nsgmls` (proposed) | `sp` 1.3.4-1.2.1-16, which contains `nsgmls`; `sgml-data` 1.2.1 | Not installed |
+
+Not in potato under any name: Tomcat, JUnit, Ant, any Java 2, and the ISO
+12083 DTD. OpenSSL and SSH are absent from the main archive as well; in 2000
+they lived in the separate non-US archive because of export rules.
+
+The guest as it sees itself:
+
+| | |
+|---|---|
+| Processor | One "Pentium III (Katmai)", as QEMU presents it |
+| Memory | 516448 kB, of 512 MB given by QEMU |
+| Swap | 433712 kB on `/dev/hda5` |
+| Disk | `/dev/hda`, 6 GB; `/dev/hda1` is `/`, ext2, 5763616 1 kB blocks, 106900 used after the tools were installed |
+| Network | `eth0` (NE2000 PCI) at 10.0.2.15, configured by DHCP with `pump` |
+| Console | 640x480 graphics on `tty1`; serial login on `ttyS0` at 9600 baud |
+| Time zone | Europe/London |
+| Packages | 88 installed |
 
 ## 7. The Iterator libraries
 
@@ -367,7 +391,10 @@ For orientation only. None of this is to be built now.
 
 ## 15. Departures in this reconstruction
 
-- Released potato (packages to mid-2001), not the January 2000 freeze.
+- Released potato, not the January 2000 freeze. The archive is the last point
+  release, 2.2r7 of 12 July 2002. The kernel dates from June 2001, and
+  some packages are later than January 2000 (`make` 3.79.1 is believed to be
+  a release of mid-2000; not checked against a period source).
 - Real-time clock.
 - One machine for all roles; no packet filter, DNS or standby database.
 - No virus scanner and no CNRI handle server.
@@ -389,14 +416,37 @@ For orientation only. None of this is to be built now.
 7. Whether identity claims and citations are in 1.0.0 as described or cut
    further.
 
-**To verify in the guest or in period sources:**
+**Verified from the package archive on 1 December 2026:**
 
-- Which versions potato actually ships of Apache, PostgreSQL, Python, teTeX,
-  ht://Dig, Postfix and CVS.
+- Potato's versions of Apache, PostgreSQL, Python, teTeX, ht://Dig, Postfix
+  and CVS are in the table in section 6. Each matches the story's version
+  line.
+- Type 1 Computer Modern fonts are in potato. The Blue Sky outlines, 89 files
+  including `cmr10.pfb`, are in `tetex-extra` under
+  `usr/share/texmf/fonts/type1/bluesky/cm`; the map files `bsr.map` and
+  `pdftex.map` are in `tetex-base`. So `tetex-extra` is required, not
+  optional. Whether dvips and pdfTeX use the outlines without further
+  configuration is still to be seen once teTeX is installed.
+- The ISO 12083 DTD is not in potato: no file in the archive's contents list
+  has 12083 in its name, and `sgml-data` carries HTML and the ISO 8879 entity
+  sets only. `nsgmls` is available, in `sp`.
+- JUnit is not in potato.
+- Tomcat is not in potato. `mod_jserv.so` is, already built for potato's
+  Apache, inside the `jserv` package in contrib; that may make building
+  mod_jserv unnecessary.
+- A JDBC driver for PostgreSQL 6.5.3 is in potato already built, as
+  `libpgjava` in contrib. Section 11 says the driver is built from the
+  PostgreSQL source tree with the JDK; which of the two to use is open, and
+  which JDK the packaged one was compiled for is not known.
+
+**Still to verify in the guest or in period sources:**
+
 - Whether the Blackdown release candidate runs under emulation, and which
   threading mode is stable.
-- Whether Tomcat 3.0 and mod_jserv build and connect as described.
-- Whether Type 1 Computer Modern fonts are present in potato's teTeX.
+- Whether Tomcat 3.0 connects to potato's `mod_jserv.so`, or needs mod_jserv
+  built from source.
+- Whether dvips and pdfTeX embed the Type 1 Computer Modern outlines as
+  installed.
 - Whether ISO 12083 was in real use for journal articles in 2000, and whether
   its DTD can be obtained.
 - Whether a JUnit release from before January 2000 survives anywhere.

@@ -32,7 +32,7 @@ You run on the host and work in the guest through the ports that
 |---|---|
 | 2300 | the guest's serial console, as a telnet server |
 | 2301 | the QEMU monitor, as a telnet server |
-| 2323 | the guest's telnetd, once installed |
+| 2323 | the guest's telnetd (installed) |
 | 2401 | CVS pserver in the guest, once configured |
 | 8080 | Apache in the guest, once installed |
 
@@ -40,21 +40,67 @@ There is no SSH: the guest only speaks SSH protocol 1, which modern clients
 have dropped. The guest is emulated and slow, so allow generous timeouts and
 prefer running one script over many small commands.
 
+QEMU accepts connections on 2323, 2401 and 8080 whether or not anything in the
+guest is listening, and even after the guest has shut down. An open port
+proves nothing; only an answer from the guest does.
+
+### Working in the guest
+
+Use the helpers in `scripts/` instead of driving telnet by hand.
+
+- `scripts/guest-run [--root] [--timeout SECONDS] [--via serial|telnet] 'COMMAND'`
+  runs a piece of shell script in the guest as `miles` (or root), prints its
+  output and exits with its status. 124 means the command overran the timeout
+  (default 300 seconds) and was interrupted; 125 means the helper itself
+  failed. The command's standard input is `/dev/null`, so nothing can stop to
+  ask a question: use `apt-get -y` with `DEBIAN_FRONTEND=noninteractive`.
+  Prefer `--via telnet`; runs through it are independent of one another. The
+  default is the serial console, which works when the guest's network does
+  not.
+- `scripts/qemu-monitor 'info status'` sends commands to the QEMU monitor and
+  prints the replies.
+- `scripts/guest-screen FILE.png` saves a picture of the guest's screen. The
+  console is a 640x480 graphics screen, so it can only be looked at, not read
+  as text. Its cursor blinks, so two pictures of an idle screen differ.
+- `tests/guest-run.test.sh [telnet]` and `tests/monitor.test.sh` check the
+  helpers against a running guest. Run them after changing a helper.
+
+The serial console has two traps. `guest-run` leaves `miles` logged in there
+between runs, because `init` disables a line for five minutes when its getty
+has been restarted more than ten times in two minutes; do not log in and out
+of port 2300 in a loop. And QEMU takes one connection to port 2300 at a time
+and notices that a caller has gone only when the guest next reads the line, so
+a connection that times out usually means a stale caller or a guest that is
+not listening on the line.
+
 ### Starting and stopping the guest
 
+This cycle was proven on 1 December 2026 with QEMU 10.2.1.
+
 - **Start:** run `scripts/run.sh -display none` in the background. It does not
-  return while the machine is running. Booting takes a while; wait for a
-  `login:` prompt on port 2300.
-- **Log in:** the sessions are plain-text telnet with `login:` and `Password:`
-  prompts, so drive them with a scripted client such as `expect`. Log in as
-  `miles` and use `su` for root; root may be refused on the serial line and is
-  refused by telnetd.
-- **Stop:** as root in the guest run `shutdown -h now` and wait for the
-  "halted" message. The guest's kernel cannot power the machine off, so then
-  connect to the monitor on port 2301 and send `quit`. Never `quit` or kill
-  QEMU while the guest is running: its filesystem has no journal.
+  return while the machine is running. Nothing appears on port 2300 while the
+  kernel boots; the `login:` prompt arrives about ten seconds after starting,
+  in answer to a newline. `scripts/guest-run 'echo up'` waits for it.
+- **Log in:** `guest-run` does this. By hand, the sessions are plain-text
+  telnet with `login:` and `Password:` prompts. Log in as `miles` and use `su`
+  for root. Logging in as root directly has not been tried; the part of
+  `/etc/securetty` that was read lists only the virtual consoles, so expect
+  it to be refused on the serial line and by telnetd.
+- **Stop:**
+  1. Ask for the shutdown in a way that lets the helper finish first:
+     `scripts/guest-run --via telnet --root 'nohup sh -c "sleep 3; shutdown -h now" >/dev/null 2>&1 &'`
+  2. Wait about fifteen seconds, then run `scripts/guest-screen FILE.png` and
+     look at the picture. The shutdown is complete when the last line reads
+     `Power down.` (not "halted"). Nothing reports this on the serial line,
+     and no monitor command can tell a halted guest from an idle one, so the
+     picture is the only evidence.
+  3. Only then run `scripts/qemu-monitor quit`. The guest's kernel cannot
+     power the machine off, so QEMU keeps running until told to quit.
+
+  Never `quit` or kill QEMU while the guest is running: its filesystem has no
+  journal.
 - Only one copy of the machine may run at a time, and only one session can use
-  the serial console. Install `telnetd` in the guest when more are needed.
+  the serial console at a time.
 
 ### Accounts
 
@@ -100,9 +146,11 @@ rather than guessing.
 
 These are accepted and should not be "fixed":
 
-- The guest is the released potato, whose packages run to mid-2001, not the
-  January 2000 freeze. Potato's packages are the baseline even where one is a
-  few months too new.
+- The guest is the released potato, not the January 2000 freeze. The archive
+  it installs from is the last point release, 2.2r7 of 12 July 2002, which is
+  potato of August 2000 plus security and bug fixes; the kernel was built in
+  June 2001. Potato's packages are the baseline even where one is a few
+  months too new.
 - The guest clock runs on real time, because a January 2000 clock would put
   the system's own files in the future.
 - One virtual machine plays every server in the original ten-machine rack.
@@ -130,19 +178,34 @@ The guest is unpatched 1999 software.
 
 ## Current state
 
-Update this section as the project moves.
+Update this section as the project moves. Last updated 1 December 2026.
 
-- Potato is installed and boots from its own disk; `apt-get update` works
-  against archive.debian.org. `docs/INSTALL-NOTES.md` records what actually
-  happened.
-- `scripts/run.sh` has not been run yet, so the serial console, the monitor
-  port and the port forwards are unproven. Confirm each one the first time it
-  is used and correct this file if it behaves differently.
-- The serial console only offers a login once the `ttyS0` getty line in the
-  guest's `/etc/inittab` has been enabled. If port 2300 connects but shows no
-  `login:` prompt, that has not been done; ask the user to do it from the
-  QEMU window.
-- Nothing beyond the base system is installed in the guest: no compiler, no
-  JDK, no database, no CVS repository.
+- The guest boots headless, and the whole cycle of boot, login, `su`, clean
+  shutdown and monitor `quit` has been carried out twice. The serial console,
+  the monitor and the forward to telnetd all work as described above. The
+  forwards on 2401 and 8080 exist but have nothing behind them yet.
+- The guest is shut down. `images/potato.qcow2` holds the work so far;
+  `images/potato-base.qcow2` is still the untouched fresh install.
+- Installed from potato beyond the base system: `telnetd`, `gcc` 2.95.2,
+  `make` 3.79.1, `cvs` 1.10.7, `python-base` 1.5.2 and `libc6-dev`, with what
+  they depend on (`cpp`, `binutils`, `perl-5.005`, `zlib1g`, and `debconf` in
+  place of `debconf-tiny`). Installing `libc6-dev` moved `libc6` from
+  2.1.3-19 to 2.1.3-20. Each tool has been run once in the guest.
+- Seven other base packages have newer versions in the archive and have not
+  been upgraded: `gzip`, `ncurses-base`, `ncurses-bin`, `libncurses5`,
+  `libstdc++2.10`, `telnet`, `modconf`. Whether to upgrade is undecided.
+- Not installed: Apache, PostgreSQL, TeX, Tomcat, any Java, any mail system.
+  With no mail system the guest cannot send mail at all; when Postfix goes
+  in, configure it for local delivery before anything else.
+- No CVS repository exists and no pserver is configured.
+- `docs/OPEN-PRESS.md` section 6 records what potato offers of each
+  component, and section 16 what remains to verify. `docs/INSTALL-NOTES.md`
+  records what happened in each session.
+- Stopping the guest depends on someone looking at a picture of its screen.
+  Sending kernel messages to the serial line as well (`console=` arguments in
+  `/etc/lilo.conf`; the kernel has `CONFIG_SERIAL_CONSOLE=y`) would let a
+  script see `Power down.` on port 2300. Not done; it changes the guest's
+  boot configuration and needs a decision.
 - Not yet decided: whether source is edited in the guest directly, or in a CVS
   working copy on the host that is committed to the guest and built there.
+- Next: the Blackdown JDK. See the end of `docs/INSTALL-NOTES.md`.
