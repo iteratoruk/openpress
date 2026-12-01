@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Acceptance test for scripts/provision.sh: from the golden image to a
+# fully provisioned machine, on a scratch copy of the disk.
+#
+# Needs images/potato-base.qcow2 and dist/jdk (scripts/fetch-jdk.sh), and no
+# guest running. Takes several minutes. Leaves images/provision-test.qcow2
+# behind for inspection; delete it afterwards.
+set -u
+cd "$(dirname "$0")/.."
+export DISK="$PWD/images/provision-test.qcow2"
+export JDK_LICENCE=accept
+pass=0; fail=0
+ok()  { pass=$((pass+1)); echo "ok    $1"; }
+bad() { fail=$((fail+1)); echo "FAIL  $1"; echo "      $2"; }
+in_guest() { scripts/guest-run "$@"; }
+
+if (exec 3<>/dev/tcp/127.0.0.1/2301) 2>/dev/null; then
+  echo "A guest is already running; stop it first." >&2; exit 2
+fi
+cp images/potato-base.qcow2 "$DISK" || exit 2
+
+out="$(scripts/provision.sh 2>&1)"; status=$?
+if [ "$status" = 0 ]; then ok "provisioning the golden image succeeds"
+else bad "provisioning the golden image succeeds" "status $status: $(echo "$out" | tail -5)"; fi
+
+if (exec 3<>/dev/tcp/127.0.0.1/2301) 2>/dev/null; then
+  bad "the guest is stopped again afterwards, since provisioning started it" "QEMU still running"
+else ok "the guest is stopped again afterwards, since provisioning started it"; fi
+
+scripts/run.sh -display none >/dev/null 2>&1 &
+for i in $(seq 1 30); do in_guest true >/dev/null 2>&1 && break; sleep 5; done
+
+check() {  # NAME COMMAND...
+  local name="$1"; shift
+  if out="$(in_guest "$@" 2>&1)"; then ok "$name"; else bad "$name" "$(echo "$out" | tail -2)"; fi
+}
+check "kernel messages go to the serial line"   'grep -q "console=ttyS0" /proc/cmdline'
+check "the guest can be reached through telnetd" --via telnet 'true'
+check "no package is behind the archive"        --root 'apt-get -s upgrade | grep -q "^0 packages upgraded"'
+check "a C program can be built with make"      'cd /tmp && printf "int main(){return 0;}\n" > t.c && make t >/dev/null && ./t'
+check "python and cvs are present"              'python -c "print 1" >/dev/null && cvs --version >/dev/null'
+check "the Java 2 SDK answers as 1.2.2"         'java -version 2>&1 | grep -q "1\.2\.2"'
+
+out="$(scripts/provision.sh 2>&1)"; status=$?
+if [ "$status" = 0 ] && ! echo "$out" | grep -q '^applying'; then ok "a second run finds nothing left to do"
+else bad "a second run finds nothing left to do" "status $status: $(echo "$out" | grep '^applying' | head -3)"; fi
+
+if (exec 3<>/dev/tcp/127.0.0.1/2301) 2>/dev/null; then ok "a guest that was already running is left running"
+else bad "a guest that was already running is left running" "QEMU stopped"; fi
+
+scripts/stop.sh >/dev/null 2>&1 || bad "the provisioned guest shuts down cleanly" "stop.sh failed"
+
+echo; echo "$pass passed, $fail failed"
+[ "$fail" = 0 ]

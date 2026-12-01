@@ -2,7 +2,7 @@
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST="$ROOT/dist/current"          # mirror of .../potato/main/disks-i386/current
 IMAGES="$ROOT/images"
-DISK="$IMAGES/potato.qcow2"
+DISK="${DISK:-$IMAGES/potato.qcow2}"
 ISO="$IMAGES/install-media.iso"
 FLAVOUR="compact"
 BASE_URL="https://archive.debian.org/debian-archive/debian/dists/potato/main/disks-i386/current"
