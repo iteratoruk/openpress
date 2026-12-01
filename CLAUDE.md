@@ -167,6 +167,12 @@ The guest is unpatched 1999 software.
   locally only, so that no test ever sends real email.
 - `images/potato-base.qcow2` is the golden image. Do not modify or delete it.
 
+## Housekeeping
+
+The host is Linux; no other host system is supported or catered for. Delete
+files as they become redundant (scratch disks, superseded copies, unused
+downloads) instead of leaving them for later.
+
 ## Ask first
 
 - Before bringing anything into the guest that might postdate January 2000.
@@ -182,9 +188,7 @@ Update this section as the project moves. Last updated 1 December 2026.
   the monitor and the forward to telnetd all work as described above. The
   forwards on 2401 and 8080 exist but have nothing behind them yet.
 - The guest is shut down. `images/potato.qcow2` holds the work so far;
-  `images/potato-base.qcow2` is still the untouched fresh install, and
-  `images/potato-tools.qcow2` is a copy taken after the basic tools were
-  installed, before the boot loader was changed.
+  `images/potato-base.qcow2` is still the untouched fresh install.
 - Installed from potato beyond the base system: `telnetd`, `gcc` 2.95.2,
   `make` 3.79.1, `cvs` 1.10.7, `python-base` 1.5.2 and `libc6-dev`, with what
   they depend on (`cpp`, `binutils`, `perl-5.005`, `zlib1g`, and `debconf` in

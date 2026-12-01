@@ -19,7 +19,7 @@ elif command -v genisoimage >/dev/null 2>&1; then
 elif command -v mkisofs >/dev/null 2>&1; then
   mkisofs -r -V POTATO_INST -o "$ISO" "$STAGE"
 else
-  echo "Need xorriso, genisoimage or mkisofs (e.g. 'brew install xorriso' or 'apt install xorriso')." >&2
+  echo "Need xorriso, genisoimage or mkisofs." >&2
   exit 1
 fi
 rm -rf "$STAGE"

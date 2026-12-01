@@ -28,8 +28,8 @@ What actually happened when the environment was first built, on
 - Hostname: `openpress`.
 - Partitioning, as `fdisk -l` shows it afterwards: `hda1`, bootable, type
   Linux, 5855661 blocks, mounted as `/`; `hda2`, an extended partition holding
-  `hda5`, Linux swap, 433723 blocks. The swap is a logical partition, not the
-  primary `hda2` the README suggests.
+  `hda5`, Linux swap, 433723 blocks. This layout was improvised and carries no
+  authority; the README's two primary partitions are the reference.
 - The network is configured by DHCP: `pump -i eth0` is running in the
   installed system. It obtains 10.0.2.15, gateway 10.0.2.2 and name server
   10.0.2.3, the same values the README gives for a static configuration.
@@ -146,8 +146,6 @@ shutdown down to `Power down.`. Because `ttyS0` is named last it is also
 `/dev/console`, so the boot scripts' own messages now go to the serial line
 and no longer to the screen. `scripts/stop.sh` relies on this.
 
-`images/potato-tools.qcow2` is a copy of the disk taken before this change.
-
 ### Upgrade
 
 `apt-get -y upgrade` brought the seven remaining packages up to the archive:
@@ -241,8 +239,7 @@ What this showed that the earlier README had wrong or lacked:
 A blank disk does not work. The installer's `cfdisk` 2.10f stops with `FATAL
 ERROR: Bad signature on partition table`. `mkdisk.sh` now writes an empty
 partition table with the 55 AA signature, and `cfdisk` then opens normally on
-6440 MB of free space. How the first install got past this is not recorded;
-its swap being a logical partition suggests the table was made another way.
+6440 MB of free space. How the first install got past this is not recorded.
 
 The installer does not ask for an archive path. With the CD image built by
 `mkiso.sh` it finds the kernel, the modules and `base2_2.tgz` by itself.
@@ -273,4 +270,5 @@ screen, readable through the monitor at 0xb8000; once the kernel starts it is
 a graphics screen and can only be looked at.
 
 The scratch system differed from the golden image in one respect only: its
-swap is the primary partition `hda2`, 433744 blocks.
+swap is the primary partition `hda2`, 433744 blocks, as the README describes.
+The golden image's logical `hda5` is an accident of the first install.

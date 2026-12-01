@@ -24,11 +24,11 @@ machine takes about half an hour, most of it the installer.
 
 ## What you need
 
-A Linux or macOS host with `qemu-system-i386` and `qemu-img`, `curl`,
+A Linux host with `qemu-system-i386` and `qemu-img`, `curl`,
 `python3` (standard library only), `bash`, and one of `xorriso`,
 `genisoimage` or `mkisofs`. About 1 GB of disk. No root access is needed
 and nothing is installed on the host. The scripts have been run with QEMU
-10.2 and Python 3.14 on Linux; macOS is untested.
+10.2 and Python 3.14.
 
 ## Safety
 
