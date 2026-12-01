@@ -62,8 +62,9 @@ Use the helpers in `scripts/` instead of driving telnet by hand.
 - `scripts/guest-screen FILE.png` saves a picture of the guest's screen. The
   console is a 640x480 graphics screen, so it can only be looked at, not read
   as text. Its cursor blinks, so two pictures of an idle screen differ.
-- `tests/guest-run.test.sh [telnet]` and `tests/monitor.test.sh` check the
-  helpers against a running guest. Run them after changing a helper.
+- `tests/guest-run.test.sh [telnet]`, `tests/monitor.test.sh` and
+  `tests/stop.test.sh` check the helpers against a running guest. Run them
+  after changing a helper. The last one stops the guest.
 
 The serial console has two traps. `guest-run` leaves `miles` logged in there
 between runs, because `init` disables a line for five minutes when its getty
@@ -78,24 +79,20 @@ not listening on the line.
 This cycle was proven on 1 December 2026 with QEMU 10.2.1.
 
 - **Start:** run `scripts/run.sh -display none` in the background. It does not
-  return while the machine is running. Nothing appears on port 2300 while the
-  kernel boots; the `login:` prompt arrives about ten seconds after starting,
-  in answer to a newline. `scripts/guest-run 'echo up'` waits for it.
+  return while the machine is running. The kernel's and the boot scripts' messages
+  appear on port 2300, followed after about ten seconds by the `login:`
+  prompt. `scripts/guest-run 'echo up'` waits for it.
 - **Log in:** `guest-run` does this. By hand, the sessions are plain-text
   telnet with `login:` and `Password:` prompts. Log in as `miles` and use `su`
   for root. Logging in as root directly has not been tried; the part of
   `/etc/securetty` that was read lists only the virtual consoles, so expect
   it to be refused on the serial line and by telnetd.
-- **Stop:**
-  1. Ask for the shutdown in a way that lets the helper finish first:
-     `scripts/guest-run --via telnet --root 'nohup sh -c "sleep 3; shutdown -h now" >/dev/null 2>&1 &'`
-  2. Wait about fifteen seconds, then run `scripts/guest-screen FILE.png` and
-     look at the picture. The shutdown is complete when the last line reads
-     `Power down.` (not "halted"). Nothing reports this on the serial line,
-     and no monitor command can tell a halted guest from an idle one, so the
-     picture is the only evidence.
-  3. Only then run `scripts/qemu-monitor quit`. The guest's kernel cannot
-     power the machine off, so QEMU keeps running until told to quit.
+- **Stop:** run `scripts/stop.sh`. It asks the guest to shut down, watches
+  port 2300 until the kernel prints `Power down.` (not "halted"), and only
+  then tells the monitor to `quit`; the guest's kernel cannot power the
+  machine off, so QEMU keeps running until told. If the message does not
+  come it exits with status 1 and leaves QEMU running: look at the screen
+  with `scripts/guest-screen` and decide by hand.
 
   Never `quit` or kill QEMU while the guest is running: its filesystem has no
   journal.
@@ -185,15 +182,16 @@ Update this section as the project moves. Last updated 1 December 2026.
   the monitor and the forward to telnetd all work as described above. The
   forwards on 2401 and 8080 exist but have nothing behind them yet.
 - The guest is shut down. `images/potato.qcow2` holds the work so far;
-  `images/potato-base.qcow2` is still the untouched fresh install.
+  `images/potato-base.qcow2` is still the untouched fresh install, and
+  `images/potato-tools.qcow2` is a copy taken after the basic tools were
+  installed, before the boot loader was changed.
 - Installed from potato beyond the base system: `telnetd`, `gcc` 2.95.2,
   `make` 3.79.1, `cvs` 1.10.7, `python-base` 1.5.2 and `libc6-dev`, with what
   they depend on (`cpp`, `binutils`, `perl-5.005`, `zlib1g`, and `debconf` in
   place of `debconf-tiny`). Installing `libc6-dev` moved `libc6` from
   2.1.3-19 to 2.1.3-20. Each tool has been run once in the guest.
-- Seven other base packages have newer versions in the archive and have not
-  been upgraded: `gzip`, `ncurses-base`, `ncurses-bin`, `libncurses5`,
-  `libstdc++2.10`, `telnet`, `modconf`. Whether to upgrade is undecided.
+- The base system is up to date with the archive (`apt-get upgrade` reports
+  nothing to do). Keep it so: the machine's owner would have.
 - Not installed: Apache, PostgreSQL, TeX, Tomcat, any Java, any mail system.
   With no mail system the guest cannot send mail at all; when Postfix goes
   in, configure it for local delivery before anything else.
@@ -201,11 +199,11 @@ Update this section as the project moves. Last updated 1 December 2026.
 - `docs/OPEN-PRESS.md` section 6 records what potato offers of each
   component, and section 16 what remains to verify. `docs/INSTALL-NOTES.md`
   records what happened in each session.
-- Stopping the guest depends on someone looking at a picture of its screen.
-  Sending kernel messages to the serial line as well (`console=` arguments in
-  `/etc/lilo.conf`; the kernel has `CONFIG_SERIAL_CONSOLE=y`) would let a
-  script see `Power down.` on port 2300. Not done; it changes the guest's
-  boot configuration and needs a decision.
+- The guest's `/etc/lilo.conf` has `append="console=tty0 console=ttyS0,9600"`
+  (the original is kept as `/etc/lilo.conf.orig`). Kernel messages go to the
+  screen and the serial line; `/dev/console`, and so the output of the boot
+  and shutdown scripts, is the serial line only. The screen shows kernel
+  messages and the `tty1` login.
 - Not yet decided: whether source is edited in the guest directly, or in a CVS
   working copy on the host that is committed to the guest and built there.
 - Next: the Blackdown JDK. See the end of `docs/INSTALL-NOTES.md`.
