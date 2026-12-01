@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Send commands to the QEMU monitor on port 2301 and print the replies.
+
+    scripts/qemu-monitor 'info status'
+    scripts/qemu-monitor quit          # only after the guest has shut down:
+                                       # its filesystem has no journal
+
+The monitor echoes what is typed with cursor-control sequences around every
+character. Only the reply to each command is printed.
+"""
+import socket
+import sys
+
+PROMPT = b"(qemu) "
+
+
+def read_to_prompt(sock):
+    """Return what arrives before the next prompt, or None if the monitor
+    closes the connection first."""
+    data = b""
+    while not data.endswith(PROMPT):
+        chunk = sock.recv(65536)
+        if not chunk:
+            return None
+        # Drop telnet option negotiation: IAC, verb, option.
+        while b"\xff" in chunk:
+            i = chunk.index(b"\xff")
+            chunk = chunk[:i] + chunk[i + 3:]
+        data += chunk
+    return data[:-len(PROMPT)]
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+        sys.stderr.write(__doc__)
+        sys.exit(2)
+    try:
+        sock = socket.create_connection(("127.0.0.1", 2301), timeout=30)
+    except OSError as e:
+        sys.stderr.write("qemu-monitor: cannot connect to the monitor: %s\n" % e)
+        sys.exit(1)
+    read_to_prompt(sock)
+    for command in sys.argv[1:]:
+        sock.sendall(command.encode() + b"\r")
+        reply = read_to_prompt(sock)
+        if reply is None:           # "quit" ends the connection
+            break
+        # The echo of the typed line ends at the first line break.
+        reply = reply.split(b"\r\n", 1)[1] if b"\r\n" in reply else b""
+        sys.stdout.buffer.write(reply.replace(b"\r\n", b"\n"))
+    sock.close()
+
+
+if __name__ == "__main__":
+    main()
