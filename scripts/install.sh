@@ -30,11 +30,19 @@ fi
 
 cat <<MSG
 
-Press Enter at the "boot:" prompt in the QEMU window.
-When the installer asks for the root disk, type this here, then press
-Enter in the QEMU window:
+The QEMU monitor is on this terminal; the installer is in the QEMU window.
+README.md has the walkthrough. The two moments that need this terminal:
 
-  change floppy0 $ROOTFD
+1. When the kernel stops at "VFS: Insert root floppy disk to be loaded into
+   RAM disk and press ENTER", type this here first, then press Enter in the
+   QEMU window:
+
+     change floppy0 $ROOTFD
+
+2. Before choosing "Reboot the System" at the end, type this here, so that
+   the machine starts from its hard disk:
+
+     eject floppy0
 
 MSG
 exec "$QEMU" "${COMMON[@]}" \

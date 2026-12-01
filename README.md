@@ -1,190 +1,283 @@
-# openpress-env-emulation
+# A development machine from January 2000
 
-Scripts to build a Debian 2.2 "potato" machine under QEMU, as the single
-development host for Open Press 1.0.0.
+This repository builds a working Linux and Java development machine exactly
+as one could have stood on a desk on 31 January 2000, and runs it under QEMU.
+It is Debian GNU/Linux 2.2 "potato" with a 2.2 kernel, glibc 2.1, GCC 2.95,
+Python 1.5.2, CVS 1.10 and the Blackdown port of the Java 2 SDK 1.2.2. Every
+piece is the original binary, fetched from an archive and checked against the
+checksum its publisher gave at the time. Nothing is back-ported, rebuilt with
+modern tools or copied in from the host.
 
-The approach is to run the real potato installer once, keep the result as a
-golden disk image, and script everything around it. The installer formats the
-disk with its own period `mke2fs`, writes its own `fstab` and network
-configuration, and installs its own boot loader, so nothing has to be guessed
-from the host side.
+It exists for retro-programming: writing software the way it had to be
+written then, with the tools and the limits of the day. The machine is being
+used to write a web application in Java 1.2 against PostgreSQL 6.5;
+`docs/OPEN-PRESS.md` describes that project for anyone curious, and nothing
+below depends on it. The machine is useful on its own to anyone who wants to
+know what `javac` felt like before generics, or what `apt-get` did in its
+first release.
 
-**Status.** The build scripts (`fetch.sh`, `mkiso.sh`, `mkdisk.sh`,
-`install.sh`) have each been used once, by hand; `docs/INSTALL-NOTES.md`
-records what happened. `run.sh` and the helpers for working in the guest have
-been used headless and are covered by the tests in `tests/`. The installer
-walkthrough below follows the step order in the potato install manual; its
-finer details are from memory. Correct this file when the machine disagrees.
+The repository holds no disk images and no downloads. It holds the scripts
+that fetch the originals, one manual step (the Debian installer, which is
+part of the exhibit), and a provisioning script that takes the freshly
+installed system the rest of the way. From an empty checkout to a finished
+machine takes about half an hour, most of it the installer.
 
-## Prerequisites
+## What you need
 
-- `qemu-system-i386` and `qemu-img`
-- `curl`
-- `xorriso` (or `genisoimage` / `mkisofs`)
+A Linux or macOS host with `qemu-system-i386` and `qemu-img`, `curl`,
+`python3` (standard library only), `bash`, and one of `xorriso`,
+`genisoimage` or `mkisofs`. About 1 GB of disk. No root access is needed
+and nothing is installed on the host. The scripts have been run with QEMU
+10.2 and Python 3.14 on Linux; macOS is untested.
 
-## Build
+## Safety
 
-```
-scripts/fetch.sh      # download and verify the installer files into dist/
-scripts/mkiso.sh      # pack them into images/install-media.iso
-scripts/mkdisk.sh     # create images/potato.qcow2 (6 GB, blank)
-scripts/install.sh    # boot the installer
-```
+The guest is unpatched software from 1999 to 2002 with a published password
+(`password`, for both `root` and the user `miles`). Every port the scripts
+open is bound to `127.0.0.1`, and it must stay that way: do not forward the
+guest's ports to a network, and do not put anything in it that you would mind
+losing or disclosing. The guest itself can reach the internet through QEMU's
+user-mode networking, which is how it fetches its packages.
 
-If you already have `base2_2.tgz`, put it at `dist/current/base2_2.tgz` before
-running `fetch.sh` and it will be verified instead of downloaded.
+## Building the machine
 
-Before installing, look at `dist/current/compact/kernel-config` and
-`dist/current/compact/install.bat`. The first says which drivers are built into
-the installer kernel (check `CONFIG_NE2K_PCI`); the second shows the kernel
-arguments Debian itself used to start the installer.
-
-`scripts/fetch-jdk.sh` separately downloads and verifies the Blackdown Java 2
-SDK 1.2.2 release candidates into `dist/jdk/`; `docs/INSTALL-NOTES.md` says
-how the JDK was installed in the guest.
-
-## Installer walkthrough
-
-`install.sh` boots the 1.44 MB rescue floppy and puts the QEMU monitor on the
-terminal you launched it from. At the `boot:` prompt in the QEMU window press
-Enter. The kernel boots and stops at `VFS: Insert root floppy disk to be loaded
-into RAM disk and press ENTER`. Swap the floppy **before** pressing Enter: type
-the `change floppy0 ...` command that `install.sh` printed into the terminal,
-confirm with `info block` that `floppy0` now names `root.bin`, and only then
-press Enter in the QEMU window. Pressing Enter with the rescue floppy still in
-the drive ends in `Kernel panic: VFS: Unable to mount root fs`; if that
-happens, quit and start again.
-
-The installer kernel has the NE2000 PCI driver built in and finds the card as
-`eth0` during boot, so no network module needs loading later.
-
-The single 2.88 MB boot image is not used: the copy on archive.debian.org does
-not match the archive's own checksum list.
-
-Then, in the installer's main menu:
-
-1. **Configure the keyboard.**
-2. **Partition a hard disk**: `/dev/hda`. Make `hda1` type Linux, bootable,
-   everything except the last 256 MB; make `hda2` type Linux swap. Write.
-3. **Initialize and activate a swap partition**: `hda2`.
-4. **Initialize a Linux partition**: `hda1`, mounted as `/`. It asks about
-   "Pre-2.2 Linux Kernel Compatibility"; either answer works here.
-5. **Install Operating System Kernel and Modules**: choose `cdrom`,
-   `/dev/hdc`. It asks for the Debian archive path and accepts the default, a
-   list, or a path typed by hand. The files are under
-   `dists/potato/main/disks-i386/current` (also reachable as `dists/stable/...`).
-6. **Configure Device Driver Modules**: only needed if the network card is
-   not built in. If so: `net`, then `ne2k-pci`.
-7. **Configure the network**: pick a hostname. QEMU's built-in network uses
-   fixed addresses:
-
-   | Setting | Value |
-   |---|---|
-   | IP address | 10.0.2.15 |
-   | Netmask | 255.255.255.0 |
-   | Gateway | 10.0.2.2 |
-   | DNS server | 10.0.2.3 |
-
-8. **Install the Base System**: from the CD again; give the path to
-   `base2_2.tgz` if it is not found automatically.
-9. **Configure the Base System**: time zone.
-10. **Make Linux Bootable Directly From Hard Disk**: install LILO in the
-    master boot record of `/dev/hda`.
-11. Skip the boot floppy. When it offers to reboot, **quit QEMU instead**,
-    because `install.sh` would boot the floppy again.
-
-Then start the installed system:
+### 1. Fetch the originals
 
 ```
-scripts/run.sh
+scripts/fetch.sh        # the potato installer and base system, into dist/current/
+scripts/fetch-jdk.sh    # the Blackdown JDK, into dist/jdk/
+scripts/mkiso.sh        # pack the installer files into images/install-media.iso
+scripts/mkdisk.sh       # create the empty 6 GB disk, images/potato.qcow2
 ```
 
-## First boot
+`fetch.sh` takes about 20 MB from archive.debian.org and verifies each file
+against Debian's own `md5sum.txt`. `fetch-jdk.sh` takes about 40 MB from the
+Internet Archive's copy of a Blackdown mirror, the only place the JDK
+survives, and verifies it against the checksums Blackdown published beside
+it.
 
-`base-config` runs automatically and asks, in order: MD5 passwords, shadow
-passwords (say yes), the root password, an ordinary user, whether to remove
-PCMCIA (yes), PPP (no), and the APT sources.
-
-The APT step does not work as offered. It first reports "Bad CD", which is
-correct: the installer CD holds no packages. Its `http` option then asks the
-mirror for `dists/stable/...`, which archive.debian.org answers with 404,
-because the archive files potato under its codename only. Get out of the APT
-step, log in as root, and put this single line in `/etc/apt/sources.list`:
+### 2. Run the Debian installer
 
 ```
-deb http://archive.debian.org/debian potato main contrib non-free
+scripts/install.sh
 ```
 
-Skip `tasksel` and `dselect` for now. Then check the network:
+This is the one part done by hand, in the QEMU window, with the QEMU monitor
+on the terminal you started it from. It is the real potato installer and
+takes ten to fifteen minutes. Every answer below was observed on 1 December
+2026; where the installer offers a default that is right, the step just says
+Enter.
 
-```
-apt-get update
-```
+1. At `boot:` press Enter. The kernel starts and stops at `VFS: Insert root
+   floppy disk to be loaded into RAM disk and press ENTER`. Before pressing
+   anything, type the `change floppy0 ...` command that `install.sh` printed
+   into the terminal. Then press Enter in the window. (Pressing Enter first
+   ends in a kernel panic; quit and start again.)
+2. **Release Notes**: Enter.
+3. **Configure the Keyboard**: Enter, choose your layout, Enter.
+4. **Partition a Hard Disk**: Enter; `/dev/hda`, Enter; Enter again past the
+   note about LILO. This starts `cfdisk`:
+   - `N`, `P`, replace the size with `6000`, Enter, Enter (Beginning); then
+     `B` to make it bootable.
+   - Down arrow to the free space; `N`, `P`, Enter (all that remains); `T`,
+     Enter, Enter (type 82, Linux swap, is already filled in).
+   - `W` (capital), type `yes`, Enter; then `Q`.
+5. **Initialize and Activate a Swap Partition**: Enter four times (the menu
+   entry, `/dev/hda2`, skip the bad-block scan, yes).
+6. **Initialize a Linux Partition**: Enter five times (the menu entry,
+   `/dev/hda1`, keep 2.0 compatibility, skip the scan, yes); wait while the
+   filesystem is made; Enter to mount it as root.
+7. **Install Operating System Kernel and Modules**: Enter; `cdrom`, Enter;
+   Enter at "Please insert the CD-ROM". It finds the files by itself.
+8. **Configure Device Driver Modules**: Enter; Enter to skip the vendor
+   floppy; Enter on `Exit`. The network card's driver is built into the
+   kernel, so there is nothing to load.
+9. **Configure the Network**: Enter; type a host name in place of `debian`
+   (the reference machine is `openpress`), Enter; Enter to use DHCP; Enter.
+10. **Install the Base System**: Enter; `cdrom`, Enter; Enter. Wait about
+    half a minute.
+11. **Configure the Base System**: Enter; choose a time zone (in the left
+    list, Enter on a region; Tab to the right list; Enter on a city); Enter
+    to say the hardware clock is GMT.
+12. **Make Linux Bootable Directly From Hard Disk**: Enter; Enter to put
+    LILO in the master boot record.
+13. The menu now proposes a boot floppy. Instead, type `eject floppy0` in the
+    terminal, then choose **Reboot the System** (Down, Enter) and confirm.
 
-Once that works, enable the serial console (next section) so that every copy
-of the image can be reached from the host without the QEMU window. Then shut
-down with `shutdown -h now`. The installed kernel has no power management, so
-the guest stops at the message `Power down.` and QEMU keeps running; quit QEMU
-at that point. Then keep a copy of the disk as the golden image:
+The new system boots from its disk and asks its first-boot questions:
+
+14. MD5 passwords: Enter (no). Shadow passwords: Enter (yes).
+15. Root password: `password`, twice.
+16. Create a normal user: Enter; user name `miles`; Enter for the full name;
+    password `password`, twice. The helper scripts log in with exactly these
+    names and passwords.
+17. Remove PCMCIA: Enter (yes). PPP: Enter (no).
+18. APT reports "Bad CD", which is right: the installer CD holds no packages.
+    Enter. In the list of methods choose **edit sources list by hand**. An
+    editor opens. Type this line at the top and press Enter:
+
+    ```
+    deb http://archive.debian.org/debian potato main contrib non-free
+    ```
+
+    Then Ctrl-X Ctrl-W, Enter to save, and Ctrl-X Ctrl-C to leave. (The
+    `http` method offered in the list does not work: it asks for `stable`,
+    and the archive files potato under its own name only.) The installer
+    fetches the package lists. Add another source: Enter (no).
+19. How to choose additional software: `simple`, Enter. In the task list
+    select nothing: Tab to **Finish**, Enter. It then proposes to install
+    two dozen "standard" packages anyway, among them the mail system `exim`.
+    Answer `n`.
+20. "Have fun!": Enter. Log in as `root` and enable a login on the serial
+    port, which is how the host will reach the machine from now on:
+
+    ```
+    sed 's/^#T0:/T0:/' /etc/inittab > /tmp/inittab && cp /tmp/inittab /etc/inittab && telinit q
+    shutdown -h now
+    ```
+
+21. When the screen ends with `Power down.`, type `quit` in the terminal.
+    The kernel cannot switch the machine off itself. Never quit QEMU before
+    that line: the filesystem has no journal.
+
+Keep the result. It is the one thing here that took effort to make:
 
 ```
 cp images/potato.qcow2 images/potato-base.qcow2
 ```
 
-## Getting a console from the host
-
-`run.sh` exposes the guest's first serial port as a telnet server on
-`127.0.0.1:2300`. To get a login prompt there, uncomment the serial `getty`
-line in the guest's `/etc/inittab` (it mentions `ttyS0`), then run `telinit q`.
-From the host:
+### 3. Provision it
 
 ```
-telnet 127.0.0.1 2300
+JDK_LICENCE=accept scripts/provision.sh
 ```
 
-This works even when guest networking is broken. Root may be refused on the
-serial line; log in as the ordinary user and use `su`.
+This starts the machine without a window, applies each step in `provision/`
+that is not yet in place, checks each one, and shuts the machine down again.
+It takes about five minutes. `scripts/provision.sh --list` says what the
+steps are:
 
-The QEMU monitor is on `127.0.0.1:2301` in the same way. After the guest has
-printed `Power down.`, connect there and type `quit` to stop the virtual
-machine.
+| Step | What it adds |
+|---|---|
+| `10-serial-console` | Kernel and boot messages on the serial line, so the host can watch the machine start and stop |
+| `20-telnetd` | `telnetd`, a second way in |
+| `30-upgrade` | The last potato point release, 2.2r7 |
+| `40-basic-tools` | GCC 2.95.2, GNU make 3.79.1, CVS 1.10.7, Python 1.5.2 |
+| `50-jdk` | The Blackdown Java 2 SDK 1.2.2 RC4 of 27 January 2000, in `/usr/local/jdk1.2.2` |
 
-## Working in the guest from the host
+The JDK's installer shows Sun's binary code licence of the time and asks for
+agreement. `JDK_LICENCE=accept` is how you give it; without it the script
+stops before that step and tells you how to read the licence first. The
+licence does not allow redistribution, which is one reason this repository
+ships scripts and not a disk image.
 
-With the guest running headless (`scripts/run.sh -display none`):
+Each step is a short shell file saying what it is for, how to tell that it is
+in place, and how to apply it. Running `provision.sh` again changes nothing.
+As the machine grows, each addition arrives as a new numbered step, and
+running `provision.sh` after `git pull` applies just the new ones. To rebuild
+from scratch, copy `potato-base.qcow2` over `potato.qcow2` and run it again.
+
+## Using the machine
 
 ```
-scripts/guest-run 'uname -a'                    # as miles, on the serial console
-scripts/guest-run --via telnet --root 'id'      # as root, through telnetd
-scripts/qemu-monitor 'info status'              # a QEMU monitor command
-scripts/guest-screen /tmp/screen.png            # a picture of the guest's screen
+scripts/run.sh                    # with a window
+scripts/run.sh -display none &    # without; reach it through the ports below
+scripts/stop.sh                   # shut down cleanly, then stop QEMU
 ```
 
-`guest-run` prints the command's output and exits with its status; its own
-comment explains how and what the limits are. `--via telnet` needs `telnetd`
-in the guest (`apt-get install telnetd`), which QEMU forwards to host port
-2323. CLAUDE.md has the procedure for stopping the guest safely and the
-things about the serial console that are easy to get wrong.
+`stop.sh` waits for the guest's `Power down.` on the serial line before it
+lets QEMU exit, and refuses to stop QEMU on any other evidence.
 
-`tests/guest-run.test.sh`, `tests/guest-run.test.sh telnet` and
-`tests/monitor.test.sh` check the helpers against a running guest. They need
-Python 3 on the host and nothing else.
+| Host port | Reaches |
+|---|---|
+| 2300 | The serial console: boot messages and a login |
+| 2301 | The QEMU monitor |
+| 2323 | `telnetd` in the guest |
+| 2401, 8080 | Reserved for a CVS server and a web server in the guest |
+
+There is no SSH. The guest speaks only SSH protocol 1, which modern clients
+have dropped. `telnet 127.0.0.1 2323` gives a login; so does port 2300, even
+when the guest's network is down. Log in as `miles` and use `su` for root.
+
+From scripts, or to try something quickly:
+
+```
+scripts/guest-run 'uname -a'                             # as miles
+scripts/guest-run --via telnet 'java -version'           # through telnetd
+scripts/guest-run --root 'apt-get -y install less'       # as root
+scripts/qemu-monitor 'info status'                       # a QEMU monitor command
+scripts/guest-screen /tmp/screen.png                     # a picture of the screen
+```
+
+`guest-run` runs a piece of shell script in the guest, prints its output and
+exits with its exit status. A terminal line echoes what is typed and has no
+notion of exit status, so this takes some care; the comment at the top of the
+script explains how it is done and what its limits are.
+
+To bring a file into the guest, serve its directory from the host with
+`python3 -m http.server 8099 --bind 127.0.0.1` and fetch it in the guest from
+`http://10.0.2.2:8099/`. Python 1.5.2 in the guest can do the fetching:
+`python -c 'import urllib; urllib.urlretrieve(URL, FILE)'`.
+
+## How period-correct is it?
+
+The target date is 31 January 2000. The JDK was released on 28 January 2000.
+The rest departs from the date in ways that are recorded and accepted:
+
+- Potato was frozen in January 2000 but released in August. The archive that
+  survives is its last point release, 2.2r7 of July 2002: potato as released,
+  plus two years of security and bug fixes. The kernel, 2.2.19, was built in
+  June 2001.
+- The clock runs on today's date. A clock set to January 2000 would put the
+  system's own files in the future.
+- The hardware is QEMU's: a "Pentium III (Katmai)" with 512 MB of memory, an
+  NE2000 network card and a 6 GB IDE disk, which is generous but not
+  impossible for the date.
+
+`docs/INSTALL-NOTES.md` records where each piece came from, how its date was
+established, and what the machine actually did at each stage, including the
+things that went wrong.
+
+## Tests
+
+The helpers are tested against the running machine:
+
+```
+tests/guest-run.test.sh           # guest-run, through the serial console
+tests/guest-run.test.sh telnet    # and through telnetd
+tests/monitor.test.sh             # qemu-monitor and guest-screen
+tests/stop.test.sh                # stop.sh (stops the machine)
+tests/provision.test.sh           # potato-base.qcow2 to a finished machine, on a scratch copy
+```
 
 ## If something does not work
 
-- **The floppy swap is awkward or fails.** `scripts/install.sh --direct` hands
-  the kernel and root image straight to QEMU with no floppies. This is
-  experimental: the kernel arguments are assumed, so compare them with
-  `dist/current/compact/install.bat`.
+- **`cfdisk` says "Bad signature on partition table".** The disk was not made
+  by `mkdisk.sh`, which writes an empty partition table for this reason.
+- **Kernel panic, "Unable to mount root fs", at the start of the install.**
+  Enter was pressed before the floppy was changed. Quit and start again.
 - **No network card found.** Try another model: `NIC=pcnet scripts/install.sh`
-  (module `pcnet32`) or `NIC=rtl8139` (module `rtl8139`).
-- **The kernel sees less memory than QEMU provides.** Type `linux mem=512M`
-  at the `boot:` prompt.
+  (module `pcnet32`) or `NIC=rtl8139` (module `rtl8139`), and load the module
+  under Configure Device Driver Modules, `net`.
 - **A checksum mismatch in `fetch.sh`.** Compare against
-  `dist/current/md5sum.txt`, which is Debian's own list.
+  `dist/current/md5sum.txt`, which is Debian's own list. One file, the 2.88 MB
+  boot image, is known not to match on archive.debian.org and is not used.
+- **Port 2300 connects but nothing answers.** QEMU serves one caller on the
+  serial port at a time and only notices that one has gone when the guest
+  next reads the line. Also, logging in and out there more than ten times in
+  two minutes makes `init` disable the line for five minutes; `guest-run`
+  stays logged in to avoid this.
+- **`provision.sh` says the guest did not come up.** The serial login of step
+  20 of the install is missing, or the user is not `miles` with the password
+  `password`.
+- **`stop.sh` gives up after three minutes.** It saw no `Power down.` on the
+  serial line, which is the case before provisioning step 10. Look at the
+  screen with `scripts/guest-screen`, and `scripts/qemu-monitor quit` once
+  the line is there.
 
-## Not in git
+## What is not in git
 
-`dist/` and `images/` are ignored. Everything in `dist/` is re-downloadable and
-checksummed; `images/potato-base.qcow2` is the one artefact worth backing up
-somewhere outside the repository.
+`dist/` (downloads) and `images/` (disks) are ignored. Everything in `dist/`
+can be fetched again and is checksummed. `images/potato-base.qcow2` is worth
+backing up: it is the only artefact here that cannot be regenerated by a
+script.

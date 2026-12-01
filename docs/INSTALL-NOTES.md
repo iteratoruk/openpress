@@ -225,3 +225,52 @@ more than it saves on short runs.
 Not tried: anything long-running, anything with hundreds of threads, AWT
 (which by the README needs `libXp`, and no X libraries are installed), and
 the debugger. The trial program was not kept in the guest.
+
+## The install repeated and observed, 1 December 2026
+
+The base install was done a second time on a scratch disk, driven through the
+QEMU monitor's `sendkey` and watched in screen dumps, so that the README's
+walkthrough could be written from what the installer shows and not from
+memory. The scratch system was then put through `scripts/provision.sh` and
+came out with the serial console, telnetd, 88 current packages, the tools and
+the JDK: the whole path from a blank disk has been walked once end to end.
+The scratch disk was deleted afterwards.
+
+What this showed that the earlier README had wrong or lacked:
+
+A blank disk does not work. The installer's `cfdisk` 2.10f stops with `FATAL
+ERROR: Bad signature on partition table`. `mkdisk.sh` now writes an empty
+partition table with the 55 AA signature, and `cfdisk` then opens normally on
+6440 MB of free space. How the first install got past this is not recorded;
+its swap being a logical partition suggests the table was made another way.
+
+The installer does not ask for an archive path. With the CD image built by
+`mkiso.sh` it finds the kernel, the modules and `base2_2.tgz` by itself.
+
+The network step offers DHCP and it works; no addresses need typing.
+
+There is no need to quit QEMU at the end of the installer, and quitting there
+would leave the new filesystem mounted. `eject floppy0` in the monitor
+followed by the installer's own Reboot the System starts the new system from
+the hard disk, even though QEMU was started with `-boot a`.
+
+The APT step can be completed inside the installer. Its method list has
+`edit sources list by hand`, which opens `/etc/apt/sources.list` in the
+editor `ae`: the one line is typed, saved with Ctrl-X Ctrl-W and Enter, and
+the editor left with Ctrl-X Ctrl-C (which alone only asks whether to quit
+without saving). The installer then fetches the package lists and says "Apt
+is now configured". Choosing Cancel in these dialogs goes back one question,
+not forward.
+
+Choosing `simple` and finishing the task list with nothing selected still
+proposes to install 24 "standard" packages, among them `exim`, `cron`, `at`
+and `man-db`, and to upgrade nine. Answering `n` gives the 78-package system
+that the golden image has. This matters: `exim` is a mail system, and this
+project wants none until one is deliberately configured.
+
+While the installer runs its boot loader screen the display is a text
+screen, readable through the monitor at 0xb8000; once the kernel starts it is
+a graphics screen and can only be looked at.
+
+The scratch system differed from the golden image in one respect only: its
+swap is the primary partition `hda2`, 433744 blocks.

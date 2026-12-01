@@ -62,8 +62,8 @@ Use the helpers in `scripts/` instead of driving telnet by hand.
 - `scripts/guest-screen FILE.png` saves a picture of the guest's screen. The
   console is a 640x480 graphics screen, so it can only be looked at, not read
   as text. Its cursor blinks, so two pictures of an idle screen differ.
-- `tests/guest-run.test.sh [telnet]`, `tests/monitor.test.sh` and
-  `tests/stop.test.sh` check the helpers against a running guest. Run them
+- `tests/guest-run.test.sh [telnet]`, `tests/monitor.test.sh`,
+  `tests/provision.test.sh` and `tests/stop.test.sh` check the helpers against a running guest. Run them
   after changing a helper. The last one stops the guest.
 
 The serial console has two traps. `guest-run` leaves `miles` logged in there
@@ -212,6 +212,12 @@ Update this section as the project moves. Last updated 1 December 2026.
   messages and the `tty1` login.
 - Not yet decided: whether source is edited in the guest directly, or in a CVS
   working copy on the host that is committed to the guest and built there.
+- `scripts/provision.sh` replays everything done to the guest since the
+  base install, from the numbered steps in `provision/`. **Every further
+  change to the guest's system goes in as a new step there**, with a check
+  and an idempotent apply, never as a one-off command; `tests/provision.test.sh`
+  proves the whole chain from `potato-base.qcow2`. README.md is written for a
+  newcomer to the repository and leaves the fiction out; keep it so.
 - To bring a file into the guest, serve it from the host with
   `python3 -m http.server PORT --bind 127.0.0.1` and fetch it in the guest
   from `http://10.0.2.2:PORT/` with Python's `urllib.urlretrieve`.
