@@ -133,45 +133,95 @@ file in every potato package (355478 lines). It is in the top level of the
 distribution, not under `main/`. Searching it on the host answers "which
 package has this file" without installing anything in the guest.
 
-## Next: the Blackdown JDK
+## Second session, 1 December 2026: serial console, upgrade, JDK
 
-Nothing here has been started. It is the plan for the next session.
+### Kernel messages on the serial line
 
-The first job is on the host and is about provenance, not software. Establish
-from a period source which Blackdown Java 2 release candidates existed on 31
-January 2000, and under what file names. Recollection suggests a 1.2.2
-release candidate around the turn of the year, but recollection is exactly
-what this project does not rely on: the Blackdown announcements, the
-java-linux mailing list archive, or the dated directory listings of a mirror
-preserved by the Internet Archive are the evidence to look for. Then find a
-surviving copy of that exact tarball, record its name, size, source and
-checksum in this repository as `fetch.sh` does for the installer, and, if
-possible, confirm the checksum against a second independent copy. This is a
-point at which to stop and ask, because it brings something into the guest
-from outside potato.
+`/etc/lilo.conf` had a commented `# append=""` line. It now reads
+`append="console=tty0 console=ttyS0,9600"`, `lilo -v` reported `Added Linux *`,
+and the original is kept as `/etc/lilo.conf.orig`. After a reboot
+`/proc/cmdline` carries both arguments and port 2300 shows the whole boot,
+from `Linux version 2.2.19-compact` to the login prompt, and the whole
+shutdown down to `Power down.`. Because `ttyS0` is named last it is also
+`/dev/console`, so the boot scripts' own messages now go to the serial line
+and no longer to the screen. `scripts/stop.sh` relies on this.
 
-What the guest already has for it: glibc 2.1.3, which meets the stated
-requirement of 2.1.2 or later, and `libstdc++2.10`. Potato also offers
-`libstdc++2.9-glibc2.1` 2.91.66-4 in case the JDK was linked against the
-older C++ library, `bzip2` 0.9.5d-2 for unpacking, and `xlib6g`
-3.3.6-11potato32 if the JDK's libraries turn out to need X even without a
-display. Read the JDK's own README for its stated requirements before
-installing any of them.
+`images/potato-tools.qcow2` is a copy of the disk taken before this change.
 
-Getting the tarball in is a small decision of its own. The guest has no
-`wget` yet (potato has 1.5.3) but does have `ftp`. The plainest route is to
-serve the file from the host on a loopback-only port and fetch it from the
-guest at 10.0.2.2. `guest-run` is not a file transfer tool: it carries text.
+### Upgrade
 
-Then, in order, each step a separate observation: unpack under `/usr/local`
-as root; run `java -version`; compile and run a one-class program with
-`javac`; repeat with green threads and with native threads; repeat with the
-JIT compiler on and off. The guide already expects the JIT to be unreliable.
-Emulation adds its own risks: a JVM of that age may make assumptions about
-timing, signals or the processor that QEMU's Pentium III does not meet, so a
-failure needs to be told apart from a wrong tarball before anything is
-concluded. Record which combination is stable in section 6 of the guide and
-strike the question from section 16.
+`apt-get -y upgrade` brought the seven remaining packages up to the archive:
+`gzip` 1.2.4-33.1, `ncurses-base`, `ncurses-bin` and `libncurses5`
+5.0-6.0potato2, `libstdc++2.10` 2.95.2-13.1, `telnet` 0.16-4potato.3 and
+`modconf` 0.2.26.14.1.
 
-Before any of that, take a copy of `images/potato.qcow2` with the guest shut
-down, so that a failed experiment can be thrown away.
+### The Blackdown JDK: provenance
+
+The dates below were established from period sources, not from memory: the
+java-linux mailing list archive, Linux Weekly News, and the Internet
+Archive's captures of blackdown.org and of the mirror at tux.org.
+
+| Release | Date | Source |
+|---|---|---|
+| 1.2 pre-release 2 | June 1999 | Blackdown status page of 5 September 1999 |
+| 1.2.2 RC1, RC2 | about 26 November 1999 | java-linux list; RC1 was withdrawn at once |
+| 1.2.2 RC3 | built 6 December, announced 7 December 1999 | Announcement on the list; LWN, 9 December 1999 |
+| 1.2.2 RC4 | built 27 January, on the mirrors 28 January 2000 | Mirror README dated 2000/01/28; LWN, 3 February 2000 |
+| 1.2.2 final | 31 July 2000 | Announcement on the list |
+
+RC4 was therefore the current release on 31 January 2000, by three days, and
+RC3 had been current for the two months before. Sun's own Java 2 SDK for
+Linux was announced on 7 December 1999 as well, but no surviving copy of it
+was found, and it was not needed.
+
+The only surviving copies found are the Internet Archive's captures of
+`ftp.tux.org/pub/java/JDK-1.2.2/i386/`. Of RC4 only the self-extracting
+`jdk-1.2.2-RC4-linux-i386-glibc-2.1.2.sh` was captured, not the `.tar.bz2`;
+Blackdown's README says the two have the same content. Its MD5,
+`88d714fbb4ff60696e029126b54a6db5`, matches Blackdown's published
+`jdk-1.2.2-RC4-glibc-2.1.2.md5`. The RC3 tarball,
+`jdk-1.2.2-RC3-linux-i386.tar.bz2`, MD5 `3a95c8b334dd90e742aa8772a56675b6`,
+also matches its published sum and is kept in `dist/jdk/` as a fallback; it
+has not been put in the guest. `scripts/fetch-jdk.sh` downloads and verifies
+both.
+
+### The Blackdown JDK: installation
+
+The installer was served from the host by `python3 -m http.server 8099 --bind
+127.0.0.1` in `dist/jdk/` and fetched in the guest from `http://10.0.2.2:8099/`
+with Python 1.5.2's `urllib.urlretrieve`; `md5sum` in the guest gave the same
+sum. Nothing else had to be installed for the transfer.
+
+The installer is a shell script that shows Sun's licence, asks for agreement,
+checks itself with `/usr/bin/sum` and unpacks with an `unzip` it carries
+inside itself. It was run as root in `/usr/local` as
+`echo yes | sh jdk-1.2.2-RC4-linux-i386-glibc-2.1.2.sh`, which answers the
+licence question; that is, Sun's binary licence of the time was accepted. It
+created `/usr/local/jdk1.2.2`, 46724 kB, with files dated 27 January 2000.
+No package from potato was needed: not `bzip2`, not `unzip`, not the older
+`libstdc++`.
+
+`/etc/profile` now ends by putting `/usr/local/jdk1.2.2/bin` at the front of
+`PATH`; the original is `/etc/profile.orig`.
+
+### The Blackdown JDK: what it does under emulation
+
+`java -version` answers in all four modes: native or green threads
+(`THREADS_FLAG`), JIT on or off (`JAVA_COMPILER=NONE`). The default is
+`Classic VM (build Linux_JDK_1.2.2_RC4, native threads, sunwjit)`.
+
+A trial program was compiled by `javac` and run in each mode. It sorts and
+counts 50000 integers in the collection classes, runs twenty threads against
+one monitor with `wait` and `notifyAll`, sets a bean property through
+`java.beans.Introspector`, takes a SHA-1 digest, multiplies `BigDecimal`s,
+talks to itself over a loopback socket, writes and reads a file, and does two
+million square roots. Every mode gave the right answers, including the
+standard SHA-1 of "abc", in seven runs out of seven (one after compiling,
+then six in a row). A run takes between 7.6 and 9.0 seconds; the JIT saves
+about a second, and green threads are no slower than native. `javac` on the
+one file takes about 3 seconds with the JIT and 1.7 without, so the JIT costs
+more than it saves on short runs.
+
+Not tried: anything long-running, anything with hundreds of threads, AWT
+(which by the README needs `libXp`, and no X libraries are installed), and
+the debugger. The trial program was not kept in the guest.

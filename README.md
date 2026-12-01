@@ -39,6 +39,10 @@ Before installing, look at `dist/current/compact/kernel-config` and
 the installer kernel (check `CONFIG_NE2K_PCI`); the second shows the kernel
 arguments Debian itself used to start the installer.
 
+`scripts/fetch-jdk.sh` separately downloads and verifies the Blackdown Java 2
+SDK 1.2.2 release candidates into `dist/jdk/`; `docs/INSTALL-NOTES.md` says
+how the JDK was installed in the guest.
+
 ## Installer walkthrough
 
 `install.sh` boots the 1.44 MB rescue floppy and puts the QEMU monitor on the

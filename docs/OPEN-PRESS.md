@@ -139,7 +139,7 @@ the guest and run there at least once.
 | Component | In the story | Potato offers | State |
 |---|---|---|---|
 | Debian GNU/Linux | 2.2 "potato", kernel 2.2, glibc 2.1 | Kernel 2.2.19-compact (built 9 June 2001), `libc6` 2.1.3-20 | Installed |
-| Java | Blackdown Java 2 SDK 1.2.2, a release candidate; needs glibc 2.1.2 or later | No Java 2 at all. `jdk1.1` 1.1.8v1-3 in non-free (JDK 1.1); `kaffe` 1.0.5e; `jikes` 1.10; `gcj` 2.95.2; `guavac` 1.2 | Needs a period tarball. The glibc requirement is met |
+| Java | Blackdown Java 2 SDK 1.2.2, a release candidate; needs glibc 2.1.2 or later | No Java 2 at all. `jdk1.1` 1.1.8v1-3 in non-free (JDK 1.1); `kaffe` 1.0.5e; `jikes` 1.10; `gcj` 2.95.2; `guavac` 1.2 | Installed from outside potato: Blackdown 1.2.2 RC4, built 27 January 2000, in `/usr/local/jdk1.2.2` |
 | Servlet container | Tomcat 3.0 (Servlet 2.2, JSP 1.1) | No Tomcat. `jserv` 1.1-3 in contrib, a Servlet 2.0 engine, which contains `/usr/lib/apache/1.3/mod_jserv.so` | Tomcat needs a period tarball |
 | Web server | Apache 1.3, connected by mod_jserv | `apache` 1.3.9-14.1, `apache-dev` 1.3.9-14.1; mod_jserv as above | Not installed |
 | Database | PostgreSQL 6.5.3 | `postgresql` 6.5.3-27, `postgresql-client`, `postgresql-dev`; `libpgjava` 6.5.3-2 in contrib (a JDBC driver, already built) | Not installed |
@@ -158,6 +158,18 @@ Not in potato under any name: Tomcat, JUnit, Ant, any Java 2, and the ISO
 12083 DTD. OpenSSL and SSH are absent from the main archive as well; in 2000
 they lived in the separate non-US archive because of export rules.
 
+The Java 2 SDK is the one component so far that does not come from potato.
+It is Blackdown's Release Candidate 4, `java version "1.2.2"`, `Classic VM
+(build Linux_JDK_1.2.2_RC4, native threads, sunwjit)`, which reached the
+mirrors on 28 January 2000: three days inside the rule, and the release that
+was current on 31 January. `scripts/fetch-jdk.sh` records where it comes from
+and its checksum. Native threads with the JIT compiler is the default. Green
+threads are chosen with `THREADS_FLAG=green` and the JIT is turned off with
+`JAVA_COMPILER=NONE`. All four combinations compiled and ran a trial program
+correctly, seven times each, under emulation; none has yet been shown to be
+unstable, and none has been tried under a long-running load. The JDK's own
+README says the JIT "does still not work entirely correctly".
+
 The guest as it sees itself:
 
 | | |
@@ -169,7 +181,7 @@ The guest as it sees itself:
 | Network | `eth0` (NE2000 PCI) at 10.0.2.15, configured by DHCP with `pump` |
 | Console | 640x480 graphics on `tty1`; serial login on `ttyS0` at 9600 baud |
 | Time zone | Europe/London |
-| Packages | 88 installed |
+| Packages | 88 installed from potato, all current with the archive |
 
 ## 7. The Iterator libraries
 
@@ -400,6 +412,8 @@ For orientation only. None of this is to be built now.
 - No virus scanner and no CNRI handle server.
 - No HTTPS certificate.
 - Mail never leaves the machine.
+- The Java 2 SDK is not a Debian package; potato has none. It was installed
+  by hand from Blackdown's own installer, as it would have been in 2000.
 
 ## 16. Open questions and things to verify
 
@@ -441,8 +455,11 @@ For orientation only. None of this is to be built now.
 
 **Still to verify in the guest or in period sources:**
 
-- Whether the Blackdown release candidate runs under emulation, and which
-  threading mode is stable.
+- Which threading mode and JIT setting of the Blackdown JDK is stable under
+  a long-running, many-threaded load such as Tomcat. It runs under emulation,
+  and short trials pass in every mode (section 6).
+- Whether the JDK's AWT is needed at all. Its README says it requires the X
+  printing library `libXp`, and no X libraries are installed.
 - Whether Tomcat 3.0 connects to potato's `mod_jserv.so`, or needs mod_jserv
   built from source.
 - Whether dvips and pdfTeX embed the Type 1 Computer Modern outlines as

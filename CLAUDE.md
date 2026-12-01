@@ -178,7 +178,7 @@ The guest is unpatched 1999 software.
 Update this section as the project moves. Last updated 1 December 2026.
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
-  shutdown and monitor `quit` has been carried out twice. The serial console,
+  shutdown and monitor `quit` has been carried out several times. The serial console,
   the monitor and the forward to telnetd all work as described above. The
   forwards on 2401 and 8080 exist but have nothing behind them yet.
 - The guest is shut down. `images/potato.qcow2` holds the work so far;
@@ -192,7 +192,13 @@ Update this section as the project moves. Last updated 1 December 2026.
   2.1.3-19 to 2.1.3-20. Each tool has been run once in the guest.
 - The base system is up to date with the archive (`apt-get upgrade` reports
   nothing to do). Keep it so: the machine's owner would have.
-- Not installed: Apache, PostgreSQL, TeX, Tomcat, any Java, any mail system.
+- Java is the Blackdown Java 2 SDK 1.2.2 RC4 (built 27 January 2000) in
+  `/usr/local/jdk1.2.2`, on the `PATH` through `/etc/profile`. It is not from
+  potato: `scripts/fetch-jdk.sh` records its source and checksum, and
+  `docs/INSTALL-NOTES.md` its provenance. Native threads with the JIT is the
+  default; `THREADS_FLAG=green` and `JAVA_COMPILER=NONE` select the others.
+  All four combinations pass a short trial; none is proven under load.
+- Not installed: Apache, PostgreSQL, TeX, Tomcat, any mail system.
   With no mail system the guest cannot send mail at all; when Postfix goes
   in, configure it for local delivery before anything else.
 - No CVS repository exists and no pserver is configured.
@@ -206,4 +212,6 @@ Update this section as the project moves. Last updated 1 December 2026.
   messages and the `tty1` login.
 - Not yet decided: whether source is edited in the guest directly, or in a CVS
   working copy on the host that is committed to the guest and built there.
-- Next: the Blackdown JDK. See the end of `docs/INSTALL-NOTES.md`.
+- To bring a file into the guest, serve it from the host with
+  `python3 -m http.server PORT --bind 127.0.0.1` and fetch it in the guest
+  from `http://10.0.2.2:PORT/` with Python's `urllib.urlretrieve`.
