@@ -1,0 +1,361 @@
+#!/usr/bin/env python3
+"""Run one command in the guest; print its output; exit with its status.
+
+    scripts/guest-run [--root] [--timeout SECONDS] [--via serial|telnet] COMMAND
+
+COMMAND is a piece of shell script, possibly of several lines. It is run by
+/bin/sh in the guest as miles (or as root with --root), in that user's home
+directory, with its standard input at /dev/null. What it writes to standard
+output and standard error comes back, interleaved, on this program's standard
+output, as it is produced. This program then exits with the command's status.
+
+Two statuses are this program's own:
+
+    124  the command was still running after --timeout seconds (default 300)
+         and was interrupted
+    125  the helper itself failed: no connection, no login, a bad argument.
+         The reason is on standard error.
+
+Limits, all consequences of talking through a terminal line:
+
+  - Output is text. The guest's CR LF line ends come back as LF, and standard
+    error cannot be told apart from standard output.
+  - The command may contain no control characters except newline and tab,
+    and no line longer than 4000 bytes.
+  - The serial console (port 2300) is one terminal, so runs through it are
+    made to wait for one another. miles is left logged in there between
+    runs (see reach_shell_on_serial for why). Runs through telnetd (port
+    2323) log in and out each time and are independent.
+
+How it works. A terminal line echoes what is typed and has no notion of exit
+status, so:
+
+  - echo is turned off in the guest, and every marker this program looks for
+    is typed with a pair of quotes inside it (BEG''IN), so that even an echo
+    of the typed line could not be mistaken for the marker itself;
+  - the command is not typed at the shell prompt. It is written to a file in
+    the guest through "cat", its length is checked, and the file is run;
+  - the output is everything between two markers carrying a random number,
+    and the second marker carries the exit status.
+"""
+import argparse
+import fcntl
+import os
+import random
+import re
+import socket
+import sys
+import time
+
+HOST = "127.0.0.1"
+PORTS = {"serial": 2300, "telnet": 2323}
+USER, USER_PASSWORD, ROOT_PASSWORD = "miles", "password", "password"
+
+STEP_TIMEOUT = 60          # for each step of logging in and out
+TIMED_OUT, HELPER_FAILED = 124, 125
+
+IAC, DONT, DO, WONT, WILL, SB, SE = 255, 254, 253, 252, 251, 250, 240
+ECHO, SUPPRESS_GO_AHEAD = 1, 3
+XON, XOFF = 0x11, 0x13
+
+
+class HelperFailure(Exception):
+    pass
+
+
+class Line:
+    """A telnet connection to a terminal line of the guest."""
+
+    def __init__(self, port):
+        try:
+            self.sock = socket.create_connection((HOST, port), timeout=10)
+        except OSError as e:
+            raise HelperFailure(
+                "cannot connect to %s:%d: %s. (QEMU's serial port takes one "
+                "connection at a time, and only notices that a caller has "
+                "gone when the guest next reads the line.)" % (HOST, port, e))
+        self.raw = b""        # received, telnet commands not yet removed
+        self.buf = b""        # received text not yet consumed
+        self.closed = False
+        self.held = False     # the guest has sent XOFF
+
+    def _receive(self, wait):
+        self.sock.settimeout(max(wait, 0.001))
+        try:
+            data = self.sock.recv(65536)
+        except socket.timeout:
+            return
+        except OSError:
+            data = b""
+        if not data:
+            self.closed = True
+            return
+        self.raw += data
+        self._strip_telnet()
+
+    def _strip_telnet(self):
+        """Move text from raw to buf, answering telnet option requests."""
+        raw, out, i = self.raw, bytearray(), 0
+        while i < len(raw):
+            c = raw[i]
+            if c != IAC:
+                if c == XOFF:
+                    self.held = True
+                elif c == XON:
+                    self.held = False
+                elif c != 0:              # NUL pads a bare CR in telnet
+                    out.append(c)
+                i += 1
+                continue
+            if i + 1 >= len(raw):
+                break                     # incomplete; wait for more
+            cmd = raw[i + 1]
+            if cmd == IAC:
+                out.append(IAC)
+                i += 2
+            elif cmd in (DO, DONT, WILL, WONT):
+                if i + 2 >= len(raw):
+                    break
+                opt = raw[i + 2]
+                if cmd == DO:
+                    self.sock.sendall(bytes((IAC, WONT, opt)))
+                elif cmd == WILL:
+                    ok = opt in (ECHO, SUPPRESS_GO_AHEAD)
+                    self.sock.sendall(bytes((IAC, DO if ok else DONT, opt)))
+                i += 3
+            elif cmd == SB:
+                end = raw.find(bytes((IAC, SE)), i)
+                if end < 0:
+                    break
+                i = end + 2
+            else:
+                i += 2
+        self.raw = raw[i:]
+        self.buf += bytes(out)
+
+    def send(self, data):
+        """Send text slowly enough for a 16550 and a 4 KB terminal buffer."""
+        data = data.replace(b"\xff", b"\xff\xff")
+        for i in range(0, len(data), 64):
+            self._receive(0.002)
+            waited = 0
+            while self.held and waited < 10:
+                self._receive(0.1)
+                waited += 0.1
+            self.sock.settimeout(30)
+            self.sock.sendall(data[i:i + 64])
+
+    def expect(self, pattern, timeout):
+        """Wait for a regular expression; consume up to its end; return the
+        match, or None if it did not come in time."""
+        deadline = time.time() + timeout
+        rx = re.compile(pattern)
+        while True:
+            m = rx.search(self.buf)
+            if m:
+                self.buf = self.buf[m.end():]
+                return m
+            left = deadline - time.time()
+            if left <= 0 or self.closed:
+                return None
+            self._receive(min(left, 1.0))
+
+    def must(self, pattern, what, timeout=STEP_TIMEOUT):
+        m = self.expect(pattern, timeout)
+        if m is None:
+            tail = self.buf[-200:].decode("latin-1")
+            raise HelperFailure("%s; last heard from the guest: %r" % (what, tail))
+        return m
+
+
+def check_command(script):
+    for n, line in enumerate(script.split(b"\n"), 1):
+        if len(line) > 4000:
+            raise HelperFailure("line %d of the command is over 4000 bytes" % n)
+        for c in line:
+            if (c < 32 and c != 9) or c == 127:
+                raise HelperFailure(
+                    "line %d of the command contains control character %d" % (n, c))
+
+
+def reach_shell_on_serial(line):
+    """Get the serial console to a shell prompt belonging to miles.
+
+    The login on the serial console is left open from one run to the next.
+    Logging out each time makes init start a new getty each time, and init
+    disables a line whose getty it has had to start more than ten times in
+    two minutes ("respawning too fast: disabled for 5 minutes").
+
+    Returns true if a shell was found, false if the line is at a login
+    prompt."""
+    for attempt in range(8):
+        line.send(b"\n")
+        m = line.expect(rb"(login: |[$#] )$", 5)
+        if m and m.group(1) == b"login: ":
+            return False
+        if m:
+            return True
+        # Something else has the terminal: interrupt it, and end any program
+        # that is reading its input.
+        line.send(b"\x03")
+        time.sleep(0.3)
+        line.send(b"\x04")
+        time.sleep(0.3)
+    raise HelperFailure("neither a login prompt nor a shell prompt on the "
+                        "serial console; last heard from the guest: %r"
+                        % line.buf[-200:].decode("latin-1"))
+
+
+def log_in(line):
+    line.send(USER.encode() + b"\n")
+    line.must(rb"Password: $", "no password prompt for " + USER)
+    line.send(USER_PASSWORD.encode() + b"\n")
+    line.expect(rb"\$ $", STEP_TIMEOUT)   # sync reports it if this failed
+
+
+def sync(line, nonce, what):
+    """Turn echo off and prove the shell is listening."""
+    for attempt in range(3):
+        tag = b"%d%d" % (nonce, attempt)
+        line.send(b"stty -echo; echo SY''NC_%s_`id -u`\n" % tag)
+        m = line.expect(rb"SYNC_%s_(\d+)\r?\n" % tag, 20)
+        if m:
+            return int(m.group(1))
+    raise HelperFailure("%s; last heard from the guest: %r"
+                        % (what, line.buf[-200:].decode("latin-1")))
+
+
+def run(args):
+    script = args.command.encode("utf-8")
+    if not script.endswith(b"\n"):
+        script += b"\n"
+    check_command(script)
+    nonce = random.randrange(10**11, 10**12)
+    out = sys.stdout.buffer
+
+    lock = None
+    if args.via == "serial":
+        lock = open("/tmp/guest-run-serial.lock", "w")
+        fcntl.flock(lock, fcntl.LOCK_EX)
+
+    line = Line(PORTS[args.via])
+    if args.via == "serial":
+        if not reach_shell_on_serial(line):
+            log_in(line)
+        # A run that died may have left a root shell, or more than one.
+        for attempt in range(4):
+            if sync(line, nonce + 10 * attempt, "no shell on the serial console") != 0:
+                break
+            line.send(b"exit\n")
+            m = line.must(rb"(login: |[$#] )$", "no prompt after leaving a root shell")
+            if m.group(1) == b"login: ":
+                log_in(line)
+    else:
+        line.must(rb"login: $", "no login prompt from telnetd")
+        log_in(line)
+        sync(line, nonce, "could not log in as " + USER)
+
+    if args.root:
+        line.send(b"su\n")
+        line.must(rb"Password: $", "su did not ask for a password")
+        line.send(ROOT_PASSWORD.encode() + b"\n")
+        line.expect(rb"# $", 15)
+        if sync(line, nonce + 1, "no shell after su") != 0:
+            raise HelperFailure("su did not give a root shell")
+
+    # Put the command in a file. The quotes inside the markers are explained
+    # in the comment at the top.
+    path = b"/tmp/guest-run.%d" % nonce
+    line.send(b"cat > %s\n" % path)
+    time.sleep(0.5)               # let cat start before its input arrives
+    line.send(script)
+    line.send(b"\x04")
+    line.send(b"set -- `wc -c < %s`; echo UP''LOAD_%d_$1\n" % (path, nonce))
+    m = line.must(rb"UPLOAD_%d_(\d*)\r?\n" % nonce, "the command was not stored")
+    if m.group(1) != b"%d" % len(script):
+        line.send(b"rm -f %s\n" % path)
+        raise HelperFailure("the command was damaged on the way: sent %d bytes, "
+                            "the guest has %s" % (len(script), m.group(1).decode()))
+
+    line.send(b"echo BEG''IN_%d; sh %s </dev/null 2>&1; s=$?; rm -f %s; "
+              b"echo E''ND_%d_$s\n" % (nonce, path, path, nonce))
+    line.must(rb"BEGIN_%d\r?\n" % nonce, "the command did not start")
+
+    # Pass the output on as it arrives, keeping back only what might be the
+    # beginning of the end marker or half of a CR LF.
+    end = re.compile(rb"END_%d_(\d+)\r?\n" % nonce)
+    keep = len(b"END_%d_" % nonce) + 8
+    deadline = time.time() + args.timeout
+    status = None
+    while True:
+        m = end.search(line.buf)
+        if m:
+            text, status = line.buf[:m.start()], int(m.group(1))
+            line.buf = line.buf[m.end():]
+        else:
+            cut = max(len(line.buf) - keep, 0)
+            text, line.buf = line.buf[:cut], line.buf[cut:]
+            if text.endswith(b"\r"):
+                text, line.buf = text[:-1], b"\r" + line.buf
+        out.write(text.replace(b"\r\n", b"\n"))
+        out.flush()
+        if status is not None:
+            break
+        left = deadline - time.time()
+        if left <= 0 or line.closed:
+            break
+        line._receive(min(left, 1.0))
+
+    if status is None:
+        if line.closed:
+            raise HelperFailure("the connection closed while the command was running")
+        # Overrun. Interrupt the command; the rest of the typed line is
+        # abandoned by the shell along with it, so remove the file by hand.
+        time.sleep(0.2)
+        line._receive(0.2)
+        out.write(line.buf.replace(b"\r\n", b"\n"))
+        out.flush()
+        line.buf = b""
+        line.send(b"\x03")
+        time.sleep(0.5)
+        line.send(b"\x1c")        # quit, for anything that ignored interrupt
+        time.sleep(0.5)
+        line.buf = b""
+        sync(line, nonce + 2, "the guest did not answer after the command was interrupted")
+        line.send(b"rm -f %s\n" % path)
+        status = TIMED_OUT
+
+    if args.root:
+        line.send(b"exit\n")
+        line.must(rb"\$ $", "no prompt after leaving the root shell")
+    if args.via == "telnet":
+        line.send(b"exit\n")
+        line.expect(rb"logout", 5)
+    return status
+
+
+def main():
+    p = argparse.ArgumentParser(
+        description="Run one command in the guest; print its output; "
+                    "exit with its status.",
+        epilog="Exit status 124: the command overran and was interrupted. "
+               "125: this helper failed.")
+    p.add_argument("--root", action="store_true", help="run as root, through su")
+    p.add_argument("--timeout", type=float, default=300, metavar="SECONDS",
+                   help="how long the command may run (default 300)")
+    p.add_argument("--via", choices=sorted(PORTS), default="serial",
+                   help="serial console on port 2300 (default) or telnetd on 2323")
+    p.add_argument("command", metavar="COMMAND", help="shell script to run")
+    try:
+        args = p.parse_args()
+    except SystemExit as e:
+        sys.exit(HELPER_FAILED if e.code else 0)
+    try:
+        sys.exit(run(args))
+    except HelperFailure as e:
+        sys.stderr.write("guest-run: %s\n" % e)
+        sys.exit(HELPER_FAILED)
+
+
+if __name__ == "__main__":
+    main()
