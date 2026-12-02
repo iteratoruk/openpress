@@ -65,6 +65,7 @@ Use the helpers in `scripts/` instead of driving telnet by hand.
   console is a 640x480 graphics screen, so it can only be looked at, not read
   as text. Its cursor blinks, so two pictures of an idle screen differ.
 - `tests/guest-run.test.sh [telnet]`, `tests/guest-run-boot.test.py`,
+  `tests/guest-run-upload.test.py`,
   `tests/monitor.test.sh`,
   `tests/provision.test.sh`, `tests/forge.test.sh` and `tests/stop.test.sh`
   check the helpers against a running guest. Run them
@@ -80,11 +81,19 @@ guest ever does come up with `/` read-only, `reboot -f` as root in a
 hand-driven session on port 2300 and listen without typing until `login:`
 (`docs/INSTALL-NOTES.md`, 2 December 2026).
 
-A long command sent through the serial console can lose bytes on the way:
-`guest-run` notices and exits 125 with "the command was damaged on the
-way". It is a matter of timing in the upload (a pause of 0.3 s before it
-is enough to provoke it) and is not understood. Send long scripts
-`--via telnet`.
+`guest-run` sends a command a hundred bytes at a time and waits for the
+terminal to echo each piece before sending the next, because the guest
+loses bytes that arrive faster than it empties its receive buffer
+(`tests/guest-run-upload.test.py`, which needs a running guest). A 20 KB
+command takes about three seconds to send.
+
+`inetd` in the guest turns a service off for ten minutes when it is asked
+for more than 40 times in a minute ("server failing (looping), service
+terminated" in `/var/log/daemon.log`); `kill -HUP` of inetd as root turns it
+on again. Telnet reaches the limit when test suites that use `--via telnet`
+are run one after another, and the CVS pserver reaches it in
+`tests/forge.test.sh` alone now that there are nine modules, because
+`forge-attach` connects once for each. Not yet dealt with.
 
 The serial console has two traps. `guest-run` leaves `miles` logged in there
 between runs, because `init` disables a line for five minutes when its getty

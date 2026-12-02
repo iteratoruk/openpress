@@ -435,3 +435,40 @@ The likely cause is that the whole script is inside QEMU before the guest's
 XOFF can stop anything, but that is a guess. The helper detects the loss
 (status 125, "the command was damaged on the way"); the extra read was
 removed and the acceptance tests pass as before. Telnet is not affected.
+
+## Long commands through the serial console, 2 December 2026
+
+The weakness left alone above was then dealt with. `tests/guest-run-upload.test.py`
+loads the helper as a module, puts the 0.3 s pause that provokes the loss
+after `reach_shell_on_serial`, and sends long commands to the real guest.
+Against the old upload four of ten 20 KB commands arrived short, and so did
+one of three commands of a single 4 KB line: 4019 bytes sent, 3683 stored.
+That last result rules out the terminal's 4096-byte queue as the place of
+the loss, since the whole command fits in it. Bytes are lost earlier, where
+the guest takes them from the UART; the 2.2 kernel's receive buffer of 512
+bytes, emptied once a clock tick, fits what was seen, but the kernel was not
+traced and that remains an inference. Whatever the place, no pacing at the
+host's end can bound how many bytes QEMU hands the guest in one tick.
+
+The upload is now stop-and-wait. The typed line is `stty -opost echo; echo
+READY; cat > FILE; stty opost -echo; ...`; the command is sent a hundred
+bytes at a time, and each piece must come back from the terminal exactly as
+sent before the next goes. The terminal echoes a character when it accepts
+it into its queue, so the echo acknowledges that the piece is past every
+place it could be lost, and a hundred bytes is below the 128 bytes of free
+queue at which the terminal sends XOFF. A piece that does not come back
+ends the run with status 125 and the bytes concerned. With the change the
+test passes: ten 20 KB commands, one of 130 KB and three with lines of 3995
+bytes, all with the pause in place. A 20 KB command now takes about three
+seconds to send where it took under one. The same upload is used through
+telnetd.
+
+Running the suites one after another for this showed a limit of the
+guest's own. `inetd` allows a service 40 connections a minute and then
+turns it off for ten ("telnet/tcp server failing (looping), service
+terminated"). The telnet acceptance suite followed at once by the forge
+tests reaches it for telnet; and `tests/forge.test.sh` by itself now
+reaches it for `cvspserver`, because `forge-attach` makes one connection
+for each of nine modules and the test attaches several times. `kill -HUP`
+of inetd restores the service. The limit is the `max` of `nowait.max` in
+`inetd.conf`, by potato's own manual page. Nothing was changed.

@@ -38,7 +38,9 @@ status, so:
     is typed with a pair of quotes inside it (BEG''IN), so that even an echo
     of the typed line could not be mistaken for the marker itself;
   - the command is not typed at the shell prompt. It is written to a file in
-    the guest through "cat", its length is checked, and the file is run;
+    the guest through "cat", a hundred bytes at a time, each piece sent only
+    when the terminal has echoed the one before (see upload for why); its
+    length is checked, and the file is run;
   - the output is everything between two markers carrying a random number,
     and the second marker carries the exit status.
 """
@@ -56,6 +58,8 @@ PORTS = {"serial": 2300, "telnet": 2323}
 USER, USER_PASSWORD, ROOT_PASSWORD = "miles", "password", "password"
 
 STEP_TIMEOUT = 60          # for each step of logging in and out
+
+PIECE = 100                # bytes of a command sent before waiting for their echo
 
 # Waiting for a prompt on the serial console (see reach_shell_on_serial).
 NUDGE = 5                      # silence after which a newline is typed
@@ -263,6 +267,49 @@ def sync(line, nonce, what):
                         % (what, line.buf[-200:].decode("latin-1")))
 
 
+def upload(line, path, script, nonce):
+    """Put the command in a file in the guest.
+
+    The guest loses bytes that reach it faster than it empties its receive
+    buffer, however long the line's own queue, and nothing at this end can
+    know how fast that is: a 4 KB command sent in one piece has arrived 300
+    bytes short. So the terminal is made to echo for the length of the
+    upload, without altering what it echoes (-opost), and the command is
+    sent PIECE bytes at a time, each piece only when the one before has come
+    back exactly. The echo is made where the terminal accepts a character
+    into its queue, after every place one can be lost. PIECE is under the
+    128 bytes of room at which the terminal asks for a pause, which send()
+    obeys.
+
+    The quotes inside the markers are explained in the comment at the top."""
+    line.send(b"stty -opost echo; echo RE''ADY_%d; cat > %s; stty opost -echo; "
+              b"set -- `wc -c < %s`; echo UP''LOAD_%d_$1\n" % (nonce, path, path, nonce))
+    line.must(rb"READY_%d\r?\n" % nonce, "the guest did not get ready for the command")
+    for at in range(0, len(script), PIECE):
+        piece = script[at:at + PIECE]
+        line.send(piece)
+        deadline = time.time() + STEP_TIMEOUT
+        while len(line.buf) < len(piece) and time.time() < deadline and not line.closed:
+            line._receive(1.0)
+        if line.buf[:len(piece)] != piece:
+            got = line.buf[:len(piece) + 20]
+            # End cat, and with it the rest of the typed line.
+            line.send(b"\x03")
+            time.sleep(0.5)
+            line.buf = b""
+            line.send(b"stty opost -echo; rm -f %s\n" % path)
+            raise HelperFailure(
+                "the command was damaged on the way: bytes %d to %d were sent as "
+                "%r and came back as %r" % (at, at + len(piece), piece, got))
+        line.buf = line.buf[len(piece):]
+    line.send(b"\x04")
+    m = line.must(rb"UPLOAD_%d_(\d*)\r?\n" % nonce, "the command was not stored")
+    if m.group(1) != b"%d" % len(script):
+        line.send(b"rm -f %s\n" % path)
+        raise HelperFailure("the command was damaged on the way: sent %d bytes, "
+                            "the guest has %s" % (len(script), m.group(1).decode()))
+
+
 def run(args):
     script = args.command.encode("utf-8")
     if not script.endswith(b"\n"):
@@ -301,19 +348,8 @@ def run(args):
         if sync(line, nonce + 1, "no shell after su") != 0:
             raise HelperFailure("su did not give a root shell")
 
-    # Put the command in a file. The quotes inside the markers are explained
-    # in the comment at the top.
     path = b"/tmp/guest-run.%d" % nonce
-    line.send(b"cat > %s\n" % path)
-    time.sleep(0.5)               # let cat start before its input arrives
-    line.send(script)
-    line.send(b"\x04")
-    line.send(b"set -- `wc -c < %s`; echo UP''LOAD_%d_$1\n" % (path, nonce))
-    m = line.must(rb"UPLOAD_%d_(\d*)\r?\n" % nonce, "the command was not stored")
-    if m.group(1) != b"%d" % len(script):
-        line.send(b"rm -f %s\n" % path)
-        raise HelperFailure("the command was damaged on the way: sent %d bytes, "
-                            "the guest has %s" % (len(script), m.group(1).decode()))
+    upload(line, path, script, nonce)
 
     line.send(b"echo BEG''IN_%d; sh %s </dev/null 2>&1; s=$?; rm -f %s; "
               b"echo E''ND_%d_$s\n" % (nonce, path, path, nonce))
