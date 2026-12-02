@@ -1,9 +1,14 @@
-head	1.4;
+head	1.5;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.02.15.09.48;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.02.12.03.53;	author miles;	state Exp;
@@ -30,10 +35,11 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@queryOne reads no further than the second row, since a statement that
-wrongly returns many rows may return a whole table.  Note SQL-3, 3.10.
+@A mapper may be made from several statement files, so that a library's
+statements can run in an application's transactions; a name in two
+files is a mistake (note SQL-2, 3.7).
 @
 text
 @/*
@@ -343,7 +349,54 @@ public class MapperTest extends TestCase {
                    mistake.getMessage().indexOf("more than one row") >= 0);
         }
     }
+
+    private static final String MORE_STATEMENTS =
+        "-- name: other.count\n"
+        + "select count(*) as id from sql_manuscript;\n"
+        + "\n"
+        + "-- name: other.all\n"
+        + "select id from sql_manuscript;\n";
+
+    /** SQL-2, 3.7 */
+    public void testAMapperMayBeMadeFromSeveralStatementFiles()
+            throws Exception {
+        Mapper both = new Mapper(new StatementFile[] {
+                new StatementFile(new StringReader(STATEMENTS)),
+                new StatementFile(new StringReader(MORE_STATEMENTS))},
+                new Binder(PostgresConverters.registry()));
+
+        both.update(connection, "insert", manuscript(1, "One"));
+        Manuscript count = (Manuscript) both.queryOne(connection,
+                "other.count", null, Manuscript.class);
+
+        assertEquals(1, count.getId());
+    }
+
+    /** SQL-2, 3.7 */
+    public void testANameInTwoStatementFilesIsAMistake() throws Exception {
+        try {
+            new Mapper(new StatementFile[] {
+                    new StatementFile(new StringReader(MORE_STATEMENTS)),
+                    new StatementFile(new StringReader(
+                            "-- name: other.all\nselect 1;\n"))},
+                    new Binder(PostgresConverters.registry()));
+            fail("the mapper was made");
+        } catch (IllegalArgumentException e) {
+            assertEquals("the name other.all is used in two statement files",
+                         e.getMessage());
+        }
+    }
 }
+@
+
+
+1.4
+log
+@queryOne reads no further than the second row, since a statement that
+wrongly returns many rows may return a whole table.  Note SQL-3, 3.10.
+@
+text
+@d308 37
 @
 
 

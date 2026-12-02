@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.02.15.09.48;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.02.11.22.24;	author miles;	state Exp;
@@ -15,11 +20,11 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Statement files: a file of SQL in which a comment, -- name: x, heads
-each statement.  StatementFile reads one and gives the statements by
-name.  Note SQL-2.
+@A mapper may be made from several statement files, so that a library's
+statements can run in an application's transactions; a name in two
+files is a mistake (note SQL-2, 3.7).
 @
 text
 @Iterator Ltd.                                                   Miles
@@ -88,10 +93,33 @@ Status of this Note
    3.6.  Asking for a name the file does not have is a mistake in the
          program.
 
+   3.7.  A mapper (SQL-3) may be made from several files: an
+         application's own and those of the libraries it uses, whose
+         statements must run in the application's transactions.  The
+         names of all the files are then one set of names, and a name
+         used in two files is a mistake that MUST be reported when
+         the mapper is made.  A library's file gives its names a
+         prefix of its own ("queue.put").
+
 4.  Not Yet Covered
 
-   4.1.  More than one file, and where files are looked for.
+   4.1.  Where files are looked for.
 
    4.2.  Reading a file again when it has changed, without stopping
          the program.
 @
+
+
+1.1
+log
+@Statement files: a file of SQL in which a comment, -- name: x, heads
+each statement.  StatementFile reads one and gives the statements by
+name.  Note SQL-2.
+@
+text
+@d67 8
+d77 1
+a77 1
+   4.1.  More than one file, and where files are looked for.
+@
+

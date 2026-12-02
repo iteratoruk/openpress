@@ -1,10 +1,15 @@
-head	1.2;
+head	1.3;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.02.15.09.47;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.02.11.08.49;	author miles;	state Exp;
@@ -27,12 +32,10 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@A module may name jar files from outside the tree (jars = [...] in
-its BUILD file); they go on its class path and on that of every module
-that depends on it.  A jar that is not there stops the build.  Note
-BUILD-1, 3.11.
+@Files under src and test that are not Java source are copied beside
+the classes (note BUILD-1, 3.12).  README: jars.
 @
 text
 @Iterator Ltd.                                                   Miles
@@ -133,6 +136,12 @@ Status of this Note
          keep them; putting them on the machine is the business of
          whoever looks after the machine.
 
+   3.12. Every file under src and test that is not Java source is
+         copied into the module's classes, at the place its
+         directories give it, so that a program finds it on its class
+         path beside the classes of its package: a file of SQL
+         statements, say.  CVS's own directories are not copied.
+
 4.  Not Yet Covered
 
    4.1.  Doing no more than is needed.  Every run compiles everything
@@ -151,6 +160,18 @@ Status of this Note
 
    A declaration is a program and is run by whoever runs the build.
    Build only trees whose modules you would be willing to run.
+@
+
+
+1.2
+log
+@A module may name jar files from outside the tree (jars = [...] in
+its BUILD file); they go on its class path and on that of every module
+that depends on it.  A jar that is not there stops the build.  Note
+BUILD-1, 3.11.
+@
+text
+@d99 6
 @
 
 

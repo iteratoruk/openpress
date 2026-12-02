@@ -1,0 +1,57 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.02.15.21.24;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The worker: one thread to a queue claims a job, has the consumer do
+it, records what became of it, and looks again after a pause when
+there is nothing to do (note QUEUE-1, section 5).
+@
+text
+@/*
+ * iterator-queue: work to be done later, kept in a table.
+ * Copyright (C) 2000 Iterator Ltd.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+package com.iterator.queue;
+
+/**
+ * What does the jobs of a queue.  It MUST be so written that doing a
+ * job twice is as good as doing it once.
+ */
+public interface Consumer {
+
+    /**
+     * Does a job.  To return is to say it is done; to throw
+     * anything is to say the attempt failed.
+     */
+    void consume(Job job) throws Exception;
+}
+@

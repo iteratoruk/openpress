@@ -285,6 +285,26 @@ Update this section as the project moves. Last updated 2 December 2026.
   and its connection is discarded. Connections rest in auto-commit, because
   otherwise the next transaction's `now` is the time of the last commit.
   `Mapper` remains usable directly with a connection.
+- `iterator-queue` is the fifth module (imported 2 December 2026; note
+  `doc/queue.txt`). One table, `job`, holds the jobs of every queue
+  (`schema.sql` and the statement file `queue.sql` sit beside the classes;
+  `JobQueue.statements()` and `JobQueue.schema()` read them).
+  `JobQueue.put(session, job)` records a job in the caller's transaction.
+  `Claimer` takes the unfinished job of least sequence (a job found still
+  claimed is taken again), and records `done` or `failed`: a failed attempt
+  waits `secondsBeforeRetry` by the database's clock, holding up the jobs
+  behind it, and after `attemptsAllowed` the job stays `failed`.
+  `QueueWorker` is the one thread per queue that claims, hands the job to a
+  `Consumer` and polls after a pause; it has no `NOTIFY` wake-up and no
+  program to run it as a process yet, and complains to standard error. The
+  body's notation is not written yet.
+- `Mapper` can be made from several statement files (a name in two is an
+  error), which is how a library's statements run in an application's
+  session. `iterator-build` copies files that are not Java source from
+  `src` and `test` beside the classes. In a statement file, a comment
+  written above a heading belongs to the statement before it, and the 6.5
+  parser refuses a comment after the closing semicolon: put comments under
+  the heading.
 - `iterator-bind` also reads: `Binder.read(bean, path)` and `readText`
   (note `doc/binding-3.txt`); reading creates nothing, and a path that
   cannot be followed is an `IllegalArgumentException`.

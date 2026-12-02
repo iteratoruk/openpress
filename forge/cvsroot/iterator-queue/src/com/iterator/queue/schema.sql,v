@@ -1,0 +1,56 @@
+head     1.1;
+branch   1.1.1;
+access   ;
+symbols  start:1.1.1.1 iterator:1.1.1;
+locks    ; strict;
+comment  @# @;
+
+
+1.1
+date     2026.12.02.15.10.41;  author miles;  state Exp;
+branches 1.1.1.1;
+next     ;
+
+1.1.1.1
+date     2026.12.02.15.10.41;  author miles;  state Exp;
+branches ;
+next     ;
+
+
+desc
+@@
+
+
+
+1.1
+log
+@Initial revision
+@
+text
+@-- The work table of iterator-queue (note QUEUE-1).  Jobs of every
+-- queue are kept here.  A row of PostgreSQL 6.5 holds about 8000
+-- characters, of which the body may have 4000.
+
+-- name: table
+create table job (
+    sequence     serial,
+    queue        text not null,
+    correlation  text,
+    content_type text,
+    body         text,
+    state        text not null,
+    attempts     int4 not null,
+    not_before   datetime,
+    trouble      text,
+    finished_at  datetime
+);
+@
+
+
+1.1.1.1
+log
+@iterator-queue: the work table, and putting a job in a transaction
+(note QUEUE-1, section 3).
+@
+text
+@@

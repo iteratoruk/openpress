@@ -1,10 +1,15 @@
-head	1.2;
+head	1.3;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.02.15.09.47;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.02.11.08.49;	author miles;	state Exp;
@@ -27,12 +32,10 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@A module may name jar files from outside the tree (jars = [...] in
-its BUILD file); they go on its class path and on that of every module
-that depends on it.  A jar that is not there stops the build.  Note
-BUILD-1, 3.11.
+@Files under src and test that are not Java source are copied beside
+the classes (note BUILD-1, 3.12).  README: jars.
 @
 text
 @# Tests of building modules written in Java.  doc/build.txt, 3.2, 3.3
@@ -164,6 +167,30 @@ public class EchoTest extends TestCase {
 """
 
 
+def test_files_that_are_not_java_are_copied_beside_the_classes():
+    tree = two_modules('hello')
+    write_files(tree, {
+        'one/src/one/greetings.sql': '-- name: all\n',
+        'one/test/one/expected.txt': 'hello\n',
+        'one/src/one/CVS/Entries': 'D\n',
+        'one/src/CVS/Root': 'x\n'})
+    area = tempfile.mktemp()
+    try:
+        ibuild.build(tree, area, ['one'], Quiet())
+        classes = os.path.join(area, 'one', 'classes')
+        copied = os.path.join(classes, 'one', 'greetings.sql')
+        assert os.path.isfile(copied)
+        assert open(copied).read() == '-- name: all\n'
+        assert os.path.isfile(os.path.join(classes, 'one', 'expected.txt'))
+        assert not os.path.exists(os.path.join(classes, 'one', 'CVS'))
+        assert not os.path.exists(os.path.join(classes, 'CVS'))
+        assert not os.path.exists(os.path.join(classes, 'one',
+                                               'Greeting.java'))
+    finally:
+        remove(tree)
+        remove(area)
+
+
 def jar_of_greeting():
     """A jar, outside any tree, that holds the class one.Greeting."""
     made = tempfile.mktemp()
@@ -205,6 +232,18 @@ def test_a_jar_that_is_not_there_stops_the_build():
     finally:
         remove(tree)
         remove(area)
+@
+
+
+1.2
+log
+@A module may name jar files from outside the tree (jars = [...] in
+its BUILD file); they go on its class path and on that of every module
+that depends on it.  A jar that is not there stops the build.  Note
+BUILD-1, 3.11.
+@
+text
+@d130 24
 @
 
 

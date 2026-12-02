@@ -1,10 +1,15 @@
-head	1.2;
+head	1.3;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.02.15.09.47;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.02.11.08.49;	author miles;	state Exp;
@@ -27,12 +32,10 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@A module may name jar files from outside the tree (jars = [...] in
-its BUILD file); they go on its class path and on that of every module
-that depends on it.  A jar that is not there stops the build.  Note
-BUILD-1, 3.11.
+@Files under src and test that are not Java source are copied beside
+the classes (note BUILD-1, 3.12).  README: jars.
 @
 text
 @# The Iterator build.  doc/build.txt says what it is required to do.
@@ -135,11 +138,30 @@ def _sources(directory):
     return found
 
 
+def _copy_others(directory, classes):
+    """Copy every file under a directory that is not Java source to
+    the same place under the classes, so that a program finds it on
+    its class path.  What CVS keeps there is left behind."""
+    def visit(classes, here, names, directory=directory):
+        if 'CVS' in names:
+            names.remove('CVS')
+        for name in names:
+            path = os.path.join(here, name)
+            if os.path.isfile(path) and name[-5:] != '.java':
+                beside = classes + here[len(directory):]
+                if not os.path.isdir(beside):
+                    os.makedirs(beside)
+                shutil.copy(path, beside)
+    os.path.walk(directory, visit, classes)
+
+
 def _build_java(tree, area, name, log):
     classes = _classes(area, name)
     if os.path.isdir(classes):
         shutil.rmtree(classes)
     os.makedirs(classes)
+    _copy_others(os.path.join(tree, name, 'src'), classes)
+    _copy_others(os.path.join(tree, name, 'test'), classes)
     files = (_sources(os.path.join(tree, name, 'src'))
              + _sources(os.path.join(tree, name, 'test')))
     classpath = [classes, JUNIT]
@@ -200,6 +222,19 @@ def main(names, tree, area, log):
     for name in build_order(tree, names):
         log.write('built %s\n' % name)
     return 0
+@
+
+
+1.2
+log
+@A module may name jar files from outside the tree (jars = [...] in
+its BUILD file); they go on its class path and on that of every module
+that depends on it.  A jar that is not there stops the build.  Note
+BUILD-1, 3.11.
+@
+text
+@d101 17
+d123 2
 @
 
 

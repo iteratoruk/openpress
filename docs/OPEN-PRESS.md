@@ -197,7 +197,7 @@ equivalent existed.
 | `iterator-template` | Text templating for HTML and mail |
 | `iterator-text` | A plain-text markup in the setext and wiki tradition, for editorial text. Never used for manuscripts |
 | `iterator-web` | Request dispatch, database-backed sessions, form handling, the base servlet |
-| `iterator-queue` | The work table, claimer and worker pool |
+| `iterator-queue` | The work table, claimer and worker |
 | `iterator-test` | Test harness, fixtures and database test support |
 | `iterator-build` | Build and release scripts in Python |
 
@@ -268,11 +268,20 @@ is recorded in the same transaction as the change that caused it.
 - Jobs are ordered by a `SERIAL` sequence, not by time.
 - Each has a state, an attempt count, a time before which it should not be
   retried, and a final failed state for a person to examine.
-- **One claimer process per queue** takes jobs and hands them to a pool of
-  worker threads. PostgreSQL 6.5 has `SELECT ... FOR UPDATE` but it blocks, so
-  several competing claimers would only queue behind one another.
-- `LISTEN`/`NOTIFY` wakes the claimer promptly. A notification carries no data
-  and can be lost if a connection drops, so the claimer also polls on a timer.
+- **One claimer per queue, with one worker thread** (decided 2 December
+  2026; the first design handed jobs to a pool of worker threads). The jobs
+  of a queue are done strictly in sequence, one at a time, which keeps order
+  without any further mechanism. A job waiting to be retried holds up the
+  jobs behind it until it succeeds or is given up as failed. PostgreSQL 6.5
+  has `SELECT ... FOR UPDATE` but it blocks, so several competing claimers
+  would only queue behind one another. The typesetting queue is the one
+  whose throughput will need watching.
+- **The claimer polls on a timer** (decided 2 December 2026). The first
+  design had `LISTEN`/`NOTIFY` wake it promptly, with polling as the
+  safeguard against a lost notification; the 6.5 JDBC driver gives a program
+  no way to receive a notification (section 11), so polling is all there is.
+- A finished job's row is kept, in state `done` with the time. How long done
+  jobs are kept is a matter of policy and maintenance, not of the library.
 - A row is limited to about 8 KB. A job therefore names what it concerns and
   never contains it; documents stay on the file store.
 - Delivery is at least once. Consumers must be idempotent, which immutable

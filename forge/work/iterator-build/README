@@ -20,6 +20,15 @@ names the modules this one depends on:
 
     depends = ['iterator-commons']
 
+and, if it needs classes written elsewhere, the jar files that hold
+them, which then also reach the modules that depend on it:
+
+    jars = ['/usr/local/lib/postgresql.jar']
+
+Files under src and test that are not Java source (a file of SQL
+statements, say) are copied beside the classes, to be found on the
+class path.
+
 Classes are written to ~/build/MODULE/classes.  Tests need JUnit 2 in
 /usr/local/junit2.
 

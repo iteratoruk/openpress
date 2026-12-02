@@ -1,0 +1,92 @@
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.12.02.15.17.00;	author miles;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.12.02.15.10.41;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
+
+1.1.1.1
+date	2026.12.02.15.10.41;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@The claimer: takes the jobs of a queue one at a time in the order of
+their sequence; a job is done, or fails an attempt and waits to be
+tried again, or is given up as failed (note QUEUE-1, section 4).
+@
+text
+@-- The statements of iterator-queue (note QUEUE-1).  An application
+-- lists this file with its own when it makes its mapper.
+
+-- name: queue.put
+insert into job (queue, correlation, content_type, body, state, attempts)
+values (:queue, :correlation, :contentType, :body, 'waiting', 0);
+
+-- name: queue.next
+-- The job a claimer would take next, and whether its time has come.
+-- A job still claimed is one whose outcome was never recorded.
+select sequence, queue, correlation, content_type, body, state,
+       attempts, trouble,
+       (not_before is null or not_before <= 'now'::datetime) as due
+  from job
+ where queue = :queue and state in ('waiting', 'claimed')
+ order by sequence
+ limit 1;
+
+-- name: queue.claim
+update job set state = 'claimed'
+ where sequence = :sequence and state in ('waiting', 'claimed');
+
+-- name: queue.done
+update job set state = 'done', finished_at = 'now'::datetime
+ where sequence = :sequence and state = 'claimed';
+
+-- name: queue.retry
+update job
+   set state = 'waiting', attempts = attempts + 1, trouble = :trouble,
+       not_before = 'now'::datetime + :retryAfter::timespan
+ where sequence = :sequence and state = 'claimed';
+
+-- name: queue.fail
+update job
+   set state = 'failed', attempts = attempts + 1, trouble = :trouble,
+       finished_at = 'now'::datetime
+ where sequence = :sequence and state = 'claimed';
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d7 31
+@
+
+
+1.1.1.1
+log
+@iterator-queue: the work table, and putting a job in a transaction
+(note QUEUE-1, section 3).
+@
+text
+@@

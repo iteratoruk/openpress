@@ -96,6 +96,12 @@ Status of this Note
          keep them; putting them on the machine is the business of
          whoever looks after the machine.
 
+   3.12. Every file under src and test that is not Java source is
+         copied into the module's classes, at the place its
+         directories give it, so that a program finds it on its class
+         path beside the classes of its package: a file of SQL
+         statements, say.  CVS's own directories are not copied.
+
 4.  Not Yet Covered
 
    4.1.  Doing no more than is needed.  Every run compiles everything

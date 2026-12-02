@@ -98,11 +98,30 @@ def _sources(directory):
     return found
 
 
+def _copy_others(directory, classes):
+    """Copy every file under a directory that is not Java source to
+    the same place under the classes, so that a program finds it on
+    its class path.  What CVS keeps there is left behind."""
+    def visit(classes, here, names, directory=directory):
+        if 'CVS' in names:
+            names.remove('CVS')
+        for name in names:
+            path = os.path.join(here, name)
+            if os.path.isfile(path) and name[-5:] != '.java':
+                beside = classes + here[len(directory):]
+                if not os.path.isdir(beside):
+                    os.makedirs(beside)
+                shutil.copy(path, beside)
+    os.path.walk(directory, visit, classes)
+
+
 def _build_java(tree, area, name, log):
     classes = _classes(area, name)
     if os.path.isdir(classes):
         shutil.rmtree(classes)
     os.makedirs(classes)
+    _copy_others(os.path.join(tree, name, 'src'), classes)
+    _copy_others(os.path.join(tree, name, 'test'), classes)
     files = (_sources(os.path.join(tree, name, 'src'))
              + _sources(os.path.join(tree, name, 'test')))
     classpath = [classes, JUNIT]

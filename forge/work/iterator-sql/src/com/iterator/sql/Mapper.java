@@ -43,11 +43,31 @@ import com.iterator.bind.Refusal;
  */
 public class Mapper {
 
-    private StatementFile statements;
+    /** Every statement, a StatementText, by its name. */
+    private Map statements = new HashMap();
     private Binder binder;
 
     public Mapper(StatementFile statements, Binder binder) {
-        this.statements = statements;
+        this(new StatementFile[] {statements}, binder);
+    }
+
+    /**
+     * Makes a mapper for the statements of several files: an
+     * application's own, say, and those of the libraries it uses.
+     *
+     * @exception IllegalArgumentException if two files use one name
+     */
+    public Mapper(StatementFile[] files, Binder binder) {
+        for (int i = 0; i < files.length; i++) {
+            String[] names = files[i].getNames();
+            for (int j = 0; j < names.length; j++) {
+                if (statements.containsKey(names[j])) {
+                    throw new IllegalArgumentException("the name " + names[j]
+                            + " is used in two statement files");
+                }
+                statements.put(names[j], files[i].get(names[j]));
+            }
+        }
         this.binder = binder;
     }
 
@@ -126,7 +146,10 @@ public class Mapper {
     /** The statement of that name, with its values in place. */
     private PreparedStatement prepare(Connection connection, String name,
                                       Object bean) throws SQLException {
-        StatementText text = statements.get(name);
+        StatementText text = (StatementText) statements.get(name);
+        if (text == null) {
+            throw new IllegalArgumentException("no statement named " + name);
+        }
         String[] parameters = text.getParameterNames();
         PreparedStatement statement =
                 connection.prepareStatement(text.getJdbcText());

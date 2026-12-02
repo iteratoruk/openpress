@@ -64,9 +64,17 @@ Status of this Note
    3.6.  Asking for a name the file does not have is a mistake in the
          program.
 
+   3.7.  A mapper (SQL-3) may be made from several files: an
+         application's own and those of the libraries it uses, whose
+         statements must run in the application's transactions.  The
+         names of all the files are then one set of names, and a name
+         used in two files is a mistake that MUST be reported when
+         the mapper is made.  A library's file gives its names a
+         prefix of its own ("queue.put").
+
 4.  Not Yet Covered
 
-   4.1.  More than one file, and where files are looked for.
+   4.1.  Where files are looked for.
 
    4.2.  Reading a file again when it has changed, without stopping
          the program.

@@ -1,0 +1,238 @@
+head	1.3;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
+
+
+1.3
+date	2026.12.02.15.21.24;	author miles;	state Exp;
+branches;
+next	1.2;
+
+1.2
+date	2026.12.02.15.17.00;	author miles;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.12.02.15.10.41;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
+
+1.1.1.1
+date	2026.12.02.15.10.41;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.3
+log
+@The worker: one thread to a queue claims a job, has the consumer do
+it, records what became of it, and looks again after a pause when
+there is nothing to do (note QUEUE-1, section 5).
+@
+text
+@Iterator Ltd.                                                   Miles
+Internal Note: QUEUE-1                                   January 2000
+
+
+                  Work to be Done Later: the Work Table
+
+
+Status of this Note
+
+   This note says how work that is not to be done while a reader
+   waits (typesetting, mail) is recorded and how it is taken up.  It
+   leans on iterator-sql (notes SQL-1 to SQL-5).  Comments to the
+   author.
+
+1.  Purpose
+
+   A request must not wait for TeX, and must not fail because the
+   mail server is down.  What is slow or apt to fail is written down
+   as a job and done afterwards.
+
+   The jobs are kept in a table of the same database as everything
+   else.  A job is then recorded in the very transaction that makes
+   the change it follows from: there is never a change without its
+   job nor a job without its change, which no separate queueing
+   product can promise, PostgreSQL having no two-phase commit.
+
+2.  Terms
+
+   A job is one piece of work to be done later.  It has an envelope,
+   which the library reads, and a body, which it does not.
+
+   A queue is the jobs of one kind, by name: "mail", "typeset".
+
+   The work table is the table "job", which holds the jobs of every
+   queue.
+
+   The claimer of a queue takes its jobs one at a time to be done.
+
+   A job is waiting, then claimed, then done; or, having been tried
+   as often as is allowed without success, failed.
+
+3.  Putting a Job
+
+   3.1.  A job is put through a database session (SQL-5), and is
+         recorded if and only if that session's work is committed.
+
+   3.2.  A job put is waiting and has been attempted no times.
+
+   3.3.  The envelope has: the queue; the sequence, a number the
+         database gives, greater for each job put than for any put
+         before; the correlation, which is whatever the putter uses
+         to tie the job to what caused it (the identifier of the
+         request, as a rule) and which the library carries and does
+         not read; the content type of the body; the state; the
+         number of attempts.
+
+   3.4.  The body is text.  A job names what it concerns and does not
+         contain it: a row of PostgreSQL 6.5 holds some 8000
+         characters all told, and documents live in the file store.
+         A body of more than 4000 characters MUST be refused before
+         anything is sent to the database (IllegalArgumentException).
+
+   3.5.  The library's statements are in a statement file of its own
+         (queue.sql, names beginning "queue."), which the application
+         lists with its own when it makes its mapper (SQL-2, 3.7).
+         The table is made from schema.sql.
+
+4.  Claiming a Job
+
+   4.1.  There is one claimer to a queue and it does one job at a
+         time.  The jobs of a queue are therefore done strictly in
+         the order of their sequence, and no two at once.  (With
+         several workers to a queue the order of jobs about the same
+         manuscript would have to be kept by other means.  One is
+         enough for the present load; the typesetting queue is the
+         one to watch.)
+
+   4.2.  The job claimed is the job of the queue with the least
+         sequence that is neither done nor failed.  It becomes
+         claimed.  If the queue has no such job, nothing is claimed.
+
+   4.3.  The claimer says what became of a claimed job: done, or
+         failed in the attempt, with a line of text saying how.
+
+   4.4.  A job done is kept, in the state done, with the time.  How
+         long done jobs are kept is for whoever runs the system.
+
+   4.5.  A failed attempt is counted and its text kept.  The job
+         goes back to waiting, not to be claimed before a set time
+         has passed, by the database's clock.
+
+   4.6.  Until that time the claimer claims nothing from the queue:
+         the jobs behind wait their turn (4.1).
+
+   4.7.  When a job has failed as many attempts as the claimer
+         allows, it becomes failed, with the time, and stays so for a
+         person to look into.  The jobs behind it are then taken up.
+
+   4.8.  A job found already claimed was being done when a claimer
+         stopped, or what became of it could not be recorded.  It is
+         claimed again, before any other (4.2).  A job may thus be
+         done more than once, and whatever does jobs MUST be written
+         so that twice is as good as once.  There being one claimer
+         to a queue (4.1), a job found claimed is never another's.
+
+   4.9.  The claimer looks for jobs by their state, never for "a
+         sequence greater than the last": a job with a lesser
+         sequence may be committed after one with a greater.
+
+5.  Doing the Jobs
+
+   5.1.  A consumer is what does the jobs of a queue.  A worker is a
+         claimer, a consumer and a thread: there is one worker to a
+         queue.
+
+   5.2.  The worker claims a job and gives it to the consumer.  If
+         the consumer returns, the job is done.  If it throws
+         anything, the attempt has failed, and what was thrown, as
+         text, is what is kept of it (4.5).
+
+   5.3.  With nothing to claim the worker waits for a set pause and
+         looks again.  (PostgreSQL could tell it of a job put, with
+         NOTIFY, but the JDBC driver cannot hear it.)  A job waits
+         at most the pause before it is taken up.
+
+   5.4.  Trouble with the database, in claiming or in recording what
+         became of a job, MUST NOT stop the worker.  It waits for the
+         pause and goes on.  A job whose outcome could not be
+         recorded is left claimed and so is done again (4.8).
+
+   5.5.  A worker told to stop finishes the job it has in hand,
+         records what became of it, and takes no more.
+
+6.  Not Yet Covered
+
+   6.1.  The notation of the body.
+
+   6.2.  An index for the claimer's query, should the done jobs kept
+         make it slow.
+
+   6.3.  A program to run a worker as a process of its own, and a
+         log for its complaints; they go to the standard error.
+@
+
+
+1.2
+log
+@The claimer: takes the jobs of a queue one at a time in the order of
+their sequence; a job is done, or fails an attempt and waits to be
+tried again, or is given up as failed (note QUEUE-1, section 4).
+@
+text
+@d110 1
+a110 1
+5.  Not Yet Covered
+d112 3
+a114 3
+   5.1.  What does the jobs, and the claimer's waiting between
+         looks.  The JDBC driver cannot hear NOTIFY, so the claimer
+         will look at intervals.
+d116 4
+a119 1
+   5.2.  The notation of the body.
+d121 18
+a138 1
+   5.3.  An index for the claimer's query, should the done jobs kept
+d140 3
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d78 3
+a80 3
+   4.2.  The job claimed is the waiting job of the queue with the
+         least sequence.  It becomes claimed.  If the queue has no
+         waiting job, nothing is claimed.
+d99 6
+a104 5
+   4.8.  A job found claimed when a claimer starts was being done
+         when the last one stopped.  It goes back to waiting, and is
+         done again.  A job may thus be done more than once, and
+         whatever does jobs MUST be written so that twice is as good
+         as once.
+@
+
+
+1.1.1.1
+log
+@iterator-queue: the work table, and putting a job in a transaction
+(note QUEUE-1, section 3).
+@
+text
+@@

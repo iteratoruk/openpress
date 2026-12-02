@@ -127,6 +127,30 @@ public class EchoTest extends TestCase {
 """
 
 
+def test_files_that_are_not_java_are_copied_beside_the_classes():
+    tree = two_modules('hello')
+    write_files(tree, {
+        'one/src/one/greetings.sql': '-- name: all\n',
+        'one/test/one/expected.txt': 'hello\n',
+        'one/src/one/CVS/Entries': 'D\n',
+        'one/src/CVS/Root': 'x\n'})
+    area = tempfile.mktemp()
+    try:
+        ibuild.build(tree, area, ['one'], Quiet())
+        classes = os.path.join(area, 'one', 'classes')
+        copied = os.path.join(classes, 'one', 'greetings.sql')
+        assert os.path.isfile(copied)
+        assert open(copied).read() == '-- name: all\n'
+        assert os.path.isfile(os.path.join(classes, 'one', 'expected.txt'))
+        assert not os.path.exists(os.path.join(classes, 'one', 'CVS'))
+        assert not os.path.exists(os.path.join(classes, 'CVS'))
+        assert not os.path.exists(os.path.join(classes, 'one',
+                                               'Greeting.java'))
+    finally:
+        remove(tree)
+        remove(area)
+
+
 def jar_of_greeting():
     """A jar, outside any tree, that holds the class one.Greeting."""
     made = tempfile.mktemp()

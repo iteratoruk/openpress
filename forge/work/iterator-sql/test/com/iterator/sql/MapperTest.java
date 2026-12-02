@@ -305,4 +305,41 @@ public class MapperTest extends TestCase {
                    mistake.getMessage().indexOf("more than one row") >= 0);
         }
     }
+
+    private static final String MORE_STATEMENTS =
+        "-- name: other.count\n"
+        + "select count(*) as id from sql_manuscript;\n"
+        + "\n"
+        + "-- name: other.all\n"
+        + "select id from sql_manuscript;\n";
+
+    /** SQL-2, 3.7 */
+    public void testAMapperMayBeMadeFromSeveralStatementFiles()
+            throws Exception {
+        Mapper both = new Mapper(new StatementFile[] {
+                new StatementFile(new StringReader(STATEMENTS)),
+                new StatementFile(new StringReader(MORE_STATEMENTS))},
+                new Binder(PostgresConverters.registry()));
+
+        both.update(connection, "insert", manuscript(1, "One"));
+        Manuscript count = (Manuscript) both.queryOne(connection,
+                "other.count", null, Manuscript.class);
+
+        assertEquals(1, count.getId());
+    }
+
+    /** SQL-2, 3.7 */
+    public void testANameInTwoStatementFilesIsAMistake() throws Exception {
+        try {
+            new Mapper(new StatementFile[] {
+                    new StatementFile(new StringReader(MORE_STATEMENTS)),
+                    new StatementFile(new StringReader(
+                            "-- name: other.all\nselect 1;\n"))},
+                    new Binder(PostgresConverters.registry()));
+            fail("the mapper was made");
+        } catch (IllegalArgumentException e) {
+            assertEquals("the name other.all is used in two statement files",
+                         e.getMessage());
+        }
+    }
 }
