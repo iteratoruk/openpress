@@ -25,7 +25,7 @@ machine takes about half an hour, most of it the installer.
 ## What you need
 
 A Linux host with `qemu-system-i386` and `qemu-img`, `curl`,
-`python3` (standard library only), `bash`, and one of `xorriso`,
+`python3` (standard library only), `rsync`, `cvs`, `bash`, and one of `xorriso`,
 `genisoimage` or `mkisofs`. About 1 GB of disk. No root access is needed
 and nothing is installed on the host. The scripts have been run with QEMU
 10.2 and Python 3.14.
@@ -234,8 +234,13 @@ repository in the guest; `forge/README.md` explains the pair.
 ```
 scripts/forge-push      # make the guest's build tree, ~miles/work, match forge/work
 scripts/guest-run ...   # build and test there
-scripts/forge-mirror    # after a cvs commit: copy the repository into forge/cvsroot
+scripts/forge-cvs ...   # cvs against the guest's repository, e.g. commit
+scripts/forge-mirror    # after a commit: copy the repository into forge/cvsroot
+scripts/forge-attach    # after a git clone: make forge/work a CVS working copy again
 ```
+
+The host's `cvs` is a modern 1.12 client and the server is 1.10.7 of 1999;
+they agree on the protocol.
 
 The mirror is in git because the guest's disk is not. Rebuilding the machine
 from `potato-base.qcow2` restores the repository, history and all, from the
@@ -269,7 +274,7 @@ tests/guest-run.test.sh           # guest-run, through the serial console
 tests/guest-run.test.sh telnet    # and through telnetd
 tests/monitor.test.sh             # qemu-monitor and guest-screen
 tests/stop.test.sh                # stop.sh (stops the machine)
-tests/forge.test.sh               # the CVS server, guest-put, forge-push, forge-mirror
+tests/forge.test.sh               # the CVS server and the forge-* scripts
 tests/provision.test.sh           # potato-base.qcow2 to a finished machine, on a scratch copy
 ```
 

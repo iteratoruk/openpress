@@ -2,3 +2,4 @@ dist/
 images/
 .idea/
 *.iml
+forge/.cvspass

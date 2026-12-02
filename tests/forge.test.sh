@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Acceptance tests for the source workflow: the CVS server in the guest,
-# scripts/guest-put, scripts/forge-push and scripts/forge-mirror.
+# scripts/guest-put, scripts/forge-push, scripts/forge-mirror,
+# scripts/forge-attach and scripts/forge-cvs.
 #
 # Needs a running, fully provisioned guest. Works on a scratch copy of the
 # forge directory, so forge/ itself is not touched; a trial module is put in
@@ -61,6 +62,33 @@ expect "forge-mirror succeeds" scripts/forge-mirror
 expect "a committed file's history is in the mirror" test -f "$FORGE/cvsroot/zz-trial/hello.txt,v"
 expect "the mirror holds the administrative files"   test -f "$FORGE/cvsroot/CVSROOT/modules,v"
 refute "lock files are not mirrored" sh -c "find '$FORGE/cvsroot' -name '#cvs.*' | grep -q ."
+# Attaching a working copy to the repository, as after a fresh git clone:
+# the files are there, CVS's administrative directories are not.
+mkdir -p "$FORGE/work/zz-trial"
+echo hello > "$FORGE/work/zz-trial/hello.txt"
+expect "forge-attach succeeds" scripts/forge-attach
+expect "an attached file that matches the repository is up to date" \
+  sh -c "scripts/forge-cvs status zz-trial/hello.txt | grep -q 'Status: Up-to-date'"
+echo "a change" >> "$FORGE/work/zz-trial/hello.txt"
+expect "a change can be committed from the working copy" scripts/forge-cvs -Q commit -m "Trial change." zz-trial
+expect "the commit is in the repository on the dev server" \
+  guest 'cvs -d /var/lib/cvs checkout -p zz-trial/hello.txt 2>/dev/null | grep -q "a change"'
+rm -rf "$FORGE/work/zz-trial/CVS"
+echo "not yet committed" >> "$FORGE/work/zz-trial/hello.txt"
+scripts/forge-attach >/dev/null 2>&1
+expect "attaching keeps work that is not yet committed" grep -q "not yet committed" "$FORGE/work/zz-trial/hello.txt"
+expect "and CVS sees it as modified" \
+  sh -c "scripts/forge-cvs status zz-trial/hello.txt | grep -q 'Status: Locally Modified'"
+expect "attaching a second time changes nothing" \
+  sh -c "scripts/forge-attach && scripts/forge-cvs status zz-trial/hello.txt | grep -q 'Status: Locally Modified'"
+rm -rf "$FORGE/work/zz-trial"
+scripts/forge-attach >/dev/null 2>&1
+expect "a module missing from the working copy is checked out" grep -q "a change" "$FORGE/work/zz-trial/hello.txt"
+mkdir "$FORGE/work/zz-new"; echo x > "$FORGE/work/zz-new/x.txt"
+expect "a module not yet in the repository is left alone" \
+  sh -c "scripts/forge-attach && test -f '$FORGE/work/zz-new/x.txt' && ! test -e '$FORGE/work/zz-new/CVS'"
+rm -rf "$FORGE/work/zz-trial" "$FORGE/work/zz-new"
+
 guest 'rm -rf /var/lib/cvs/zz-trial' >/dev/null 2>&1
 scripts/forge-mirror >/dev/null 2>&1
 refute "what is gone from the repository is gone from the mirror" test -e "$FORGE/cvsroot/zz-trial"

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Run cvs on the host against the repository on the dev server.
+#
+#   scripts/forge-cvs status
+#   scripts/forge-cvs commit -m "Message." iterator-commons
+#
+# It is plain cvs with the repository and the password already given. From a
+# directory inside the working copy it runs there, as cvs would; from
+# anywhere else it runs in forge/work.
+set -euo pipefail
+source "$(dirname "$0")/common.sh"
+forge_cvs_env
+mkdir -p "$FORGE/work"
+case "$PWD/" in "$FORGE/work/"*) ;; *) cd "$FORGE/work" ;; esac
+exec cvs "$@"

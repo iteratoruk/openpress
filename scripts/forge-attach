@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Make forge/work a CVS working copy of the repository on the dev server.
+#
+#   scripts/forge-attach
+#
+# git keeps the files of the working copy but not CVS's administrative
+# directories, so after a fresh clone cvs does not know the files. This puts
+# the administrative directories back, module by module:
+#
+#   - a module that is not in forge/work is checked out;
+#   - a module that is there keeps every file as it is. A file that matches
+#     the repository is up to date afterwards; one that differs shows as
+#     modified, and nothing is overwritten;
+#   - a directory in forge/work that the repository does not have is left
+#     alone. It becomes a module with "forge-cvs import", followed by this.
+#
+# Running it on a working copy that is already attached changes nothing.
+set -euo pipefail
+source "$(dirname "$0")/common.sh"
+forge_cvs_env
+mkdir -p "$FORGE/work"
+
+modules="$("$ROOT/scripts/guest-run" --via "${GUEST_VIA:-telnet}" '
+  cd /var/lib/cvs
+  for d in *; do
+    if [ -d "$d" ] && [ "$d" != CVSROOT ]; then echo "$d"; fi
+  done')"
+
+stage="$(mktemp -d)"
+trap 'rm -rf "$stage"' EXIT
+for module in $modules; do
+  (cd "$stage" && cvs -Q checkout "$module")
+  if [ ! -d "$FORGE/work/$module" ]; then
+    mv "$stage/$module" "$FORGE/work/$module"
+    echo "checked out  $module"
+    continue
+  fi
+  python3 - "$stage/$module" "$FORGE/work/$module" <<'PY'
+import filecmp, os, shutil, sys
+fresh, work = sys.argv[1], sys.argv[2]
+for here, dirs, files in os.walk(fresh):
+    if os.path.basename(here) == "CVS":
+        continue
+    there = os.path.join(work, os.path.relpath(here, fresh))
+    # A directory git did not keep comes back holding only its CVS directory,
+    # so that cvs reports its files as missing and does not forget them.
+    os.makedirs(there, exist_ok=True)
+    shutil.rmtree(os.path.join(there, "CVS"), ignore_errors=True)
+    shutil.copytree(os.path.join(here, "CVS"), os.path.join(there, "CVS"))
+    for name in files:
+        mine = os.path.join(there, name)
+        # cvs takes a file for unchanged when its time is the one written in
+        # CVS/Entries, so a file with the same contents is given that time.
+        if os.path.isfile(mine) and filecmp.cmp(os.path.join(here, name), mine, shallow=False):
+            when = int(os.stat(os.path.join(here, name)).st_mtime)
+            os.utime(mine, (when, when))
+PY
+  echo "attached     $module"
+done

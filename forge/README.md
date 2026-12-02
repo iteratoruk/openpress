@@ -15,5 +15,8 @@ provisioning restores the repository from here. `scripts/forge-mirror`
 refreshes it. Do not edit it by hand.
 
 The cycle: edit in `work/`; `scripts/forge-push`; build and test in the guest
-with `scripts/guest-run`; when the tests pass, `cvs commit` from `work/`;
+with `scripts/guest-run`; when the tests pass, `scripts/forge-cvs commit`;
 `scripts/forge-mirror`; commit both directories to git.
+
+git does not keep CVS's administrative directories. After a fresh clone,
+`scripts/forge-attach` puts them back without touching any file.

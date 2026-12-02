@@ -92,10 +92,18 @@ The cycle, which is test-first like everything else:
    identical to the working copy. It replaces the tree outright, so builds
    must write their output elsewhere (for example `~miles/build`).
 3. Build and test in the guest with `scripts/guest-run`.
-4. When the tests pass, and only then, `cvs commit` from `forge/work`. The
+4. When the tests pass, and only then, `scripts/forge-cvs commit` (plain
+   `cvs` with the repository and password supplied; it runs in the current
+   directory when that is inside `forge/work`, otherwise in `forge/work`). The
    repository's history should read as a 1999 history would: working
    changes, period wording, no failing intermediate states.
 5. `scripts/forge-mirror`, then commit `forge/` to git.
+
+A new module starts as a directory in `forge/work`; `scripts/forge-cvs import`
+from inside it puts it in the repository, and `scripts/forge-attach` then
+makes the directory a working copy. `forge-attach` is also what turns a fresh
+git clone's `forge/work` back into a working copy; it never overwrites a
+file.
 
 Java packages are `com.iterator.*` for the Iterator libraries (Iterator is a
 company) and `org.openpress.*` for Open Press. Inside a module use the plain
@@ -238,12 +246,12 @@ Update this section as the project moves. Last updated 1 December 2026.
   in, configure it for local delivery before anything else.
 - The CVS repository exists in `/var/lib/cvs`, owned by `miles`, served by
   pserver through inetd (provisioning step `60-cvs`). It holds no modules
-  yet. `forge-push` and `forge-mirror` work and are tested
+  yet. `forge-push`, `forge-mirror`, `forge-attach` and `forge-cvs` work and are tested
   (`tests/forge.test.sh`).
-- The host has no `cvs` client yet, so nothing has been checked out or
-  committed from `forge/work`, a modern client has not been tried against
-  the guest's 1.10.7 server, and the script that re-attaches a fresh git
-  clone to the repository is not written.
+- The host's `cvs` 1.12.13 works against the guest's 1.10.7 pserver: login,
+  checkout, import, commit, status and log have all been run. The password
+  file is `forge/.cvspass` (ignored by git), not `~/.cvspass`. No real
+  module has been committed yet.
 - `docs/OPEN-PRESS.md` section 6 records what potato offers of each
   component, and section 16 what remains to verify. `docs/INSTALL-NOTES.md`
   records what happened in each session.
