@@ -89,4 +89,49 @@ public class ConverterRegistryTest extends TestCase {
             assert(expected.getMessage().indexOf(Issn.class.getName()) >= 0);
         }
     }
+
+    public void testBlankTextIsAnAbsentValue() throws ConversionException {
+        ConverterRegistry registry = new ConverterRegistry();
+
+        assertEquals(null, registry.fromText("", Integer.class));
+    }
+
+    public void testAnAbsentValueBecomesBlankText() {
+        ConverterRegistry registry = new ConverterRegistry();
+
+        assertEquals("", registry.toText(null));
+    }
+
+    public void testSurroundingBlanksAreStripped() throws ConversionException {
+        ConverterRegistry registry = new ConverterRegistry();
+
+        assertEquals(new Integer(42), registry.fromText(" 42 ", Integer.class));
+    }
+
+    public void testTextOfNothingButBlanksIsAnAbsentValue()
+            throws ConversionException {
+        ConverterRegistry registry = new ConverterRegistry();
+
+        assertEquals(null, registry.fromText("   ", Integer.class));
+    }
+
+    public void testAStringIsKeptAsItWasWritten() throws ConversionException {
+        ConverterRegistry registry = new ConverterRegistry();
+
+        assertEquals(" Hello ", registry.fromText(" Hello ", String.class));
+        assertEquals(" Hello ", registry.toText(" Hello "));
+    }
+
+    public void testAnEmptyStringIsAnAbsentValueLikeAnyOther()
+            throws ConversionException {
+        ConverterRegistry registry = new ConverterRegistry();
+
+        assertEquals(null, registry.fromText("", String.class));
+    }
+
+    public void testMissingTextIsAnAbsentValue() throws ConversionException {
+        ConverterRegistry registry = new ConverterRegistry();
+
+        assertEquals(null, registry.fromText(null, Integer.class));
+    }
 }

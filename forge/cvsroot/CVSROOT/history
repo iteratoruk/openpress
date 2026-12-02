@@ -17,3 +17,6 @@ A6b0f704f|miles|<remote>|iterator-commons/src/com/iterator/commons/convert|1.1|C
 M6b0f704f|miles|<remote>|iterator-commons/src/com/iterator/commons/convert|1.2|ConverterRegistry.java
 A6b0f704f|miles|<remote>|iterator-commons/src/com/iterator/commons/convert|1.1|IntegerConverter.java
 M6b0f704f|miles|<remote>|iterator-commons/test/com/iterator/commons/convert|1.2|ConverterRegistryTest.java
+M6b0f72b0|miles|<remote>|iterator-commons/src/com/iterator/commons/convert|1.3|ConverterRegistry.java
+A6b0f72b0|miles|<remote>|iterator-commons/src/com/iterator/commons/convert|1.1|StringConverter.java
+M6b0f72b0|miles|<remote>|iterator-commons/test/com/iterator/commons/convert|1.3|ConverterRegistryTest.java

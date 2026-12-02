@@ -24,6 +24,12 @@ import java.util.Map;
 /**
  * Turns text into values of a wanted type, and values back into text,
  * by handing each to the converter registered for its type.
+ *
+ * <p>An absent value is null, and its text is the empty string.  Text
+ * that is missing, empty, or nothing but blanks is an absent value
+ * whatever the type, so no converter is ever handed either.  Blanks
+ * around the text are not part of the value, except for a String,
+ * which is kept as it was written.
  */
 public class ConverterRegistry {
 
@@ -31,6 +37,7 @@ public class ConverterRegistry {
 
     public ConverterRegistry() {
         register(Integer.class, new IntegerConverter());
+        register(String.class, new StringConverter());
     }
 
     public void register(Class type, Converter converter) {
@@ -38,11 +45,31 @@ public class ConverterRegistry {
     }
 
     public Object fromText(String text, Class type) throws ConversionException {
+        if (text == null) {
+            return null;
+        }
+        if (!keptAsWritten(type)) {
+            text = text.trim();
+        }
+        if (text.length() == 0) {
+            return null;
+        }
         return converterFor(type).fromText(text);
     }
 
     public String toText(Object value) {
+        if (value == null) {
+            return "";
+        }
         return converterFor(value.getClass()).toText(value);
+    }
+
+    /**
+     * Whether text for this type is left alone.  For every other type
+     * the blanks around the text are not part of the value.
+     */
+    private boolean keptAsWritten(Class type) {
+        return type == String.class;
     }
 
     private Converter converterFor(Class type) {
