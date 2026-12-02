@@ -1,0 +1,86 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.02.10.37.48;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Each class of bean is introspected once and the result kept in a
+PropertyTable belonging to the Binder: 2000 bindings of five names
+took 40 seconds before and take less than one now.  A plain
+java.lang.Object reached by a path has no properties, where before it
+stopped the binding.  Note BIND-2: 3.14, 3.15.
+@
+text
+@/*
+ * iterator-bind: binds text to the properties of beans.
+ * Copyright (C) 2000 Iterator Ltd.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+package com.iterator.bind;
+
+import java.beans.PropertyDescriptor;
+
+import junit.framework.TestCase;
+
+/**
+ * The table of properties the binder keeps, so as to introspect each
+ * class once only.
+ */
+public class PropertyTableTest extends TestCase {
+
+    private PropertyTable table = new PropertyTable();
+
+    public PropertyTableTest(String name) {
+        super(name);
+    }
+
+    public void testFindsAPropertyByName() {
+        PropertyDescriptor title = table.propertyOf(Manuscript.class, "title");
+
+        assertEquals("title", title.getName());
+        assertEquals(String.class, title.getPropertyType());
+    }
+
+    public void testAClassIsIntrospectedOnce() {
+        PropertyDescriptor first = table.propertyOf(Manuscript.class, "title");
+        PropertyDescriptor second = table.propertyOf(Manuscript.class, "title");
+
+        assert(first == second);
+    }
+
+    public void testANameThatIsNoPropertyIsNull() {
+        assertEquals(null, table.propertyOf(Manuscript.class, "tittle"));
+    }
+
+    public void testWhatEveryObjectHasIsNotAProperty() {
+        assertEquals(null, table.propertyOf(Manuscript.class, "class"));
+        assertEquals(null, table.propertyOf(Object.class, "class"));
+    }
+}
+@

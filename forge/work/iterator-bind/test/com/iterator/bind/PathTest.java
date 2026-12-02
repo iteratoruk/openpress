@@ -248,4 +248,15 @@ public class PathTest extends TestCase {
         assertEquals(Reason.NO_SUCH_PROPERTY,
                      ((Refusal) refusals.get(0)).getReason());
     }
+
+    /** 3.14 */
+    public void testAPlainObjectHasNoProperties() {
+        texts.put("attachment.name", "Fenwick");
+
+        List refusals = binder.bind(manuscript, texts);
+
+        assertEquals(1, refusals.size());
+        assertEquals(Reason.NO_SUCH_PROPERTY,
+                     ((Refusal) refusals.get(0)).getReason());
+    }
 }

@@ -253,7 +253,9 @@ Update this section as the project moves. Last updated 2 December 2026.
   Names may be paths in the JavaBeans specification's own notation
   (`author[1].surname`, zero-based; section 7.2 of version 1.01 writes
   `b.fred[3]`) through nested beans and the members of indexed properties,
-  arrays and Lists, creating absent beans on the way; notes
+  arrays and Lists, creating absent beans on the way. Introspection is
+  cached per `Binder` (`PropertyTable`): measured in the guest, 2000
+  bindings fell from about 40 s to under 1 s. Notes
   `doc/binding.txt` and `doc/binding-2.txt`.
 - Requirements for the libraries are written as RFC-style notes in the
   module (`iterator-bind/doc/binding.txt`), in period vocabulary with RFC 2119

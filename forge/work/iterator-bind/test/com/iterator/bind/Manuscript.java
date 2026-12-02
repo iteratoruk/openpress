@@ -105,6 +105,11 @@ public class Manuscript {
         return notes;
     }
 
+    /** A property that holds an object with no properties of its own. */
+    public Object getAttachment() {
+        return new Object();
+    }
+
     /** A nested bean of a type the binder cannot create. */
     public Journal getJournal() {
         return journal;

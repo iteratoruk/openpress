@@ -68,3 +68,10 @@ M6b0ff0ae|miles|<remote>|iterator-bind/src/com/iterator/bind|1.5|Binder.java
 M6b0ff0ae|miles|<remote>|iterator-bind/src/com/iterator/bind|1.2|Reason.java
 M6b0ff0ae|miles|<remote>|iterator-bind/test/com/iterator/bind|1.3|BinderTest.java
 M6b0ff0ae|miles|<remote>|iterator-bind/test/com/iterator/bind|1.3|PathTest.java
+M6b0ff4fc|miles|<remote>|iterator-bind|1.6|README
+M6b0ff4fc|miles|<remote>|iterator-bind/doc|1.4|binding-2.txt
+M6b0ff4fc|miles|<remote>|iterator-bind/src/com/iterator/bind|1.6|Binder.java
+A6b0ff4fc|miles|<remote>|iterator-bind/src/com/iterator/bind|1.1|PropertyTable.java
+M6b0ff4fc|miles|<remote>|iterator-bind/test/com/iterator/bind|1.5|Manuscript.java
+M6b0ff4fc|miles|<remote>|iterator-bind/test/com/iterator/bind|1.4|PathTest.java
+A6b0ff4fc|miles|<remote>|iterator-bind/test/com/iterator/bind|1.1|PropertyTableTest.java

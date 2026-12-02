@@ -1,9 +1,14 @@
-head	1.3;
+head	1.4;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.02.10.37.48;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.02.10.19.26;	author miles;	state Exp;
@@ -25,13 +30,13 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@A property of a type with no converter is a refusal (reason
-NO_CONVERTER), not an exception, and is left as it was: the sender
-could otherwise stop a binding, or empty a nested bean, by naming one.
-Introspection stops at Object, so that "class" is no property.
-Notes BIND-1 (3.6, 3.8, 3.11) and BIND-2 (3.14) revised.
+@Each class of bean is introspected once and the result kept in a
+PropertyTable belonging to the Binder: 2000 bindings of five names
+took 40 seconds before and take less than one now.  A plain
+java.lang.Object reached by a path has no properties, where before it
+stopped the binding.  Note BIND-2: 3.14, 3.15.
 @
 text
 @/*
@@ -284,7 +289,31 @@ public class PathTest extends TestCase {
         assertEquals(Reason.NO_SUCH_PROPERTY,
                      ((Refusal) refusals.get(0)).getReason());
     }
+
+    /** 3.14 */
+    public void testAPlainObjectHasNoProperties() {
+        texts.put("attachment.name", "Fenwick");
+
+        List refusals = binder.bind(manuscript, texts);
+
+        assertEquals(1, refusals.size());
+        assertEquals(Reason.NO_SUCH_PROPERTY,
+                     ((Refusal) refusals.get(0)).getReason());
+    }
 }
+@
+
+
+1.3
+log
+@A property of a type with no converter is a refusal (reason
+NO_CONVERTER), not an exception, and is left as it was: the sender
+could otherwise stop a binding, or empty a nested bean, by naming one.
+Introspection stops at Object, so that "class" is no property.
+Notes BIND-1 (3.6, 3.8, 3.11) and BIND-2 (3.14) revised.
+@
+text
+@d251 11
 @
 
 

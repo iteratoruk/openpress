@@ -18,9 +18,7 @@
  */
 package com.iterator.bind;
 
-import java.beans.BeanInfo;
 import java.beans.IndexedPropertyDescriptor;
-import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
 import java.beans.PropertyVetoException;
 import java.lang.reflect.Array;
@@ -42,6 +40,7 @@ public class Binder {
 
     private ConverterRegistry converters;
     private int highestSubscript = 255;
+    private PropertyTable properties = new PropertyTable();
 
     public Binder(ConverterRegistry converters) {
         this.converters = converters;
@@ -391,21 +390,6 @@ public class Binder {
 
     /** The property of that name, or null if the bean has none. */
     private PropertyDescriptor propertyOf(Object bean, String name) {
-        BeanInfo info;
-        try {
-            // Stopping at Object leaves out getClass(), which would
-            // otherwise make "class" a property of every bean and a way
-            // from any bean into the machinery of the language.
-            info = Introspector.getBeanInfo(bean.getClass(), Object.class);
-        } catch (Exception e) {
-            throw new IllegalArgumentException(e.toString());
-        }
-        PropertyDescriptor[] properties = info.getPropertyDescriptors();
-        for (int i = 0; i < properties.length; i++) {
-            if (properties[i].getName().equals(name)) {
-                return properties[i];
-            }
-        }
-        return null;
+        return properties.propertyOf(bean.getClass(), name);
     }
 }

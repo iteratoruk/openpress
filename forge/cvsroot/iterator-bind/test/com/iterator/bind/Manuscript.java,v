@@ -1,10 +1,15 @@
-head	1.4;
+head	1.5;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.02.10.37.48;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.02.10.11.45;	author miles;	state Exp;
@@ -37,15 +42,13 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@Paths are now written as the JavaBeans specification writes them,
-author[1].surname, not author.1.surname.  A subscript may follow any
-property that has members: an indexed property, or one whose value is
-an array or a List.  Members are put in place as the specification
-directs, through the array write method where the indexed one has no
-room.  A subscript above a ceiling (255 unless set) is refused.  Note
-BIND-2 is revised throughout.
+@Each class of bean is introspected once and the result kept in a
+PropertyTable belonging to the Binder: 2000 bindings of five names
+took 40 seconds before and take less than one now.  A plain
+java.lang.Object reached by a path has no properties, where before it
+stopped the binding.  Note BIND-2: 3.14, 3.15.
 @
 text
 @/*
@@ -155,6 +158,11 @@ public class Manuscript {
         return notes;
     }
 
+    /** A property that holds an object with no properties of its own. */
+    public Object getAttachment() {
+        return new Object();
+    }
+
     /** A nested bean of a type the binder cannot create. */
     public Journal getJournal() {
         return journal;
@@ -201,6 +209,21 @@ public class Manuscript {
         this.received = received;
     }
 }
+@
+
+
+1.4
+log
+@Paths are now written as the JavaBeans specification writes them,
+author[1].surname, not author.1.surname.  A subscript may follow any
+property that has members: an indexed property, or one whose value is
+an array or a List.  Members are put in place as the specification
+directs, through the array write method where the indexed one has no
+room.  A subscript above a ceiling (255 unless set) is refused.  Note
+BIND-2 is revised throughout.
+@
+text
+@d108 5
 @
 
 

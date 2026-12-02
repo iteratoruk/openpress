@@ -1,9 +1,14 @@
-head	1.3;
+head	1.4;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.02.10.37.48;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.02.10.19.26;	author miles;	state Exp;
@@ -25,13 +30,13 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@A property of a type with no converter is a refusal (reason
-NO_CONVERTER), not an exception, and is left as it was: the sender
-could otherwise stop a binding, or empty a nested bean, by naming one.
-Introspection stops at Object, so that "class" is no property.
-Notes BIND-1 (3.6, 3.8, 3.11) and BIND-2 (3.14) revised.
+@Each class of bean is introspected once and the result kept in a
+PropertyTable belonging to the Binder: 2000 bindings of five names
+took 40 seconds before and take less than one now.  A plain
+java.lang.Object reached by a path has no properties, where before it
+stopped the binding.  Note BIND-2: 3.14, 3.15.
 @
 text
 @Iterator Ltd.                                                   Miles
@@ -157,7 +162,17 @@ Status of this Note
    3.14. What every object has by being a java.lang.Object is not a
          property.  In particular "class" is not one, although
          getClass() has the form of a read method.  (The binder asks
-         the Introspector to stop at Object.)
+         the Introspector to stop at Object.)  An object that is a
+         plain java.lang.Object has no properties at all.
+
+   3.15. A binder MUST introspect a class once and keep what it
+         finds.  Introspection is slow and its result cannot change
+         while the program runs.  Measured on the development server
+         on five names, two of them paths: 20 milliseconds a binding
+         when every segment was introspected afresh, under half a
+         millisecond with the results kept.  What is kept belongs to
+         the binder and goes when it goes; it is not static, so that
+         it cannot outlive classes a servlet engine has reloaded.
 
 4.  Not Yet Covered
 
@@ -181,6 +196,21 @@ Status of this Note
    NOT lead, by its properties, to anything the sender ought not to
    be able to change.  Requirement 3.14 closes the one such route
    that every bean would otherwise have had.
+@
+
+
+1.3
+log
+@A property of a type with no converter is a refusal (reason
+NO_CONVERTER), not an exception, and is left as it was: the sender
+could otherwise stop a binding, or empty a nested bean, by naming one.
+Introspection stops at Object, so that "class" is no property.
+Notes BIND-1 (3.6, 3.8, 3.11) and BIND-2 (3.14) revised.
+@
+text
+@d124 11
+a134 1
+         the Introspector to stop at Object.)
 @
 
 
