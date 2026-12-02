@@ -409,5 +409,29 @@ Nothing was lost, since nothing had been mounted for writing: `e2fsck -n`
 from the half-booted system found the filesystem clean. The repair was
 `reboot -f` as root from a hand-driven serial session, and then listening on
 port 2300 without sending anything until `openpress login:` appeared. The
-check ran to its end and the mount count went back to 1. The helper has not
-been changed; the trap recurs at each twentieth boot.
+check ran to its end and the mount count went back to 1.
+
+The helper was then changed. It had been typing its interrupt five seconds
+into every boot, not only this one; the ordinary boot merely survived it.
+`reach_shell_on_serial` now types nothing but newlines at a line that has
+said anything in the last 30 seconds, and waits up to half an hour for a
+line that keeps talking. `tests/guest-run-boot.test.py` plays the guest's
+side of the line from a script (boot messages, eight seconds of silence, a
+login prompt) and fails against the old helper with "an interrupt or end of
+input was typed 5.0 s into the boot". The real thing was tried twice by
+`touch /forcefsck` before a stop: the next boot checked the disk, `guest-run
+'echo up'` waited, and the guest came up whole. The cost is that a guest
+that is not there takes about two minutes to be given up, where it took 45
+seconds.
+
+One thing found on the way and left alone. A first version of the change
+read the line for 0.3 s after seeing a prompt, and with it the 20 KB script
+of `tests/guest-run.test.sh` arrived short by about a hundred bytes in half
+the runs through the serial console. The unchanged helper does the same when
+a plain `time.sleep(0.3)` is put before the upload (4 runs in 8), and never
+without it (27 in 27), so the weakness is in the upload and was there before.
+The terminal's settings are the same in both cases (`ixon ixoff icanon`).
+The likely cause is that the whole script is inside QEMU before the guest's
+XOFF can stop anything, but that is a guess. The helper detects the loss
+(status 125, "the command was damaged on the way"); the extra read was
+removed and the acceptance tests pass as before. Telnet is not affected.

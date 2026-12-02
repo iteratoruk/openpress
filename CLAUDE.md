@@ -64,18 +64,27 @@ Use the helpers in `scripts/` instead of driving telnet by hand.
 - `scripts/guest-screen FILE.png` saves a picture of the guest's screen. The
   console is a 640x480 graphics screen, so it can only be looked at, not read
   as text. Its cursor blinks, so two pictures of an idle screen differ.
-- `tests/guest-run.test.sh [telnet]`, `tests/monitor.test.sh`,
+- `tests/guest-run.test.sh [telnet]`, `tests/guest-run-boot.test.py`,
+  `tests/monitor.test.sh`,
   `tests/provision.test.sh`, `tests/forge.test.sh` and `tests/stop.test.sh`
   check the helpers against a running guest. Run them
   after changing a helper. The last one stops the guest.
 
-Every twentieth boot the root filesystem is checked in full, which takes
-about a minute, and `guest-run` on the serial line interrupts it with the
-Ctrl-C and Ctrl-D it sends when it sees no prompt: the guest then comes up
-with `/` read-only and `guest-run` fails with "Read-only file system". If
-that happens, `reboot -f` as root in a hand-driven session on port 2300 and
-listen without typing until `login:` (`docs/INSTALL-NOTES.md`, 2 December
-2026). Not yet fixed in the helper.
+Every twentieth boot the root filesystem is checked in full, which takes up
+to a minute and prints no prompt. `guest-run` waits for a booting guest for
+as long as it keeps printing, typing nothing but newlines, and interrupts
+only a line that has been silent for 30 seconds
+(`tests/guest-run-boot.test.py`, which needs no guest). To force the check
+for a trial, `touch /forcefsck` as root before stopping the guest. If the
+guest ever does come up with `/` read-only, `reboot -f` as root in a
+hand-driven session on port 2300 and listen without typing until `login:`
+(`docs/INSTALL-NOTES.md`, 2 December 2026).
+
+A long command sent through the serial console can lose bytes on the way:
+`guest-run` notices and exits 125 with "the command was damaged on the
+way". It is a matter of timing in the upload (a pause of 0.3 s before it
+is enough to provoke it) and is not understood. Send long scripts
+`--via telnet`.
 
 The serial console has two traps. `guest-run` leaves `miles` logged in there
 between runs, because `init` disables a line for five minutes when its getty

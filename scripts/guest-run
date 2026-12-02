@@ -26,6 +26,10 @@ Limits, all consequences of talking through a terminal line:
     made to wait for one another. miles is left logged in there between
     runs (see reach_shell_on_serial for why). Runs through telnetd (port
     2323) log in and out each time and are independent.
+  - A machine that is still booting is waited for, for as long as it goes
+    on printing; nothing is typed at it but newlines. A line that says
+    nothing at all for 30 seconds is interrupted, so a guest that is not
+    there takes about two minutes to be given up.
 
 How it works. A terminal line echoes what is typed and has no notion of exit
 status, so:
@@ -52,6 +56,12 @@ PORTS = {"serial": 2300, "telnet": 2323}
 USER, USER_PASSWORD, ROOT_PASSWORD = "miles", "password", "password"
 
 STEP_TIMEOUT = 60          # for each step of logging in and out
+
+# Waiting for a prompt on the serial console (see reach_shell_on_serial).
+NUDGE = 5                      # silence after which a newline is typed
+SILENCE_BEFORE_INTERRUPT = 30  # silence after which the line is interrupted
+INTERRUPTS = 3                 # how many times, before giving up
+PATIENCE = 1800                # how long a line that keeps talking is heard
 TIMED_OUT, HELPER_FAILED = 124, 125
 
 IAC, DONT, DO, WONT, WILL, SB, SE = 255, 254, 253, 252, 251, 250, 240
@@ -186,21 +196,49 @@ def reach_shell_on_serial(line):
     disables a line whose getty it has had to start more than ten times in
     two minutes ("respawning too fast: disabled for 5 minutes").
 
+    The line may instead belong to a machine that is still booting. Nothing
+    but a newline is typed at a line that has said anything lately: an
+    interrupt typed during the boot ends whatever boot script is running,
+    and when that is the periodic check of the disk the machine comes up
+    with its root filesystem read-only. Only a line silent for
+    SILENCE_BEFORE_INTERRUPT seconds is taken to be held by a program that
+    is reading it, and that program is interrupted.
+
     Returns true if a shell was found, false if the line is at a login
     prompt."""
-    for attempt in range(8):
-        line.send(b"\n")
-        m = line.expect(rb"(login: |[$#] )$", 5)
-        if m and m.group(1) == b"login: ":
-            return False
+    prompt = re.compile(rb"(login: |[$#] )$")
+    give_up = time.time() + PATIENCE
+    heard = nudged = time.time()
+    seen = interrupts = 0
+    line.send(b"\n")
+    while time.time() < give_up and not line.closed:
+        line._receive(0.5)
+        if line.buf[seen:].strip():       # the echo of a newline is not speech
+            heard = time.time()
+        seen = len(line.buf)
+        m = prompt.search(line.buf)
         if m:
-            return True
-        # Something else has the terminal: interrupt it, and end any program
-        # that is reading its input.
-        line.send(b"\x03")
-        time.sleep(0.3)
-        line.send(b"\x04")
-        time.sleep(0.3)
+            line.buf = b""
+            return m.group(1) != b"login: "
+        if seen > 8000:
+            line.buf = line.buf[-4000:]
+            seen = len(line.buf)
+        now = time.time()
+        if now - heard >= SILENCE_BEFORE_INTERRUPT:
+            if interrupts == INTERRUPTS:
+                break
+            # Something else has the terminal: interrupt it, and end any
+            # program that is reading its input.
+            line.send(b"\x03")
+            time.sleep(0.3)
+            line.send(b"\x04")
+            time.sleep(0.3)
+            line.send(b"\n")
+            interrupts += 1
+            heard = nudged = time.time()
+        elif now - heard >= NUDGE and now - nudged >= NUDGE:
+            line.send(b"\n")
+            nudged = now
     raise HelperFailure("neither a login prompt nor a shell prompt on the "
                         "serial console; last heard from the guest: %r"
                         % line.buf[-200:].decode("latin-1"))

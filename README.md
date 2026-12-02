@@ -277,6 +277,7 @@ The helpers are tested against the running machine:
 ```
 tests/guest-run.test.sh           # guest-run, through the serial console
 tests/guest-run.test.sh telnet    # and through telnetd
+tests/guest-run-boot.test.py      # guest-run and a booting guest; needs no guest
 tests/monitor.test.sh             # qemu-monitor and guest-screen
 tests/stop.test.sh                # stop.sh (stops the machine)
 tests/forge.test.sh               # the CVS server and the forge-* scripts
