@@ -19,6 +19,7 @@
 package com.iterator.commons.convert;
 
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -43,6 +44,7 @@ public class ConverterRegistry {
     public ConverterRegistry() {
         register(BigDecimal.class, new BigDecimalConverter());
         register(Boolean.class, new BooleanConverter());
+        register(Date.class, new DateConverter());
         register(Integer.class, new IntegerConverter());
         register(Long.class, new LongConverter());
         register(String.class, new StringConverter());

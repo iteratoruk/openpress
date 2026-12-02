@@ -12,8 +12,8 @@ So far it holds:
     com.iterator.commons.convert        conversion between text and typed
                                         values; ConverterRegistry is the
                                         way in.  It knows String, Integer,
-                                        Long, Boolean and BigDecimal, and
-                                        int, long and boolean
+                                        Long, Boolean, BigDecimal and Date,
+                                        and int, long and boolean
 
 To build it and run its tests:
 

@@ -19,6 +19,8 @@
 package com.iterator.commons.convert;
 
 import java.math.BigDecimal;
+import java.util.Date;
+import java.util.TimeZone;
 
 import junit.framework.TestCase;
 
@@ -238,6 +240,48 @@ public class ConverterRegistryTest extends TestCase {
             fail("missing text was accepted as a boolean");
         } catch (ConversionException refused) {
             assertEquals(Boolean.TYPE, refused.getType());
+        }
+    }
+
+    /** Midnight at Greenwich on 31 January 2000. */
+    private static final Date LAST_OF_JANUARY = new Date(949276800000L);
+
+    public void testADateIsWrittenYearMonthDay() throws ConversionException {
+        ConverterRegistry registry = new ConverterRegistry();
+
+        assertEquals(LAST_OF_JANUARY,
+                     registry.fromText("2000-01-31", Date.class));
+        assertEquals("2000-01-31", registry.toText(LAST_OF_JANUARY));
+    }
+
+    public void testADateMeansTheSameWhereverTheMachineIs()
+            throws ConversionException {
+        TimeZone here = TimeZone.getDefault();
+        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"));
+        try {
+            ConverterRegistry registry = new ConverterRegistry();
+
+            assertEquals(LAST_OF_JANUARY,
+                         registry.fromText("2000-01-31", Date.class));
+            assertEquals("2000-01-31", registry.toText(LAST_OF_JANUARY));
+        } finally {
+            TimeZone.setDefault(here);
+        }
+    }
+
+    public void testTextThatIsNotADayOfTheCalendarIsRefused() {
+        ConverterRegistry registry = new ConverterRegistry();
+        String[] others = { "tomorrow", "31/01/2000", "2000-02-30",
+                            "2000-1-5", "2000-01-31 12:00" };
+
+        for (int i = 0; i < others.length; i++) {
+            try {
+                registry.fromText(others[i], Date.class);
+                fail(others[i] + " was accepted as a Date");
+            } catch (ConversionException refused) {
+                assertEquals(others[i], refused.getText());
+                assertEquals(Date.class, refused.getType());
+            }
         }
     }
 }

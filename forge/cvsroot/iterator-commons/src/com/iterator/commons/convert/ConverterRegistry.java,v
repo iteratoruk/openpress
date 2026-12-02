@@ -1,9 +1,14 @@
-head	1.4;
+head	1.5;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.02.01.34.05;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.02.01.27.24;	author miles;	state Exp;
@@ -30,13 +35,11 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@Converters for Long, Boolean and BigDecimal.  A Boolean is written
-true or false and in no other way.  A BigDecimal keeps the digits it
-was written with.  The primitive types int, long and boolean convert
-as their wrappers do, except that they cannot be absent: blank or
-missing text for a primitive type is refused.
+@DateConverter: a java.util.Date is a day of the calendar, written
+year-month-day (2000-01-31), and is midnight at Greenwich whatever the
+time zone of the machine.  Only text in exactly that form is accepted.
 @
 text
 @/*
@@ -60,6 +63,7 @@ text
 package com.iterator.commons.convert;
 
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -84,6 +88,7 @@ public class ConverterRegistry {
     public ConverterRegistry() {
         register(BigDecimal.class, new BigDecimalConverter());
         register(Boolean.class, new BooleanConverter());
+        register(Date.class, new DateConverter());
         register(Integer.class, new IntegerConverter());
         register(Long.class, new LongConverter());
         register(String.class, new StringConverter());
@@ -133,6 +138,20 @@ public class ConverterRegistry {
         return converter;
     }
 }
+@
+
+
+1.4
+log
+@Converters for Long, Boolean and BigDecimal.  A Boolean is written
+true or false and in no other way.  A BigDecimal keeps the digits it
+was written with.  The primitive types int, long and boolean convert
+as their wrappers do, except that they cannot be absent: blank or
+missing text for a primitive type is refused.
+@
+text
+@d22 1
+d47 1
 @
 
 

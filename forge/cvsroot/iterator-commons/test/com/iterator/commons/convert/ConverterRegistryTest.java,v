@@ -1,9 +1,14 @@
-head	1.4;
+head	1.5;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.02.01.34.05;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.02.01.27.24;	author miles;	state Exp;
@@ -30,13 +35,11 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@Converters for Long, Boolean and BigDecimal.  A Boolean is written
-true or false and in no other way.  A BigDecimal keeps the digits it
-was written with.  The primitive types int, long and boolean convert
-as their wrappers do, except that they cannot be absent: blank or
-missing text for a primitive type is refused.
+@DateConverter: a java.util.Date is a day of the calendar, written
+year-month-day (2000-01-31), and is midnight at Greenwich whatever the
+time zone of the machine.  Only text in exactly that form is accepted.
 @
 text
 @/*
@@ -60,6 +63,8 @@ text
 package com.iterator.commons.convert;
 
 import java.math.BigDecimal;
+import java.util.Date;
+import java.util.TimeZone;
 
 import junit.framework.TestCase;
 
@@ -281,7 +286,63 @@ public class ConverterRegistryTest extends TestCase {
             assertEquals(Boolean.TYPE, refused.getType());
         }
     }
+
+    /** Midnight at Greenwich on 31 January 2000. */
+    private static final Date LAST_OF_JANUARY = new Date(949276800000L);
+
+    public void testADateIsWrittenYearMonthDay() throws ConversionException {
+        ConverterRegistry registry = new ConverterRegistry();
+
+        assertEquals(LAST_OF_JANUARY,
+                     registry.fromText("2000-01-31", Date.class));
+        assertEquals("2000-01-31", registry.toText(LAST_OF_JANUARY));
+    }
+
+    public void testADateMeansTheSameWhereverTheMachineIs()
+            throws ConversionException {
+        TimeZone here = TimeZone.getDefault();
+        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"));
+        try {
+            ConverterRegistry registry = new ConverterRegistry();
+
+            assertEquals(LAST_OF_JANUARY,
+                         registry.fromText("2000-01-31", Date.class));
+            assertEquals("2000-01-31", registry.toText(LAST_OF_JANUARY));
+        } finally {
+            TimeZone.setDefault(here);
+        }
+    }
+
+    public void testTextThatIsNotADayOfTheCalendarIsRefused() {
+        ConverterRegistry registry = new ConverterRegistry();
+        String[] others = { "tomorrow", "31/01/2000", "2000-02-30",
+                            "2000-1-5", "2000-01-31 12:00" };
+
+        for (int i = 0; i < others.length; i++) {
+            try {
+                registry.fromText(others[i], Date.class);
+                fail(others[i] + " was accepted as a Date");
+            } catch (ConversionException refused) {
+                assertEquals(others[i], refused.getText());
+                assertEquals(Date.class, refused.getType());
+            }
+        }
+    }
 }
+@
+
+
+1.4
+log
+@Converters for Long, Boolean and BigDecimal.  A Boolean is written
+true or false and in no other way.  A BigDecimal keeps the digits it
+was written with.  The primitive types int, long and boolean convert
+as their wrappers do, except that they cannot be absent: blank or
+missing text for a primitive type is refused.
+@
+text
+@d22 2
+d243 42
 @
 
 
