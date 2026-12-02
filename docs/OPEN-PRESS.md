@@ -377,6 +377,16 @@ It speaks TCP only. Observed in the guest on 2 December 2026:
   connection must therefore rest in auto-commit.
 - After `close`, `isClosed` is true and using the connection throws a
   `NullPointerException`, not an `SQLException`.
+- The JDBC driver gives a program no way to receive a `NOTIFY`. `LISTEN`
+  and `NOTIFY` are accepted as statements and the connection carries on
+  working afterwards, but the driver's classes have no method or class for
+  notifications. Section 9's "`LISTEN`/`NOTIFY` wakes the claimer" cannot be
+  done from Java with the driver as built.
+- A `SERIAL` value taken in a transaction that rolls back is not reused
+  (1, 2, 4), and a lower value can be committed after a higher one. A
+  statement longer than about 8 KB is refused by the driver ("The SQL
+  Statement is too long"). A second `SELECT ... FOR UPDATE` on a row waits
+  until the first transaction ends.
 - `javax.sql` (the JDBC 2 optional package) is not present.
 - The postmaster listens on every address or on none (`-i`); there is no
   option to bind it to one. Access is limited by `pg_hba.conf`.
