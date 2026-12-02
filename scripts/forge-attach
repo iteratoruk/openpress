@@ -28,8 +28,11 @@ modules="$("$ROOT/scripts/guest-run" --via "${GUEST_VIA:-telnet}" '
 
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
+# Every module is checked out in one connection. The dev server's inetd
+# turns the pserver off for ten minutes when it is asked for more than 40
+# times in a minute, and a connection for each module comes close to that.
+[ -z "$modules" ] || (cd "$stage" && cvs -Q checkout $modules)
 for module in $modules; do
-  (cd "$stage" && cvs -Q checkout "$module")
   if [ ! -d "$FORGE/work/$module" ]; then
     mv "$stage/$module" "$FORGE/work/$module"
     echo "checked out  $module"

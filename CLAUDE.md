@@ -91,9 +91,9 @@ command takes about three seconds to send.
 for more than 40 times in a minute ("server failing (looping), service
 terminated" in `/var/log/daemon.log`); `kill -HUP` of inetd as root turns it
 on again. Telnet reaches the limit when test suites that use `--via telnet`
-are run one after another, and the CVS pserver reaches it in
-`tests/forge.test.sh` alone now that there are nine modules, because
-`forge-attach` connects once for each. Not yet dealt with.
+are run one after another; leave a minute between them. `forge-attach`
+checks out every module in one connection so that the CVS pserver stays
+under the limit.
 
 The serial console has two traps. `guest-run` leaves `miles` logged in there
 between runs, because `init` disables a line for five minutes when its getty

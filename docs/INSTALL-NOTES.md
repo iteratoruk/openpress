@@ -472,3 +472,7 @@ reaches it for `cvspserver`, because `forge-attach` makes one connection
 for each of nine modules and the test attaches several times. `kill -HUP`
 of inetd restores the service. The limit is the `max` of `nowait.max` in
 `inetd.conf`, by potato's own manual page. Nothing was changed.
+
+`forge-attach` was changed the same evening to check out every module in one
+`cvs checkout`, and `tests/forge.test.sh` then passed twice running with no
+new complaint from inetd. The limit itself is as it was.
