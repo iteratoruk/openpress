@@ -15,6 +15,15 @@ So far it holds:
                                         Long, Boolean, BigDecimal and Date,
                                         and int, long and boolean
 
+    com.iterator.commons.literal        a structured value as a line of
+                                        text, in the object literal
+                                        notation of JavaScript:
+                                        { work: "PREFIX/0042", revision: 3 }
+                                        ObjectLiteral reads it into Maps
+                                        and Lists, writes it, and gives
+                                        it as names and texts for
+                                        iterator-bind (doc/literal.txt)
+
 To build it and run its tests, with the
 modules checked out side by side:
 

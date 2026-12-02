@@ -158,3 +158,13 @@ M6b103774|miles|<remote>|iterator-queue/doc|1.3|queue.txt
 A6b103774|miles|<remote>|iterator-queue/src/com/iterator/queue|1.1|Consumer.java
 A6b103774|miles|<remote>|iterator-queue/src/com/iterator/queue|1.1|QueueWorker.java
 A6b103774|miles|<remote>|iterator-queue/test/com/iterator/queue|1.1|QueueWorkerTest.java
+M6b103c66|miles|<remote>|iterator-commons|1.6|README
+A6b103c66|miles|<remote>|iterator-commons/doc|1.1|literal.txt
+A6b103c66|miles|<remote>|iterator-commons/src/com/iterator/commons/literal|1.1|ObjectLiteral.java
+A6b103c66|miles|<remote>|iterator-commons/test/com/iterator/commons/literal|1.1|ObjectLiteralTest.java
+M6b103cf6|miles|<remote>|iterator-queue|1.3|README
+M6b103cf6|miles|<remote>|iterator-queue/doc|1.4|queue.txt
+M6b103cf6|miles|<remote>|iterator-queue/src/com/iterator/queue|1.3|Job.java
+A6b103cf6|miles|<remote>|iterator-queue/test/com/iterator/queue|1.1|Editor.java
+A6b103cf6|miles|<remote>|iterator-queue/test/com/iterator/queue|1.1|JobTest.java
+A6b103cf6|miles|<remote>|iterator-queue/test/com/iterator/queue|1.1|TypesetRequest.java

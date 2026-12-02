@@ -16,9 +16,10 @@ from, and taken up afterwards.
     database.transact(new Work() {
         public Object run(DatabaseSession session) {
             session.update("review.record", review);
+            Map body = new HashMap();
+            body.put("review", new Integer(4411));
             Job job = new Job();
-            job.setContentType("text/x-object");
-            job.setBody("{ review: 4411 }");
+            job.writeBody(body);            // { review: 4411 }
             MAIL.put(session, job);
             return null;
         }
@@ -33,6 +34,8 @@ from, and taken up afterwards.
 
     Consumer mailer = new Consumer() {
         public void consume(Job job) throws Exception {
+            ReviewNotice notice = new ReviewNotice();
+            List refusals = job.readBody(binder, notice);
             ...
         }
     };

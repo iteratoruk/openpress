@@ -296,8 +296,17 @@ Update this section as the project moves. Last updated 2 December 2026.
   behind it, and after `attemptsAllowed` the job stays `failed`.
   `QueueWorker` is the one thread per queue that claims, hands the job to a
   `Consumer` and polls after a pause; it has no `NOTIFY` wake-up and no
-  program to run it as a process yet, and complains to standard error. The
-  body's notation is not written yet.
+  program to run it as a process yet, and complains to standard error.
+  `Job.writeBody(Map)` makes the body an object literal (content type
+  `text/x-object-literal`) and `Job.readBody(binder, bean)` binds it to a
+  bean, returning the binder's refusals.
+- `iterator-commons` also has `com.iterator.commons.literal.ObjectLiteral`
+  (note `doc/literal.txt`): the guide's JavaScript object-literal notation
+  with nested objects and arrays. `read` gives Maps, Lists, Strings, Longs,
+  BigDecimals and Booleans and reports mistakes as `character N: ...`;
+  `write` gives one ASCII line (other characters as `\uXXXX`) and refuses
+  Float and Double; `texts` flattens to bind paths. No exponents, comments
+  or trailing commas.
 - `Mapper` can be made from several statement files (a name in two is an
   error), which is how a library's statements run in an application's
   session. `iterator-build` copies files that are not Java source from

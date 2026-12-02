@@ -18,6 +18,12 @@
  */
 package com.iterator.queue;
 
+import java.util.List;
+import java.util.Map;
+
+import com.iterator.bind.Binder;
+import com.iterator.commons.literal.ObjectLiteral;
+
 /**
  * One piece of work to be done later.  Whoever puts a job sets its
  * correlation, content type and body; the rest of the envelope is
@@ -29,6 +35,9 @@ public class Job {
     public static final String CLAIMED = "claimed";
     public static final String DONE = "done";
     public static final String FAILED = "failed";
+
+    /** The content type of a body that is an object literal. */
+    public static final String OBJECT_LITERAL = "text/x-object-literal";
 
     private Integer sequence;
     private String queue;
@@ -117,5 +126,42 @@ public class Job {
 
     public void setDue(boolean due) {
         this.due = due;
+    }
+
+    /**
+     * Makes the body an object literal, and sets the content type
+     * to say so.
+     *
+     * @param object what ObjectLiteral can write
+     */
+    public void writeBody(Map object) {
+        body = ObjectLiteral.write(object);
+        contentType = OBJECT_LITERAL;
+    }
+
+    /**
+     * Reads the body, an object literal, into a bean.
+     *
+     * @return what the bean would not take, as the binder's Refusals;
+     *         empty if it took everything
+     * @exception IllegalStateException if the content type says the
+     *            body is something else
+     * @exception IllegalArgumentException if the body is not an
+     *            object literal for all that
+     */
+    public List readBody(Binder binder, Object bean) {
+        if (!OBJECT_LITERAL.equals(contentType)) {
+            throw new IllegalStateException("job " + sequence
+                    + ": the body is " + contentType + ", not "
+                    + OBJECT_LITERAL);
+        }
+        Map object;
+        try {
+            object = ObjectLiteral.read(body == null ? "" : body);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("job " + sequence + ": body: "
+                                               + e.getMessage());
+        }
+        return binder.bind(bean, ObjectLiteral.texts(object));
     }
 }

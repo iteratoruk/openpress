@@ -1,0 +1,117 @@
+Iterator Ltd.                                                   Miles
+Internal Note: LITERAL-1                                 January 2000
+
+
+               Structured Values as Text: Object Literals
+
+
+Status of this Note
+
+   This note fixes a way of writing a small structured value (the
+   body of a job, in the first place) as a line of text.  Comments
+   to the author.
+
+1.  Purpose
+
+   A job on the work queue carries a few named values: which
+   manuscript, which revision, what is wanted.  They must be written
+   down so that the Java that put the job, the Java that does it, a
+   shell script, a Python program and a person with psql can all
+   read them.
+
+   Java serialization is out: it breaks when the class changes, and
+   nothing but Java reads it.  XML is a great deal of machinery for
+   three values.  The notation chosen is the object literal of
+   JavaScript, which every programmer here can already read:
+
+      { work: "PREFIX/0042", revision: 3, formats: ["pdf", "ps"] }
+
+   Only as much of JavaScript is taken as writes values down.  There
+   are no expressions.
+
+2.  The Notation
+
+   2.1.  A value is an object, an array, a string, a number, true,
+         false or null.
+
+   2.2.  An object is "{", members separated by commas, "}".  A
+         member is a name, ":", a value.  A name is written bare if
+         it is a letter, underscore or dollar followed by letters,
+         digits, underscores and dollars; otherwise as a string.
+
+   2.3.  An array is "[", values separated by commas, "]".
+
+   2.4.  A string is between double quotes or between single quotes.
+         Within it a backslash begins an escape: \\ \" \' \n \r \t
+         \b \f, and \uXXXX with four hexadecimal digits for any
+         character whatever.  No other escape is allowed, and a
+         string does not run past the end of a line.
+
+   2.5.  A number is an optional minus, digits, and optionally a
+         point and more digits.  There is no exponent.  A number of
+         more than one digit does not begin with 0 (JavaScript would
+         read that as octal).
+
+   2.6.  Blanks, tabs and ends of line may stand between any two of
+         the marks, names and values above, and nowhere else.
+
+3.  Reading
+
+   3.1.  The text read MUST be one object, with nothing after it but
+         blank space.
+
+   3.2.  What is read is given as a Map from each name to its value:
+         an object as a Map, an array as a List, a string as a
+         String, true and false as a Boolean, null as null, a number
+         without a point as a Long (or a BigDecimal if too great),
+         one with a point as a BigDecimal.
+
+   3.3.  Anything that is not in section 2 is a mistake in the text:
+         so are a name given twice in one object, a comma with
+         nothing after it, and a comment.  Reading fails
+         (IllegalArgumentException) with a message that begins with
+         the place of the mistake, "character 14: ", counting from 1.
+
+4.  Writing
+
+   4.1.  A Map is written as an object, a List as an array, a String
+         as a string, a Boolean as true or false, null as null; an
+         Integer, Long, Short, Byte, BigInteger or BigDecimal as a
+         number.  A value of any other class, or a name that is not
+         a String, is a mistake in the program
+         (IllegalArgumentException).  Float and Double are left out
+         on purpose: what they print cannot always be read back.
+
+   4.2.  The members of an object are written in the order the Map
+         gives them.
+
+   4.3.  What is written is on one line, in the manner of the
+         example in section 1, and is in ASCII: strings are written
+         between double quotes, and every character in them that is
+         not printable ASCII is written as an escape.  It can
+         therefore be kept in any database and sent through any
+         mail.
+
+   4.4.  What is written MUST read back as an equal value.
+
+5.  Names and Texts
+
+   5.1.  For iterator-bind, which sets the properties of a bean from
+         names and texts, what was read can be had as a flat Map from
+         name to text.  The name of a value inside an object or an
+         array is its path in the notation of the JavaBeans
+         specification: author.surname, formats[1], zero-based.
+
+   5.2.  The text of a string is the string; of a number, the number
+         as written in base ten; of true and false, "true" and
+         "false".  A null is an absent value: its name is there,
+         with no text.
+
+   5.3.  An empty object or array gives no names.  A name that could
+         not be written bare (2.2) cannot be part of a path, and is a
+         mistake (IllegalArgumentException).
+
+6.  Not Yet Covered
+
+   6.1.  Making the Map from a bean; that is for iterator-bind or
+         its users.

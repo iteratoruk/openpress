@@ -131,12 +131,36 @@ Status of this Note
    5.5.  A worker told to stop finishes the job it has in hand,
          records what became of it, and takes no more.
 
-6.  Not Yet Covered
+6.  The Body
 
-   6.1.  The notation of the body.
+   6.1.  The library does not read a body to do its own work, and a
+         body may be any text (3.4).  The body it helps with is an
+         object literal (note LITERAL-1 of iterator-commons):
 
-   6.2.  An index for the claimer's query, should the done jobs kept
+            { work: "PREFIX/0042", revision: 3, formats: ["pdf"] }
+
+         A person with psql can read it, and so can a shell script.
+
+   6.2.  A job can be given such a body from a Map; its content
+         type is then text/x-object-literal.
+
+   6.3.  A job can read such a body into a bean, through a binder
+         of iterator-bind: each value goes to the property its path
+         names (BIND-2).  What the bean will not take comes back as
+         the binder's refusals, for the consumer to judge.
+
+   6.4.  To read so a body whose content type is another is a
+         mistake in the program (IllegalStateException).  A body
+         that says it is an object literal and is not is a mistake
+         in whatever put it (IllegalArgumentException, naming the
+         job); a consumer that lets it out has failed the attempt.
+
+7.  Not Yet Covered
+
+   7.1.  An index for the claimer's query, should the done jobs kept
          make it slow.
 
-   6.3.  A program to run a worker as a process of its own, and a
+   7.2.  A program to run a worker as a process of its own, and a
          log for its complaints; they go to the standard error.
+
+   7.3.  Making the body from a bean.
