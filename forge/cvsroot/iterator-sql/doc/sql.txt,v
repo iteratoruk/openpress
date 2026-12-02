@@ -1,30 +1,39 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 iterator:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.02.11.29.12;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.02.11.06.33;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.02.11.06.33;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.02.11.06.33;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.02.11.06.33;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.2
 log
-@Initial revision
+@Mapper runs a named statement with values read from a bean and makes
+beans of the rows of a query.  Values travel as text both ways; the
+column received_on is the property receivedOn.  A parameter's name may
+be a path, :corresponding.surname.  Now needs iterator-bind and the
+JDBC driver.  Notes SQL-1 (3.7) and SQL-3.
 @
 text
 @Iterator Ltd.                                                   Miles
@@ -97,6 +106,12 @@ Status of this Note
    3.6.  Everything that is not a parameter MUST reach the JDBC text
          exactly as written, line ends and comments included.
 
+   3.7.  A name MAY be a path as iterator-bind writes one (note
+         BIND-2): after the name of a property may come a subscript,
+         digits in square brackets, and after either a full stop and
+         a further name, as in ":author[1].surname".  The path ends
+         at the first character that cannot continue it.
+
 4.  Not Yet Covered
 
    4.1.  Where statements are kept and how they are named (Part 2).
@@ -105,9 +120,7 @@ Status of this Note
 
    4.3.  Making beans of rows.
 
-   4.4.  Names that are paths into nested beans.
-
-   4.5.  A colon before a letter that is meant as a colon, as in the
+   4.4.  A colon before a letter that is meant as a colon, as in the
          array slice a[1:n].  For the present, write a[1 : n].
 
 5.  Security Considerations
@@ -117,6 +130,20 @@ Status of this Note
    contains, can be read by the database as SQL.  That holds only
    while statements are not put together from strings by the
    program.  This library offers no way of doing so, on purpose.
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d71 6
+d85 1
+a85 3
+   4.4.  Names that are paths into nested beans.
+
+   4.5.  A colon before a letter that is meant as a colon, as in the
 @
 
 

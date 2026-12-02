@@ -50,10 +50,7 @@ public class StatementText {
                 at = at + 2;
             } else if (!quoted && c == ':' && at + 1 < written.length()
                     && Character.isLetter(written.charAt(at + 1))) {
-                int end = at + 1;
-                while (end < written.length() && inName(written.charAt(end))) {
-                    end++;
-                }
+                int end = endOfPath(written, at + 1);
                 names.add(written.substring(at + 1, end));
                 jdbc.append('?');
                 at = end;
@@ -68,6 +65,43 @@ public class StatementText {
 
     private static boolean follows(String written, int at, char c) {
         return at + 1 < written.length() && written.charAt(at + 1) == c;
+    }
+
+    /**
+     * Where the path that starts at a letter stops: after a name, any
+     * subscript, and any full stop that has a further name behind it.
+     */
+    private static int endOfPath(String written, int start) {
+        int end = start;
+        while (true) {
+            while (end < written.length() && inName(written.charAt(end))) {
+                end++;
+            }
+            end = endOfSubscript(written, end);
+            if (end + 1 < written.length() && written.charAt(end) == '.'
+                    && Character.isLetter(written.charAt(end + 1))) {
+                end++;
+            } else {
+                return end;
+            }
+        }
+    }
+
+    /** Past the subscript that starts here, if one does. */
+    private static int endOfSubscript(String written, int start) {
+        if (start >= written.length() || written.charAt(start) != '[') {
+            return start;
+        }
+        int end = start + 1;
+        while (end < written.length()
+                && Character.isDigit(written.charAt(end))) {
+            end++;
+        }
+        if (end > start + 1 && end < written.length()
+                && written.charAt(end) == ']') {
+            return end + 1;
+        }
+        return start;
     }
 
     private static boolean inName(char c) {

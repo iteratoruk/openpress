@@ -1,0 +1,91 @@
+Iterator Ltd.                                                   Miles
+Internal Note: SQL-3                                     January 2000
+
+
+            Statements of SQL Written by Hand and Named
+                   Part 3: Running a Statement
+
+
+Status of this Note
+
+   This note continues SQL-1 and SQL-2.  It leans on iterator-bind
+   (notes BIND-1 to BIND-3) for everything to do with beans.
+   Comments to the author.
+
+1.  Purpose
+
+   To run a named statement with values taken from a bean, and to
+   make beans of the rows a query returns.
+
+2.  Values Travel as Text
+
+   Between a bean and the database every value travels as text, in
+   the fixed notation of iterator-commons: 12, true, 2000-01-31.
+   Going in, the text is given to the database as a string and the
+   database makes of it what the column wants.  Coming out, the
+   database is asked for each column as a string and iterator-bind
+   turns the string into what the property wants.
+
+   This is on purpose.  There is then one set of rules, in one place,
+   for what the text of a date or a number is, whether it came from a
+   form, from a job on the queue or from a row; and PostgreSQL is
+   good at reading text, having been built around types that say how
+   they are written.  The database MUST be set to write dates
+   year-month-day (in PostgreSQL, the date style ISO).
+
+3.  Requirements
+
+   3.1.  A mapper is made from a statement file and a binder.  It is
+         given a JDBC connection with each request and does not keep
+         it, close it, commit or roll back.  Transactions are the
+         caller's.
+
+   3.2.  To run a statement, the value for each parameter is read
+         from the bean given with the request, the parameter's name
+         being the path (BIND-3, 2.5), and handed to JDBC as a string.
+         An absent value is handed over as the SQL null.
+
+   3.3.  An update (insert, update, delete) returns the number of
+         rows it changed.
+
+   3.4.  A query returns a list of beans, one for each row, in the
+         order of the rows.  The request names the class; each bean
+         is made by its public constructor without arguments.
+
+   3.5.  Each column of a row is bound to the property whose name is
+         the column's, rewritten thus: every underscore is dropped
+         and the letter after it becomes a capital.  The column
+         received_on is the property receivedOn.  (PostgreSQL turns
+         names to small letters unless they are quoted, so a column
+         cannot simply be given the property's name.)
+
+   3.6.  A column that is null is an absent value (BIND-1).
+
+   3.7.  A row that cannot be bound entire, any refusal at all, is a
+         mistake in the statement or in the bean, and the query fails
+         with a MappingException that names the statement, the
+         column's property and the reason.  No partly filled list is
+         returned.
+
+   3.8.  What JDBC throws is passed on as it is.
+
+   3.9.  The mapper MUST close every statement and result set it
+         opens, whether or not the request succeeds.
+
+4.  Not Yet Covered
+
+   4.1.  Times of day.  The converters know dates only.
+
+   4.2.  Truth values coming out.  Going in, "true" and "false" are
+         understood by PostgreSQL.  Coming out it writes "t" and "f",
+         which the converter for boolean, rightly strict, refuses.
+         Until this is settled a query cannot select a bool column
+         into a boolean property.
+
+   4.3.  Columns bound into nested beans.
+
+   4.4.  A query that is to return one row, or none.
+
+   4.5.  Batches.  The JDBC driver for PostgreSQL 6.5 commits a batch
+         whatever the connection has been told, so a batch cannot be
+         part of a transaction, and none is offered.

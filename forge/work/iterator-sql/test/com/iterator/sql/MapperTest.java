@@ -1,0 +1,238 @@
+/*
+ * iterator-sql: statements of SQL, written by hand, bound to objects.
+ * Copyright (C) 2000 Iterator Ltd.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+package com.iterator.sql;
+
+import java.io.StringReader;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.Date;
+import java.util.List;
+
+import junit.framework.TestCase;
+
+import com.iterator.bind.Binder;
+import com.iterator.commons.convert.ConverterRegistry;
+
+/**
+ * Running statements against the scratch database.  Section numbers
+ * are those of the note doc/sql-3.txt.
+ */
+public class MapperTest extends TestCase {
+
+    private static final String STATEMENTS =
+        "-- name: insert\n"
+        + "insert into sql_manuscript\n"
+        + "       (id, title, received_on, pages, accepted, surname)\n"
+        + "values (:id, :title, :receivedOn, :pages, :accepted,\n"
+        + "        :corresponding.surname);\n"
+        + "\n"
+        + "-- name: retitle\n"
+        + "update sql_manuscript set title = :title where id >= :id;\n"
+        + "\n"
+        + "-- name: all\n"
+        + "select id, title, received_on, pages\n"
+        + "  from sql_manuscript order by id;\n"
+        + "\n"
+        + "-- name: from\n"
+        + "select id, title from sql_manuscript\n"
+        + " where id >= :id order by id desc;\n"
+        + "\n"
+        + "-- name: surnames\n"
+        + "select id, surname from sql_manuscript;\n"
+        + "\n"
+        + "-- name: broken\n"
+        + "select id from sql_manuscripts;\n";
+
+    /** 31 January 2000 at Greenwich. */
+    private static final Date RECEIVED = new Date(949276800000L);
+
+    private Connection connection;
+    private Mapper mapper;
+
+    public MapperTest(String name) {
+        super(name);
+    }
+
+    // JUnit 2 declares setUp and tearDown without a throws clause.
+    protected void setUp() {
+        try {
+            Class.forName("postgresql.Driver");
+            connection = DriverManager.getConnection(
+                    "jdbc:postgresql://127.0.0.1/openpress_test",
+                    "openpress", "password");
+            dropTable();
+            run("create table sql_manuscript (id int4, title text,"
+                + " received_on date, pages int4, accepted bool,"
+                + " surname text)");
+            mapper = new Mapper(
+                    new StatementFile(new StringReader(STATEMENTS)),
+                    new Binder(new ConverterRegistry()));
+        } catch (Exception e) {
+            throw new RuntimeException(e.toString());
+        }
+    }
+
+    protected void tearDown() {
+        try {
+            dropTable();
+            connection.close();
+        } catch (SQLException e) {
+            throw new RuntimeException(e.toString());
+        }
+    }
+
+    private void dropTable() throws SQLException {
+        try {
+            run("drop table sql_manuscript");
+        } catch (SQLException thereWasNone) {
+        }
+    }
+
+    private void run(String sql) throws SQLException {
+        Statement statement = connection.createStatement();
+        try {
+            statement.executeUpdate(sql);
+        } finally {
+            statement.close();
+        }
+    }
+
+    /** What plain JDBC finds in the first column of the first row. */
+    private String found(String sql) throws SQLException {
+        Statement statement = connection.createStatement();
+        try {
+            ResultSet rows = statement.executeQuery(sql);
+            return rows.next() ? rows.getString(1) : "no row";
+        } finally {
+            statement.close();
+        }
+    }
+
+    private Manuscript manuscript(int id, String title) {
+        Manuscript manuscript = new Manuscript();
+        manuscript.setId(id);
+        manuscript.setTitle(title);
+        return manuscript;
+    }
+
+    /** 3.2, 3.3 */
+    public void testAnUpdateTakesItsValuesFromTheBean() throws Exception {
+        Manuscript manuscript = manuscript(7, "On the Motion of Small Particles");
+        manuscript.setReceivedOn(RECEIVED);
+        manuscript.setPages(new Integer(12));
+        manuscript.setAccepted(true);
+        manuscript.setCorresponding(new Author());
+        manuscript.getCorresponding().setSurname("O'Brien");
+
+        int rows = mapper.update(connection, "insert", manuscript);
+
+        assertEquals(1, rows);
+        assertEquals("1", found("select count(*) from sql_manuscript"
+                + " where id = 7 and pages = 12 and accepted"
+                + " and received_on = '31 Jan 2000'::date"
+                + " and title = 'On the Motion of Small Particles'"
+                + " and surname = 'O''Brien'"));
+    }
+
+    /** 3.2 */
+    public void testAnAbsentValueIsNullInTheDatabase() throws Exception {
+        mapper.update(connection, "insert", manuscript(7, null));
+
+        assertEquals("1", found("select count(*) from sql_manuscript"
+                + " where title is null and received_on is null"
+                + " and pages is null and surname is null"));
+    }
+
+    /** 3.3 */
+    public void testAnUpdateSaysHowManyRowsItChanged() throws Exception {
+        mapper.update(connection, "insert", manuscript(1, "One"));
+        mapper.update(connection, "insert", manuscript(2, "Two"));
+        mapper.update(connection, "insert", manuscript(3, "Three"));
+
+        assertEquals(2, mapper.update(connection, "retitle",
+                                      manuscript(2, "Later")));
+        assertEquals(0, mapper.update(connection, "retitle",
+                                      manuscript(9, "Never")));
+    }
+
+    /** 3.4, 3.5, 3.6 */
+    public void testAQueryMakesABeanOfEachRow() throws Exception {
+        Manuscript first = manuscript(1, "One");
+        first.setReceivedOn(RECEIVED);
+        first.setPages(new Integer(12));
+        first.setAccepted(true);
+        mapper.update(connection, "insert", first);
+        mapper.update(connection, "insert", manuscript(2, "Two"));
+
+        List found = mapper.query(connection, "all", null, Manuscript.class);
+
+        assertEquals(2, found.size());
+        Manuscript one = (Manuscript) found.get(0);
+        assertEquals(1, one.getId());
+        assertEquals("One", one.getTitle());
+        assertEquals(RECEIVED, one.getReceivedOn());
+        assertEquals(new Integer(12), one.getPages());
+        Manuscript two = (Manuscript) found.get(1);
+        assertEquals(2, two.getId());
+        assertEquals(null, two.getReceivedOn());
+        assertEquals(null, two.getPages());
+    }
+
+    /** 3.2, 3.4 */
+    public void testAQueryTakesItsValuesFromABeanToo() throws Exception {
+        mapper.update(connection, "insert", manuscript(1, "One"));
+        mapper.update(connection, "insert", manuscript(2, "Two"));
+        mapper.update(connection, "insert", manuscript(3, "Three"));
+
+        List found = mapper.query(connection, "from", manuscript(2, null),
+                                  Manuscript.class);
+
+        assertEquals(2, found.size());
+        assertEquals("Three", ((Manuscript) found.get(0)).getTitle());
+        assertEquals("Two", ((Manuscript) found.get(1)).getTitle());
+    }
+
+    /** 3.7 */
+    public void testARowThatCannotBeBoundFailsTheQuery() throws Exception {
+        mapper.update(connection, "insert", manuscript(1, "One"));
+
+        try {
+            mapper.query(connection, "surnames", null, Manuscript.class);
+            fail("a list was returned");
+        } catch (MappingException mistake) {
+            assert(mistake.getMessage(),
+                   mistake.getMessage().indexOf("surnames") >= 0);
+            assert(mistake.getMessage(),
+                   mistake.getMessage().indexOf("surname ") >= 0);
+        }
+    }
+
+    /** 3.8, 3.9 */
+    public void testWhatJdbcThrowsIsPassedOn() throws Exception {
+        try {
+            mapper.query(connection, "broken", null, Manuscript.class);
+            fail("a list was returned");
+        } catch (SQLException passedOn) {
+        }
+        assertEquals("0", found("select count(*) from sql_manuscript"));
+    }
+}

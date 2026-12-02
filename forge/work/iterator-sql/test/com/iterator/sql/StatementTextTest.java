@@ -109,4 +109,28 @@ public class StatementTextTest extends TestCase {
         assertEquals(written, text.getJdbcText());
         assertNames(new String[0], text);
     }
+
+    /** 3.7 */
+    public void testANameMayBeAPath() {
+        StatementText text = new StatementText(
+                "insert into author (surname, first_keyword, corresponding)"
+                + " values (:author[1].surname, :keyword[0],"
+                + " :corresponding.surname)");
+
+        assertEquals("insert into author (surname, first_keyword,"
+                     + " corresponding) values (?, ?, ?)",
+                     text.getJdbcText());
+        assertNames(new String[] { "author[1].surname", "keyword[0]",
+                                   "corresponding.surname" }, text);
+    }
+
+    /** 3.7 */
+    public void testAPathEndsWhereItStopsBeingOne() {
+        StatementText text = new StatementText(
+                "select :a. , :b[n], :c[1]x, :d.[2], :e[], t.x from t");
+
+        assertEquals("select ?. , ?[n], ?x, ?.[2], ?[], t.x from t",
+                     text.getJdbcText());
+        assertNames(new String[] { "a", "b", "c[1]", "d", "e" }, text);
+    }
 }

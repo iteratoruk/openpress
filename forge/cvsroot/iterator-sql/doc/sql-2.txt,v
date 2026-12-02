@@ -1,0 +1,97 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.02.11.22.24;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Statement files: a file of SQL in which a comment, -- name: x, heads
+each statement.  StatementFile reads one and gives the statements by
+name.  Note SQL-2.
+@
+text
+@Iterator Ltd.                                                   Miles
+Internal Note: SQL-2                                     January 2000
+
+
+            Statements of SQL Written by Hand and Named
+                     Part 2: Statement Files
+
+
+Status of this Note
+
+   This note continues SQL-1 (doc/sql.txt).  Comments to the author.
+
+1.  Purpose
+
+   Statements are kept in files of SQL, apart from the Java.  The
+   person who looks after the database asked for this and is right:
+   such a file can be read, printed, searched and argued over by
+   somebody who has no Java and wants none, and a statement can be
+   mended without a compiler.
+
+2.  The Form of a Statement File
+
+   A statement file is text.  Here is one.
+
+      -- Statements about manuscripts.
+
+      -- name: manuscript.insert
+      insert into manuscript (id, title, received_on)
+      values (:id, :title, :receivedOn);
+
+      -- name: manuscript.byId
+      -- The title only; the abstract may be long.
+      select id, title
+        from manuscript
+       where id = :id;
+
+   Every line of it is SQL or an SQL comment, so nothing in the file
+   is strange to anyone who knows SQL.
+
+3.  Requirements
+
+   3.1.  A line that begins "-- name:" is a heading.  The rest of the
+         line, without the blanks around it, is the name of the
+         statement that follows.
+
+   3.2.  The text of a statement is every line from its heading to
+         the next heading or the end of the file, without the blank
+         lines before and after it, and without the semicolon that
+         ends it, if there is one.  Comments among those lines are
+         part of the statement and go to the database with it.
+
+   3.3.  Lines before the first heading belong to no statement and
+         are for the reader.
+
+   3.4.  A file is read once, whole.  The statements are then to be
+         had by name, each as the statement text of SQL-1, and the
+         names are to be had in the order of the file.
+
+   3.5.  These are mistakes in the file, and reading it MUST fail
+         with a message that gives the number of the line: a heading
+         with no name; a name used twice; a heading with no statement
+         under it.
+
+   3.6.  Asking for a name the file does not have is a mistake in the
+         program.
+
+4.  Not Yet Covered
+
+   4.1.  More than one file, and where files are looked for.
+
+   4.2.  Reading a file again when it has changed, without stopping
+         the program.
+@

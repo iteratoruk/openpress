@@ -1,10 +1,15 @@
-head	1.6;
+head	1.7;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.7
+date	2026.12.02.11.24.46;	author miles;	state Exp;
+branches;
+next	1.6;
 
 1.6
 date	2026.12.02.10.37.48;	author miles;	state Exp;
@@ -47,13 +52,12 @@ desc
 @@
 
 
-1.6
+1.7
 log
-@Each class of bean is introspected once and the result kept in a
-PropertyTable belonging to the Binder: 2000 bindings of five names
-took 40 seconds before and take less than one now.  A plain
-java.lang.Object reached by a path has no properties, where before it
-stopped the binding.  Note BIND-2: 3.14, 3.15.
+@Binder.read and Binder.readText: the value a path leads to in a bean,
+as an object or as the text its converter makes of it.  Reading
+creates nothing; a path that cannot be followed is a mistake in the
+program.  Note BIND-3.
 @
 text
 @/*
@@ -169,6 +173,49 @@ public class Binder {
     }
 
     /** What subscriptIn answers for a segment without a subscript. */
+    /**
+     * The value a path leads to in a bean, or null if the value, or a
+     * bean or member on the way to it, is absent.  The bean is not
+     * changed.
+     *
+     * @@exception IllegalArgumentException if the path cannot be followed
+     */
+    public Object read(Object bean, String path) {
+        String[] segments = StringUtil.split(path, '.');
+        Object reached = bean;
+        try {
+            for (int s = 0; s < segments.length && reached != null; s++) {
+                String name = nameIn(segments[s]);
+                int index = subscriptIn(segments[s]);
+                PropertyDescriptor property = propertyOf(reached, name);
+                if (property == null) {
+                    throw new Refused(null, Reason.NO_SUCH_PROPERTY);
+                }
+                if (index == NONE) {
+                    reached = membersOf(reached, property);
+                } else {
+                    reached = readMember(reached, property, index);
+                }
+            }
+        } catch (Refused refused) {
+            throw new IllegalArgumentException(
+                    "\"" + path + "\" cannot be read from a "
+                    + bean.getClass().getName());
+        }
+        return reached;
+    }
+
+    /**
+     * The value a path leads to, as the text its converter makes of
+     * it; null if the value is absent.
+     *
+     * @@exception IllegalArgumentException if the path cannot be followed
+     */
+    public String readText(Object bean, String path) {
+        Object value = read(bean, path);
+        return value == null ? null : converters.toText(value);
+    }
+
     private static final int NONE = -1;
 
     /** The property name in a segment: "author" in "author[1]". */
@@ -451,6 +498,19 @@ public class Binder {
         return properties.propertyOf(bean.getClass(), name);
     }
 }
+@
+
+
+1.6
+log
+@Each class of bean is introspected once and the result kept in a
+PropertyTable belonging to the Binder: 2000 bindings of five names
+took 40 seconds before and take less than one now.  A plain
+java.lang.Object reached by a path has no properties, where before it
+stopped the binding.  Note BIND-2: 3.14, 3.15.
+@
+text
+@d114 43
 @
 
 

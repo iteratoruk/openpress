@@ -1,10 +1,15 @@
-head	1.6;
+head	1.7;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.7
+date	2026.12.02.11.24.46;	author miles;	state Exp;
+branches;
+next	1.6;
 
 1.6
 date	2026.12.02.10.37.48;	author miles;	state Exp;
@@ -47,13 +52,12 @@ desc
 @@
 
 
-1.6
+1.7
 log
-@Each class of bean is introspected once and the result kept in a
-PropertyTable belonging to the Binder: 2000 bindings of five names
-took 40 seconds before and take less than one now.  A plain
-java.lang.Object reached by a path has no properties, where before it
-stopped the binding.  Note BIND-2: 3.14, 3.15.
+@Binder.read and Binder.readText: the value a path leads to in a bean,
+as an object or as the text its converter makes of it.  Reading
+creates nothing; a path that cannot be followed is a mistake in the
+program.  Note BIND-3.
 @
 text
 @iterator-bind
@@ -74,8 +78,11 @@ A name may be a path, written as the JavaBeans specification writes
 one: "author[1].surname" reaches through nested beans and the members
 of indexed properties, arrays and Lists.
 
+Binder.read and Binder.readText follow the same paths the other way,
+to get a value out of a bean, and create nothing.
+
 What it is required to do is set out in doc/binding.txt (simple
-properties) and doc/binding-2.txt (paths).
+properties), doc/binding-2.txt (paths) and doc/binding-3.txt (reading).
 
 It needs iterator-commons.  To build it and run its tests, with the
 modules checked out side by side:
@@ -88,6 +95,22 @@ JUnit 2 in /usr/local/junit2.
 Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
 under the GNU General Public License, version 2 or later; see the file
 COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.6
+log
+@Each class of bean is introspected once and the result kept in a
+PropertyTable belonging to the Binder: 2000 bindings of five names
+took 40 seconds before and take less than one now.  A plain
+java.lang.Object reached by a path has no properties, where before it
+stopped the binding.  Note BIND-2: 3.14, 3.15.
+@
+text
+@d19 3
+d23 1
+a23 1
+properties) and doc/binding-2.txt (paths).
 @
 
 

@@ -1,0 +1,180 @@
+/*
+ * iterator-sql: statements of SQL, written by hand, bound to objects.
+ * Copyright (C) 2000 Iterator Ltd.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+package com.iterator.sql;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
+import java.sql.Types;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import com.iterator.bind.Binder;
+import com.iterator.bind.Refusal;
+
+/**
+ * Runs the statements of a statement file, taking the values they
+ * need from the properties of a bean and making beans of the rows
+ * that come back.  Every value goes to the database and comes from it
+ * as text.
+ *
+ * <p>A mapper keeps no connection.  It may be shared, and used by
+ * many threads at once.
+ */
+public class Mapper {
+
+    private StatementFile statements;
+    private Binder binder;
+
+    public Mapper(StatementFile statements, Binder binder) {
+        this.statements = statements;
+        this.binder = binder;
+    }
+
+    /**
+     * Runs an insert, update or delete.
+     *
+     * @param name the statement's name in the statement file
+     * @param bean where the values for its parameters are; may be
+     *             null if it has none
+     * @return the number of rows changed
+     */
+    public int update(Connection connection, String name, Object bean)
+            throws SQLException {
+        PreparedStatement statement = prepare(connection, name, bean);
+        try {
+            return statement.executeUpdate();
+        } finally {
+            statement.close();
+        }
+    }
+
+    /**
+     * Runs a query.
+     *
+     * @param name the statement's name in the statement file
+     * @param bean where the values for its parameters are; may be
+     *             null if it has none
+     * @param rowClass the class of bean to make of each row
+     * @return the beans, in the order of the rows
+     * @exception MappingException if a row cannot be bound to a bean
+     */
+    public List query(Connection connection, String name, Object bean,
+                      Class rowClass) throws SQLException {
+        PreparedStatement statement = prepare(connection, name, bean);
+        try {
+            ResultSet rows = statement.executeQuery();
+            try {
+                String[] properties = propertiesOf(rows.getMetaData());
+                List beans = new ArrayList();
+                while (rows.next()) {
+                    beans.add(beanOf(rows, properties, rowClass, name));
+                }
+                return beans;
+            } finally {
+                rows.close();
+            }
+        } finally {
+            statement.close();
+        }
+    }
+
+    /** The statement of that name, with its values in place. */
+    private PreparedStatement prepare(Connection connection, String name,
+                                      Object bean) throws SQLException {
+        StatementText text = statements.get(name);
+        String[] parameters = text.getParameterNames();
+        PreparedStatement statement =
+                connection.prepareStatement(text.getJdbcText());
+        try {
+            for (int i = 0; i < parameters.length; i++) {
+                String value = binder.readText(bean, parameters[i]);
+                if (value == null) {
+                    statement.setNull(i + 1, Types.VARCHAR);
+                } else {
+                    statement.setString(i + 1, value);
+                }
+            }
+        } catch (SQLException e) {
+            statement.close();
+            throw e;
+        } catch (RuntimeException e) {
+            statement.close();
+            throw e;
+        }
+        return statement;
+    }
+
+    /** For each column of a result, the name of its property. */
+    private String[] propertiesOf(ResultSetMetaData columns)
+            throws SQLException {
+        String[] properties = new String[columns.getColumnCount()];
+        for (int i = 0; i < properties.length; i++) {
+            properties[i] = propertyFor(columns.getColumnLabel(i + 1));
+        }
+        return properties;
+    }
+
+    /**
+     * The property a column is bound to: its name with each underscore
+     * dropped and the letter after it made a capital.
+     */
+    static String propertyFor(String column) {
+        StringBuffer property = new StringBuffer(column.length());
+        boolean capital = false;
+        for (int i = 0; i < column.length(); i++) {
+            char c = column.charAt(i);
+            if (c == '_') {
+                capital = true;
+            } else {
+                property.append(capital ? Character.toUpperCase(c) : c);
+                capital = false;
+            }
+        }
+        return property.toString();
+    }
+
+    private Object beanOf(ResultSet row, String[] properties, Class rowClass,
+                          String name) throws SQLException {
+        Map texts = new HashMap();
+        for (int i = 0; i < properties.length; i++) {
+            texts.put(properties[i], row.getString(i + 1));
+        }
+        Object bean;
+        try {
+            bean = rowClass.newInstance();
+        } catch (Exception e) {
+            throw new MappingException("statement " + name + ": cannot make a "
+                                       + rowClass.getName() + ": " + e);
+        }
+        List refusals = binder.bind(bean, texts);
+        if (!refusals.isEmpty()) {
+            Refusal first = (Refusal) refusals.get(0);
+            throw new MappingException("statement " + name + ": "
+                    + first.getName() + " of " + rowClass.getName()
+                    + " would not take \"" + first.getText() + "\": "
+                    + first.getReason());
+        }
+        return bean;
+    }
+}

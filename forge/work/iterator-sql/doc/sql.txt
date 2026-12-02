@@ -68,6 +68,12 @@ Status of this Note
    3.6.  Everything that is not a parameter MUST reach the JDBC text
          exactly as written, line ends and comments included.
 
+   3.7.  A name MAY be a path as iterator-bind writes one (note
+         BIND-2): after the name of a property may come a subscript,
+         digits in square brackets, and after either a full stop and
+         a further name, as in ":author[1].surname".  The path ends
+         at the first character that cannot continue it.
+
 4.  Not Yet Covered
 
    4.1.  Where statements are kept and how they are named (Part 2).
@@ -76,9 +82,7 @@ Status of this Note
 
    4.3.  Making beans of rows.
 
-   4.4.  Names that are paths into nested beans.
-
-   4.5.  A colon before a letter that is meant as a colon, as in the
+   4.4.  A colon before a letter that is meant as a colon, as in the
          array slice a[1:n].  For the present, write a[1 : n].
 
 5.  Security Considerations

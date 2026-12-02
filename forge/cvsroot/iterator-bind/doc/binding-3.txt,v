@@ -1,0 +1,73 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.02.11.24.46;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Binder.read and Binder.readText: the value a path leads to in a bean,
+as an object or as the text its converter makes of it.  Reading
+creates nothing; a path that cannot be followed is a mistake in the
+program.  Note BIND-3.
+@
+text
+@Iterator Ltd.                                                   Miles
+Internal Note: BIND-3                                    January 2000
+
+
+              Binding Text to the Properties of a Bean
+                          Part 3: Reading
+
+
+Status of this Note
+
+   This note continues BIND-1 and BIND-2, whose terms stand.
+   Comments to the author.
+
+1.  Purpose
+
+   Parts 1 and 2 put values into a bean.  A program as often wants
+   one out again, named in the same way: iterator-sql, to find the
+   value for the parameter ":corresponding.surname" of a statement;
+   a page, to show a form a second time.  The paths are those of
+   Part 2 and there should be one piece of code that knows them.
+
+2.  Requirements
+
+   2.1.  Given a bean and a path, the binder returns the value the
+         path leads to, as the read methods give it.  A value of a
+         primitive type comes back as an object of the wrapping
+         class, as reflection has it.
+
+   2.2.  The path is followed as in BIND-2, 3.1 to 3.3, through
+         nested beans and members.  A last segment with a subscript
+         gives the member itself.
+
+   2.3.  Reading MUST NOT change the bean.  Nothing is created.
+         Where a nested bean or a member on the way is absent, the
+         value is absent too, and null is returned.
+
+   2.4.  The path here is written by the programmer and not by
+         whoever sent a form.  A path that cannot be followed (BIND-2,
+         3.10), or that names a property with no read method, or a
+         subscript above the ceiling, is therefore a mistake in the
+         program and not a refusal: IllegalArgumentException, with
+         the path in its message.
+
+   2.5.  The value may also be asked for as text.  It is then what
+         the converter for the value's class makes of it (the text
+         that Part 1 would turn back into the same value), and an
+         absent value is null, not an empty text.
+@

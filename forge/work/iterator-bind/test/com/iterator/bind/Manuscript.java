@@ -110,6 +110,10 @@ public class Manuscript {
         return new Object();
     }
 
+    /** A property that can be set and cannot be read. */
+    public void setEmbargo(String embargo) {
+    }
+
     /** A nested bean of a type the binder cannot create. */
     public Journal getJournal() {
         return journal;

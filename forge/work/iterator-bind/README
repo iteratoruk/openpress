@@ -16,8 +16,11 @@ A name may be a path, written as the JavaBeans specification writes
 one: "author[1].surname" reaches through nested beans and the members
 of indexed properties, arrays and Lists.
 
+Binder.read and Binder.readText follow the same paths the other way,
+to get a value out of a bean, and create nothing.
+
 What it is required to do is set out in doc/binding.txt (simple
-properties) and doc/binding-2.txt (paths).
+properties), doc/binding-2.txt (paths) and doc/binding-3.txt (reading).
 
 It needs iterator-commons.  To build it and run its tests, with the
 modules checked out side by side:

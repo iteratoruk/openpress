@@ -1,10 +1,15 @@
-head	1.5;
+head	1.6;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.6
+date	2026.12.02.11.24.46;	author miles;	state Exp;
+branches;
+next	1.5;
 
 1.5
 date	2026.12.02.10.37.48;	author miles;	state Exp;
@@ -42,13 +47,12 @@ desc
 @@
 
 
-1.5
+1.6
 log
-@Each class of bean is introspected once and the result kept in a
-PropertyTable belonging to the Binder: 2000 bindings of five names
-took 40 seconds before and take less than one now.  A plain
-java.lang.Object reached by a path has no properties, where before it
-stopped the binding.  Note BIND-2: 3.14, 3.15.
+@Binder.read and Binder.readText: the value a path leads to in a bean,
+as an object or as the text its converter makes of it.  Reading
+creates nothing; a path that cannot be followed is a mistake in the
+program.  Note BIND-3.
 @
 text
 @/*
@@ -163,6 +167,10 @@ public class Manuscript {
         return new Object();
     }
 
+    /** A property that can be set and cannot be read. */
+    public void setEmbargo(String embargo) {
+    }
+
     /** A nested bean of a type the binder cannot create. */
     public Journal getJournal() {
         return journal;
@@ -209,6 +217,19 @@ public class Manuscript {
         this.received = received;
     }
 }
+@
+
+
+1.5
+log
+@Each class of bean is introspected once and the result kept in a
+PropertyTable belonging to the Binder: 2000 bindings of five names
+took 40 seconds before and take less than one now.  A plain
+java.lang.Object reached by a path has no properties, where before it
+stopped the binding.  Note BIND-2: 3.14, 3.15.
+@
+text
+@d113 4
 @
 
 

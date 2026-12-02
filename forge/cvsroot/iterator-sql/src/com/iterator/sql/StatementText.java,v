@@ -1,30 +1,39 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 iterator:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.02.11.29.12;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.02.11.06.33;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.02.11.06.33;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.02.11.06.33;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.02.11.06.33;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.2
 log
-@Initial revision
+@Mapper runs a named statement with values read from a bean and makes
+beans of the rows of a query.  Values travel as text both ways; the
+column received_on is the property receivedOn.  A parameter's name may
+be a path, :corresponding.surname.  Now needs iterator-bind and the
+JDBC driver.  Notes SQL-1 (3.7) and SQL-3.
 @
 text
 @/*
@@ -79,10 +88,7 @@ public class StatementText {
                 at = at + 2;
             } else if (!quoted && c == ':' && at + 1 < written.length()
                     && Character.isLetter(written.charAt(at + 1))) {
-                int end = at + 1;
-                while (end < written.length() && inName(written.charAt(end))) {
-                    end++;
-                }
+                int end = endOfPath(written, at + 1);
                 names.add(written.substring(at + 1, end));
                 jdbc.append('?');
                 at = end;
@@ -99,6 +105,43 @@ public class StatementText {
         return at + 1 < written.length() && written.charAt(at + 1) == c;
     }
 
+    /**
+     * Where the path that starts at a letter stops: after a name, any
+     * subscript, and any full stop that has a further name behind it.
+     */
+    private static int endOfPath(String written, int start) {
+        int end = start;
+        while (true) {
+            while (end < written.length() && inName(written.charAt(end))) {
+                end++;
+            }
+            end = endOfSubscript(written, end);
+            if (end + 1 < written.length() && written.charAt(end) == '.'
+                    && Character.isLetter(written.charAt(end + 1))) {
+                end++;
+            } else {
+                return end;
+            }
+        }
+    }
+
+    /** Past the subscript that starts here, if one does. */
+    private static int endOfSubscript(String written, int start) {
+        if (start >= written.length() || written.charAt(start) != '[') {
+            return start;
+        }
+        int end = start + 1;
+        while (end < written.length()
+                && Character.isDigit(written.charAt(end))) {
+            end++;
+        }
+        if (end > start + 1 && end < written.length()
+                && written.charAt(end) == ']') {
+            return end + 1;
+        }
+        return start;
+    }
+
     private static boolean inName(char c) {
         return Character.isLetterOrDigit(c) || c == '_';
     }
@@ -113,6 +156,21 @@ public class StatementText {
         return (String[]) parameterNames.clone();
     }
 }
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d53 1
+a53 4
+                int end = at + 1;
+                while (end < written.length() && inName(written.charAt(end))) {
+                    end++;
+                }
+d68 37
 @
 
 

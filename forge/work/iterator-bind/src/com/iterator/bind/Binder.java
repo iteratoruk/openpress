@@ -111,6 +111,49 @@ public class Binder {
     }
 
     /** What subscriptIn answers for a segment without a subscript. */
+    /**
+     * The value a path leads to in a bean, or null if the value, or a
+     * bean or member on the way to it, is absent.  The bean is not
+     * changed.
+     *
+     * @exception IllegalArgumentException if the path cannot be followed
+     */
+    public Object read(Object bean, String path) {
+        String[] segments = StringUtil.split(path, '.');
+        Object reached = bean;
+        try {
+            for (int s = 0; s < segments.length && reached != null; s++) {
+                String name = nameIn(segments[s]);
+                int index = subscriptIn(segments[s]);
+                PropertyDescriptor property = propertyOf(reached, name);
+                if (property == null) {
+                    throw new Refused(null, Reason.NO_SUCH_PROPERTY);
+                }
+                if (index == NONE) {
+                    reached = membersOf(reached, property);
+                } else {
+                    reached = readMember(reached, property, index);
+                }
+            }
+        } catch (Refused refused) {
+            throw new IllegalArgumentException(
+                    "\"" + path + "\" cannot be read from a "
+                    + bean.getClass().getName());
+        }
+        return reached;
+    }
+
+    /**
+     * The value a path leads to, as the text its converter makes of
+     * it; null if the value is absent.
+     *
+     * @exception IllegalArgumentException if the path cannot be followed
+     */
+    public String readText(Object bean, String path) {
+        Object value = read(bean, path);
+        return value == null ? null : converters.toText(value);
+    }
+
     private static final int NONE = -1;
 
     /** The property name in a segment: "author" in "author[1]". */
