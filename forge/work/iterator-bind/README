@@ -1,0 +1,23 @@
+iterator-bind
+=============
+
+Puts named texts into the properties of a bean, each as a value of the
+property's own type, and reports every text it had to refuse.  It
+serves web forms and the bodies of jobs from the work queue alike.
+
+    com.iterator.bind.Binder        does the binding
+    com.iterator.bind.Refusal       one text that could not be bound
+
+What it is required to do is set out in doc/binding.txt.
+
+It needs iterator-commons, which must be built first.  To build it and
+run its tests:
+
+    python build.py
+
+Classes are written to ~/build/iterator-bind/classes.  The tests need
+JUnit 2 in /usr/local/junit2.
+
+Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
+under the GNU General Public License, version 2 or later; see the file
+COPYING.  It comes with NO WARRANTY.

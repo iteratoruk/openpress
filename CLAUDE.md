@@ -241,6 +241,17 @@ Update this section as the project moves. Last updated 1 December 2026.
   `docs/INSTALL-NOTES.md` its provenance. Native threads with the JIT is the
   default; `THREADS_FLAG=green` and `JAVA_COMPILER=NONE` select the others.
   All four combinations pass a short trial; none is proven under load.
+- `iterator-commons` also has `com.iterator.commons.convert`: a
+  `ConverterRegistry` of stateless two-way `Converter`s (String, Integer,
+  Long, Boolean, BigDecimal, Date as `2000-01-31` at Greenwich, and int, long,
+  boolean). Blank or missing text is an absent value (null) for every type;
+  primitives refuse it. `iterator-bind` is the second module: `Binder` sets
+  simple bean properties from named texts and returns `Refusal`s.
+- Requirements for the libraries are written as RFC-style notes in the
+  module (`iterator-bind/doc/binding.txt`), in period vocabulary with RFC 2119
+  key words, not as Gherkin; tests cite the note's section numbers. Each
+  module carries a copy of the stopgap `build.py`; a module's dependencies
+  must be built first.
 - JUnit is JUnit 2 of January 1999 in `/usr/local/junit2` (step `70-junit`,
   `scripts/fetch-junit.sh`); the surviving 3.2 of 25 January 2000 was passed
   over on purpose. Its text runner exits 0 even when tests fail and says so

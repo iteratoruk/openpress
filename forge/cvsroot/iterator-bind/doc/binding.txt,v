@@ -1,0 +1,159 @@
+head     1.1;
+branch   1.1.1;
+access   ;
+symbols  start:1.1.1.1 iterator:1.1.1;
+locks    ; strict;
+comment  @# @;
+
+
+1.1
+date     2026.12.02.01.39.09;  author miles;  state Exp;
+branches 1.1.1.1;
+next     ;
+
+1.1.1.1
+date     2026.12.02.01.39.09;  author miles;  state Exp;
+branches ;
+next     ;
+
+
+desc
+@@
+
+
+
+1.1
+log
+@Initial revision
+@
+text
+@Iterator Ltd.                                                   Miles
+Internal Note: BIND-1                                    January 2000
+
+
+              Binding Text to the Properties of a Bean
+                    Part 1: Simple Properties
+
+
+Status of this Note
+
+   This note says what iterator-bind is required to do in its first
+   stage.  It is a working paper: later parts will add to it, and
+   nothing here is settled until the code that satisfies it has been
+   checked in.  Comments to the author.
+
+1.  Purpose
+
+   Two parts of an Iterator system receive values as text and must put
+   them into objects.  A web form arrives as named parameters, each a
+   string.  A job taken from the work queue has a body of named
+   fields, each written as text.  In both cases the program wants a
+   Java object with typed properties, and in both cases somebody may
+   have typed the text by hand and got it wrong.
+
+   Without a common mechanism every servlet and every worker contains
+   its own run of Integer.parseInt and its own idea of what to do when
+   that fails.  iterator-bind is the common mechanism.  It is given an
+   object, and names with text; it puts each text into the property
+   of that name, as a value of the property's own type; and it reports
+   every text it had to refuse, so that the person or program that
+   sent them can be told about all of them at once.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   bean        An object whose class follows the JavaBeans naming
+               conventions: a property "title" is read by getTitle()
+               and written by setTitle(...).
+
+   property    A named value of a bean, as found by
+               java.beans.Introspector.  Its type is the type its
+               write method takes.
+
+   text        A java.lang.String received from outside the program.
+
+   absent      Having no value.  An absent value is null; text that
+               is missing, empty or all blanks is absent.  (This is
+               the rule of com.iterator.commons.convert.)
+
+   binding     One act of putting a set of named texts into one bean.
+
+   refusal     The record that one text could not be put into its
+               property: the name, the text, and the type that was
+               wanted.
+
+3.  Requirements
+
+   3.1.  A binding is given a bean and a set of pairs, each a property
+         name and a text.  For each pair it MUST set the property of
+         that name to the value of the text.
+
+   3.2.  The value MUST be obtained from a ConverterRegistry
+         (iterator-commons), asked for the type of the property.
+         iterator-bind MUST NOT contain conversions of its own.  The
+         registry is given to the binder by whoever creates it, so
+         that a program's own types bind like any other.
+
+   3.3.  Absent text for a property of an object type MUST set the
+         property to null.  A property a form leaves empty is thereby
+         emptied, not left holding what it held before.
+
+   3.4.  When the registry refuses a text, the binding MUST leave that
+         property as it was, MUST record a refusal, and MUST go on to
+         the remaining pairs.  One bad field does not hide another.
+
+   3.5.  Absent text for a property of a primitive type is refused by
+         the registry and is therefore a refusal like any other.
+
+   3.6.  A refusal MUST give the property's name, the text as
+         received, and the type of the property as the bean declares
+         it (so "int", not "java.lang.Integer", for an int property).
+
+   3.7.  The result of a binding is its refusals.  A binding with no
+         refusals has succeeded.  A refused text is the sender's
+         mistake and MUST NOT be reported by throwing an exception.
+
+   3.8.  A mistake in the program (a bean that cannot be introspected,
+         a property type with no converter) is not a refusal and
+         SHOULD stop the program with an unchecked exception.
+
+4.  Not Yet Covered
+
+   4.1.  Paths.  A name such as "author.1.surname", reaching through
+         one bean into another and into the members of a list, is the
+         subject of Part 2.
+
+   4.2.  Names that match no property.  A form sends the name of its
+         submit button; a newer program may send a field an older bean
+         has never heard of; a programmer may mistype a field name.
+         Whether such a name is passed over in silence, recorded, or
+         treated as a mistake in the program is undecided.  Until it
+         is decided the binder treats it as a mistake in the program.
+
+   4.3.  Properties that refuse a value themselves.  A write method
+         may throw, and the JavaBeans specification provides
+         PropertyVetoException for a bean that will not accept a
+         value.  How these become refusals is undecided.
+
+   4.4.  Several texts under one name, as a form sends for a group of
+         check boxes.
+
+5.  Security Considerations
+
+   A binding writes to whatever property the sender names.  A bean
+   handed to a binding MUST NOT have writable properties that the
+   sender of the text ought not to be able to set.  Part 2 will have
+   to return to this when names become paths.
+@
+
+
+1.1.1.1
+log
+@Initial revision.  Binder puts named texts into the simple properties
+of a bean through a ConverterRegistry and returns a Refusal for each
+text it could not bind.  doc/binding.txt, part 1, says what is required.
+@
+text
+@@
