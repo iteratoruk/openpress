@@ -256,8 +256,16 @@ Update this section as the project moves. Last updated 1 December 2026.
   (`tests/forge.test.sh`).
 - The host's `cvs` 1.12.13 works against the guest's 1.10.7 pserver: login,
   checkout, import, commit, status and log have all been run. The password
-  file is `forge/.cvspass` (ignored by git), not `~/.cvspass`. No real
-  module has been committed yet.
+  file is `forge/.cvspass` (ignored by git), not `~/.cvspass`, by decision:
+  CVS configuration stays inside this project, and `scripts/forge-cvs` is
+  the way in.
+- `iterator-commons` is the first module in CVS (imported 2 December 2026,
+  vendor tag `iterator`, release tag `start`). It holds `StringUtil.split`
+  with one test, and `build.py`, a stopgap that builds the module and runs
+  its tests in the guest (`cd work/iterator-commons && python build.py`)
+  until `iterator-build` exists. Source files carry the GPL notice with
+  "Copyright (C) 2000 Iterator Ltd."; `COPYING` is the guest's own copy of
+  the GPL.
 - `docs/OPEN-PRESS.md` section 6 records what potato offers of each
   component, and section 16 what remains to verify. `docs/INSTALL-NOTES.md`
   records what happened in each session.

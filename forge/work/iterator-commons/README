@@ -1,0 +1,22 @@
+iterator-commons
+================
+
+The small things every other Iterator library needs: logging, I/O,
+string and type conversion, and configuration.  Written for the Java 2
+platform, version 1.2.
+
+So far it holds:
+
+    com.iterator.commons.StringUtil     operations on strings that
+                                        java.lang.String does not provide
+
+To build it and run its tests:
+
+    python build.py
+
+Classes are written to ~/build/iterator-commons/classes.  The tests need
+JUnit 2 in /usr/local/junit2.
+
+Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
+under the GNU General Public License, version 2 or later; see the file
+COPYING.  It comes with NO WARRANTY.
