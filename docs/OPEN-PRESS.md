@@ -397,6 +397,11 @@ It speaks TCP only. Observed in the guest on 2 December 2026:
   Statement is too long"). A second `SELECT ... FOR UPDATE` on a row waits
   until the first transaction ends.
 - `javax.sql` (the JDBC 2 optional package) is not present.
+- `java.lang.Runtime` in this JDK has no shutdown hooks (`addShutdownHook`
+  arrived in 1.3). A JVM sent `SIGTERM` dies at once and runs no Java code:
+  a program that printed "started" and slept printed nothing more.
+- `syslogd` runs without `-r`, so it takes no messages over UDP. `logrotate`
+  3.2-11 is in potato but not installed; `savelog` is absent.
 - The postmaster listens on every address or on none (`-i`); there is no
   option to bind it to one. Access is limited by `pg_hba.conf`.
 
