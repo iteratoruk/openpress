@@ -272,3 +272,42 @@ a graphics screen and can only be looked at.
 The scratch system differed from the golden image in one respect only: its
 swap is the primary partition `hda2`, 433744 blocks, as the README describes.
 The golden image's logical `hda5` is an accident of the first install.
+
+## JUnit, 2 December 2026
+
+Potato has no JUnit under any name. Two period releases survive in the
+Internet Archive's Wayback Machine.
+
+JUnit 3.2 is `junit32.zip`, 375329 bytes, md5
+`b067780134954c5b15ffcc1b3c10327f`, from
+`xprogramming.com/ftp/TestingFramework/JUnit/`, captured identically on
+23 August 2000 and 2 June 2001. Its README is headed "JUnit 3.2 01/25/2000",
+162 of its 183 entries are dated 25 January 2000 and none is later. It was
+not used: six days before the target date is in period, but a test framework
+is chosen early and the project would not have moved to a release that new.
+No copy of 3.1 or 2.1 was found in the same place.
+
+JUnit 2 is `junit2.zip`, 232418 bytes, md5
+`692e821f5646b0b4e8fcb76aa623d26a`, from `download.sourceforge.net/junit/`,
+captured on 28 November 2006. That single late capture is its weak point: no
+checksum was ever published and there is no second copy to compare. The
+evidence for its age is internal. Its README is headed "JUnit 2 01/08/98
+Erich Gamma and Kent Beck", where the year is a slip: 96 of its 137 entries
+are dated 8 January 1999, none is later, and the oldest go back to November
+1997. Its README says it runs on JDK 1.1 and 1.2, and every class in it is
+class-file version 45.3. Its licence is Beck and Gamma's own short one, which
+allows copying, derivative works and redistribution. This is the one in use;
+`scripts/fetch-junit.sh` fetches it and checks the sum.
+
+Provisioning step `70-junit` unpacks it in `/usr/local/junit2` with the JDK's
+`jar`, the base system having no `unzip`. Under the Blackdown JDK its own
+suite, `junit.tests.AllTests`, passes 19 tests and `junit.samples.AllTests`
+43. It is not put on any class path; whatever builds the tests names
+`/usr/local/junit2/junit.jar`.
+
+Two things about this release that later ones changed. `TestCase` has a
+method named `assert(boolean)`, legal in Java 1.2, where `assert` is not yet
+a reserved word. And `junit.textui.TestRunner` exits with status 0 whether
+the tests pass or not: a failing run prints `FAILURES!!!` and a passing one
+`OK (n tests)`, and that text is the only signal. (3.2's release notes list
+"exits with -1 when the test run fails" as new.)

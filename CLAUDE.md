@@ -241,6 +241,12 @@ Update this section as the project moves. Last updated 1 December 2026.
   `docs/INSTALL-NOTES.md` its provenance. Native threads with the JIT is the
   default; `THREADS_FLAG=green` and `JAVA_COMPILER=NONE` select the others.
   All four combinations pass a short trial; none is proven under load.
+- JUnit is JUnit 2 of January 1999 in `/usr/local/junit2` (step `70-junit`,
+  `scripts/fetch-junit.sh`); the surviving 3.2 of 25 January 2000 was passed
+  over on purpose. Its text runner exits 0 even when tests fail and says so
+  only in its output (`OK (n tests)` or `FAILURES!!!`), and its `TestCase` has
+  `assert(boolean)`, not `assertTrue`. Use `junit.jar` from there; it is on no
+  class path by default.
 - Not installed: Apache, PostgreSQL, TeX, Tomcat, any mail system.
   With no mail system the guest cannot send mail at all; when Postfix goes
   in, configure it for local delivery before anything else.

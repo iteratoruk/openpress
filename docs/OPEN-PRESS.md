@@ -382,9 +382,14 @@ build caches by content hash and produces versioned `.deb` packages in a
 private apt repository, giving atomic upgrades and one-command rollback.
 Starting with plain scripts and growing towards that is **(proposed)**.
 
-Development is test-first. Tests run under `iterator-test`. A period release of
-JUnit may be used if one from before 2000 can be found; otherwise the harness
-is written by hand. Database tests run against a scratch database.
+Development is test-first. Tests run under `iterator-test`, which is built on
+JUnit 2 of January 1999, installed in `/usr/local/junit2`. JUnit 3.2 of
+25 January 2000 also survives and was deliberately passed over: the test
+framework is something a shop chooses early and is slow to change. JUnit 2's
+text runner always exits with status 0, and reports failure only in what it
+prints, so the build has to read its output or `iterator-test` has to supply
+a runner that sets a status. Database tests run against a scratch
+database.
 
 Source lives in CVS in the guest, one module per library, plus
 `iterator-build` and `openpress`. The Iterator libraries are in Java packages
@@ -468,4 +473,3 @@ For orientation only. None of this is to be built now.
   installed.
 - Whether ISO 12083 was in real use for journal articles in 2000, and whether
   its DTD can be obtained.
-- Whether a JUnit release from before January 2000 survives anywhere.

@@ -46,6 +46,7 @@ user-mode networking, which is how it fetches its packages.
 ```
 scripts/fetch.sh        # the potato installer and base system, into dist/current/
 scripts/fetch-jdk.sh    # the Blackdown JDK, into dist/jdk/
+scripts/fetch-junit.sh  # JUnit 2, into dist/junit/
 scripts/mkiso.sh        # pack the installer files into images/install-media.iso
 scripts/mkdisk.sh       # create the empty 6 GB disk, images/potato.qcow2
 ```
@@ -165,6 +166,7 @@ steps are:
 | `40-basic-tools` | GCC 2.95.2, GNU make 3.79.1, CVS 1.10.7, Python 1.5.2 |
 | `50-jdk` | The Blackdown Java 2 SDK 1.2.2 RC4 of 27 January 2000, in `/usr/local/jdk1.2.2` |
 | `60-cvs` | A CVS repository in `/var/lib/cvs`, served by pserver, with its history restored from `forge/cvsroot` |
+| `70-junit` | JUnit 2 of January 1999, in `/usr/local/junit2` |
 
 The JDK's installer shows Sun's binary code licence of the time and asks for
 agreement. `JDK_LICENCE=accept` is how you give it; without it the script
