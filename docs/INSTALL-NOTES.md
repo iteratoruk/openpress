@@ -311,3 +311,50 @@ a reserved word. And `junit.textui.TestRunner` exits with status 0 whether
 the tests pass or not: a failing run prints `FAILURES!!!` and a passing one
 `OK (n tests)`, and that text is the only signal. (3.2's release notes list
 "exits with -1 when the test run fails" as new.)
+
+## PostgreSQL and its JDBC driver, 2 December 2026
+
+Provisioning step `80-postgresql` installs potato's `postgresql` 6.5.3-27,
+which brings `postgresql-client` and `libpgsql2`. The package's install
+script asks two questions on its standard input, the default character
+encoding and the date style, and does not use debconf. `apt-get` does not
+pass its own input on, so under `apt-get -y` the script gets no answer to
+its first question and the configuration fails; the step lets that failure through and
+then runs `dpkg --configure postgresql` with the two answers piped in. The
+answers are `SQL_ASCII` and `ISO`. The prompt offers `SQL_ASCII` as the
+default encoding, but the script's code makes an empty answer mean `UNICODE`,
+so the answer is given in full. ISO dates were chosen over the script's
+guess, `EURO`, to agree with the fixed notation of `iterator-commons`.
+
+The JDBC driver reaches the server over TCP only, so the step adds
+`PGALLOWTCPIP=yes` to `/etc/postgresql/postmaster.init` (the original is kept
+beside it as `.orig`). The postmaster then listens on every address of the
+guest; 6.5 has no way to bind it to one. `pg_hba.conf` is left as shipped,
+trusting the local socket and 127.0.0.1 and nothing else, and port 5432 is
+not forwarded to the host.
+
+The user `openpress` was created with `CREATE USER openpress WITH PASSWORD
+"password" CREATEDB NOCREATEUSER`. The double quotes are needed: the grammar
+takes a name there, and `password` is a reserved word. With trust
+authentication the password is not asked for; it is set so that the JDBC URL,
+user and password are the same if authentication is tightened later.
+
+Step `90-pgjdbc` builds the driver. Potato's own `libpgjava` 6.5.3-2 (built
+30 December 1999, md5 `8ef16c9d4693a68d29f1e0a1b626b85f`) was unpacked and
+looked at without being installed: its jar holds `postgresql.jdbc1` only. The
+step fetches `postgresql_6.5.3.orig.tar.gz` from potato's source directory in
+the guest (6833791 bytes, md5 `098d1ee4316500a2d033ced3ebd5b831`, as in the
+archive's `Sources` index), unpacks `src/interfaces/jdbc` and runs `make` as
+`miles`. The Makefile compiles a small program to ask the JDK its version and
+chooses the JDBC 2 classes by itself. Under the Blackdown JDK it built at the
+first attempt in 35 seconds, with two deprecation notes and no errors. The
+result, 152321 bytes, is installed as `/usr/local/lib/postgresql.jar`, the
+place the Makefile's own closing message suggests. Debian's patch to the
+source package was not applied; the driver in it is the upstream one.
+
+Two things seen while writing the check. The driver reports itself as "JDBC
+6.5" and hands out `postgresql.jdbc2.Connection`. And `executeBatch` commits:
+rows inserted by a batch on a connection with auto-commit off were still
+there after `rollback`, while rows from an ordinary `executeUpdate` were
+gone. The first version of the check relied on a rollback to clear up after
+a batch and left its table behind.

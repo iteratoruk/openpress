@@ -142,7 +142,7 @@ the guest and run there at least once.
 | Java | Blackdown Java 2 SDK 1.2.2, a release candidate; needs glibc 2.1.2 or later | No Java 2 at all. `jdk1.1` 1.1.8v1-3 in non-free (JDK 1.1); `kaffe` 1.0.5e; `jikes` 1.10; `gcj` 2.95.2; `guavac` 1.2 | Installed from outside potato: Blackdown 1.2.2 RC4, built 27 January 2000, in `/usr/local/jdk1.2.2` |
 | Servlet container | Tomcat 3.0 (Servlet 2.2, JSP 1.1) | No Tomcat. `jserv` 1.1-3 in contrib, a Servlet 2.0 engine, which contains `/usr/lib/apache/1.3/mod_jserv.so` | Tomcat needs a period tarball |
 | Web server | Apache 1.3, connected by mod_jserv | `apache` 1.3.9-14.1, `apache-dev` 1.3.9-14.1; mod_jserv as above | Not installed |
-| Database | PostgreSQL 6.5.3 | `postgresql` 6.5.3-27, `postgresql-client`, `postgresql-dev`; `libpgjava` 6.5.3-2 in contrib (a JDBC driver, already built) | Not installed |
+| Database | PostgreSQL 6.5.3 | `postgresql` 6.5.3-27, `postgresql-client`, `postgresql-dev`; `libpgjava` 6.5.3-2 in contrib (a JDBC 1 driver, already built with JDK 1.1) | Installed: `postgresql` 6.5.3-27, accepting TCP; the JDBC 2 driver built from the 6.5.3 source as `/usr/local/lib/postgresql.jar` |
 | Scripting | Python 1.5.2 | `python-base` 1.5.2-10potato11. There is no package called `python` | Installed |
 | Scripting | Perl 5.005 | `perl-5.005` 5.005.03-7.1. The package called `perl` is an empty 5.004 placeholder | Installed |
 | Typesetting | teTeX with pdfTeX and dvips | `tetex-base` 1.0-10, `tetex-bin` 1.0.6-7 (has `pdftex`, `pdflatex`, `dvips`, `bibtex`), `tetex-extra` 1.0-10 | Not installed |
@@ -350,7 +350,18 @@ Available: MVCC, subselects, views, `SERIAL`, PL/pgSQL, `LIMIT`/`OFFSET`,
 | Text search | 7.4 | Use ht://Dig |
 | Replication | much later | The standby is a restored dump |
 
-The JDBC driver is built from the PostgreSQL source tree with the JDK.
+The JDBC driver is built from the PostgreSQL source tree with the JDK. Its
+class is `postgresql.Driver` and its URLs are `jdbc:postgresql://host/database`.
+It speaks TCP only. Observed in the guest on 2 December 2026:
+
+- `executeBatch` commits what it has done even when the connection is not in
+  auto-commit mode, so a batch cannot be rolled back. An ordinary
+  `executeUpdate` is rolled back as expected, and so is a `create table`.
+- In `CREATE USER ... WITH PASSWORD` the password is a name, not a string
+  literal; a reserved word such as `password` has to be in double quotes.
+  Passwords are kept in `pg_shadow` as written.
+- The postmaster listens on every address or on none (`-i`); there is no
+  option to bind it to one. Access is limited by `pg_hba.conf`.
 
 ## 12. Vocabulary
 
@@ -456,9 +467,11 @@ For orientation only. None of this is to be built now.
   Apache, inside the `jserv` package in contrib; that may make building
   mod_jserv unnecessary.
 - A JDBC driver for PostgreSQL 6.5.3 is in potato already built, as
-  `libpgjava` in contrib. Section 11 says the driver is built from the
-  PostgreSQL source tree with the JDK; which of the two to use is open, and
-  which JDK the packaged one was compiled for is not known.
+  `libpgjava` in contrib. Looked at on 2 December 2026, it holds the JDBC 1
+  classes only (`postgresql.jdbc1`), and depends on a packaged
+  `java-virtual-machine`, which the Blackdown JDK is not. It is not used:
+  the driver is built from the source with the JDK, as section 11 says, and
+  that build gives the JDBC 2 classes.
 
 **Still to verify in the guest or in period sources:**
 

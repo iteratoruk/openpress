@@ -167,6 +167,8 @@ steps are:
 | `50-jdk` | The Blackdown Java 2 SDK 1.2.2 RC4 of 27 January 2000, in `/usr/local/jdk1.2.2` |
 | `60-cvs` | A CVS repository in `/var/lib/cvs`, served by pserver, with its history restored from `forge/cvsroot` |
 | `70-junit` | JUnit 2 of January 1999, in `/usr/local/junit2` |
+| `80-postgresql` | PostgreSQL 6.5.3, accepting TCP from the guest itself; user `openpress`, databases `openpress` and `openpress_test` |
+| `90-pgjdbc` | The JDBC 2 driver, built from the PostgreSQL 6.5.3 source with the JDK, as `/usr/local/lib/postgresql.jar` |
 
 The JDK's installer shows Sun's binary code licence of the time and asks for
 agreement. `JDK_LICENCE=accept` is how you give it; without it the script

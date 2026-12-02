@@ -275,7 +275,21 @@ Update this section as the project moves. Last updated 2 December 2026.
   only in its output (`OK (n tests)` or `FAILURES!!!`), and its `TestCase` has
   `assert(boolean)`, not `assertTrue`. Use `junit.jar` from there; it is on no
   class path by default.
-- Not installed: Apache, PostgreSQL, TeX, Tomcat, any mail system.
+- PostgreSQL is potato's 6.5.3 (step `80-postgresql`), started at boot,
+  accepting TCP (`PGALLOWTCPIP=yes`; port 5432 is not forwarded to the host)
+  with `pg_hba.conf` as shipped: trust for the local socket and 127.0.0.1
+  only. Encoding `SQL_ASCII`, date style ISO. The PostgreSQL user is
+  `openpress` (password `password`, may create databases, not a superuser);
+  the databases are `openpress` and `openpress_test`, the scratch database
+  for tests. From the shell: `PGUSER=openpress PGHOST=127.0.0.1 psql -d
+  openpress_test`. The superuser is the Unix user `postgres`.
+- The JDBC driver is `/usr/local/lib/postgresql.jar` (step `90-pgjdbc`),
+  the JDBC 2 driver built in the guest from the 6.5.3 source; class
+  `postgresql.Driver`, URL `jdbc:postgresql://127.0.0.1/openpress_test`. It
+  is on no class path by default. Its `executeBatch` commits regardless of
+  auto-commit. `provision/checks/jdbc.sh` is the check, shared by the step
+  and the provisioning test.
+- Not installed: Apache, TeX, Tomcat, any mail system.
   With no mail system the guest cannot send mail at all; when Postfix goes
   in, configure it for local delivery before anything else.
 - The CVS repository exists in `/var/lib/cvs`, owned by `miles`, served by

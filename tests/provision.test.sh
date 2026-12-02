@@ -42,6 +42,9 @@ check "a C program can be built with make"      'cd /tmp && printf "int main(){r
 check "python and cvs are present"              'python -c "print 1" >/dev/null && cvs --version >/dev/null'
 check "the Java 2 SDK answers as 1.2.2"         'java -version 2>&1 | grep -q "1\.2\.2"'
 check "JUnit passes the tests that come with it" 'java -classpath /usr/local/junit2/junit.jar:/usr/local/junit2 junit.textui.TestRunner junit.tests.AllTests 2>&1 | grep "^OK" >/dev/null'
+check "PostgreSQL answers the user openpress over TCP in both databases" 'for d in openpress openpress_test; do PGUSER=openpress PGHOST=127.0.0.1 psql -q -t -d $d -c "select 6*7" | grep 42 >/dev/null || exit 1; done'
+check "dates come out of PostgreSQL year-month-day" 'PGUSER=openpress PGHOST=127.0.0.1 psql -q -t -d openpress_test -c "select date_trunc('"'"'day'"'"', '"'"'31 Jan 2000'"'"'::datetime)" | grep "2000-01-31" >/dev/null'
+check "a Java program reaches PostgreSQL through the JDBC 2 driver" --via telnet "$(cat provision/checks/jdbc.sh)"
 want="$(md5sum < forge/cvsroot/CVSROOT/modules,v | cut -c1-32)"
 check "the CVS repository is restored from the mirror" "test \"\`md5sum < /var/lib/cvs/CVSROOT/modules,v | cut -c1-32\`\" = $want"
 check "the restored repository can be read"     'cvs -d /var/lib/cvs checkout -p CVSROOT/modules >/dev/null 2>&1'
