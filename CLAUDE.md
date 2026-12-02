@@ -296,11 +296,23 @@ Update this section as the project moves. Last updated 2 December 2026.
   behind it, and after `attemptsAllowed` the job stays `failed`.
   `QueueWorker` is the one thread per queue that claims, hands the job to a
   `Consumer` and polls after a pause; it has no `NOTIFY` wake-up and writes
-  to a `Log` handed to it. `WorkerProcess` runs one as a process from a
-  `java.util.Properties` file (settings listed in the note, section 7) and
-  is stopped by creating its stop file, which it removes when it has
-  finished; the consumer is made by a no-argument constructor and is given
-  nothing, pending the container.
+  to a `Log` handed to it. `start()` gives it a thread of its own and
+  `stop()` then waits for that thread. A worker runs as a process from a
+  wiring through `com.iterator.container.Program` (the note's section 7;
+  `WorkerWiringTest` holds a complete wiring); the earlier `WorkerProcess`
+  was removed.
+- `iterator-container` is the sixth module (imported 2 December 2026; note
+  `doc/container.txt`). The wiring is an object-literal file, comments
+  allowed; each member is a component: `class`, `args` (constructor
+  arguments in order: text converted through `ConverterRegistry`,
+  `{ ref: "name" }`, a component written in place, arrays, null),
+  optionally `method` (a public static method that returns it) and
+  `start`/`stop` (names of no-argument methods). Classes need know nothing
+  of the container. Everything is made at construction in name order,
+  dependencies first; start runs in that order and stop in reverse.
+  `Program WIRING-FILE STOP-FILE` runs a wiring until the stop file
+  appears, removes it and exits 0 (2: could not be made or started; 1:
+  would not stop cleanly). `iterator-queue` depends on it.
   `Job.writeBody(Map)` makes the body an object literal (content type
   `text/x-object-literal`) and `Job.readBody(binder, bean)` binds it to a
   bean, returning the binder's refusals.

@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.02.16.46.51;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.02.16.18.45;	author miles;	state Exp;
@@ -20,12 +25,13 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@The worker writes to a log handed to it.  WorkerProcess runs a worker
-as a process of its own from a file of settings; it is stopped by
-making its stop file, there being nothing in Java 1.2 to run when a
-process is killed (note QUEUE-1, section 7).
+@A worker is run as a process by a wiring and iterator-container's
+Program; WorkerProcess, which did the same from a file of settings
+and could give a consumer nothing, is removed.  A worker may have a
+thread of its own, and stopping it then waits for the thread (note
+QUEUE-1, 5.6, 5.7 and section 7).
 @
 text
 @/*
@@ -69,6 +75,9 @@ public class QueueWorker implements Runnable {
     private Log log;
     private boolean stopped = false;
 
+    /** The thread start made; null if the worker was not so started. */
+    private Thread own;
+
     /**
      * @@param pause how long to wait, in milliseconds, before looking
      *        again when there was nothing to do
@@ -83,8 +92,26 @@ public class QueueWorker implements Runnable {
         this.log = log;
     }
 
-    /** Does jobs until told to stop. */
+    /**
+     * Does jobs on a thread of the worker's own, until told to
+     * stop.
+     */
+    public synchronized void start() {
+        own = new Thread(this, "worker");
+        own.start();
+    }
+
+    /** Does jobs, on the thread that calls this, until told to stop. */
     public void run() {
+        log.info("started");
+        try {
+            work();
+        } finally {
+            log.info("stopped");
+        }
+    }
+
+    private void work() {
         while (!isStopped()) {
             Job job = null;
             try {
@@ -102,11 +129,23 @@ public class QueueWorker implements Runnable {
 
     /**
      * Tells the worker to stop.  It finishes the job it has in hand
-     * and takes no more.
+     * and takes no more.  If the worker has a thread of its own
+     * (start), this waits until that has finished, so that what the
+     * worker needs can then be taken away safely.
      */
-    public synchronized void stop() {
-        stopped = true;
-        notifyAll();
+    public void stop() {
+        Thread toWaitFor;
+        synchronized (this) {
+            stopped = true;
+            notifyAll();
+            toWaitFor = own;
+        }
+        if (toWaitFor != null && toWaitFor != Thread.currentThread()) {
+            try {
+                toWaitFor.join();
+            } catch (InterruptedException noLongerWaiting) {
+            }
+        }
     }
 
     private synchronized boolean isStopped() {
@@ -155,6 +194,30 @@ public class QueueWorker implements Runnable {
         }
     }
 }
+@
+
+
+1.2
+log
+@The worker writes to a log handed to it.  WorkerProcess runs a worker
+as a process of its own from a file of settings; it is stopped by
+making its stop file, there being nothing in Java 1.2 to run when a
+process is killed (note QUEUE-1, section 7).
+@
+text
+@d42 3
+d59 10
+a68 1
+    /** Does jobs until told to stop. */
+d70 9
+d96 3
+a98 1
+     * and takes no more.
+d100 13
+a112 3
+    public synchronized void stop() {
+        stopped = true;
+        notifyAll();
 @
 
 

@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.02.16.38.39;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.02.15.42.30;	author miles;	state Exp;
@@ -15,11 +20,10 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@ObjectLiteral: a structured value as a line of text in the object
-literal notation of JavaScript; read into Maps and Lists, written,
-and given as names and texts for iterator-bind (note LITERAL-1).
+@Object literals may have comments, as JavaScript has them, where
+blank space may stand (note LITERAL-1, 2.7).
 @
 text
 @Iterator Ltd.                                                   Miles
@@ -79,6 +83,10 @@ Status of this Note
    2.6.  Blanks, tabs and ends of line may stand between any two of
          the marks, names and values above, and nowhere else.
 
+   2.7.  A comment may stand wherever blank space may: from // to
+         the end of the line, or from /* to */, as in JavaScript.  A
+         file of settings that cannot be commented is a poor one.
+
 3.  Reading
 
    3.1.  The text read MUST be one object, with nothing after it but
@@ -91,8 +99,8 @@ Status of this Note
          one with a point as a BigDecimal.
 
    3.3.  Anything that is not in section 2 is a mistake in the text:
-         so are a name given twice in one object, a comma with
-         nothing after it, and a comment.  Reading fails
+         so are a name given twice in one object and a comma with
+         nothing after it.  Reading fails
          (IllegalArgumentException) with a message that begins with
          the place of the mistake, "character 14: ", counting from 1.
 
@@ -116,7 +124,8 @@ Status of this Note
          therefore be kept in any database and sent through any
          mail.
 
-   4.4.  What is written MUST read back as an equal value.
+   4.4.  What is written MUST read back as an equal value.  No
+         comments are written.
 
 5.  Names and Texts
 
@@ -140,3 +149,22 @@ Status of this Note
    6.1.  Making the Map from a bean; that is for iterator-bind or
          its users.
 @
+
+
+1.1
+log
+@ObjectLiteral: a structured value as a line of text in the object
+literal notation of JavaScript; read into Maps and Lists, written,
+and given as names and texts for iterator-bind (note LITERAL-1).
+@
+text
+@d58 4
+d74 2
+a75 2
+         so are a name given twice in one object, a comma with
+         nothing after it, and a comment.  Reading fails
+d99 2
+a100 1
+   4.4.  What is written MUST read back as an equal value.
+@
+

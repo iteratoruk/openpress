@@ -128,6 +128,28 @@ public class ObjectLiteralTest extends TestCase {
         assertEquals(new HashMap(), read("{}"));
     }
 
+    /** 2.7 */
+    public void testCommentsMayStandWhereBlankSpaceMay() {
+        Map read = read("// The mail worker.\n"
+                        + "{ a: 1, // one\n"
+                        + "  /* two,\n     on two lines */ b: /**/ 2,\n"
+                        + "  c: \"// not a comment\", d: '/* nor this */'\n"
+                        + "} // and after\n/* the end */");
+
+        assertEquals(4, read.size());
+        assertEquals(new Long(1), read.get("a"));
+        assertEquals(new Long(2), read.get("b"));
+        assertEquals("// not a comment", read.get("c"));
+        assertEquals("/* nor this */", read.get("d"));
+    }
+
+    /** 2.7, 3.3 */
+    public void testMistakesInComments() {
+        assertMistake("character 9: the comment is not ended",
+                      "{ a: 1, /* one\n b: 2 }");
+        assertMistake("character 6: a value was expected", "{ a: / 2 }");
+    }
+
     /** 3.1 */
     public void testTheTextMustBeOneObjectAndNothingMore() {
         assertMistake("character 1: an object was expected, beginning {",
@@ -157,8 +179,6 @@ public class ObjectLiteralTest extends TestCase {
         assertMistake("character 9: a value was expected", "{ a: [1,] }");
         assertMistake("character 9: the name a is given twice",
                       "{ a: 1, a: 2 }");
-        assertMistake("character 9: a name was expected",
-                      "{ a: 1, // one\n b: 2 }");
     }
 
     /** 2.4, 3.3 */

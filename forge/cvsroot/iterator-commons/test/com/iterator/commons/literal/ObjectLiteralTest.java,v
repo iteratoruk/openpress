@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.02.16.38.39;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.02.15.42.30;	author miles;	state Exp;
@@ -15,11 +20,10 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@ObjectLiteral: a structured value as a line of text in the object
-literal notation of JavaScript; read into Maps and Lists, written,
-and given as names and texts for iterator-bind (note LITERAL-1).
+@Object literals may have comments, as JavaScript has them, where
+blank space may stand (note LITERAL-1, 2.7).
 @
 text
 @/*
@@ -152,6 +156,28 @@ public class ObjectLiteralTest extends TestCase {
         assertEquals(new HashMap(), read("{}"));
     }
 
+    /** 2.7 */
+    public void testCommentsMayStandWhereBlankSpaceMay() {
+        Map read = read("// The mail worker.\n"
+                        + "{ a: 1, // one\n"
+                        + "  /* two,\n     on two lines */ b: /**/ 2,\n"
+                        + "  c: \"// not a comment\", d: '/* nor this */'\n"
+                        + "} // and after\n/* the end */");
+
+        assertEquals(4, read.size());
+        assertEquals(new Long(1), read.get("a"));
+        assertEquals(new Long(2), read.get("b"));
+        assertEquals("// not a comment", read.get("c"));
+        assertEquals("/* nor this */", read.get("d"));
+    }
+
+    /** 2.7, 3.3 */
+    public void testMistakesInComments() {
+        assertMistake("character 9: the comment is not ended",
+                      "{ a: 1, /* one\n b: 2 }");
+        assertMistake("character 6: a value was expected", "{ a: / 2 }");
+    }
+
     /** 3.1 */
     public void testTheTextMustBeOneObjectAndNothingMore() {
         assertMistake("character 1: an object was expected, beginning {",
@@ -181,8 +207,6 @@ public class ObjectLiteralTest extends TestCase {
         assertMistake("character 9: a value was expected", "{ a: [1,] }");
         assertMistake("character 9: the name a is given twice",
                       "{ a: 1, a: 2 }");
-        assertMistake("character 9: a name was expected",
-                      "{ a: 1, // one\n b: 2 }");
     }
 
     /** 2.4, 3.3 */
@@ -346,3 +370,18 @@ public class ObjectLiteralTest extends TestCase {
     }
 }
 @
+
+
+1.1
+log
+@ObjectLiteral: a structured value as a line of text in the object
+literal notation of JavaScript; read into Maps and Lists, written,
+and given as names and texts for iterator-bind (note LITERAL-1).
+@
+text
+@d131 22
+a181 2
+        assertMistake("character 9: a name was expected",
+                      "{ a: 1, // one\n b: 2 }");
+@
+

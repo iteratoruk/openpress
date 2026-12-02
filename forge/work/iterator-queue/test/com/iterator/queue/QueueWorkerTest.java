@@ -65,7 +65,9 @@ public class QueueWorkerTest extends TestCase {
         try {
             if (worker != null) {
                 worker.stop();
-                thread.join(20000);
+                if (thread != null) {
+                    thread.join(20000);
+                }
             }
             table.close();
         } catch (Exception e) {
@@ -131,8 +133,10 @@ public class QueueWorkerTest extends TestCase {
         assertEquals("[a, b]", recorder.after(2));
         stopAndWait();
         assertEquals("a|done|0|null\nb|done|0|null", table.found(JOBS));
-        assertEquals("INFO queue.mail job 1 done\n"
-                     + "INFO queue.mail job 2 done\n", logged.toString());
+        assertEquals("INFO queue.mail started\n"
+                     + "INFO queue.mail job 1 done\n"
+                     + "INFO queue.mail job 2 done\n"
+                     + "INFO queue.mail stopped\n", logged.toString());
     }
 
     /** 5.3 */
@@ -158,11 +162,13 @@ public class QueueWorkerTest extends TestCase {
         stopAndWait();
         assertEquals("bad|failed|2|java.io.IOException: no route to host\n"
                      + "b|done|0|null", table.found(JOBS));
-        assertEquals("WARNING queue.mail job 1 failed at attempt 1, to be"
+        assertEquals("INFO queue.mail started\n"
+                     + "WARNING queue.mail job 1 failed at attempt 1, to be"
                      + " tried again: java.io.IOException: no route to host\n"
                      + "ERROR queue.mail job 1 failed at attempt 2 and is"
                      + " given up: java.io.IOException: no route to host\n"
-                     + "INFO queue.mail job 2 done\n", logged.toString());
+                     + "INFO queue.mail job 2 done\n"
+                     + "INFO queue.mail stopped\n", logged.toString());
     }
 
     /** 5.4 */
@@ -183,13 +189,49 @@ public class QueueWorkerTest extends TestCase {
 
         assertEquals("[a]", recorder.after(1));
         stopAndWait();
-        assertEquals("ERROR queue.mail could not look for a job:"
+        assertEquals("INFO queue.mail started\n"
+                     + "ERROR queue.mail could not look for a job:"
                      + " com.iterator.sql.DatabaseException: the database is"
                      + " away\n"
                      + "ERROR queue.mail could not look for a job:"
                      + " com.iterator.sql.DatabaseException: the database is"
                      + " away\n"
-                     + "INFO queue.mail job 1 done\n", logged.toString());
+                     + "INFO queue.mail job 1 done\n"
+                     + "INFO queue.mail stopped\n", logged.toString());
+    }
+
+    /** 5.6 */
+    public void testAWorkerStartedOnAThreadOfItsOwnIsWaitedForWhenStopped()
+            throws Exception {
+        put("a");
+        final boolean[] begun = new boolean[1];
+        Consumer slow = new Consumer() {
+            public void consume(Job job) throws Exception {
+                synchronized (begun) {
+                    begun[0] = true;
+                    begun.notifyAll();
+                }
+                Thread.sleep(2000);
+            }
+        };
+        worker = new QueueWorker(new Claimer(database, "mail", 3, 60), slow,
+                200, new Log("queue.mail", Level.DEBUG,
+                             new Destination[] {logged}));
+        worker.start();
+        synchronized (begun) {
+            long limit = System.currentTimeMillis() + 20000;
+            while (!begun[0] && System.currentTimeMillis() < limit) {
+                begun.wait(500);
+            }
+        }
+
+        worker.stop();
+
+        // No waiting here: stop has done it.
+        assertEquals("a|done|0|null", table.found(JOBS));
+        assertEquals("INFO queue.mail started\n"
+                     + "INFO queue.mail job 1 done\n"
+                     + "INFO queue.mail stopped\n", logged.toString());
     }
 
     /** 5.5 */

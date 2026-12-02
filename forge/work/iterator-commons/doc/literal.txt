@@ -55,6 +55,10 @@ Status of this Note
    2.6.  Blanks, tabs and ends of line may stand between any two of
          the marks, names and values above, and nowhere else.
 
+   2.7.  A comment may stand wherever blank space may: from // to
+         the end of the line, or from /* to */, as in JavaScript.  A
+         file of settings that cannot be commented is a poor one.
+
 3.  Reading
 
    3.1.  The text read MUST be one object, with nothing after it but
@@ -67,8 +71,8 @@ Status of this Note
          one with a point as a BigDecimal.
 
    3.3.  Anything that is not in section 2 is a mistake in the text:
-         so are a name given twice in one object, a comma with
-         nothing after it, and a comment.  Reading fails
+         so are a name given twice in one object and a comma with
+         nothing after it.  Reading fails
          (IllegalArgumentException) with a message that begins with
          the place of the mistake, "character 14: ", counting from 1.
 
@@ -92,7 +96,8 @@ Status of this Note
          therefore be kept in any database and sent through any
          mail.
 
-   4.4.  What is written MUST read back as an equal value.
+   4.4.  What is written MUST read back as an equal value.  No
+         comments are written.
 
 5.  Names and Texts
 

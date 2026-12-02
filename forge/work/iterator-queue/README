@@ -31,9 +31,6 @@ from, and taken up afterwards.
     com.iterator.queue.QueueWorker
                                   one thread to a queue: claims a job,
                                   has the consumer do it, looks again
-    com.iterator.queue.WorkerProcess
-                                  a worker as a process: settings from
-                                  a file, a log, a stop file
 
     Consumer mailer = new Consumer() {
         public void consume(Job job) throws Exception {
@@ -47,14 +44,23 @@ from, and taken up afterwards.
             new Claimer(database, "mail", 5, 300), mailer, 5000, log);
     new Thread(worker).start();
 
-A worker is run as a process of its own, from a file of settings
-(doc/queue.txt, section 7, lists them):
+A worker is run as a process of its own by iterator-container, from
+a wiring that makes its database, log, claimer and consumer and ends
 
-    java com.iterator.queue.WorkerProcess /etc/openpress/mail-worker
+    worker: { class: "com.iterator.queue.QueueWorker",
+              args: [{ ref: "claimer" }, { ref: "consumer" },
+                     5000, { ref: "log" }],
+              start: "start", stop: "stop" }
 
-and stopped by making the file its settings name as stop.file.  It
-finishes the job in hand, removes the file and ends.  Killing it
-instead is safe but wasteful: the job in hand is done again.
+(doc/queue.txt, section 7; test/.../WorkerWiringTest.java has a
+whole one):
+
+    java com.iterator.container.Program /etc/openpress/mail-worker \
+            /var/run/openpress/mail-worker.stop
+
+It is stopped by making the stop file.  It finishes the job in hand,
+removes the file and ends.  Killing it instead is safe but wasteful:
+the job in hand is done again.
 
 Jobs of a queue are done strictly in order, one at a time.  A job
 that fails waits and is tried again, the jobs behind it waiting too;
@@ -72,7 +78,7 @@ The table is made from schema.sql, in the same place.
 
 What it is required to do is set out in doc/queue.txt.
 
-It needs iterator-sql and what that needs.  To build it and run its
+It needs iterator-sql and iterator-container and what they need.  To build it and run its
 tests, with the modules checked out side by side:
 
     python iterator-build/build iterator-queue

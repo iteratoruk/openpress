@@ -1,0 +1,223 @@
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.12.02.16.46.48;	author miles;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.12.02.16.38.40;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
+
+1.1.1.1
+date	2026.12.02.16.38.40;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@Program runs a wiring as a program, until its stop file appears
+(note CONTAINER-1, section 6).
+@
+text
+@Iterator Ltd.                                                   Miles
+Internal Note: CONTAINER-1                               January 2000
+
+
+              Making the Parts of a Program and Joining Them
+
+
+Status of this Note
+
+   This note says how a program of ours is put together from its
+   parts when it starts.  Comments to the author.
+
+1.  Purpose
+
+   A program here is a few dozen objects, each made once, each
+   needing some of the others: a pool of connections, a mapper that
+   needs statements, a database that needs both, a worker that
+   needs the database and a log.  Somebody has to make them in the
+   right order, hand each what it needs, start what has to be
+   started and stop it again.
+
+   Done by hand, that is a long main method in every program, a
+   little different in each, edited whenever a host name changes.
+   Done by having every object ask a registry for its fellows, what
+   an object needs is hidden inside it, and nothing can be tested
+   without the registry.
+
+   Here it is written down once, in a file, and a container reads
+   the file and does it.  The objects do not ask for anything: they
+   are given what they need in their constructors, as they would be
+   by hand.  (Some call this inversion of control.)  No class has
+   to be written specially, or know the container exists.
+
+2.  Terms
+
+   A component is one of the objects a program is made of.  There
+   is one of each in a program.
+
+   The wiring is the file that says what the components are and
+   what each is given.
+
+   The container makes the components of a wiring, keeps them, and
+   starts and stops them.
+
+3.  Making Components
+
+   3.1.  The wiring is an object literal (note LITERAL-1 of
+         iterator-commons).  Each member is a component: its name,
+         and an object that describes it.
+
+            pool: { class: "com.iterator.sql.ConnectionPool",
+                    args: ["jdbc:postgresql://db/openpress",
+                           "openpress", "password", 8],
+                    stop: "close" }
+
+   3.2.  "class" names the component's class, and "args", an array,
+         lists what its constructor is given, in order.  With no
+         "args" it is given nothing.  An argument written
+         { ref: "pool" } is the component of that name.
+
+   3.3.  The constructor used is the public one that takes the
+         arguments given.  A component fits a parameter of its class
+         or of a class or interface above it.  A string fits a
+         String, or any class iterator-commons has a converter for,
+         if the converter will take it: "2000-01-31" for a Date.  A
+         number fits a number, and true or false a truth value;
+         neither fits a String, which wants quotes.
+
+   3.4.  An argument may be a component written in place, with
+         "class" and the rest.  It has no name and nothing else can
+         refer to it.
+
+   3.5.  An argument that is an array fits a parameter that is a
+         Java array, each member fitting as in 3.3, or one that is a
+         List, which gets the members as they are.
+
+   3.6.  An argument may be null.
+
+   3.7.  With "method", the component is not constructed: it is what
+         that public static method of the class returns, given the
+         arguments.
+
+   3.8.  Every component is made when the container is, whether or
+         not anything refers to it, and each before any that refers
+         to it.  A component can then be had from the container by
+         name; asking for a name that is not there is a mistake in
+         the program.
+
+4.  Starting and Stopping
+
+   4.1.  A description may name, as "start" and as "stop", a public
+         method without arguments.  A class does not implement
+         anything to be started: the wiring says which of its
+         methods does it.
+
+   4.2.  When the container is started it calls the start methods,
+         each component after those it refers to.
+
+   4.3.  When it is stopped it calls the stop methods in the
+         opposite order, of those components that starting had
+         reached, whether they had a start method or not.
+
+   4.4.  If a component will not start, those that starting had
+         reached are stopped, and the container reports the failure.
+
+   4.5.  A component that will not stop MUST NOT keep the others
+         from being stopped.  The first such failure is reported
+         when all have been tried.
+
+5.  Mistakes
+
+   5.1.  A mistake in the wiring is reported (WiringException) when
+         the container is made, in a message that begins with the
+         name of the component: a reference to a component that is
+         not there; a class that is not there; a member of a
+         description that is not one of those above.
+
+   5.2.  So is it when no public constructor (or static method)
+         takes the arguments, or more than one does.
+
+   5.3.  Components that refer to each other in a circle cannot be
+         made.  The message names the circle.
+
+   5.4.  So is it when the constructor throws; the message says
+         what.
+
+6.  A Wiring as a Program
+
+   6.1.  A wiring can be run as a program by itself:
+
+            java com.iterator.container.Program WIRING-FILE STOP-FILE
+
+         The components are made and started, and the program then
+         does nothing but wait; what work there is, is done by the
+         threads its components start.
+
+   6.2.  The program is stopped by making its stop file.  It looks
+         for the file every second; finding it, it stops the
+         components (4.3), removes the file, and ends.  Whoever made
+         the file knows by its going that the program has finished.
+         A stop file found at the start is left from before and is
+         removed.
+
+         There is no other clean way.  The Java we have cannot learn
+         that its process is being killed: version 1.2 has nothing
+         to run at exit.  A script that stops a program makes the
+         stop file, waits for it to go, and kills only if it does
+         not.
+
+   6.3.  A wiring that cannot be read or is mistaken is reported
+         with the name of its file.  The exit status is 0 for a
+         program stopped by its stop file, 2 for one that could not
+         be made or started, 1 for one that would not stop cleanly.
+
+7.  Not Yet Covered
+
+   7.1.  Values kept apart from the wiring (a password that should
+         not be in a file many can read).
+
+   7.2.  More than one of a component, or one for each request.
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d127 1
+a127 1
+6.  Not Yet Covered
+d129 29
+a157 1
+   6.1.  Values kept apart from the wiring (a password that should
+d160 1
+a160 1
+   6.2.  More than one of a component, or one for each request.
+@
+
+
+1.1.1.1
+log
+@iterator-container: makes the components a wiring describes, giving
+each what it needs in its constructor; starts and stops them (note
+CONTAINER-1).
+@
+text
+@@

@@ -1,0 +1,49 @@
+iterator-container
+==================
+
+Makes the parts of a program and joins them up.  A program's
+components are written down in a file, its wiring; the container
+makes each one, gives it the others it needs in its constructor,
+starts what is to be started and stops it again.
+
+No class has to be written specially to be a component, and none
+needs to know that the container exists.
+
+    com.iterator.container.Container        the components of a wiring
+    com.iterator.container.WiringException  what is wrong with a wiring
+    com.iterator.container.Program          a wiring run as a program
+
+    // The wiring is an object literal; comments are allowed.
+    {
+      pool: { class: "com.iterator.sql.ConnectionPool",
+              args: ["jdbc:postgresql://db/openpress", "openpress",
+                     "password", 8],
+              stop: "close" },
+      binder: { class: "com.iterator.bind.Binder",
+                args: [{ class: "com.iterator.sql.PostgresConverters",
+                         method: "registry" }] },
+      database: { class: "com.iterator.sql.Database",
+                  args: [{ ref: "pool" }, { ref: "mapper" }] }
+    }
+
+    Container container = new Container(ObjectLiteral.read(text));
+    container.start();
+    Database database = (Database) container.get("database");
+    ...
+    container.stop();
+
+A wiring can be run as a program by itself, and is stopped by making
+its stop file (Java 1.2 cannot be told that it is being killed):
+
+    java com.iterator.container.Program WIRING-FILE STOP-FILE
+
+What it is required to do is set out in doc/container.txt.
+
+It needs iterator-commons.  To build it and run its tests, with the
+modules checked out side by side:
+
+    python iterator-build/build iterator-container
+
+Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
+under the GNU General Public License, version 2 or later; see the file
+COPYING.  It comes with NO WARRANTY.

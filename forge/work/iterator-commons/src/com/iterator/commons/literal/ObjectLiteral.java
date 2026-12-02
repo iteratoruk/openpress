@@ -288,10 +288,24 @@ public class ObjectLiteral {
             return false;
         }
 
+        /** Passes blank space and comments. */
         private void skipBlank() {
-            while (at < text.length()
-                    && " \t\r\n".indexOf(text.charAt(at)) >= 0) {
-                at++;
+            while (at < text.length()) {
+                if (" \t\r\n".indexOf(text.charAt(at)) >= 0) {
+                    at++;
+                } else if (text.startsWith("//", at)) {
+                    while (at < text.length() && text.charAt(at) != '\n') {
+                        at++;
+                    }
+                } else if (text.startsWith("/*", at)) {
+                    int end = text.indexOf("*/", at + 2);
+                    if (end < 0) {
+                        throw mistake(at, "the comment is not ended");
+                    }
+                    at = end + 2;
+                } else {
+                    return;
+                }
             }
         }
 

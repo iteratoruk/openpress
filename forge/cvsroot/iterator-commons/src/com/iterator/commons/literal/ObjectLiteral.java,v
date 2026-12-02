@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.02.16.38.39;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.02.15.42.30;	author miles;	state Exp;
@@ -15,11 +20,10 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@ObjectLiteral: a structured value as a line of text in the object
-literal notation of JavaScript; read into Maps and Lists, written,
-and given as names and texts for iterator-bind (note LITERAL-1).
+@Object literals may have comments, as JavaScript has them, where
+blank space may stand (note LITERAL-1, 2.7).
 @
 text
 @/*
@@ -312,10 +316,24 @@ public class ObjectLiteral {
             return false;
         }
 
+        /** Passes blank space and comments. */
         private void skipBlank() {
-            while (at < text.length()
-                    && " \t\r\n".indexOf(text.charAt(at)) >= 0) {
-                at++;
+            while (at < text.length()) {
+                if (" \t\r\n".indexOf(text.charAt(at)) >= 0) {
+                    at++;
+                } else if (text.startsWith("//", at)) {
+                    while (at < text.length() && text.charAt(at) != '\n') {
+                        at++;
+                    }
+                } else if (text.startsWith("/*", at)) {
+                    int end = text.indexOf("*/", at + 2);
+                    if (end < 0) {
+                        throw mistake(at, "the comment is not ended");
+                    }
+                    at = end + 2;
+                } else {
+                    return;
+                }
             }
         }
 
@@ -498,3 +516,20 @@ public class ObjectLiteral {
     }
 }
 @
+
+
+1.1
+log
+@ObjectLiteral: a structured value as a line of text in the object
+literal notation of JavaScript; read into Maps and Lists, written,
+and given as names and texts for iterator-bind (note LITERAL-1).
+@
+text
+@d291 1
+d293 16
+a308 3
+            while (at < text.length()
+                    && " \t\r\n".indexOf(text.charAt(at)) >= 0) {
+                at++;
+@
+

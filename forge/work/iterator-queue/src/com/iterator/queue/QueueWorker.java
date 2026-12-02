@@ -39,6 +39,9 @@ public class QueueWorker implements Runnable {
     private Log log;
     private boolean stopped = false;
 
+    /** The thread start made; null if the worker was not so started. */
+    private Thread own;
+
     /**
      * @param pause how long to wait, in milliseconds, before looking
      *        again when there was nothing to do
@@ -53,8 +56,26 @@ public class QueueWorker implements Runnable {
         this.log = log;
     }
 
-    /** Does jobs until told to stop. */
+    /**
+     * Does jobs on a thread of the worker's own, until told to
+     * stop.
+     */
+    public synchronized void start() {
+        own = new Thread(this, "worker");
+        own.start();
+    }
+
+    /** Does jobs, on the thread that calls this, until told to stop. */
     public void run() {
+        log.info("started");
+        try {
+            work();
+        } finally {
+            log.info("stopped");
+        }
+    }
+
+    private void work() {
         while (!isStopped()) {
             Job job = null;
             try {
@@ -72,11 +93,23 @@ public class QueueWorker implements Runnable {
 
     /**
      * Tells the worker to stop.  It finishes the job it has in hand
-     * and takes no more.
+     * and takes no more.  If the worker has a thread of its own
+     * (start), this waits until that has finished, so that what the
+     * worker needs can then be taken away safely.
      */
-    public synchronized void stop() {
-        stopped = true;
-        notifyAll();
+    public void stop() {
+        Thread toWaitFor;
+        synchronized (this) {
+            stopped = true;
+            notifyAll();
+            toWaitFor = own;
+        }
+        if (toWaitFor != null && toWaitFor != Thread.currentThread()) {
+            try {
+                toWaitFor.join();
+            } catch (InterruptedException noLongerWaiting) {
+            }
+        }
     }
 
     private synchronized boolean isStopped() {

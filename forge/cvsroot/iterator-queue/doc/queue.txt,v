@@ -1,10 +1,15 @@
-head	1.5;
+head	1.6;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.6
+date	2026.12.02.16.46.51;	author miles;	state Exp;
+branches;
+next	1.5;
 
 1.5
 date	2026.12.02.16.18.45;	author miles;	state Exp;
@@ -42,12 +47,13 @@ desc
 @@
 
 
-1.5
+1.6
 log
-@The worker writes to a log handed to it.  WorkerProcess runs a worker
-as a process of its own from a file of settings; it is stopped by
-making its stop file, there being nothing in Java 1.2 to run when a
-process is killed (note QUEUE-1, section 7).
+@A worker is run as a process by a wiring and iterator-container's
+Program; WorkerProcess, which did the same from a file of settings
+and could give a consumer nothing, is removed.  A worker may have a
+thread of its own, and stopping it then waits for the thread (note
+QUEUE-1, 5.6, 5.7 and section 7).
 @
 text
 @Iterator Ltd.                                                   Miles
@@ -183,6 +189,17 @@ Status of this Note
    5.5.  A worker told to stop finishes the job it has in hand,
          records what became of it, and takes no more.
 
+   5.6.  A worker can be started on a thread of its own.  Stopping
+         it then does not return until that thread has finished, so
+         that whoever stops it may safely take away what it was
+         using: its connections, its log.
+
+   5.7.  The worker writes to a log handed to it (note LOG-1 of
+         iterator-commons): that it has started and stopped, and
+         each job done, as information; an attempt that failed as a
+         warning; a job given up, or trouble with the database, as
+         an error.
+
 6.  The Body
 
    6.1.  The library does not read a body to do its own work, and a
@@ -209,6 +226,60 @@ Status of this Note
 
 7.  A Worker as a Process
 
+   7.1.  A worker runs as a process of its own, one to a queue.  It
+         is not a program written for the purpose: it is a wiring
+         (note CONTAINER-1 of iterator-container) run by that
+         library's Program.  The wiring makes the pool, the mapper,
+         the database, the log, the claimer and the consumer, gives
+         the consumer whatever it needs, and ends:
+
+            worker: { class: "com.iterator.queue.QueueWorker",
+                      args: [{ ref: "claimer" }, { ref: "consumer" },
+                             5000, { ref: "log" }],
+                      start: "start", stop: "stop" }
+
+         The pool is given stop: "close".  Being made before the
+         worker it is stopped after it, when the worker's thread has
+         finished (5.6).
+
+   7.2.  The mapper's statement files MUST include the library's
+         own (3.5), had in a wiring as
+
+            { class: "com.iterator.queue.JobQueue",
+              method: "statements" }
+
+   7.3.  The process is stopped by making its stop file
+         (CONTAINER-1, 6.2).  The worker finishes the job in hand
+         first.  A process killed instead leaves its job claimed,
+         and the job is done again when the worker next starts
+         (4.8): safe, but a typesetting run is wasted and a letter
+         may go out twice.
+
+   7.4.  The times given to a claimer for trying again are good to
+         a second: the database's "now" has no fraction.
+
+8.  Not Yet Covered
+
+   8.1.  An index for the claimer's query, should the done jobs kept
+         make it slow.
+
+   8.2.  Making the body from a bean.
+
+   8.3.  A script for /etc/init.d.
+@
+
+
+1.5
+log
+@The worker writes to a log handed to it.  WorkerProcess runs a worker
+as a process of its own from a file of settings; it is stopped by
+making its stop file, there being nothing in Java 1.2 to run when a
+process is killed (note QUEUE-1, section 7).
+@
+text
+@d134 11
+d171 25
+a195 39
    7.1.  A worker runs as a process of its own, one to a queue,
          started with the name of a file of settings (in the manner
          of java.util.Properties):
@@ -248,27 +319,25 @@ Status of this Note
    7.4.  There is no other clean way.  The Java we have cannot learn
          that its process is being killed (version 1.2 has nothing
          to run at exit).  A process killed leaves its job claimed,
-         and the job is done again when the worker next starts
-         (4.8): safe, but a typesetting run is wasted and a letter
+d198 1
+a198 3
          may go out twice.  A script that stops a worker makes the
          stop file, waits for it to go, and kills only if it does
          not.
-
+d200 2
+a201 2
    7.5.  The times set in retry.seconds are good to a second: the
          database's "now" has no fraction.
-
-8.  Not Yet Covered
-
-   8.1.  An index for the claimer's query, should the done jobs kept
-         make it slow.
-
+d208 1
+a208 6
    8.2.  Giving a consumer what it needs to work with (the database,
          a binder, a log).  It is made by a constructor without
          arguments and so has nothing.  That is for the component
          container.
 
    8.3.  Making the body from a bean.
-
+d210 1
+a210 1
    8.4.  A script for /etc/init.d.
 @
 
