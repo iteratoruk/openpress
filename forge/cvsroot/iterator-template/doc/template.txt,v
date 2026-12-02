@@ -1,0 +1,214 @@
+head     1.1;
+branch   1.1.1;
+access   ;
+symbols  start:1.1.1.1 iterator:1.1.1;
+locks    ; strict;
+comment  @# @;
+
+
+1.1
+date     2026.12.02.17.47.51;  author miles;  state Exp;
+branches 1.1.1.1;
+next     ;
+
+1.1.1.1
+date     2026.12.02.17.47.51;  author miles;  state Exp;
+branches ;
+next     ;
+
+
+desc
+@@
+
+
+
+1.1
+log
+@Initial revision
+@
+text
+@Iterator Ltd.                                                   Miles
+Internal Note: TEMPLATE-1                                January 2000
+
+
+                  Pages and Letters from Templates
+
+
+Status of this Note
+
+   This note says how the text a program sends out, a page of HTML
+   or a letter by mail, is made from a template and some values.
+   Comments to the author.
+
+1.  Purpose
+
+   The wording and layout of a page belong to whoever designs the
+   pages, and those of a letter to whoever writes the letters.
+   Neither is a programmer and neither should have to ask one to
+   move a comma.  So pages and letters are files of their own, read
+   by the program, with marks where the values go.
+
+   A template may not contain Java.  It may choose between two
+   pieces of text and repeat a piece for each of a list, and to
+   choose it may compare values; that is all.  Anything that needs
+   working out is worked out in Java and given to the template as a
+   value.
+
+2.  Terms
+
+   A template is a text with places for values and with directives.
+
+   The values are what the program gives the template to fill it,
+   each under a name.
+
+   A directive is a line of the template that is an instruction and
+   not text.
+
+   To render a template is to make the finished text from it.
+
+3.  Values
+
+   3.1.  ${name} stands for the value given under that name, and
+         ${name.path} for what the path leads to from it, the path
+         being followed by iterator-bind (BIND-3): ${paper.title},
+         ${paper.authors[0].surname}.
+
+   3.2.  The value is put in as text, as the converters of
+         iterator-commons make text of it.  An absent value puts in
+         nothing.
+
+   3.3.  A name under which nothing was given, or a path that cannot
+         be followed, is a mistake in the template.
+
+   3.4.  A dollar is an ordinary character except before "{" or
+         "!{".  To have "${" in the finished text, write "$${".
+
+4.  Escaping
+
+   4.1.  A template is of a kind, HTML or plain text, by its name:
+         one whose name ends ".html" is HTML.
+
+   4.2.  In an HTML template every value put in has its & < > " and
+         ' written as character references, and every character
+         outside ASCII written as a numeric reference.  A title such
+         as "Growth when p < 0.05" then cannot break the page, nor
+         can anything typed by one reader disturb the page shown to
+         another; and the page is the same whatever character set
+         the browser supposes.
+
+   4.3.  This is so without the template's asking.  A value that is
+         HTML already is put in as it is by writing $!{name}, and
+         whoever writes that answers for what the value contains.
+
+   4.4.  In a plain text template nothing is escaped.
+
+5.  Conditions
+
+   5.1.  The lines between "#if CONDITION" and "#end" are rendered
+         only if the condition holds.  Between them there may be
+         "#elseif CONDITION" lines and, last, an "#else" line; the
+         lines after the first of these whose condition holds are
+         rendered, or those after "#else" if none does.
+
+   5.2.  A condition is a value, or two values compared with
+         == != < > <= >=, or conditions joined with "and", "or" and
+         "not" and grouped with parentheses.  "not" binds tightest,
+         then "and", then "or".  A value is a name or path as in 3.1,
+         a string in double or single quotes, a number, true, false
+         or null.
+
+   5.3.  A value alone holds if it is true; a number other than 0; a
+         text, list or array that is not empty; or any other value
+         that is not absent.
+
+   5.4.  Two numbers are compared as numbers.  Otherwise == and !=
+         compare the values as text (3.2), so that a number equals
+         the string that writes it; two absent values are equal and
+         an absent value equals nothing else.
+
+   5.5.  For < > <= >=, two values of one class that has an order
+         (texts, dates) are compared in that order.  If either is
+         absent the condition does not hold.  Values of unlike kinds
+         cannot be put in order, and to try is a mistake in the
+         template.
+
+6.  Repetition
+
+   6.1.  The lines between "#each NAME in PATH" and "#end" are
+         rendered once for each member of the list or array the
+         path leads to, in order, with the member as a value under
+         the name.
+
+   6.2.  An absent list is an empty one.  A value that is neither a
+         list nor an array is a mistake.
+
+7.  Inclusion
+
+   7.1.  "#include NAME" renders the template of that name in
+         place, with the same values.  The included template is of
+         its own kind (4.1).
+
+   7.2.  A template that includes itself, directly or through
+         others, is a mistake.
+
+8.  Lines
+
+   8.1.  A directive is a line whose first character, after any
+         blanks, is "#", followed at once by one of the words above
+         and then by a blank or the end of the line.  The whole
+         line, with its end, is left out of the finished text.
+
+   8.2.  Any other line beginning with "#" is text.  A line that is
+         to begin with "#if" and be text is written "##if"; a line
+         beginning "##" loses the first "#".
+
+   8.3.  Directives nest.  Each #if and #each MUST have its #end,
+         and an #else, #elseif or #end with nothing to belong to is
+         a mistake.
+
+   8.4.  Directives are whole lines.  Where a choice is wanted
+         inside a line of HTML, break the line: a tag may be written
+         over several.
+
+9.  Templates on Disk
+
+   9.1.  Templates are files under one directory, and the name of a
+         template is its path below that directory.  A name that
+         would lead out of the directory MUST be refused.
+
+   9.2.  A template is read and taken apart once, and read again
+         when its file has changed, so that a page can be corrected
+         without stopping the program.  A file has changed if its
+         time or its length has.  (The time of a file is kept to the
+         second: a file changed twice within a second, to the same
+         length, will not be seen to have changed the second time.)
+
+   9.3.  Template files are in ASCII.  (In HTML write &eacute;.)
+
+10. Mistakes
+
+   10.1. Every mistake is reported as a TemplateException whose
+         message begins "template NAME, line N: ".  Mistakes in the
+         form of a template are found when it is read; those in 3.3,
+         5.5, 6.2 and 7 when it is rendered.
+
+   10.2. Nothing of a page that fails is sent: a template renders
+         to a text entire, or not at all.
+
+11. Not Yet Covered
+
+   11.1. The position of a member in a repetition (for striping the
+         rows of a table).
+
+   11.2. The subject and other headers of a letter.
+@
+
+
+1.1.1.1
+log
+@iterator-template: pages and letters from templates.  Values by
+path, escaped in HTML unless asked otherwise; if, each and include;
+conditions that compare (note TEMPLATE-1).
+@
+text
+@@

@@ -45,3 +45,6 @@ Status of this Note
          the converter for the value's class makes of it (the text
          that Part 1 would turn back into the same value), and an
          absent value is null, not an empty text.
+
+   2.6.  A value already in hand may be turned to text by the same
+         converters, without a bean or a path.

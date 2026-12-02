@@ -340,6 +340,20 @@ Update this section as the project moves. Last updated 2 December 2026.
 - JDK 1.2.2 has no shutdown hooks, and `SIGTERM` kills the JVM without
   running any Java. Source files in `forge/work` must be plain ASCII
   (`\uXXXX` for anything else): the guest's `javac` reads Latin-1.
+- `iterator-template` is the seventh module (imported 2 December 2026; note
+  `doc/template.txt`). `Templates(directory, binder).render(name, values)`
+  returns a whole text or throws `TemplateException` ("template NAME, line
+  N: ..."). `${paper.authors[0].surname}` is a bind path from a named
+  value; in a template named `*.html` every value is escaped (`& < > " '`
+  and anything outside ASCII as a numeric reference) unless written
+  `$!{...}`. Directives are whole lines: `#if`/`#elseif`/`#else`/`#end`,
+  `#each NAME in PATH`, `#include NAME`; conditions compare with `== != <
+  > <= >=` and join with `and`, `or`, `not` and parentheses. No Java in
+  templates; no inline directives (break the line inside a tag). A file is
+  re-read when its time or length changes; ext2 keeps times to the second.
+  `Binder.toText(value)` was added for it.
+- 1.2's `javac` will not let a nested subclass call a private static
+  method of its outer class by plain name; qualify it (`Condition.number`).
 - `iterator-bind` also reads: `Binder.read(bean, path)` and `readText`
   (note `doc/binding-3.txt`); reading creates nothing, and a path that
   cannot be followed is an `IllegalArgumentException`.

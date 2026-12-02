@@ -209,3 +209,13 @@ M6b104b7b|miles|<remote>|iterator-queue/doc|1.6|queue.txt
 M6b104b7b|miles|<remote>|iterator-queue/src/com/iterator/queue|1.3|QueueWorker.java
 M6b104b7b|miles|<remote>|iterator-queue/test/com/iterator/queue|1.3|QueueWorkerTest.java
 A6b104b7b|miles|<remote>|iterator-queue/test/com/iterator/queue|1.1|WorkerWiringTest.java
+M6b1059c6|miles|<remote>|iterator-bind/doc|1.2|binding-3.txt
+M6b1059c6|miles|<remote>|iterator-bind/src/com/iterator/bind|1.8|Binder.java
+M6b1059c6|miles|<remote>|iterator-bind/test/com/iterator/bind|1.2|ReadTest.java
+O6b1059c8|miles|<remote>/*0|iterator-bind||iterator-bind
+O6b1059c9|miles|<remote>/*0|iterator-build||iterator-build
+O6b1059ca|miles|<remote>/*0|iterator-commons||iterator-commons
+O6b1059cc|miles|<remote>/*0|iterator-container||iterator-container
+O6b1059cd|miles|<remote>/*0|iterator-queue||iterator-queue
+O6b1059ce|miles|<remote>/*0|iterator-sql||iterator-sql
+O6b1059d0|miles|<remote>/*0|iterator-template||iterator-template

@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.02.17.47.50;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.02.11.24.46;	author miles;	state Exp;
@@ -15,12 +20,10 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Binder.read and Binder.readText: the value a path leads to in a bean,
-as an object or as the text its converter makes of it.  Reading
-creates nothing; a path that cannot be followed is a mistake in the
-program.  Note BIND-3.
+@Binder.toText: a value in hand as text, by the same converters (note
+BIND-3, 2.6).
 @
 text
 @/*
@@ -137,5 +140,26 @@ public class ReadTest extends TestCase {
         assertEquals("Fenwick", binder.readText(manuscript, "author[0].surname"));
         assertEquals(null, binder.readText(manuscript, "title"));
     }
+
+    /** 2.6 */
+    public void testAValueInHandMayBeHadAsTextToo() {
+        assertEquals("12", binder.toText(new Integer(12)));
+        assertEquals("2000-01-31",
+                     binder.toText(new java.util.Date(949276800000L)));
+        assertEquals(null, binder.toText(null));
+    }
 }
 @
+
+
+1.1
+log
+@Binder.read and Binder.readText: the value a path leads to in a bean,
+as an object or as the text its converter makes of it.  Reading
+creates nothing; a path that cannot be followed is a mistake in the
+program.  Note BIND-3.
+@
+text
+@d115 8
+@
+

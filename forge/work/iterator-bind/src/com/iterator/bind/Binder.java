@@ -144,6 +144,13 @@ public class Binder {
     }
 
     /**
+     * A value as the text its converter makes of it; null for null.
+     */
+    public String toText(Object value) {
+        return value == null ? null : converters.toText(value);
+    }
+
+    /**
      * The value a path leads to, as the text its converter makes of
      * it; null if the value is absent.
      *

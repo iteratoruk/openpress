@@ -1,10 +1,15 @@
-head	1.7;
+head	1.8;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.8
+date	2026.12.02.17.47.50;	author miles;	state Exp;
+branches;
+next	1.7;
 
 1.7
 date	2026.12.02.11.24.46;	author miles;	state Exp;
@@ -52,12 +57,10 @@ desc
 @@
 
 
-1.7
+1.8
 log
-@Binder.read and Binder.readText: the value a path leads to in a bean,
-as an object or as the text its converter makes of it.  Reading
-creates nothing; a path that cannot be followed is a mistake in the
-program.  Note BIND-3.
+@Binder.toText: a value in hand as text, by the same converters (note
+BIND-3, 2.6).
 @
 text
 @/*
@@ -203,6 +206,13 @@ public class Binder {
                     + bean.getClass().getName());
         }
         return reached;
+    }
+
+    /**
+     * A value as the text its converter makes of it; null for null.
+     */
+    public String toText(Object value) {
+        return value == null ? null : converters.toText(value);
     }
 
     /**
@@ -498,6 +508,18 @@ public class Binder {
         return properties.propertyOf(bean.getClass(), name);
     }
 }
+@
+
+
+1.7
+log
+@Binder.read and Binder.readText: the value a path leads to in a bean,
+as an object or as the text its converter makes of it.  Reading
+creates nothing; a path that cannot be followed is a mistake in the
+program.  Note BIND-3.
+@
+text
+@d147 7
 @
 
 

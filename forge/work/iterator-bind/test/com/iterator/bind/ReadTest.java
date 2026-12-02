@@ -112,4 +112,12 @@ public class ReadTest extends TestCase {
         assertEquals("Fenwick", binder.readText(manuscript, "author[0].surname"));
         assertEquals(null, binder.readText(manuscript, "title"));
     }
+
+    /** 2.6 */
+    public void testAValueInHandMayBeHadAsTextToo() {
+        assertEquals("12", binder.toText(new Integer(12)));
+        assertEquals("2000-01-31",
+                     binder.toText(new java.util.Date(949276800000L)));
+        assertEquals(null, binder.toText(null));
+    }
 }

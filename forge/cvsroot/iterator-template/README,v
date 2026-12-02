@@ -1,0 +1,97 @@
+head     1.1;
+branch   1.1.1;
+access   ;
+symbols  start:1.1.1.1 iterator:1.1.1;
+locks    ; strict;
+comment  @# @;
+
+
+1.1
+date     2026.12.02.17.47.51;  author miles;  state Exp;
+branches 1.1.1.1;
+next     ;
+
+1.1.1.1
+date     2026.12.02.17.47.51;  author miles;  state Exp;
+branches ;
+next     ;
+
+
+desc
+@@
+
+
+
+1.1
+log
+@Initial revision
+@
+text
+@iterator-template
+=================
+
+Pages and letters from templates.  The wording and layout of a page
+of HTML, or of a letter sent by mail, are in a file of their own with
+places marked for values; the program supplies the values.
+
+    com.iterator.template.Templates          the templates under one
+                                             directory
+    com.iterator.template.TemplateException  what is wrong with one
+
+    Templates templates = new Templates(
+            new File("/usr/share/openpress/templates"), binder);
+    Map values = new HashMap();
+    values.put("paper", paper);
+    String page = templates.render("paper/show.html", values);
+
+A template:
+
+    <h1>${paper.title}</h1>
+    #if paper.pages > 20 and not paper.accepted
+    <p>This is a long one.</p>
+    #else
+    <p>${paper.pages} pages.</p>
+    #end
+    <ul>
+    #each author in paper.authors
+      <li>${author.surname}</li>
+    #end
+    </ul>
+    #include footer.html
+
+${...} puts a value in, found by a path as iterator-bind follows it
+and made into text by the converters.  In a template whose name ends
+".html" every value has its < > & and quotes escaped and anything
+outside ASCII written as a numeric reference, without being asked;
+$!{...} puts a value in as it is, for a value that is HTML already.
+
+Directives are whole lines beginning with #: if, elseif, else, end,
+each, include.  A condition may compare values (== != < > <= >=) and
+join comparisons with and, or, not and parentheses.  There is no Java
+in a template and no way to put any there.
+
+A template renders to a whole text or fails with a TemplateException
+that names the template and the line.  A template file that has
+changed is read again.
+
+What it is required to do is set out in doc/template.txt.
+
+It needs iterator-bind and iterator-commons.  To build it and run its
+tests, with the modules checked out side by side:
+
+    python iterator-build/build iterator-template
+
+Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
+under the GNU General Public License, version 2 or later; see the file
+COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.1.1.1
+log
+@iterator-template: pages and letters from templates.  Values by
+path, escaped in HTML unless asked otherwise; if, each and include;
+conditions that compare (note TEMPLATE-1).
+@
+text
+@@
