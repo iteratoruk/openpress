@@ -338,6 +338,9 @@ public class Binder {
 
     /** The text as a value of a type. */
     private Object valueOf(String text, Class type) throws Refused {
+        if (!converters.hasConverterFor(type)) {
+            throw new Refused(type, Reason.NO_CONVERTER);
+        }
         try {
             return converters.fromText(text, type);
         } catch (ConversionException notAValue) {
@@ -390,7 +393,10 @@ public class Binder {
     private PropertyDescriptor propertyOf(Object bean, String name) {
         BeanInfo info;
         try {
-            info = Introspector.getBeanInfo(bean.getClass());
+            // Stopping at Object leaves out getClass(), which would
+            // otherwise make "class" a property of every bean and a way
+            // from any bean into the machinery of the language.
+            info = Introspector.getBeanInfo(bean.getClass(), Object.class);
         } catch (Exception e) {
             throw new IllegalArgumentException(e.toString());
         }

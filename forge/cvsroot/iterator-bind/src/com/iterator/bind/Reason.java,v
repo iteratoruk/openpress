@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.02.10.19.26;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.02.01.47.16;	author miles;	state Exp;
@@ -15,14 +20,13 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@A refusal now has a reason.  A name that matches no writable property
-is a refusal, not an exception, so that a form's submit button does not
-stop the binding.  A PropertyVetoException from a write method is a
-refusal; any other failure of the bean stops the binding and is thrown
-as it was.  Note BIND-1 revised: 3.6, 3.8 to 3.10; list members are to
-be numbered from 0.
+@A property of a type with no converter is a refusal (reason
+NO_CONVERTER), not an exception, and is left as it was: the sender
+could otherwise stop a binding, or empty a nested bean, by naming one.
+Introspection stops at Object, so that "class" is no property.
+Notes BIND-1 (3.6, 3.8, 3.11) and BIND-2 (3.14) revised.
 @
 text
 @/*
@@ -57,6 +61,13 @@ public final class Reason {
     /** The bean has no property of that name that can be written. */
     public static final Reason NO_SUCH_PROPERTY = new Reason("no such property");
 
+    /**
+     * No text can become a value of the property's type, there being no
+     * converter for it.  The property may be a nested bean named as if
+     * it were a value, or the program may have a converter missing.
+     */
+    public static final Reason NO_CONVERTER = new Reason("no converter for the type");
+
     /** The bean would not accept the value. */
     public static final Reason VETOED = new Reason("vetoed by the bean");
 
@@ -71,3 +82,18 @@ public final class Reason {
     }
 }
 @
+
+
+1.1
+log
+@A refusal now has a reason.  A name that matches no writable property
+is a refusal, not an exception, so that a form's submit button does not
+stop the binding.  A PropertyVetoException from a write method is a
+refusal; any other failure of the bean stops the binding and is thrown
+as it was.  Note BIND-1 revised: 3.6, 3.8 to 3.10; list members are to
+be numbered from 0.
+@
+text
+@d33 7
+@
+

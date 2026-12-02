@@ -1,10 +1,15 @@
-head	1.4;
+head	1.5;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.02.10.19.26;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.02.10.11.45;	author miles;	state Exp;
@@ -37,15 +42,13 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@Paths are now written as the JavaBeans specification writes them,
-author[1].surname, not author.1.surname.  A subscript may follow any
-property that has members: an indexed property, or one whose value is
-an array or a List.  Members are put in place as the specification
-directs, through the array write method where the indexed one has no
-room.  A subscript above a ceiling (255 unless set) is refused.  Note
-BIND-2 is revised throughout.
+@A property of a type with no converter is a refusal (reason
+NO_CONVERTER), not an exception, and is left as it was: the sender
+could otherwise stop a binding, or empty a nested bean, by naming one.
+Introspection stops at Object, so that "class" is no property.
+Notes BIND-1 (3.6, 3.8, 3.11) and BIND-2 (3.14) revised.
 @
 text
 @/*
@@ -388,6 +391,9 @@ public class Binder {
 
     /** The text as a value of a type. */
     private Object valueOf(String text, Class type) throws Refused {
+        if (!converters.hasConverterFor(type)) {
+            throw new Refused(type, Reason.NO_CONVERTER);
+        }
         try {
             return converters.fromText(text, type);
         } catch (ConversionException notAValue) {
@@ -440,7 +446,10 @@ public class Binder {
     private PropertyDescriptor propertyOf(Object bean, String name) {
         BeanInfo info;
         try {
-            info = Introspector.getBeanInfo(bean.getClass());
+            // Stopping at Object leaves out getClass(), which would
+            // otherwise make "class" a property of every bean and a way
+            // from any bean into the machinery of the language.
+            info = Introspector.getBeanInfo(bean.getClass(), Object.class);
         } catch (Exception e) {
             throw new IllegalArgumentException(e.toString());
         }
@@ -453,6 +462,24 @@ public class Binder {
         return null;
     }
 }
+@
+
+
+1.4
+log
+@Paths are now written as the JavaBeans specification writes them,
+author[1].surname, not author.1.surname.  A subscript may follow any
+property that has members: an indexed property, or one whose value is
+an array or a List.  Members are put in place as the specification
+directs, through the array write method where the indexed one has no
+room.  A subscript above a ceiling (255 unless set) is refused.  Note
+BIND-2 is revised throughout.
+@
+text
+@d341 3
+d396 4
+a399 1
+            info = Introspector.getBeanInfo(bean.getClass());
 @
 
 

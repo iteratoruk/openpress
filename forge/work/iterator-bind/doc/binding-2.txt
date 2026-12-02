@@ -118,6 +118,11 @@ Status of this Note
          and which cannot be created (no such constructor, no write
          method) is a mistake in the program (BIND-1, 3.8).
 
+   3.14. What every object has by being a java.lang.Object is not a
+         property.  In particular "class" is not one, although
+         getClass() has the form of a read method.  (The binder asks
+         the Introspector to stop at Object.)
+
 4.  Not Yet Covered
 
    4.1.  Removing members.
@@ -138,4 +143,5 @@ Status of this Note
    bean on the way will hand out through a read method, and sets
    whatever that bean lets be set.  A bean handed to a binding MUST
    NOT lead, by its properties, to anything the sender ought not to
-   be able to change.
+   be able to change.  Requirement 3.14 closes the one such route
+   that every bean would otherwise have had.

@@ -1,9 +1,14 @@
-head	1.5;
+head	1.6;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.6
+date	2026.12.02.10.19.25;	author miles;	state Exp;
+branches;
+next	1.5;
 
 1.5
 date	2026.12.02.01.34.05;	author miles;	state Exp;
@@ -35,11 +40,10 @@ desc
 @@
 
 
-1.5
+1.6
 log
-@DateConverter: a java.util.Date is a day of the calendar, written
-year-month-day (2000-01-31), and is midnight at Greenwich whatever the
-time zone of the machine.  Only text in exactly that form is accepted.
+@ConverterRegistry.hasConverterFor, so that a caller can find out
+whether a type is convertible without provoking an exception.
 @
 text
 @/*
@@ -101,6 +105,13 @@ public class ConverterRegistry {
         converters.put(type, converter);
     }
 
+    /**
+     * Whether text can be turned into values of this type at all.
+     */
+    public boolean hasConverterFor(Class type) {
+        return converters.containsKey(type);
+    }
+
     public Object fromText(String text, Class type) throws ConversionException {
         if (text != null && !keptAsWritten(type)) {
             text = text.trim();
@@ -138,6 +149,17 @@ public class ConverterRegistry {
         return converter;
     }
 }
+@
+
+
+1.5
+log
+@DateConverter: a java.util.Date is a day of the calendar, written
+year-month-day (2000-01-31), and is midnight at Greenwich whatever the
+time zone of the machine.  Only text in exactly that form is accepted.
+@
+text
+@d60 7
 @
 
 

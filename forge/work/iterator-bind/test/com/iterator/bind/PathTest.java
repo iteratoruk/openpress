@@ -237,4 +237,15 @@ public class PathTest extends TestCase {
         assertEquals("keyword[3]", ((Refusal) refusals.get(0)).getName());
         assertEquals(3, manuscript.getKeyword().length);
     }
+
+    /** 3.14 */
+    public void testWhatEveryObjectHasIsNotAProperty() {
+        texts.put("class.componentType.name", "Fenwick");
+
+        List refusals = binder.bind(manuscript, texts);
+
+        assertEquals(1, refusals.size());
+        assertEquals(Reason.NO_SUCH_PROPERTY,
+                     ((Refusal) refusals.get(0)).getReason());
+    }
 }

@@ -119,6 +119,24 @@ public class BinderTest extends TestCase {
         assert(binder.bind(manuscript, texts).isEmpty());
     }
 
+    /** 3.11 */
+    public void testAPropertyThatTextCannotBecomeIsARefusal() {
+        Author fenwick = new Author();
+        manuscript.setCorresponding(fenwick);
+        texts.put("corresponding", "");
+        texts.put("journal", "Annalen der Physik");
+
+        List refusals = binder.bind(manuscript, texts);
+
+        assertEquals(2, refusals.size());
+        for (int i = 0; i < 2; i++) {
+            assertEquals(Reason.NO_CONVERTER,
+                         ((Refusal) refusals.get(i)).getReason());
+        }
+        assert(manuscript.getCorresponding() == fenwick);
+        assertEquals(null, manuscript.getJournal());
+    }
+
     /** 3.9 */
     public void testANameThatMatchesNoPropertyIsARefusal() {
         texts.put("tittle", "On the Motion of Small Particles");

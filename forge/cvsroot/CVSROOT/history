@@ -60,3 +60,11 @@ M6b0feee1|miles|<remote>|iterator-bind/doc|1.4|binding.txt
 M6b0feee1|miles|<remote>|iterator-bind/src/com/iterator/bind|1.4|Binder.java
 M6b0feee1|miles|<remote>|iterator-bind/test/com/iterator/bind|1.4|Manuscript.java
 M6b0feee1|miles|<remote>|iterator-bind/test/com/iterator/bind|1.2|PathTest.java
+M6b0ff0ad|miles|<remote>|iterator-commons/src/com/iterator/commons/convert|1.6|ConverterRegistry.java
+M6b0ff0ad|miles|<remote>|iterator-commons/test/com/iterator/commons/convert|1.6|ConverterRegistryTest.java
+M6b0ff0ae|miles|<remote>|iterator-bind/doc|1.3|binding-2.txt
+M6b0ff0ae|miles|<remote>|iterator-bind/doc|1.5|binding.txt
+M6b0ff0ae|miles|<remote>|iterator-bind/src/com/iterator/bind|1.5|Binder.java
+M6b0ff0ae|miles|<remote>|iterator-bind/src/com/iterator/bind|1.2|Reason.java
+M6b0ff0ae|miles|<remote>|iterator-bind/test/com/iterator/bind|1.3|BinderTest.java
+M6b0ff0ae|miles|<remote>|iterator-bind/test/com/iterator/bind|1.3|PathTest.java

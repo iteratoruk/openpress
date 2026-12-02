@@ -87,15 +87,15 @@ Status of this Note
          (so "int", not "java.lang.Integer", for an int property),
          and its reason.  The reasons are: the text is not a value of
          the type; the bean has no such property (3.9); the bean
-         vetoed the value (3.10).
+         vetoed the value (3.10); there is no converter for the type
+         (3.11).
 
    3.7.  The result of a binding is its refusals.  A binding with no
          refusals has succeeded.  A refused text is the sender's
          mistake and MUST NOT be reported by throwing an exception.
 
    3.8.  A mistake in the program (a bean that cannot be introspected,
-         a property type with no converter, a write method that fails
-         otherwise than by veto) is not a refusal and MUST stop the
+         a write method that fails otherwise than by veto) is not a refusal and MUST stop the
          binding with an unchecked exception.  Where a write method
          threw an unchecked exception, that same exception is the one
          thrown.
@@ -112,6 +112,16 @@ Status of this Note
    3.10. A veto MUST be recorded as a refusal and the binding MUST go
          on.  This is how a bean says that a value of the right type
          is nevertheless not one it will hold.
+
+   3.11. A property of a type for which the registry has no converter
+         MUST be recorded as a refusal, whatever the text, absent text
+         included, and MUST be left as it was.  An earlier draft made
+         this a mistake in the program.  But the sender chooses the
+         name, and can as easily name a property that holds a nested
+         bean as one that holds a number; nobody outside should be
+         able to stop a binding, or empty a nested bean, by doing so.
+         The refusal has a reason of its own, so that a program whose
+         converter has been forgotten can see that from its refusals.
 
 4.  Not Yet Covered
 

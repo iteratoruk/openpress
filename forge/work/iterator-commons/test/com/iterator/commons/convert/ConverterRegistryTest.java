@@ -284,4 +284,12 @@ public class ConverterRegistryTest extends TestCase {
             }
         }
     }
+
+    public void testTheRegistrySaysWhichTypesItHasConvertersFor() {
+        ConverterRegistry registry = new ConverterRegistry();
+
+        assert(registry.hasConverterFor(Integer.class));
+        assert(registry.hasConverterFor(Integer.TYPE));
+        assert(!registry.hasConverterFor(Issn.class));
+    }
 }

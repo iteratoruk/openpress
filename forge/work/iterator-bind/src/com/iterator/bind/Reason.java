@@ -30,6 +30,13 @@ public final class Reason {
     /** The bean has no property of that name that can be written. */
     public static final Reason NO_SUCH_PROPERTY = new Reason("no such property");
 
+    /**
+     * No text can become a value of the property's type, there being no
+     * converter for it.  The property may be a nested bean named as if
+     * it were a value, or the program may have a converter missing.
+     */
+    public static final Reason NO_CONVERTER = new Reason("no converter for the type");
+
     /** The bean would not accept the value. */
     public static final Reason VETOED = new Reason("vetoed by the bean");
 

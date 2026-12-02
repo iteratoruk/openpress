@@ -57,6 +57,13 @@ public class ConverterRegistry {
         converters.put(type, converter);
     }
 
+    /**
+     * Whether text can be turned into values of this type at all.
+     */
+    public boolean hasConverterFor(Class type) {
+        return converters.containsKey(type);
+    }
+
     public Object fromText(String text, Class type) throws ConversionException {
         if (text != null && !keptAsWritten(type)) {
             text = text.trim();
