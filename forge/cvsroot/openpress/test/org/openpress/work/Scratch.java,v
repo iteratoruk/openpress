@@ -1,0 +1,211 @@
+head     1.1;
+branch   1.1.1;
+access   ;
+symbols  start:1.1.1.1 openpress:1.1.1;
+locks    ; strict;
+comment  @# @;
+
+
+1.1
+date     2026.12.02.21.42.44;  author miles;  state Exp;
+branches 1.1.1.1;
+next     ;
+
+1.1.1.1
+date     2026.12.02.21.42.44;  author miles;  state Exp;
+branches ;
+next     ;
+
+
+desc
+@@
+
+
+
+1.1
+log
+@Initial revision
+@
+text
+@/*
+ * Open Press: scholarly journals published on the web.
+ * Copyright (C) 2000 The Open Press Project
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+package org.openpress.work;
+
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+
+import com.iterator.bind.Binder;
+import com.iterator.sql.ConnectionPool;
+import com.iterator.sql.Database;
+import com.iterator.sql.Mapper;
+import com.iterator.sql.PostgresConverters;
+import com.iterator.sql.StatementFile;
+
+/**
+ * For the tests: the tables of works made afresh in the scratch
+ * database from the schema, an empty file store, a directory of
+ * files to hand in, and an onlooker's connection.
+ */
+class Scratch {
+
+    private static final String URL =
+            "jdbc:postgresql://127.0.0.1/openpress_test";
+
+    private static final String[] TABLES = {
+        "op_work", "op_revision", "op_byline", "op_file", "op_work_event",
+        "op_refusal"
+    };
+
+    private static final String[] SEQUENCES = {
+        "op_work_number", "op_work_event_sequence_seq"
+    };
+
+    private Connection onlooker;
+    private ConnectionPool pool;
+    private File root;
+    private File desk;
+
+    Scratch() throws Exception {
+        Class.forName("postgresql.Driver");
+        onlooker = DriverManager.getConnection(URL, "openpress", "password");
+        drop();
+        StatementFile schema = Works.schema();
+        String[] names = schema.getNames();
+        for (int i = 0; i < names.length; i++) {
+            run(schema.get(names[i]).getJdbcText());
+        }
+        pool = new ConnectionPool(URL, "openpress", "password", 2);
+        long now = System.currentTimeMillis();
+        root = new File("/tmp/works-test-" + now + "-store");
+        desk = new File("/tmp/works-test-" + now + "-desk");
+        desk.mkdir();
+    }
+
+    Database database() {
+        return new Database(pool, new Mapper(
+                new StatementFile[] {Works.statements()},
+                new Binder(PostgresConverters.registry())));
+    }
+
+    /** The root of the file store. */
+    File root() {
+        return root;
+    }
+
+    /** A file on the author's desk, holding that text. */
+    File written(String name, String text) {
+        try {
+            File file = new File(desk, name);
+            FileWriter writer = new FileWriter(file);
+            writer.write(text);
+            writer.close();
+            return file;
+        } catch (IOException e) {
+            throw new RuntimeException(e.toString());
+        }
+    }
+
+    /** A file on the author's desk that is not there. */
+    File missing(String name) {
+        return new File(desk, name);
+    }
+
+    void close() throws SQLException {
+        pool.close();
+        drop();
+        onlooker.close();
+        remove(root);
+        remove(desk);
+    }
+
+    private static void remove(File file) {
+        String[] within = file.list();
+        for (int i = 0; within != null && i < within.length; i++) {
+            remove(new File(file, within[i]));
+        }
+        file.delete();
+    }
+
+    private void drop() {
+        for (int i = 0; i < TABLES.length; i++) {
+            try {
+                run("drop table " + TABLES[i]);
+            } catch (SQLException thereWasNone) {
+            }
+        }
+        for (int i = 0; i < SEQUENCES.length; i++) {
+            try {
+                run("drop sequence " + SEQUENCES[i]);
+            } catch (SQLException thereWasNone) {
+            }
+        }
+    }
+
+    /** @@return how many rows it says it changed */
+    int run(String sql) throws SQLException {
+        Statement statement = onlooker.createStatement();
+        try {
+            return statement.executeUpdate(sql);
+        } finally {
+            statement.close();
+        }
+    }
+
+    /**
+     * What the onlooker finds: the columns of each row joined by
+     * bars, the rows by new lines.
+     */
+    String found(String sql) throws SQLException {
+        Statement statement = onlooker.createStatement();
+        try {
+            ResultSet rows = statement.executeQuery(sql);
+            int columns = rows.getMetaData().getColumnCount();
+            StringBuffer found = new StringBuffer();
+            while (rows.next()) {
+                if (found.length() > 0) {
+                    found.append('\n');
+                }
+                for (int i = 1; i <= columns; i++) {
+                    found.append(i > 1 ? "|" : "").append(rows.getString(i));
+                }
+            }
+            return found.toString();
+        } finally {
+            statement.close();
+        }
+    }
+}
+@
+
+
+1.1.1.1
+log
+@Open Press: works and revisions.  A manuscript is submitted and
+becomes a work with a handle; a work is revised; nothing stored of a
+revision is ever changed.  Files in the file store with their digests;
+state and history kept together (note WORK-1).
+@
+text
+@@

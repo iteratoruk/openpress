@@ -1,0 +1,42 @@
+head     1.1;
+branch   1.1.1;
+access   ;
+symbols  start:1.1.1.1 openpress:1.1.1;
+locks    ; strict;
+comment  @# @;
+
+
+1.1
+date     2026.12.02.21.42.44;  author miles;  state Exp;
+branches 1.1.1.1;
+next     ;
+
+1.1.1.1
+date     2026.12.02.21.42.44;  author miles;  state Exp;
+branches ;
+next     ;
+
+
+desc
+@@
+
+
+
+1.1
+log
+@Initial revision
+@
+text
+@depends = ['iterator-sql']
+@
+
+
+1.1.1.1
+log
+@Open Press: works and revisions.  A manuscript is submitted and
+becomes a work with a handle; a work is revised; nothing stored of a
+revision is ever changed.  Files in the file store with their digests;
+state and history kept together (note WORK-1).
+@
+text
+@@

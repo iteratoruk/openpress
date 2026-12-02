@@ -1,0 +1,212 @@
+head     1.1;
+branch   1.1.1;
+access   ;
+symbols  start:1.1.1.1 openpress:1.1.1;
+locks    ; strict;
+comment  @# @;
+
+
+1.1
+date     2026.12.02.21.42.44;  author miles;  state Exp;
+branches 1.1.1.1;
+next     ;
+
+1.1.1.1
+date     2026.12.02.21.42.44;  author miles;  state Exp;
+branches ;
+next     ;
+
+
+desc
+@@
+
+
+
+1.1
+log
+@Initial revision
+@
+text
+@Open Press                                                      Miles
+Note: WORK-1                                             January 2000
+
+
+                       Works and Revisions
+
+
+Status of this Note
+
+   This note says what a work is in Open Press, how its revisions
+   are kept, and what is recorded of its progress.  It is the first
+   note of Open Press itself; the Iterator libraries it stands on
+   have their own.  Comments to the author.
+
+1.  Purpose
+
+   Everything Open Press does, it does to a piece of scholarship:
+   receives it, has it reviewed, sets it in type, publishes it,
+   lets it be cited.  The piece of scholarship is here called a
+   work.  A journal that loses a paper, or cannot say which text it
+   was that the reviewers saw, is not a journal.  So the first
+   things settled are how a work is known, and that what has once
+   been stored of it is never changed.
+
+2.  Terms
+
+   A work is a piece of scholarship: one paper, from the day it
+   arrives.
+
+   A revision is the work as its authors gave it on one occasion:
+   its title, its abstract, the names of its authors as they wrote
+   them, and its files.
+
+   A manuscript is what an author hands in, of which a revision is
+   made.
+
+   The byline is the list of authors' names on a revision, in the
+   order given.
+
+   The file store is the directory tree in which files are kept.
+   The database holds no file, only where it is and what it should
+   contain.
+
+   The state of a work is where it has got to; its history is the
+   list of what has happened to it.
+
+3.  How a Work Is Known
+
+   3.1.  A work has a handle, PREFIX/NUMBER, given to it when it is
+         first stored and never changed or given to another.  The
+         prefix is the naming authority's, told to the program when
+         it starts.  The number is at least four digits, with zeros
+         before it: 1999.1/0042.
+
+   3.2.  Numbers are given in rising order but some may never be
+         used.  (A number taken for a work that could not be stored
+         is not given again.)
+
+   3.3.  Mail, jobs on the queue and people name a work by its
+         handle.  Inside the database the tables are joined on the
+         number alone, in columns called work_no.  ("work" is not
+         a name PostgreSQL will allow a column.)
+
+4.  Revisions
+
+   4.1.  A work has one revision or more, numbered from 1 in the
+         order they were stored, each with the time it was stored
+         by the database's clock.
+
+   4.2.  To submit a manuscript is to store a new work with the
+         manuscript as revision 1.  To revise a work is to store a
+         manuscript as its next revision.  Both are done entire or
+         not at all.
+
+   4.3.  The title, abstract and byline belong to the revision and
+         not to the work: a corrected title is a new revision.  An
+         entry in the byline is a name and an affiliation as
+         written.  Whose name it is, is another matter and not in
+         this note.
+
+   4.4.  A manuscript MUST have a title, at least one author with
+         a name, and at least one file.  The title is at most 500
+         characters and the abstract at most 4000, because a row of
+         the database holds about 8000.  A manuscript that fails in
+         this is refused and nothing is stored.
+
+5.  Files
+
+   5.1.  The files of a revision are kept in the file store under
+         works/NUMBER/REVISION/ by the names the author gave them:
+         works/0042/3/paper.tex.  A person with a shell can find a
+         paper without asking the database.
+
+   5.2.  A name is one or more parts joined by "/", each part of
+         letters, digits, ".", "_" and "-" and not beginning with
+         ".".  Any other name is refused, as are two files of one
+         name.  (TeX does not like spaces either.)
+
+   5.3.  For each file the database holds its name, its path in the
+         file store, its length and its SHA-1 digest in hexadecimal,
+         so that a file damaged on disk or wrongly restored from
+         tape can be found out.
+
+   5.4.  The file store never writes over a file.  A file is
+         written under another name and given its own when it is
+         complete and on the disk, so that no reader finds half a
+         file.
+
+   5.5.  The files are written before the database is told of them.
+         If the revision then fails to be stored, files are left
+         that no revision owns.  They are harmless, and are cleared
+         away before the next revision of that number is stored.
+         Two revisions of one work are never stored at once: the
+         second waits for the first.
+
+6.  Nothing Is Changed
+
+   6.1.  A revision, its byline and its files, once stored, MUST
+         NOT be changed or removed.  A correction is a new
+         revision.
+
+   6.2.  The program offers no way to do it, and the database
+         refuses it of anyone: an UPDATE or DELETE that would touch
+         a row of those tables fails, with the words
+         "nothing_stored_is_ever_changed" in the complaint, and the
+         transaction it was part of is lost.
+
+   6.3.  (It is refused by rules, there being no PL/pgSQL
+         installed.  A rule cannot raise an error, so each turns
+         the change into an insert into a table, op_refusal, whose
+         constraint of that name accepts nothing.  A rule that
+         merely did nothing was tried first: PostgreSQL then sends
+         no answer at all, psql prints nothing, and the JDBC driver
+         waits for ever.)
+
+7.  State and History
+
+   7.1.  Whatever happens to a work is added to its history: what
+         happened, the state the work was in afterwards, and when,
+         by the database's clock.  The history is added to and
+         never changed (6.2 applies to it).  It is the record: the
+         dates a journal prints on an article, "received" and
+         "accepted", are read from it.
+
+   7.2.  The work also carries its present state, so that the
+         works in a given state can be listed without reading
+         every history.  The two are written by the same piece of
+         program in the same transaction, and nowhere else.
+
+   7.3.  Since the state is thus kept twice, there is a check: a
+         list of the works whose state is not the one their history
+         ends in, or that have no history.  It SHOULD be run every
+         night and SHOULD find nothing.
+
+   7.4.  In this note a work is "submitted" when first stored, the
+         event being "submitted"; storing a further revision is the
+         event "revised" and leaves the state as it was.  Other
+         states and events come with the editorial work.
+
+8.  Not Yet Covered
+
+   8.1.  Who did each thing.  (There are no people in the database
+         yet.  The history will gain a column.)
+
+   8.2.  Persons, and the claim that a name in a byline is a given
+         person's.
+
+   8.3.  Typeset output, publication, journals and issues.
+
+   8.4.  Titles and names outside ASCII.  The database is SQL_ASCII
+         and what it does with other characters is untried.
+@
+
+
+1.1.1.1
+log
+@Open Press: works and revisions.  A manuscript is submitted and
+becomes a work with a handle; a work is revised; nothing stored of a
+revision is ever changed.  Files in the file store with their digests;
+state and history kept together (note WORK-1).
+@
+text
+@@

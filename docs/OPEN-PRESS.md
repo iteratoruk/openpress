@@ -404,6 +404,21 @@ It speaks TCP only. Observed in the guest on 2 December 2026:
   3.2-11 is in potato but not installed; `savelog` is absent.
 - The postmaster listens on every address or on none (`-i`); there is no
   option to bind it to one. Access is limited by `pg_hba.conf`.
+- `work` and `position` are reserved words in 6.5 and cannot be column
+  names (`abstract`, `name`, `path`, `length`, `state` and `sequence` can).
+  A subselect is accepted in a `WHERE` clause but not in a select list.
+  `UNION`, `NOT EXISTS`, `coalesce`, `lpad`, unique indexes and `ALTER TABLE
+  ... ADD COLUMN` all work.
+- PL/pgSQL is not installed in the databases (`pg_language` lists
+  `internal`, `lisp`, `C` and `sql`), so there are no triggers written in
+  it. A rule can stand in for one. A rule `DO INSTEAD NOTHING` suppresses
+  the statement, but the backend then sends no completion message: `psql`
+  prints nothing and the JDBC driver waits for ever. Open Press's rules
+  instead insert into a table whose `CHECK` constraint rejects every row,
+  which fails the statement with the constraint's name in the message
+  ("ExecAppend: rejected due to CHECK constraint
+  nothing_stored_is_ever_changed"). When the forbidden statement matches no
+  row, nothing is inserted and nothing fails.
 
 ## 12. Vocabulary
 
@@ -486,7 +501,9 @@ For orientation only. None of this is to be built now.
 4. Whether PDF is produced by pdfTeX directly or by dvips and Ghostscript, and
    whether PostScript is also offered.
 5. The handle prefix to use as a placeholder.
-6. The copyright line in the licence notice.
+6. The copyright line in the licence notice. The Iterator libraries say
+   "Copyright (C) 2000 Iterator Ltd."; the `openpress` module provisionally
+   says "Copyright (C) 2000 The Open Press Project".
 7. Whether identity claims and citations are in 1.0.0 as described or cut
    further.
 

@@ -107,7 +107,8 @@ not listening on the line.
 
 `forge/` holds everything in the Iterator and Open Press namespaces.
 `forge/work` is the working copy, one directory per CVS module (the
-libraries of section 7 of the guide, `iterator-build`, and `openpress`).
+libraries of section 7 of the guide, `iterator-build`, and `openpress`;
+`iterator-web` and `iterator-test` are not written yet).
 `forge/cvsroot` is a mirror of the guest's repository, kept in git so that a
 rebuilt guest gets its history back; never edit it by hand.
 
@@ -395,6 +396,32 @@ Update this section as the project moves. Last updated 2 December 2026.
   `iterator-template` and `iterator-text`: `& < > "` as named references,
   `'` as `&#39;`, 160 and above as numeric references, control characters
   dropped except tab, LF and CR.
+- `openpress` is the first module of Open Press itself (imported 2 December
+  2026, vendor tag `openpress`; note `doc/works.txt`, WORK-1). Its source
+  files carry "Copyright (C) 2000 The Open Press Project", which is
+  provisional (the guide's open question 6). `org.openpress.work.Works(
+  database, fileStore, prefix)` has `submit(Manuscript)`, `revise(handle,
+  Manuscript)`, `find(handle)` and `disagreements()`. A work has a handle
+  `PREFIX/0042` from creation; revisions are numbered from 1 and carry
+  title, abstract, byline (names as written) and files. Tables `op_work`,
+  `op_revision`, `op_byline`, `op_file`, `op_work_event` (`schema.sql`
+  and `works.sql` beside the classes), joined on `work_no`. The state is
+  kept twice by decision: `op_work_event` is the record and
+  `op_work.state` a convenience, both written by `Works.happened` only;
+  `disagreements()` is the nightly check. `org.openpress.files.FileStore`
+  keeps files at `works/0042/3/paper.tex`, never overwrites, and returns
+  length and SHA-1. Not built yet: who did each thing, persons, journals.
+- PostgreSQL 6.5 traps met there: `work` and `position` are reserved words
+  and cannot name a column; a subselect is not allowed in a select list; a
+  rule `do instead nothing` makes the backend send no completion, so psql
+  prints nothing and **the JDBC driver waits for ever**. Tables that must
+  not change have rules that insert into `op_refusal`, whose CHECK
+  constraint `nothing_stored_is_ever_changed` rejects everything, so an
+  `UPDATE` or `DELETE` fails by name. PL/pgSQL is not installed in the
+  databases.
+- `com.iterator.sql.Work` (a transaction's piece of work) and
+  `org.openpress.work.Work` share a simple name; `Works.java` writes the
+  former in full.
 - `iterator-bind` also reads: `Binder.read(bean, path)` and `readText`
   (note `doc/binding-3.txt`); reading creates nothing, and a path that
   cannot be followed is an `IllegalArgumentException`.
