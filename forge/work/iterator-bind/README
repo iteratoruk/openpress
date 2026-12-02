@@ -7,6 +7,7 @@ serves web forms and the bodies of jobs from the work queue alike.
 
     com.iterator.bind.Binder        does the binding
     com.iterator.bind.Refusal       one text that could not be bound
+    com.iterator.bind.Reason        why it could not
 
 What it is required to do is set out in doc/binding.txt.
 

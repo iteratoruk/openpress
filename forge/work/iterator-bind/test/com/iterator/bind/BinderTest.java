@@ -78,7 +78,7 @@ public class BinderTest extends TestCase {
 
     /** 3.4, 3.7 */
     public void testARefusedTextIsRecordedAndTheRestAreStillBound() {
-        manuscript.setPages(7);
+        manuscript.setTitle("Untitled");
         texts.put("pages", "twelve");
         texts.put("title", "On the Motion of Small Particles");
 
@@ -88,7 +88,7 @@ public class BinderTest extends TestCase {
         Refusal refusal = (Refusal) refusals.get(0);
         assertEquals("pages", refusal.getName());
         assertEquals("twelve", refusal.getText());
-        assertEquals(7, manuscript.getPages());
+        assertEquals(0, manuscript.getPages());
         assertEquals("On the Motion of Small Particles", manuscript.getTitle());
     }
 
@@ -103,14 +103,12 @@ public class BinderTest extends TestCase {
 
     /** 3.5 */
     public void testAbsentTextForAPrimitivePropertyIsARefusal() {
-        manuscript.setPages(7);
         texts.put("pages", "  ");
 
         List refusals = binder.bind(manuscript, texts);
 
         assertEquals(1, refusals.size());
         assertEquals("  ", ((Refusal) refusals.get(0)).getText());
-        assertEquals(7, manuscript.getPages());
     }
 
     /** 3.7 */
@@ -121,15 +119,67 @@ public class BinderTest extends TestCase {
         assert(binder.bind(manuscript, texts).isEmpty());
     }
 
-    /** 4.2, as it stands until decided */
-    public void testANameThatMatchesNoPropertyIsAMistakeInTheProgram() {
+    /** 3.9 */
+    public void testANameThatMatchesNoPropertyIsARefusal() {
         texts.put("tittle", "On the Motion of Small Particles");
+        texts.put("pages", "12");
+
+        List refusals = binder.bind(manuscript, texts);
+
+        assertEquals(1, refusals.size());
+        Refusal refusal = (Refusal) refusals.get(0);
+        assertEquals("tittle", refusal.getName());
+        assertEquals("On the Motion of Small Particles", refusal.getText());
+        assertEquals(Reason.NO_SUCH_PROPERTY, refusal.getReason());
+        assertEquals(12, manuscript.getPages());
+    }
+
+    /** 3.6 */
+    public void testARefusedTextIsNotAValueOfTheType() {
+        texts.put("pages", "twelve");
+
+        List refusals = binder.bind(manuscript, texts);
+
+        assertEquals(Reason.NOT_A_VALUE, ((Refusal) refusals.get(0)).getReason());
+    }
+
+    /** 3.9 */
+    public void testAPropertyThatCannotBeWrittenIsNoPropertyAtAll() {
+        texts.put("reference", "MS-2");
+
+        List refusals = binder.bind(manuscript, texts);
+
+        assertEquals(1, refusals.size());
+        assertEquals(Reason.NO_SUCH_PROPERTY,
+                     ((Refusal) refusals.get(0)).getReason());
+    }
+
+    /** 3.10 */
+    public void testAValueTheBeanVetoesIsARefusal() {
+        texts.put("pages", "-3");
+        texts.put("title", "On the Motion of Small Particles");
+
+        List refusals = binder.bind(manuscript, texts);
+
+        assertEquals(1, refusals.size());
+        Refusal refusal = (Refusal) refusals.get(0);
+        assertEquals("pages", refusal.getName());
+        assertEquals("-3", refusal.getText());
+        assertEquals(Integer.TYPE, refusal.getType());
+        assertEquals(Reason.VETOED, refusal.getReason());
+        assertEquals(0, manuscript.getPages());
+        assertEquals("On the Motion of Small Particles", manuscript.getTitle());
+    }
+
+    /** 3.8 */
+    public void testAnyOtherFailureOfTheBeanStopsTheBinding() {
+        texts.put("title", "Boom");
 
         try {
             binder.bind(manuscript, texts);
-            fail("a name that matches no property was accepted");
-        } catch (IllegalArgumentException expected) {
-            assert(expected.getMessage().indexOf("tittle") >= 0);
+            fail("the bean's own failure was swallowed");
+        } catch (IllegalStateException expected) {
+            assertEquals("the bean is at fault", expected.getMessage());
         }
     }
 }

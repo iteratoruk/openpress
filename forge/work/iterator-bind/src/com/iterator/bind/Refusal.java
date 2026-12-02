@@ -26,11 +26,13 @@ public class Refusal {
     private String name;
     private String text;
     private Class type;
+    private Reason reason;
 
-    public Refusal(String name, String text, Class type) {
+    public Refusal(String name, String text, Class type, Reason reason) {
         this.name = name;
         this.text = text;
         this.type = type;
+        this.reason = reason;
     }
 
     /** The name of the property. */
@@ -43,8 +45,15 @@ public class Refusal {
         return text;
     }
 
-    /** The type of the property, as the bean declares it. */
+    /**
+     * The type of the property, as the bean declares it; null if the
+     * bean has no such property.
+     */
     public Class getType() {
         return type;
+    }
+
+    public Reason getReason() {
+        return reason;
     }
 }

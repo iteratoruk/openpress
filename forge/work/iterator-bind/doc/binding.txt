@@ -52,8 +52,12 @@ Status of this Note
    binding     One act of putting a set of named texts into one bean.
 
    refusal     The record that one text could not be put into its
-               property: the name, the text, and the type that was
-               wanted.
+               property: the name, the text, the type that was
+               wanted, and the reason.
+
+   veto        A bean's own refusal of a value, made by throwing
+               java.beans.PropertyVetoException from the write method
+               of a property, as the JavaBeans specification provides.
 
 3.  Requirements
 
@@ -79,37 +83,49 @@ Status of this Note
          the registry and is therefore a refusal like any other.
 
    3.6.  A refusal MUST give the property's name, the text as
-         received, and the type of the property as the bean declares
-         it (so "int", not "java.lang.Integer", for an int property).
+         received, the type of the property as the bean declares it
+         (so "int", not "java.lang.Integer", for an int property),
+         and its reason.  The reasons are: the text is not a value of
+         the type; the bean has no such property (3.9); the bean
+         vetoed the value (3.10).
 
    3.7.  The result of a binding is its refusals.  A binding with no
          refusals has succeeded.  A refused text is the sender's
          mistake and MUST NOT be reported by throwing an exception.
 
    3.8.  A mistake in the program (a bean that cannot be introspected,
-         a property type with no converter) is not a refusal and
-         SHOULD stop the program with an unchecked exception.
+         a property type with no converter, a write method that fails
+         otherwise than by veto) is not a refusal and MUST stop the
+         binding with an unchecked exception.  Where a write method
+         threw an unchecked exception, that same exception is the one
+         thrown.
+
+   3.9.  A name that matches no property of the bean MUST be recorded
+         as a refusal, and the binding MUST go on.  A property that
+         can be read but not written counts as no property.  A form
+         sends the name of its submit button, and a newer program may
+         send a field an older bean has never heard of; the binder
+         cannot tell these from a mistyped name, so it reports them
+         all and leaves the caller, who can, to decide.  The type in
+         such a refusal is null.
+
+   3.10. A veto MUST be recorded as a refusal and the binding MUST go
+         on.  This is how a bean says that a value of the right type
+         is nevertheless not one it will hold.
 
 4.  Not Yet Covered
 
    4.1.  Paths.  A name such as "author.1.surname", reaching through
          one bean into another and into the members of a list, is the
-         subject of Part 2.
+         subject of Part 2.  One thing is settled already: members of
+         a list are numbered from 0, as Java numbers them, so that
+         "author.1.surname" is the surname of the second author.
 
-   4.2.  Names that match no property.  A form sends the name of its
-         submit button; a newer program may send a field an older bean
-         has never heard of; a programmer may mistype a field name.
-         Whether such a name is passed over in silence, recorded, or
-         treated as a mistake in the program is undecided.  Until it
-         is decided the binder treats it as a mistake in the program.
-
-   4.3.  Properties that refuse a value themselves.  A write method
-         may throw, and the JavaBeans specification provides
-         PropertyVetoException for a bean that will not accept a
-         value.  How these become refusals is undecided.
-
-   4.4.  Several texts under one name, as a form sends for a group of
+   4.2.  Several texts under one name, as a form sends for a group of
          check boxes.
+
+   4.3.  What a veto has to say for itself.  A PropertyVetoException
+         carries a message, which a refusal does not yet pass on.
 
 5.  Security Considerations
 

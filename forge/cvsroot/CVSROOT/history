@@ -32,3 +32,10 @@ A6b0f758d|miles|<remote>|iterator-commons/src/com/iterator/commons/convert|1.1|D
 M6b0f758d|miles|<remote>|iterator-commons/test/com/iterator/commons/convert|1.5|ConverterRegistryTest.java
 O6b0f76be|miles|<remote>/*0|iterator-bind||iterator-bind
 O6b0f76bf|miles|<remote>/*0|iterator-commons||iterator-commons
+M6b0f78a4|miles|<remote>|iterator-bind|1.2|README
+M6b0f78a4|miles|<remote>|iterator-bind/doc|1.2|binding.txt
+M6b0f78a4|miles|<remote>|iterator-bind/src/com/iterator/bind|1.2|Binder.java
+A6b0f78a4|miles|<remote>|iterator-bind/src/com/iterator/bind|1.1|Reason.java
+M6b0f78a4|miles|<remote>|iterator-bind/src/com/iterator/bind|1.2|Refusal.java
+M6b0f78a4|miles|<remote>|iterator-bind/test/com/iterator/bind|1.2|BinderTest.java
+M6b0f78a4|miles|<remote>|iterator-bind/test/com/iterator/bind|1.2|Manuscript.java

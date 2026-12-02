@@ -1,30 +1,40 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 iterator:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.02.01.47.16;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.02.01.39.09;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.02.01.39.09;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.02.01.39.09;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.02.01.39.09;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.2
 log
-@Initial revision
+@A refusal now has a reason.  A name that matches no writable property
+is a refusal, not an exception, so that a form's submit button does not
+stop the binding.  A PropertyVetoException from a write method is a
+refusal; any other failure of the bean stops the binding and is thrown
+as it was.  Note BIND-1 revised: 3.6, 3.8 to 3.10; list members are to
+be numbered from 0.
 @
 text
 @iterator-bind
@@ -36,6 +46,7 @@ serves web forms and the bodies of jobs from the work queue alike.
 
     com.iterator.bind.Binder        does the binding
     com.iterator.bind.Refusal       one text that could not be bound
+    com.iterator.bind.Reason        why it could not
 
 What it is required to do is set out in doc/binding.txt.
 
@@ -50,6 +61,15 @@ JUnit 2 in /usr/local/junit2.
 Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
 under the GNU General Public License, version 2 or later; see the file
 COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d10 1
 @
 
 

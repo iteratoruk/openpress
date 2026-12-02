@@ -21,6 +21,8 @@ package com.iterator.bind;
 import java.beans.BeanInfo;
 import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
+import java.beans.PropertyVetoException;
+import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -52,23 +54,56 @@ public class Binder {
             String name = (String) pair.getKey();
             String text = (String) pair.getValue();
             PropertyDescriptor property = propertyOf(bean, name);
+            if (property == null) {
+                refusals.add(new Refusal(name, text, null,
+                                         Reason.NO_SUCH_PROPERTY));
+                continue;
+            }
             Object value;
             try {
                 value = converters.fromText(text, property.getPropertyType());
             } catch (ConversionException refused) {
                 refusals.add(new Refusal(name, text,
-                                         property.getPropertyType()));
+                                         property.getPropertyType(),
+                                         Reason.NOT_A_VALUE));
                 continue;
             }
             try {
                 property.getWriteMethod().invoke(bean, new Object[] { value });
-            } catch (Exception e) {
+            } catch (InvocationTargetException thrown) {
+                if (thrown.getTargetException() instanceof PropertyVetoException) {
+                    refusals.add(new Refusal(name, text,
+                                             property.getPropertyType(),
+                                             Reason.VETOED));
+                    continue;
+                }
+                throw failureOf(thrown.getTargetException());
+            } catch (IllegalAccessException e) {
                 throw new IllegalArgumentException(e.toString());
             }
         }
         return refusals;
     }
 
+    /**
+     * What to throw when a write method has failed: the failure itself
+     * where the language lets it through, since it is the bean's own and
+     * its trace shows where; otherwise an account of it.
+     */
+    private RuntimeException failureOf(Throwable failure) {
+        if (failure instanceof RuntimeException) {
+            return (RuntimeException) failure;
+        }
+        if (failure instanceof Error) {
+            throw (Error) failure;
+        }
+        return new IllegalArgumentException(failure.toString());
+    }
+
+    /**
+     * The property of that name, or null if the bean has none that can
+     * be written.
+     */
     private PropertyDescriptor propertyOf(Object bean, String name) {
         BeanInfo info;
         try {
@@ -78,11 +113,11 @@ public class Binder {
         }
         PropertyDescriptor[] properties = info.getPropertyDescriptors();
         for (int i = 0; i < properties.length; i++) {
-            if (properties[i].getName().equals(name)) {
+            if (properties[i].getName().equals(name)
+                    && properties[i].getWriteMethod() != null) {
                 return properties[i];
             }
         }
-        throw new IllegalArgumentException(bean.getClass().getName()
-                                           + " has no property " + name);
+        return null;
     }
 }

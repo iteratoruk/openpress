@@ -18,6 +18,7 @@
  */
 package com.iterator.bind;
 
+import java.beans.PropertyVetoException;
 import java.util.Date;
 
 /**
@@ -29,11 +30,20 @@ public class Manuscript {
     private int pages;
     private Date received;
 
+    /** A property that can be read and not written. */
+    public String getReference() {
+        return "MS-1";
+    }
+
     public String getTitle() {
         return title;
     }
 
+    /** Fails, as a faulty bean might, when given the title "Boom". */
     public void setTitle(String title) {
+        if ("Boom".equals(title)) {
+            throw new IllegalStateException("the bean is at fault");
+        }
         this.title = title;
     }
 
@@ -41,7 +51,11 @@ public class Manuscript {
         return pages;
     }
 
-    public void setPages(int pages) {
+    /** A manuscript will not have fewer pages than none. */
+    public void setPages(int pages) throws PropertyVetoException {
+        if (pages < 0) {
+            throw new PropertyVetoException("fewer pages than none", null);
+        }
         this.pages = pages;
     }
 
