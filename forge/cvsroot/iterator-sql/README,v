@@ -1,10 +1,15 @@
-head	1.4;
+head	1.5;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.02.13.59.17;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.02.11.53.49;	author miles;	state Exp;
@@ -37,11 +42,14 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@Mapper.queryOne: the bean made of the only row of a query, null if
-there is no row; more than one row is a MappingException.  Note SQL-3,
-3.10.
+@Database.transact does a piece of work in a transaction: commits if
+the work returns, rolls back if it throws.  A session remembers that
+a statement failed and is never committed after, PostgreSQL 6.5 being
+willing to take the commit and keep nothing.  Connections rest in
+auto-commit so that a transaction begins when its work does.  Note
+SQL-5, section 5.
 @
 text
 @iterator-sql
@@ -61,6 +69,15 @@ that come back.
     com.iterator.sql.Mapper         runs a named statement with values
                                     from a bean; makes beans of rows
 
+    com.iterator.sql.Database       does a piece of work in a
+                                    transaction: commits if the work
+                                    returns, rolls back if it throws
+    com.iterator.sql.Work           the piece of work
+    com.iterator.sql.Session        the transaction in progress, given
+                                    to the work; Mapper's methods
+                                    without the connection
+    com.iterator.sql.ConnectionPool connections kept open, and lent
+
     com.iterator.sql.PostgresConverters
                                     the converters for what PostgreSQL
                                     writes: t and f, and datetimes
@@ -73,12 +90,30 @@ that come back.
     Manuscript one = (Manuscript) mapper.queryOne(connection,
             "manuscript.byId", key, Manuscript.class);
 
+A program does not as a rule use the mapper so, but takes its work
+to a Database, which finds the connection and ends the transaction:
+
+    ConnectionPool pool = new ConnectionPool(url, user, password, 8);
+    Database database = new Database(pool, mapper);
+    database.transact(new Work() {
+        public Object run(Session session) {
+            session.update("manuscript.insert", manuscript);
+            return null;
+        }
+    });
+
+PostgreSQL 6.5 abandons a transaction in which a statement has failed
+and then accepts the commit without a word.  A session remembers the
+failure, and the work is not committed even if it caught the
+exception.
+
 Values travel as text both ways, by the converters of iterator-commons;
 the column received_on is the property receivedOn.
 
 What it is required to do is set out in doc/sql.txt (the text of a
 statement), doc/sql-2.txt (statement files), doc/sql-3.txt (running
-a statement) and doc/sql-4.txt (the notation of the database).
+a statement), doc/sql-4.txt (the notation of the database) and
+doc/sql-5.txt (transactions and connections).
 
 It needs iterator-bind and iterator-commons, and the JDBC driver for
 PostgreSQL as /usr/local/lib/postgresql.jar.  To build it and run its tests, with the
@@ -93,6 +128,21 @@ database openpress_test that the user openpress may make tables in.
 Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
 under the GNU General Public License, version 2 or later; see the file
 COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.4
+log
+@Mapper.queryOne: the bean made of the only row of a query, null if
+there is no row; more than one row is a MappingException.  Note SQL-3,
+3.10.
+@
+text
+@d18 9
+d39 17
+d61 2
+a62 1
+a statement) and doc/sql-4.txt (the notation of the database).
 @
 
 

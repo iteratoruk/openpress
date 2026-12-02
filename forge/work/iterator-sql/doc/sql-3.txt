@@ -39,7 +39,8 @@ Status of this Note
    3.1.  A mapper is made from a statement file and a binder.  It is
          given a JDBC connection with each request and does not keep
          it, close it, commit or roll back.  Transactions are the
-         caller's.
+         caller's; SQL-5 gives the caller a way to have them kept
+         for it.
 
    3.2.  To run a statement, the value for each parameter is read
          from the bean given with the request, the parameter's name

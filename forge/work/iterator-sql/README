@@ -15,6 +15,15 @@ that come back.
     com.iterator.sql.Mapper         runs a named statement with values
                                     from a bean; makes beans of rows
 
+    com.iterator.sql.Database       does a piece of work in a
+                                    transaction: commits if the work
+                                    returns, rolls back if it throws
+    com.iterator.sql.Work           the piece of work
+    com.iterator.sql.Session        the transaction in progress, given
+                                    to the work; Mapper's methods
+                                    without the connection
+    com.iterator.sql.ConnectionPool connections kept open, and lent
+
     com.iterator.sql.PostgresConverters
                                     the converters for what PostgreSQL
                                     writes: t and f, and datetimes
@@ -27,12 +36,30 @@ that come back.
     Manuscript one = (Manuscript) mapper.queryOne(connection,
             "manuscript.byId", key, Manuscript.class);
 
+A program does not as a rule use the mapper so, but takes its work
+to a Database, which finds the connection and ends the transaction:
+
+    ConnectionPool pool = new ConnectionPool(url, user, password, 8);
+    Database database = new Database(pool, mapper);
+    database.transact(new Work() {
+        public Object run(Session session) {
+            session.update("manuscript.insert", manuscript);
+            return null;
+        }
+    });
+
+PostgreSQL 6.5 abandons a transaction in which a statement has failed
+and then accepts the commit without a word.  A session remembers the
+failure, and the work is not committed even if it caught the
+exception.
+
 Values travel as text both ways, by the converters of iterator-commons;
 the column received_on is the property receivedOn.
 
 What it is required to do is set out in doc/sql.txt (the text of a
 statement), doc/sql-2.txt (statement files), doc/sql-3.txt (running
-a statement) and doc/sql-4.txt (the notation of the database).
+a statement), doc/sql-4.txt (the notation of the database) and
+doc/sql-5.txt (transactions and connections).
 
 It needs iterator-bind and iterator-commons, and the JDBC driver for
 PostgreSQL as /usr/local/lib/postgresql.jar.  To build it and run its tests, with the

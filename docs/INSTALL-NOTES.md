@@ -358,3 +358,13 @@ rows inserted by a batch on a connection with auto-commit off were still
 there after `rollback`, while rows from an ordinary `executeUpdate` were
 gone. The first version of the check relied on a rollback to clear up after
 a batch and left its table behind.
+
+A later probe, before the pool was written, showed when a transaction begins.
+With auto-commit off the driver opens the next transaction as part of
+`commit` and `rollback`. `select 'now'::datetime` gave 13:50:15, the
+connection was committed and left for four seconds, and the same query again
+gave 13:50:15; after a rollback it gave 13:50:19, the time of the rollback.
+A connection put back in auto-commit for four seconds and then taken out of
+it gave the current time. Closing a connection makes `isClosed` true, and a
+statement on it afterwards throws `NullPointerException`. `Object.wait(300)`
+returned after 304 ms.

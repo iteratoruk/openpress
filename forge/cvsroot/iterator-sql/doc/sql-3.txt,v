@@ -1,9 +1,14 @@
-head	1.4;
+head	1.5;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.02.13.59.17;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.02.12.03.53;	author miles;	state Exp;
@@ -30,10 +35,14 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@queryOne reads no further than the second row, since a statement that
-wrongly returns many rows may return a whole table.  Note SQL-3, 3.10.
+@Database.transact does a piece of work in a transaction: commits if
+the work returns, rolls back if it throws.  A session remembers that
+a statement failed and is never committed after, PostgreSQL 6.5 being
+willing to take the commit and keep nothing.  Connections rest in
+auto-commit so that a transaction begins when its work does.  Note
+SQL-5, section 5.
 @
 text
 @Iterator Ltd.                                                   Miles
@@ -77,7 +86,8 @@ Status of this Note
    3.1.  A mapper is made from a statement file and a binder.  It is
          given a JDBC connection with each request and does not keep
          it, close it, commit or roll back.  Transactions are the
-         caller's.
+         caller's; SQL-5 gives the caller a way to have them kept
+         for it.
 
    3.2.  To run a statement, the value for each parameter is read
          from the bean given with the request, the parameter's name
@@ -128,6 +138,18 @@ Status of this Note
    4.2.  Batches.  The JDBC driver for PostgreSQL 6.5 commits a batch
          whatever the connection has been told, so a batch cannot be
          part of a transaction, and none is offered.
+@
+
+
+1.4
+log
+@queryOne reads no further than the second row, since a statement that
+wrongly returns many rows may return a whole table.  Note SQL-3, 3.10.
+@
+text
+@d42 2
+a43 1
+         caller's.
 @
 
 

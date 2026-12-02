@@ -370,6 +370,13 @@ It speaks TCP only. Observed in the guest on 2 December 2026:
 - The driver's account of transaction isolation is not to be trusted: it
   reports serializable as the level and the only one supported, and
   `setTransactionIsolation` is not implemented.
+- A connection with auto-commit off begins its next transaction when it
+  commits or rolls back the last one, not at its next statement, and `now`
+  is the time the transaction began: four seconds after a commit,
+  `select 'now'::datetime` still gave the time of the commit. A pooled
+  connection must therefore rest in auto-commit.
+- After `close`, `isClosed` is true and using the connection throws a
+  `NullPointerException`, not an `SQLException`.
 - `javax.sql` (the JDBC 2 optional package) is not present.
 - The postmaster listens on every address or on none (`-i`); there is no
   option to bind it to one. Access is limited by `pg_hba.conf`.

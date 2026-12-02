@@ -1,0 +1,141 @@
+Iterator Ltd.                                                   Miles
+Internal Note: SQL-5                                     January 2000
+
+
+            Statements of SQL Written by Hand and Named
+              Part 5: Transactions and Connections
+
+
+Status of this Note
+
+   This note continues SQL-3.  It says how a program gets a
+   connection, and how the statements that belong together are
+   committed together or not at all.  Comments to the author.
+
+1.  Purpose
+
+   SQL-3 left transactions to the caller.  Left there, every caller
+   writes the same dozen lines of try and finally, and sooner or
+   later one of them gets it wrong and a connection is lost or half a
+   change is committed.  This note takes the dozen lines into the
+   library.
+
+2.  What PostgreSQL 6.5 and its Driver Do
+
+   These were found by trial on the development server and the
+   requirements follow from them.
+
+   2.1.  Opening a connection takes some twenty times as long as a
+         small query on one that is open.
+
+   2.2.  When a statement fails inside a transaction the database
+         abandons the transaction.  Later statements on the
+         connection raise no exception and neither does commit, but
+         nothing is kept.  A program that catches the SQLException
+         and carries on is told nothing more.
+
+   2.3.  A connection with auto-commit off begins its next
+         transaction at the moment it commits or rolls back the last,
+         not when the next statement comes.  The database's "now" is
+         the time the transaction began.  A connection left like
+         that for an hour hands the next user a "now" an hour old.
+
+   2.4.  The driver cannot set the isolation level, and what it
+         reports of it is not to be believed.
+
+3.  Terms
+
+   A pool holds connections that are open and lends them.
+
+   A session is one transaction in progress on one borrowed
+   connection.  Statements are run through it.
+
+   A piece of work is what a program wants done in one transaction.
+   It is an object with one method, which is given the session.
+
+   A database is where work is taken to be done.  It has a pool and
+   a mapper.
+
+4.  The Pool
+
+   4.1.  A pool is made for one database and one user, with a size.
+         It MUST NOT have more connections open than its size.  It
+         opens a connection only when one is asked for and none is
+         idle.
+
+   4.2.  A connection given back is lent again in preference to
+         opening another.
+
+   4.3.  When every connection is lent, a request waits until one is
+         given back.
+
+   4.4.  A connection may be discarded instead of given back.  The
+         pool closes it and may open another in its place.
+
+   4.5.  A connection in the pool is in auto-commit (2.3).
+
+   4.6.  A pool can be closed.  It closes the connections that are
+         idle and closes any other when it is given back; a request
+         made of a closed pool is a mistake in the program
+         (IllegalStateException).
+
+5.  Transactions
+
+   5.1.  A database does a piece of work thus: it borrows a
+         connection, begins a transaction, gives the work a session,
+         and when the work returns commits and hands back what the
+         work returned.  The connection goes back to the pool.
+
+   5.2.  If the work throws anything, the transaction is rolled back
+         and what was thrown is thrown on, unchanged.
+
+   5.3.  A session runs the statements of SQL-3: an update, a query
+         for a list, a query for one.  What JDBC throws is passed on
+         inside a DatabaseException, which is not a checked
+         exception, names the statement, and carries the
+         SQLException.
+
+   5.4.  Once a statement has failed, the session has failed (2.2).
+         A failed session MUST NOT be committed.  If the work returns
+         all the same, having caught the exception, the transaction
+         is rolled back and the database throws a DatabaseException
+         that says the transaction was abandoned and names the
+         statement that failed.
+
+   5.5.  A failed session refuses every further statement with a
+         DatabaseException, without troubling the database, which
+         would have accepted it and thrown it away.
+
+   5.6.  The connection of a failed session is discarded, not given
+         back: what failed may have been the connection.  So is one
+         on which commit or rollback fails.
+
+   5.7.  A session is finished when its work returns or throws.  To
+         use it afterwards is a mistake in the program
+         (IllegalStateException): its connection is by then someone
+         else's.
+
+   5.8.  A row that cannot be bound (SQL-3, 3.7) is the program's
+         mistake and not the database's.  It does not fail the
+         session; like anything else thrown, it rolls the transaction
+         back if the work lets it out.
+
+6.  Cautions
+
+   6.1.  Work MUST NOT take further work to the database while it
+         runs.  The second piece would be a separate transaction on a
+         second connection, and with every connection lent would
+         wait for ever.  Code that is to share a transaction is
+         handed the session.
+
+   6.2.  A session belongs to the thread doing the work.
+
+7.  Not Yet Covered
+
+   7.1.  A limit to how long a request waits for a connection.
+
+   7.2.  Finding out that an idle connection has died, as all do
+         when the database is restarted.  Each such connection fails
+         one transaction and is then discarded (5.6).
+
+   7.3.  The isolation level (2.4).

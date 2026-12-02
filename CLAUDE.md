@@ -274,6 +274,17 @@ Update this section as the project moves. Last updated 2 December 2026.
   written at Greenwich. 6.5 keeps a datetime to a hundredth of a second.
   On this JDK `Timestamp.getTime()` is treated as possibly whole seconds;
   the fraction is taken from `getNanos()`.
+- `iterator-sql` also has transactions and connections (note
+  `doc/sql-5.txt`). `ConnectionPool` is a fixed-size pool that waits when
+  all its connections are lent (no waiting limit, no check of idle
+  connections yet). `Database.transact(Work)` borrows a connection, gives
+  the work a `Session` (the mapper's methods without the connection),
+  commits when the work returns and rolls back when it throws. JDBC's
+  exceptions come out as the unchecked `DatabaseException`. A session
+  remembers a failed statement: it refuses later ones, is never committed,
+  and its connection is discarded. Connections rest in auto-commit, because
+  otherwise the next transaction's `now` is the time of the last commit.
+  `Mapper` remains usable directly with a connection.
 - `iterator-bind` also reads: `Binder.read(bean, path)` and `readText`
   (note `doc/binding-3.txt`); reading creates nothing, and a path that
   cannot be followed is an `IllegalArgumentException`.
