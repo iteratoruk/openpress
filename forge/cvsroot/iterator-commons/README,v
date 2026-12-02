@@ -1,30 +1,39 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 iterator:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.02.01.11.43;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.02.00.53.11;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.02.00.53.11;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.02.00.53.11;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.02.00.53.11;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.2
 log
-@Initial revision
+@ConverterRegistry now hands each type to a Converter registered for it,
+so that a program can add converters for types of its own.  Integer
+moves into IntegerConverter.  Asking for a type that has no converter
+is an IllegalArgumentException: it is a mistake in the program, not in
+the text.
 @
 text
 @iterator-commons
@@ -38,6 +47,9 @@ So far it holds:
 
     com.iterator.commons.StringUtil     operations on strings that
                                         java.lang.String does not provide
+    com.iterator.commons.convert        conversion between text and typed
+                                        values; ConverterRegistry is the
+                                        way in
 
 To build it and run its tests:
 
@@ -49,6 +61,15 @@ JUnit 2 in /usr/local/junit2.
 Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
 under the GNU General Public License, version 2 or later; see the file
 COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d12 3
 @
 
 

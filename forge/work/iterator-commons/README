@@ -9,6 +9,9 @@ So far it holds:
 
     com.iterator.commons.StringUtil     operations on strings that
                                         java.lang.String does not provide
+    com.iterator.commons.convert        conversion between text and typed
+                                        values; ConverterRegistry is the
+                                        way in
 
 To build it and run its tests:
 
