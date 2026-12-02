@@ -295,8 +295,12 @@ Update this section as the project moves. Last updated 2 December 2026.
   waits `secondsBeforeRetry` by the database's clock, holding up the jobs
   behind it, and after `attemptsAllowed` the job stays `failed`.
   `QueueWorker` is the one thread per queue that claims, hands the job to a
-  `Consumer` and polls after a pause; it has no `NOTIFY` wake-up and no
-  program to run it as a process yet, and complains to standard error.
+  `Consumer` and polls after a pause; it has no `NOTIFY` wake-up and writes
+  to a `Log` handed to it. `WorkerProcess` runs one as a process from a
+  `java.util.Properties` file (settings listed in the note, section 7) and
+  is stopped by creating its stop file, which it removes when it has
+  finished; the consumer is made by a no-argument constructor and is given
+  nothing, pending the container.
   `Job.writeBody(Map)` makes the body an object literal (content type
   `text/x-object-literal`) and `Job.readBody(binder, bean)` binds it to a
   bean, returning the binder's refusals.
@@ -314,6 +318,16 @@ Update this section as the project moves. Last updated 2 December 2026.
   written above a heading belongs to the statement before it, and the 6.5
   parser refuses a comment after the closing semicolon: put comments under
   the heading.
+- `iterator-commons` has `com.iterator.commons.log` (note `doc/log.txt`): a
+  `Log` (name, threshold, destinations) is handed to what uses it, never
+  looked up. `DailyFile` writes everything to `PROGRAM.2000-01-31.log`,
+  appending, with stack traces; `Syslog` sends warnings and errors as UDP
+  datagrams (facility `local0`, one ASCII line, 1024 characters at most);
+  `MemoryDestination` is for tests. Step `95-syslog` makes the guest's
+  `syslogd` take datagrams and keep `local0` in `/var/log/openpress.log`.
+- JDK 1.2.2 has no shutdown hooks, and `SIGTERM` kills the JVM without
+  running any Java. Source files in `forge/work` must be plain ASCII
+  (`\uXXXX` for anything else): the guest's `javac` reads Latin-1.
 - `iterator-bind` also reads: `Binder.read(bean, path)` and `readText`
   (note `doc/binding-3.txt`); reading creates nothing, and a path that
   cannot be followed is an `IllegalArgumentException`.

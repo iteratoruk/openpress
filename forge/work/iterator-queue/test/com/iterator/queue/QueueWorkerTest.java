@@ -23,6 +23,10 @@ import java.util.List;
 
 import junit.framework.TestCase;
 
+import com.iterator.commons.log.Destination;
+import com.iterator.commons.log.Level;
+import com.iterator.commons.log.Log;
+import com.iterator.commons.log.MemoryDestination;
 import com.iterator.sql.Database;
 import com.iterator.sql.DatabaseException;
 import com.iterator.sql.DatabaseSession;
@@ -40,6 +44,7 @@ public class QueueWorkerTest extends TestCase {
     private WorkTable table;
     private Database database;
     private QueueWorker worker;
+    private MemoryDestination logged = new MemoryDestination();
     private Thread thread;
 
     public QueueWorkerTest(String name) {
@@ -103,7 +108,9 @@ public class QueueWorkerTest extends TestCase {
     }
 
     private void start(Claimer claimer, Consumer consumer, long pause) {
-        worker = new QueueWorker(claimer, consumer, pause);
+        worker = new QueueWorker(claimer, consumer, pause,
+                new Log("queue.mail", Level.DEBUG,
+                        new Destination[] {logged}));
         thread = new Thread(worker);
         thread.start();
     }
@@ -124,6 +131,8 @@ public class QueueWorkerTest extends TestCase {
         assertEquals("[a, b]", recorder.after(2));
         stopAndWait();
         assertEquals("a|done|0|null\nb|done|0|null", table.found(JOBS));
+        assertEquals("INFO queue.mail job 1 done\n"
+                     + "INFO queue.mail job 2 done\n", logged.toString());
     }
 
     /** 5.3 */
@@ -149,6 +158,11 @@ public class QueueWorkerTest extends TestCase {
         stopAndWait();
         assertEquals("bad|failed|2|java.io.IOException: no route to host\n"
                      + "b|done|0|null", table.found(JOBS));
+        assertEquals("WARNING queue.mail job 1 failed at attempt 1, to be"
+                     + " tried again: java.io.IOException: no route to host\n"
+                     + "ERROR queue.mail job 1 failed at attempt 2 and is"
+                     + " given up: java.io.IOException: no route to host\n"
+                     + "INFO queue.mail job 2 done\n", logged.toString());
     }
 
     /** 5.4 */
@@ -168,6 +182,14 @@ public class QueueWorkerTest extends TestCase {
         start(shaky, recorder, 200);
 
         assertEquals("[a]", recorder.after(1));
+        stopAndWait();
+        assertEquals("ERROR queue.mail could not look for a job:"
+                     + " com.iterator.sql.DatabaseException: the database is"
+                     + " away\n"
+                     + "ERROR queue.mail could not look for a job:"
+                     + " com.iterator.sql.DatabaseException: the database is"
+                     + " away\n"
+                     + "INFO queue.mail job 1 done\n", logged.toString());
     }
 
     /** 5.5 */

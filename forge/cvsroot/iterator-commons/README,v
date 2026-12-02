@@ -1,10 +1,15 @@
-head	1.6;
+head	1.7;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.7
+date	2026.12.02.16.11.04;	author miles;	state Exp;
+branches;
+next	1.6;
 
 1.6
 date	2026.12.02.15.42.30;	author miles;	state Exp;
@@ -47,11 +52,11 @@ desc
 @@
 
 
-1.6
+1.7
 log
-@ObjectLiteral: a structured value as a line of text in the object
-literal notation of JavaScript; read into Maps and Lists, written,
-and given as names and texts for iterator-bind (note LITERAL-1).
+@The log of a running program: a Log is handed to what uses it and
+writes to destinations.  DailyFile keeps everything, a file for each
+day; Syslog sends the warnings and errors by datagram (note LOG-1).
 @
 text
 @iterator-commons
@@ -80,6 +85,13 @@ So far it holds:
                                         it as names and texts for
                                         iterator-bind (doc/literal.txt)
 
+    com.iterator.commons.log            the log of a running program.  A
+                                        Log is handed to what uses it and
+                                        writes to Destinations: DailyFile,
+                                        a file for each day, which has
+                                        everything; Syslog, which has the
+                                        warnings and errors (doc/log.txt)
+
 To build it and run its tests, with the
 modules checked out side by side:
 
@@ -91,6 +103,17 @@ JUnit 2 in /usr/local/junit2.
 Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
 under the GNU General Public License, version 2 or later; see the file
 COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.6
+log
+@ObjectLiteral: a structured value as a line of text in the object
+literal notation of JavaScript; read into Maps and Lists, written,
+and given as names and texts for iterator-bind (note LITERAL-1).
+@
+text
+@d27 7
 @
 
 

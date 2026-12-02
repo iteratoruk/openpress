@@ -169,6 +169,7 @@ steps are:
 | `70-junit` | JUnit 2 of January 1999, in `/usr/local/junit2` |
 | `80-postgresql` | PostgreSQL 6.5.3, accepting TCP from the guest itself; user `openpress`, databases `openpress` and `openpress_test` |
 | `90-pgjdbc` | The JDBC 2 driver, built from the PostgreSQL 6.5.3 source with the JDK, as `/usr/local/lib/postgresql.jar` |
+| `95-syslog` | `syslogd` accepts messages over UDP (`-r`) and keeps facility `local0` in `/var/log/openpress.log` |
 
 The JDK's installer shows Sun's binary code licence of the time and asks for
 agreement. `JDK_LICENCE=accept` is how you give it; without it the script

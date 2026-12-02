@@ -1,0 +1,83 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.02.16.18.45;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The worker writes to a log handed to it.  WorkerProcess runs a worker
+as a process of its own from a file of settings; it is stopped by
+making its stop file, there being nothing in Java 1.2 to run when a
+process is killed (note QUEUE-1, section 7).
+@
+text
+@/*
+ * iterator-queue: work to be done later, kept in a table.
+ * Copyright (C) 2000 Iterator Ltd.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+package com.iterator.queue;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * For the tests: a consumer a worker process can make by name, which
+ * keeps the bodies of the jobs it is given where a test can see
+ * them.
+ */
+public class RecordingConsumer implements Consumer {
+
+    private static List bodies = new ArrayList();
+
+    public void consume(Job job) {
+        synchronized (bodies) {
+            bodies.add(job.getBody());
+            bodies.notifyAll();
+        }
+    }
+
+    static void forget() {
+        synchronized (bodies) {
+            bodies.clear();
+        }
+    }
+
+    /** Waits until so many jobs have been given, or a long time. */
+    static String after(int jobs) throws InterruptedException {
+        synchronized (bodies) {
+            long limit = System.currentTimeMillis() + 20000;
+            while (bodies.size() < jobs
+                    && System.currentTimeMillis() < limit) {
+                bodies.wait(500);
+            }
+            return bodies.toString();
+        }
+    }
+}
+@

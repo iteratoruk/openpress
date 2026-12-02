@@ -155,12 +155,66 @@ Status of this Note
          in whatever put it (IllegalArgumentException, naming the
          job); a consumer that lets it out has failed the attempt.
 
-7.  Not Yet Covered
+7.  A Worker as a Process
 
-   7.1.  An index for the claimer's query, should the done jobs kept
+   7.1.  A worker runs as a process of its own, one to a queue,
+         started with the name of a file of settings (in the manner
+         of java.util.Properties):
+
+            name              mail-worker
+            queue             mail
+            consumer          the class of the consumer, which is
+                              made by its public constructor
+                              without arguments
+            database.driver   postgresql.Driver
+            database.url, database.user, database.password
+            attempts          how often a job is tried (4.7)
+            retry.seconds     how long it waits between (4.5)
+            pause.millis      how long between looks (5.3)
+            log.directory     where the daily files go
+            log.level         error, warning, info or debug
+            syslog.host       the log host; may be left out
+            stop.file         see 7.3
+
+         A setting that is missing or will not do stops the process
+         before it starts, with a message that names the setting and
+         exit status 2.
+
+   7.2.  The process logs (note LOG-1 of iterator-commons) to a
+         daily file NAME.DATE.log, and its warnings and errors to
+         syslog as well if a log host is set.  A job done is
+         information; an attempt that failed is a warning; a job
+         given up, or trouble with the database, is an error.
+
+   7.3.  The process is stopped by making its stop file.  It looks
+         for the file at every pause; finding it, it lets the worker
+         finish the job in hand (5.5), removes the file, and ends
+         with exit status 0.  Whoever made the file knows by its
+         going that the process has finished.  A stop file found at
+         the start is left from before and is removed.
+
+   7.4.  There is no other clean way.  The Java we have cannot learn
+         that its process is being killed (version 1.2 has nothing
+         to run at exit).  A process killed leaves its job claimed,
+         and the job is done again when the worker next starts
+         (4.8): safe, but a typesetting run is wasted and a letter
+         may go out twice.  A script that stops a worker makes the
+         stop file, waits for it to go, and kills only if it does
+         not.
+
+   7.5.  The times set in retry.seconds are good to a second: the
+         database's "now" has no fraction.
+
+8.  Not Yet Covered
+
+   8.1.  An index for the claimer's query, should the done jobs kept
          make it slow.
 
-   7.2.  A program to run a worker as a process of its own, and a
-         log for its complaints; they go to the standard error.
+   8.2.  Giving a consumer what it needs to work with (the database,
+         a binder, a log).  It is made by a constructor without
+         arguments and so has nothing.  That is for the component
+         container.
 
-   7.3.  Making the body from a bean.
+   8.3.  Making the body from a bean.
+
+   8.4.  A script for /etc/init.d.

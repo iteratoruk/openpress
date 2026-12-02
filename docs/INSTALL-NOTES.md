@@ -368,3 +368,27 @@ A connection put back in auto-commit for four seconds and then taken out of
 it gave the current time. Closing a connection makes `isClosed` true, and a
 statement on it afterwards throws `NullPointerException`. `Object.wait(300)`
 returned after 304 ms.
+
+## syslog over UDP, 2 December 2026
+
+Step `95-syslog` exists because Java has no Unix-domain sockets and so cannot
+write to `/dev/log`; the only way a Java program reaches `syslogd` is a
+datagram to port 514. The step sets `SYSLOGD="-r"` in `/etc/init.d/sysklogd`
+and adds `local0.*` to `/etc/syslog.conf` with `/var/log/openpress.log` as
+its file (originals kept as `.orig`). The port is bound on every address
+inside the guest; QEMU forwards no UDP port, so nothing outside the guest can
+reach it. The step is numbered 95 and not 100 because the steps are taken in
+the order the shell sorts their names. Its check, `provision/checks/syslog.sh`,
+sends one datagram with Python and looks for it in the file. `sysklogd`'s
+daily cron script rotates every file named in `syslog.conf`, so the new file
+is rotated without further work. A message sent without a time or host name
+is given both by `syslogd`: `Dec  2 16:18:07 openpress trial-worker: WARNING
+...`.
+
+Two things learned on the host side the same day. A test source file had
+raw non-ASCII characters where `\uXXXX` escapes were meant, and the guest's
+`javac`, which reads source as Latin-1, made two or three characters of
+each; sources in `forge/work` must be plain ASCII. And `guest-run` cannot be
+used to write a Java file containing such escapes for the same reason: the
+escape is decoded before it reaches the guest.
+

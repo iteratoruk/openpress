@@ -1,0 +1,146 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.02.16.11.04;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The log of a running program: a Log is handed to what uses it and
+writes to destinations.  DailyFile keeps everything, a file for each
+day; Syslog sends the warnings and errors by datagram (note LOG-1).
+@
+text
+@Iterator Ltd.                                                   Miles
+Internal Note: LOG-1                                     January 2000
+
+
+                      The Log of a Running Program
+
+
+Status of this Note
+
+   This note says how a program of ours keeps a log.  It records an
+   argument and how it was settled.  Comments to the author.
+
+1.  Purpose
+
+   Two kinds of people read a log and they want different things.
+
+   Whoever has to find out why something went wrong wants all of
+   it: every line, in order, each stack trace whole, the chatter
+   too when it has been asked for; in a file that tail and grep
+   work on.
+
+   Whoever looks after ten machines wants to be told that something
+   went wrong, in the one place where every other program on the
+   rack already tells him: syslog, on the log host.
+
+   Syslog alone will not do for the first.  It goes by datagram,
+   and a datagram that is lost is lost in silence; a message is a
+   single line of at most 1024 characters, so a stack trace arrives
+   in pieces mixed with other threads'; and when the network or the
+   log host is the trouble there is no log of it.  Files alone will
+   not do for the second: nobody is looking at them.
+
+   So there are both.  A file has everything and is the record.
+   Syslog has the warnings and errors and is the alarm.
+
+2.  Terms
+
+   A log is what a piece of a program is given to write to.  It
+   has a name, which says what piece: "queue.mail".
+
+   An entry is one thing logged: when, how grave, by whom, the
+   message, and what was thrown, if anything was.
+
+   A level says how grave: error, warning, information, debug.
+
+   A destination is somewhere entries go.
+
+3.  The Log
+
+   3.1.  A log is handed to what uses it, when that is made.  It is
+         not fetched from a table that the whole program shares: a
+         class shows in its constructor that it logs, and a test
+         hands it a log that it can read afterwards.
+
+   3.2.  A log has a threshold and destinations.  An entry less
+         grave than the threshold goes nowhere.  Any other goes to
+         every destination, in their order.
+
+   3.3.  An entry bears the time the log was asked to make it.
+
+   3.4.  From a log another can be had that differs in its name
+         only.
+
+   3.5.  A destination that fails MUST NOT fail the program that was
+         only trying to log, nor keep the entry from the
+         destinations after it.  The failure is reported on the
+         standard error.
+
+4.  The Daily File
+
+   4.1.  A daily file is a directory and the name of a program.
+         Entries of 31 January 2000 go to the file
+         PROGRAM.2000-01-31.log in the directory, the day being
+         that of the entry's time on the machine's clock, local
+         time.
+
+   4.2.  Entries are added to the end of the file; what is there is
+         never overwritten.  There is thus nothing to rotate and no
+         moment at which the program must be told to let go of its
+         file.  Removing old files is cron's business.
+
+   4.3.  An entry is one line:
+
+            2000-01-31 12:34:56.789 ERROR   queue.mail no route to host
+
+         date, time to the millisecond, level (ERROR, WARNING, INFO,
+         DEBUG; padded to the same width), name, message.  If
+         something was thrown, its stack trace follows on the lines
+         after.
+
+   4.4.  Each entry MUST be in the file, as far as the program can
+         put it there, before the call that logged it returns.
+
+5.  Syslog
+
+   5.1.  A syslog destination sends each entry at least as grave as
+         a set level, one datagram each, to the syslog port of a
+         host.  Lesser entries are not sent.
+
+   5.2.  The datagram is "<P>TAG: LEVEL NAME MESSAGE", where P is
+         eight times the facility plus the severity (error 3,
+         warning 4, information 6, debug 7), and TAG names the
+         program.  The receiving syslogd adds the time and the host.
+
+   5.3.  What was thrown is added to the message as text, after a
+         colon, without its stack trace; that is in the file.
+
+   5.4.  The message MUST be one line of ASCII of at most 1024
+         characters in all: an end of line or a tab becomes a blank, any
+         other character outside printable ASCII a question mark, and
+         what is over is cut off.
+
+   5.5.  Nothing tells the sender that a datagram was lost.
+
+6.  Not Yet Covered
+
+   6.1.  The identifier of the request in every entry it gives rise
+         to; that waits for iterator-web.
+
+   6.2.  Reading the threshold and destinations from a file of
+         configuration.
+@

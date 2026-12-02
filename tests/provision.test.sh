@@ -45,6 +45,7 @@ check "JUnit passes the tests that come with it" 'java -classpath /usr/local/jun
 check "PostgreSQL answers the user openpress over TCP in both databases" 'for d in openpress openpress_test; do PGUSER=openpress PGHOST=127.0.0.1 psql -q -t -d $d -c "select 6*7" | grep 42 >/dev/null || exit 1; done'
 check "dates come out of PostgreSQL year-month-day" 'PGUSER=openpress PGHOST=127.0.0.1 psql -q -t -d openpress_test -c "select date_trunc('"'"'day'"'"', '"'"'31 Jan 2000'"'"'::datetime)" | grep "2000-01-31" >/dev/null'
 check "a Java program reaches PostgreSQL through the JDBC 2 driver" --via telnet "$(cat provision/checks/jdbc.sh)"
+check "syslogd keeps a datagram of facility local0" --root --via telnet "$(cat provision/checks/syslog.sh)"
 want="$(md5sum < forge/cvsroot/CVSROOT/modules,v | cut -c1-32)"
 check "the CVS repository is restored from the mirror" "test \"\`md5sum < /var/lib/cvs/CVSROOT/modules,v | cut -c1-32\`\" = $want"
 check "the restored repository can be read"     'cvs -d /var/lib/cvs checkout -p CVSROOT/modules >/dev/null 2>&1'

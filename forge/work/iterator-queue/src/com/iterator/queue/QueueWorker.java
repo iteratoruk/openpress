@@ -18,13 +18,16 @@
  */
 package com.iterator.queue;
 
+import com.iterator.commons.log.Log;
+
 /**
  * Does the jobs of one queue as they come, one at a time, on the
  * thread that runs it.  There is to be one worker to a queue.
  *
  * <pre>
  *     QueueWorker worker = new QueueWorker(
- *             new Claimer(database, "mail", 5, 300), mailer, 5000);
+ *             new Claimer(database, "mail", 5, 300), mailer, 5000,
+ *             log.named("queue.mail"));
  *     new Thread(worker).start();
  * </pre>
  */
@@ -33,16 +36,21 @@ public class QueueWorker implements Runnable {
     private Claimer claimer;
     private Consumer consumer;
     private long pause;
+    private Log log;
     private boolean stopped = false;
 
     /**
      * @param pause how long to wait, in milliseconds, before looking
      *        again when there was nothing to do
+     * @param log where it says what became of each job; a job that
+     *        fails an attempt is a warning, one given up an error
      */
-    public QueueWorker(Claimer claimer, Consumer consumer, long pause) {
+    public QueueWorker(Claimer claimer, Consumer consumer, long pause,
+                       Log log) {
         this.claimer = claimer;
         this.consumer = consumer;
         this.pause = pause;
+        this.log = log;
     }
 
     /** Does jobs until told to stop. */
@@ -52,7 +60,7 @@ public class QueueWorker implements Runnable {
             try {
                 job = claimer.claim();
             } catch (RuntimeException e) {
-                complain("could not look for a job", e);
+                log.error("could not look for a job", e);
             }
             if (job == null) {
                 rest();
@@ -76,24 +84,32 @@ public class QueueWorker implements Runnable {
     }
 
     private void attempt(Job job) {
-        String trouble = null;
+        Throwable thrown = null;
         try {
             consumer.consume(job);
         } catch (ThreadDeath e) {
             throw e;
         } catch (Throwable e) {
-            trouble = e.toString();
+            thrown = e;
         }
         try {
-            if (trouble == null) {
+            if (thrown == null) {
                 claimer.done(job);
+                log.info("job " + job.getSequence() + " done");
+                return;
+            }
+            claimer.failed(job, thrown.toString());
+            String failed = "job " + job.getSequence()
+                    + " failed at attempt " + job.getAttempts();
+            if (Job.FAILED.equals(job.getState())) {
+                log.error(failed + " and is given up", thrown);
             } else {
-                claimer.failed(job, trouble);
+                log.warning(failed + ", to be tried again", thrown);
             }
         } catch (RuntimeException e) {
             // The job is left claimed, and will be claimed again.
-            complain("could not record what became of job "
-                     + job.getSequence(), e);
+            log.error("could not record what became of job "
+                      + job.getSequence(), e);
             rest();
         }
     }
@@ -107,10 +123,5 @@ public class QueueWorker implements Runnable {
                 stopped = true;
             }
         }
-    }
-
-    // Until iterator-commons has a log to write to.
-    private void complain(String what, RuntimeException e) {
-        System.err.println("iterator-queue: " + what + ": " + e);
     }
 }
