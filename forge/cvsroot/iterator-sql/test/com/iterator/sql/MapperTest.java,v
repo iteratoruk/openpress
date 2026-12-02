@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.02.11.53.49;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.02.11.42.33;	author miles;	state Exp;
@@ -20,13 +25,11 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@The database has a registry of converters of its own,
-PostgresConverters.registry(): truth values are t and f, as PostgreSQL
-writes them, and a java.sql.Timestamp is a datetime column, read in
-PostgreSQL's notation with any difference from Greenwich and written
-at Greenwich.  Note SQL-4; SQL-3 amended.
+@Mapper.queryOne: the bean made of the only row of a query, null if
+there is no row; more than one row is a MappingException.  Note SQL-3,
+3.10.
 @
 text
 @/*
@@ -275,7 +278,57 @@ public class MapperTest extends TestCase {
         }
         assertEquals("0", found("select count(*) from sql_manuscript"));
     }
+
+    /** 3.10 */
+    public void testAQueryForOneBeanReturnsTheOnlyRow() throws Exception {
+        mapper.update(connection, "insert", manuscript(1, "One"));
+        mapper.update(connection, "insert", manuscript(2, "Two"));
+
+        Manuscript found = (Manuscript) mapper.queryOne(
+                connection, "from", manuscript(2, null), Manuscript.class);
+
+        assertEquals(2, found.getId());
+        assertEquals("Two", found.getTitle());
+    }
+
+    /** 3.10 */
+    public void testAQueryForOneBeanReturnsNullWhereThereIsNoRow()
+            throws Exception {
+        mapper.update(connection, "insert", manuscript(1, "One"));
+
+        assertEquals(null, mapper.queryOne(connection, "from",
+                                           manuscript(2, null),
+                                           Manuscript.class));
+    }
+
+    /** 3.10 */
+    public void testMoreThanOneRowForOneBeanIsAMistake() throws Exception {
+        mapper.update(connection, "insert", manuscript(1, "One"));
+        mapper.update(connection, "insert", manuscript(2, "Two"));
+
+        try {
+            mapper.queryOne(connection, "from", manuscript(1, null),
+                            Manuscript.class);
+            fail("a bean was returned");
+        } catch (MappingException mistake) {
+            assert(mistake.getMessage(),
+                   mistake.getMessage().indexOf("statement from") >= 0);
+        }
+    }
 }
+@
+
+
+1.2
+log
+@The database has a registry of converters of its own,
+PostgresConverters.registry(): truth values are t and f, as PostgreSQL
+writes them, and a java.sql.Timestamp is a datetime column, read in
+PostgreSQL's notation with any difference from Greenwich and written
+at Greenwich.  Note SQL-4; SQL-3 amended.
+@
+text
+@d247 37
 @
 
 

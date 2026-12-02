@@ -244,4 +244,41 @@ public class MapperTest extends TestCase {
         }
         assertEquals("0", found("select count(*) from sql_manuscript"));
     }
+
+    /** 3.10 */
+    public void testAQueryForOneBeanReturnsTheOnlyRow() throws Exception {
+        mapper.update(connection, "insert", manuscript(1, "One"));
+        mapper.update(connection, "insert", manuscript(2, "Two"));
+
+        Manuscript found = (Manuscript) mapper.queryOne(
+                connection, "from", manuscript(2, null), Manuscript.class);
+
+        assertEquals(2, found.getId());
+        assertEquals("Two", found.getTitle());
+    }
+
+    /** 3.10 */
+    public void testAQueryForOneBeanReturnsNullWhereThereIsNoRow()
+            throws Exception {
+        mapper.update(connection, "insert", manuscript(1, "One"));
+
+        assertEquals(null, mapper.queryOne(connection, "from",
+                                           manuscript(2, null),
+                                           Manuscript.class));
+    }
+
+    /** 3.10 */
+    public void testMoreThanOneRowForOneBeanIsAMistake() throws Exception {
+        mapper.update(connection, "insert", manuscript(1, "One"));
+        mapper.update(connection, "insert", manuscript(2, "Two"));
+
+        try {
+            mapper.queryOne(connection, "from", manuscript(1, null),
+                            Manuscript.class);
+            fail("a bean was returned");
+        } catch (MappingException mistake) {
+            assert(mistake.getMessage(),
+                   mistake.getMessage().indexOf("statement from") >= 0);
+        }
+    }
 }

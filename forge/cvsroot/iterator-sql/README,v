@@ -1,10 +1,15 @@
-head	1.3;
+head	1.4;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.02.11.53.49;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.02.11.42.33;	author miles;	state Exp;
@@ -32,13 +37,11 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@The database has a registry of converters of its own,
-PostgresConverters.registry(): truth values are t and f, as PostgreSQL
-writes them, and a java.sql.Timestamp is a datetime column, read in
-PostgreSQL's notation with any difference from Greenwich and written
-at Greenwich.  Note SQL-4; SQL-3 amended.
+@Mapper.queryOne: the bean made of the only row of a query, null if
+there is no row; more than one row is a MappingException.  Note SQL-3,
+3.10.
 @
 text
 @iterator-sql
@@ -67,6 +70,8 @@ that come back.
     mapper.update(connection, "manuscript.insert", manuscript);
     List found = mapper.query(connection, "manuscript.byJournal",
                               journal, Manuscript.class);
+    Manuscript one = (Manuscript) mapper.queryOne(connection,
+            "manuscript.byId", key, Manuscript.class);
 
 Values travel as text both ways, by the converters of iterator-commons;
 the column received_on is the property receivedOn.
@@ -88,6 +93,19 @@ database openpress_test that the user openpress may make tables in.
 Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
 under the GNU General Public License, version 2 or later; see the file
 COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.3
+log
+@The database has a registry of converters of its own,
+PostgresConverters.registry(): truth values are t and f, as PostgreSQL
+writes them, and a java.sql.Timestamp is a datetime column, read in
+PostgreSQL's notation with any difference from Greenwich and written
+at Greenwich.  Note SQL-4; SQL-3 amended.
+@
+text
+@d27 2
 @
 
 

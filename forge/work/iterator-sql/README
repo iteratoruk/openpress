@@ -24,6 +24,8 @@ that come back.
     mapper.update(connection, "manuscript.insert", manuscript);
     List found = mapper.query(connection, "manuscript.byJournal",
                               journal, Manuscript.class);
+    Manuscript one = (Manuscript) mapper.queryOne(connection,
+            "manuscript.byId", key, Manuscript.class);
 
 Values travel as text both ways, by the converters of iterator-commons;
 the column received_on is the property receivedOn.

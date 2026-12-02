@@ -99,6 +99,23 @@ public class Mapper {
         }
     }
 
+    /**
+     * Runs a query that is to find one row or none.
+     *
+     * @return the bean made of the row; null if there was no row
+     * @exception MappingException if there was more than one row, or
+     *            the row cannot be bound to a bean
+     */
+    public Object queryOne(Connection connection, String name, Object bean,
+                           Class rowClass) throws SQLException {
+        List beans = query(connection, name, bean, rowClass);
+        if (beans.size() > 1) {
+            throw new MappingException("statement " + name + ": "
+                    + beans.size() + " rows where one was expected");
+        }
+        return beans.isEmpty() ? null : beans.get(0);
+    }
+
     /** The statement of that name, with its values in place. */
     private PreparedStatement prepare(Connection connection, String name,
                                       Object bean) throws SQLException {

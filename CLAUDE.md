@@ -262,8 +262,9 @@ Update this section as the project moves. Last updated 2 December 2026.
   with named parameters (`:title`, or a path, `:author[1].surname`; `::`
   casts and quoted strings are left alone). `StatementFile` reads a `.sql`
   file in which `-- name: manuscript.byId` heads each statement. `Mapper`
-  runs a named statement on a JDBC connection the caller owns: `update`
-  and `query`, values read from a bean through `Binder.readText` and sent
+  runs a named statement on a JDBC connection the caller owns: `update`,
+  `query` (a list) and `queryOne` (one bean, null for no row, an exception
+  for more than one), values read from a bean through `Binder.readText` and sent
   with `setString`, rows bound back through `Binder.bind` from `getString`,
   column `received_on` to property `receivedOn`. Its tests use the
   database `openpress_test` and make and drop their own table. The
