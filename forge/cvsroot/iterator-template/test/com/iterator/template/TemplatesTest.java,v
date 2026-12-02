@@ -1,30 +1,36 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 iterator:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.02.19.01.31;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.02.17.47.51;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.02.17.47.51;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.02.17.47.51;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.02.17.47.51;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.2
 log
-@Initial revision
+@Values are escaped by Html.escape of iterator-commons, and so lose
+their control characters (note TEMPLATE-1, 4.2).
 @
 text
 @/*
@@ -212,6 +218,14 @@ public class TemplatesTest extends TestCase {
         paper.setTitle("\u00c9t\u00e9 \u2014 fin");
 
         assertEquals("<h1>&#201;t&#233; &#8212; fin</h1>",
+                     html("<h1>${paper.title}</h1>"));
+    }
+
+    /** 4.2 */
+    public void testInHtmlControlCharactersAreLeftOut() {
+        paper.setTitle("On\u0000 Small\u001b Particles\u0085");
+
+        assertEquals("<h1>On Small Particles</h1>",
                      html("<h1>${paper.title}</h1>"));
     }
 
@@ -558,6 +572,15 @@ public class TemplatesTest extends TestCase {
         assertEquals("a\r\nb\r\n", text("a\r\n#if paper.pages\r\nb\r\n#end\r\n"));
     }
 }
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d189 8
 @
 
 

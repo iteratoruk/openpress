@@ -186,6 +186,14 @@ public class TemplatesTest extends TestCase {
                      html("<h1>${paper.title}</h1>"));
     }
 
+    /** 4.2 */
+    public void testInHtmlControlCharactersAreLeftOut() {
+        paper.setTitle("On\u0000 Small\u001b Particles\u0085");
+
+        assertEquals("<h1>On Small Particles</h1>",
+                     html("<h1>${paper.title}</h1>"));
+    }
+
     /** 4.3 */
     public void testAValueMayBePutIntoHtmlAsItIs() {
         paper.setSummary("<p>We find <em>x</em> &amp; y.</p>");

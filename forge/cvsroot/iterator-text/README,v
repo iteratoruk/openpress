@@ -1,30 +1,36 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 iterator:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.02.19.01.32;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.02.18.34.20;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.02.18.34.20;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.02.18.34.20;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.02.18.34.20;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.2
 log
-@Initial revision
+@Escaping is done by Html.escape of iterator-commons, on which the
+module now depends.
 @
 text
 @iterator-text
@@ -75,13 +81,25 @@ Headings begin at H2 unless Markup is made with another level.
 
 What it is required to do is set out in doc/text.txt.
 
-It needs no other module.  To build it and run its tests:
+It needs iterator-commons.  To build it and run its tests, with the
+modules checked out side by side:
 
     python iterator-build/build iterator-text
 
 Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
 under the GNU General Public License, version 2 or later; see the file
 COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d49 2
+a50 1
+It needs no other module.  To build it and run its tests:
 @
 
 

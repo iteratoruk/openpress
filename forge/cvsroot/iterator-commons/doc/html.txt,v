@@ -1,0 +1,71 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.02.19.01.29;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Html.escape: the one way text is made safe to put into a page of
+HTML (note HTML-1).  Marks and the apostrophe as references, anything
+outside ASCII by number, control characters left out.
+@
+text
+@Iterator Ltd.                                                   Miles
+Internal Note: HTML-1                                    January 2000
+
+
+                  Text Put into a Page of HTML
+
+
+Status of this Note
+
+   This note says what is done to a text before it is put into a
+   page of HTML, wherever that is done.  Comments to the author.
+
+1.  Purpose
+
+   A title, a name or a sentence typed by somebody may hold the
+   characters by which HTML tells markup from wording.  Put into a
+   page as it stands, such a text can break the page, and a text
+   typed by one person can do as it likes with the page shown to
+   another.  The text is therefore escaped: written so that a
+   browser shows every character of it and obeys none.
+
+   Templates (TEMPLATE-1) and editorial text (TEXT-1) both do this.
+   It is done in one place so that it is done one way.
+
+2.  The Rule
+
+   2.1.  & < > and " are written &amp; &lt; &gt; and &quot;.
+
+   2.2.  The apostrophe is written &#39;, so that an escaped text
+         may stand in an attribute quoted either way.  (HTML 4 has
+         no name for it.)
+
+   2.3.  Every character from 160 upward is written as a numeric
+         reference to its number in Unicode: &#233;.  What is made
+         is then ASCII, and reads the same whatever character set
+         the browser supposes.
+
+   2.4.  The control characters, those below 32 and from 127 to
+         159, have no place in HTML and are left out; except the
+         tab, the line feed and the carriage return, which are
+         kept.
+
+   2.5.  Every other character is kept as it is.
+
+   2.6.  The escaped text is added to the end of a text the caller
+         is building.
+@

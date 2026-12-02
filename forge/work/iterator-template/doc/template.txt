@@ -59,9 +59,11 @@ Status of this Note
    4.1.  A template is of a kind, HTML or plain text, by its name:
          one whose name ends ".html" is HTML.
 
-   4.2.  In an HTML template every value put in has its & < > " and
-         ' written as character references, and every character
-         outside ASCII written as a numeric reference.  A title such
+   4.2.  In an HTML template every value put in is escaped as
+         HTML-1 has it (iterator-commons): its & < > " and ' are
+         written as character references, every character outside
+         ASCII as a numeric reference, and control characters are
+         left out.  A title such
          as "Growth when p < 0.05" then cannot break the page, nor
          can anything typed by one reader disturb the page shown to
          another; and the page is the same whatever character set

@@ -1,30 +1,36 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 iterator:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.02.19.01.32;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.02.18.34.20;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.02.18.34.20;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.02.18.34.20;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.02.18.34.20;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.2
 log
-@Initial revision
+@Escaping is done by Html.escape of iterator-commons, on which the
+module now depends.
 @
 text
 @Iterator Ltd.                                                   Miles
@@ -178,9 +184,10 @@ Status of this Note
    12.1. The result is a piece of HTML 4 to be put inside a page,
          not a page.
 
-   12.2. Every & < > " and ' of the text is written as a character
-         reference, and every character outside ASCII as a numeric
-         reference.  HTML typed into the text is therefore shown as
+   12.2. Everything of the text is escaped as HTML-1 has it
+         (iterator-commons): every & < > " and ' is written as a
+         character reference, and every character outside ASCII as
+         a numeric reference.  HTML typed into the text is therefore shown as
          it was typed and is never obeyed.  One editor's notice
          cannot break the page round it, nor carry a script to
          whoever reads it; and the markup has one grammar, not
@@ -190,8 +197,8 @@ Status of this Note
          a mistake: what cannot be understood as a mark is wording.
 
    12.4. Control characters other than the tab and the ends of
-         lines (those below space, and 127 to 159) have no place in
-         HTML and are left out.
+         lines have no place in HTML and are left out (HTML-1,
+         2.4).
 
 13. Not Yet Covered
 
@@ -202,6 +209,23 @@ Status of this Note
    13.3. A way to write *word* and have the stars shown.
 
    13.4. Making a link of a bare mail address.
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d152 4
+a155 3
+   12.2. Every & < > " and ' of the text is written as a character
+         reference, and every character outside ASCII as a numeric
+         reference.  HTML typed into the text is therefore shown as
+d165 2
+a166 2
+         lines (those below space, and 127 to 159) have no place in
+         HTML and are left out.
 @
 
 

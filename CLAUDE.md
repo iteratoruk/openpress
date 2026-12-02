@@ -372,7 +372,7 @@ Update this section as the project moves. Last updated 2 December 2026.
 - 1.2's `javac` will not let a nested subclass call a private static
   method of its outer class by plain name; qualify it (`Condition.number`).
 - `iterator-text` is the eighth module (imported 2 December 2026; note
-  `doc/text.txt`, TEXT-1); it depends on no other. `new Markup([level])
+  `doc/text.txt`, TEXT-1); it depends on `iterator-commons`. `new Markup([level])
   .toHtml(text)` makes an HTML fragment in ASCII from editorial text in mail
   conventions: blocks parted by blank lines and classed by their first
   line (heading underlined with `===` or `---`, `* `/`- ` points, `1. `
@@ -380,8 +380,12 @@ Update this section as the project moves. Last updated 2 December 2026.
   `<pre>`, `---` rule), `*strong*` and `_emphasis_` at word boundaries
   only, bare `http`/`https`/`ftp`/`mailto` addresses as links and
   `[ADDRESS words]`. Typed HTML is always escaped; nothing is an error;
-  control characters are dropped. Its `escape` duplicates the one in
-  `iterator-template` (which does not drop control characters).
+  control characters are dropped.
+- `iterator-commons` has `com.iterator.commons.html.Html.escape(text,
+  StringBuffer)` (note `doc/html.txt`, HTML-1), the one escaping used by
+  `iterator-template` and `iterator-text`: `& < > "` as named references,
+  `'` as `&#39;`, 160 and above as numeric references, control characters
+  dropped except tab, LF and CR.
 - `iterator-bind` also reads: `Binder.read(bean, path)` and `readText`
   (note `doc/binding-3.txt`); reading creates nothing, and a path that
   cannot be followed is an `IllegalArgumentException`.

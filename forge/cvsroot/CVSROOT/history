@@ -227,3 +227,14 @@ O6b1064b2|miles|<remote>/*0|iterator-queue||iterator-queue
 O6b1064b3|miles|<remote>/*0|iterator-sql||iterator-sql
 O6b1064b4|miles|<remote>/*0|iterator-template||iterator-template
 O6b1064b5|miles|<remote>/*0|iterator-text||iterator-text
+M6b106b09|miles|<remote>|iterator-commons|1.8|README
+A6b106b09|miles|<remote>|iterator-commons/doc|1.1|html.txt
+A6b106b09|miles|<remote>|iterator-commons/src/com/iterator/commons/html|1.1|Html.java
+A6b106b09|miles|<remote>|iterator-commons/test/com/iterator/commons/html|1.1|HtmlTest.java
+M6b106b0b|miles|<remote>|iterator-template/doc|1.2|template.txt
+M6b106b0b|miles|<remote>|iterator-template/src/com/iterator/template|1.2|Template.java
+M6b106b0b|miles|<remote>|iterator-template/test/com/iterator/template|1.2|TemplatesTest.java
+M6b106b0c|miles|<remote>|iterator-text|1.2|BUILD
+M6b106b0c|miles|<remote>|iterator-text|1.2|README
+M6b106b0c|miles|<remote>|iterator-text/doc|1.2|text.txt
+M6b106b0c|miles|<remote>|iterator-text/src/com/iterator/text|1.2|Markup.java

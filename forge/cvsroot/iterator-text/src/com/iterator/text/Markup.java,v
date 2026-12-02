@@ -1,30 +1,36 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 iterator:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.02.19.01.32;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.02.18.34.20;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.02.18.34.20;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.02.18.34.20;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.02.18.34.20;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.2
 log
-@Initial revision
+@Escaping is done by Html.escape of iterator-commons, on which the
+module now depends.
 @
 text
 @/*
@@ -49,6 +55,8 @@ package com.iterator.text;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import com.iterator.commons.html.Html;
 
 /**
  * Makes HTML of editorial text typed plainly, as one types a letter:
@@ -304,7 +312,7 @@ public class Markup {
                 out.append('\n');
             }
             if (line.length() > 0) {
-                escape(line.substring(shared), out);
+                Html.escape(line.substring(shared), out);
             }
         }
         out.append("</pre>\n");
@@ -331,7 +339,7 @@ public class Markup {
                 after = address(text, at, out);
             }
             if (after < 0) {
-                escape(text.substring(at, at + 1), out);
+                Html.escape(text.substring(at, at + 1), out);
                 after = at + 1;
             }
             at = after;
@@ -427,10 +435,31 @@ public class Markup {
 
     private void link(String address, String words, StringBuffer out) {
         out.append("<a href=\"");
-        escape(address, out);
+        Html.escape(address, out);
         out.append("\">");
         inline(words, false, out);
         out.append("</a>");
+    }
+}
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d24 2
+d280 1
+a280 1
+                escape(line.substring(shared), out);
+d307 1
+a307 1
+                escape(text.substring(at, at + 1), out);
+d403 1
+a403 1
+        escape(address, out);
+a406 21
     }
 
     private static void escape(String text, StringBuffer out) {
@@ -452,8 +481,6 @@ public class Markup {
                 // Any other is a control character, and is left out.
             }
         }
-    }
-}
 @
 
 

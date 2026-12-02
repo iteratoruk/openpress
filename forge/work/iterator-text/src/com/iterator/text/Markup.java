@@ -21,6 +21,8 @@ package com.iterator.text;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.iterator.commons.html.Html;
+
 /**
  * Makes HTML of editorial text typed plainly, as one types a letter:
  * a blank line between paragraphs, a heading underlined, a star
@@ -275,7 +277,7 @@ public class Markup {
                 out.append('\n');
             }
             if (line.length() > 0) {
-                escape(line.substring(shared), out);
+                Html.escape(line.substring(shared), out);
             }
         }
         out.append("</pre>\n");
@@ -302,7 +304,7 @@ public class Markup {
                 after = address(text, at, out);
             }
             if (after < 0) {
-                escape(text.substring(at, at + 1), out);
+                Html.escape(text.substring(at, at + 1), out);
                 after = at + 1;
             }
             at = after;
@@ -398,30 +400,9 @@ public class Markup {
 
     private void link(String address, String words, StringBuffer out) {
         out.append("<a href=\"");
-        escape(address, out);
+        Html.escape(address, out);
         out.append("\">");
         inline(words, false, out);
         out.append("</a>");
-    }
-
-    private static void escape(String text, StringBuffer out) {
-        for (int i = 0; i < text.length(); i++) {
-            char c = text.charAt(i);
-            switch (c) {
-            case '&': out.append("&amp;"); break;
-            case '<': out.append("&lt;"); break;
-            case '>': out.append("&gt;"); break;
-            case '"': out.append("&quot;"); break;
-            case '\'': out.append("&#39;"); break;
-            default:
-                if (c >= 160) {
-                    out.append("&#").append((int) c).append(';');
-                } else if ((c >= ' ' && c <= '~') || c == '\t'
-                           || c == '\n') {
-                    out.append(c);
-                }
-                // Any other is a control character, and is left out.
-            }
-        }
     }
 }

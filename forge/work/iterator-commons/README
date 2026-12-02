@@ -24,6 +24,9 @@ So far it holds:
                                         it as names and texts for
                                         iterator-bind (doc/literal.txt)
 
+    com.iterator.commons.html           Html.escape: text made safe to put
+                                        into a page of HTML (doc/html.txt)
+
     com.iterator.commons.log            the log of a running program.  A
                                         Log is handed to what uses it and
                                         writes to Destinations: DailyFile,

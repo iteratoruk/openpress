@@ -46,7 +46,8 @@ Headings begin at H2 unless Markup is made with another level.
 
 What it is required to do is set out in doc/text.txt.
 
-It needs no other module.  To build it and run its tests:
+It needs iterator-commons.  To build it and run its tests, with the
+modules checked out side by side:
 
     python iterator-build/build iterator-text
 

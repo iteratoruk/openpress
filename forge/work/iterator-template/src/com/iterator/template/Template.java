@@ -26,6 +26,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
+import com.iterator.commons.html.Html;
+
 /**
  * One template, taken apart: the pieces of text, the places for
  * values and the directives, as a tree.
@@ -107,7 +109,7 @@ class Template {
                     List chain) {
             String text = scope.text(scope.value(path));
             if (html && !asItIs) {
-                escape(text, out);
+                Html.escape(text, out);
             } else {
                 out.append(text);
             }
@@ -195,25 +197,6 @@ class Template {
                 throw new IllegalArgumentException(e.getMessage());
             }
             template.render(scope, out, all, chain);
-        }
-    }
-
-    private static void escape(String text, StringBuffer out) {
-        for (int i = 0; i < text.length(); i++) {
-            char c = text.charAt(i);
-            switch (c) {
-            case '&': out.append("&amp;"); break;
-            case '<': out.append("&lt;"); break;
-            case '>': out.append("&gt;"); break;
-            case '"': out.append("&quot;"); break;
-            case '\'': out.append("&#39;"); break;
-            default:
-                if (c > '~') {
-                    out.append("&#").append((int) c).append(';');
-                } else {
-                    out.append(c);
-                }
-            }
         }
     }
 

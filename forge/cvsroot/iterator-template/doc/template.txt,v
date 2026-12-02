@@ -1,30 +1,36 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 iterator:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.02.19.01.31;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.02.17.47.51;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.02.17.47.51;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.02.17.47.51;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.02.17.47.51;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.2
 log
-@Initial revision
+@Values are escaped by Html.escape of iterator-commons, and so lose
+their control characters (note TEMPLATE-1, 4.2).
 @
 text
 @Iterator Ltd.                                                   Miles
@@ -88,9 +94,11 @@ Status of this Note
    4.1.  A template is of a kind, HTML or plain text, by its name:
          one whose name ends ".html" is HTML.
 
-   4.2.  In an HTML template every value put in has its & < > " and
-         ' written as character references, and every character
-         outside ASCII written as a numeric reference.  A title such
+   4.2.  In an HTML template every value put in is escaped as
+         HTML-1 has it (iterator-commons): its & < > " and ' are
+         written as character references, every character outside
+         ASCII as a numeric reference, and control characters are
+         left out.  A title such
          as "Growth when p < 0.05" then cannot break the page, nor
          can anything typed by one reader disturb the page shown to
          another; and the page is the same whatever character set
@@ -201,6 +209,19 @@ Status of this Note
          rows of a table).
 
    11.2. The subject and other headers of a letter.
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d62 5
+a66 3
+   4.2.  In an HTML template every value put in has its & < > " and
+         ' written as character references, and every character
+         outside ASCII written as a numeric reference.  A title such
 @
 
 
