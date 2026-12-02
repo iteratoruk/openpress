@@ -48,7 +48,8 @@ Status of this Note
    A pool holds connections that are open and lends them.
 
    A session is one transaction in progress on one borrowed
-   connection.  Statements are run through it.
+   connection.  Statements are run through it.  In the code it is
+   a DatabaseSession, there being sessions of other kinds about.
 
    A piece of work is what a program wants done in one transaction.
    It is an object with one method, which is given the session.

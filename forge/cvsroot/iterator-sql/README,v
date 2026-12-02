@@ -1,10 +1,15 @@
-head	1.5;
+head	1.6;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.6
+date	2026.12.02.14.13.09;	author miles;	state Exp;
+branches;
+next	1.5;
 
 1.5
 date	2026.12.02.13.59.17;	author miles;	state Exp;
@@ -42,14 +47,10 @@ desc
 @@
 
 
-1.5
+1.6
 log
-@Database.transact does a piece of work in a transaction: commits if
-the work returns, rolls back if it throws.  A session remembers that
-a statement failed and is never committed after, PostgreSQL 6.5 being
-willing to take the commit and keep nothing.  Connections rest in
-auto-commit so that a transaction begins when its work does.  Note
-SQL-5, section 5.
+@Session is renamed DatabaseSession, to be told at a glance from the
+servlet engine's HttpSession.
 @
 text
 @iterator-sql
@@ -73,7 +74,8 @@ that come back.
                                     transaction: commits if the work
                                     returns, rolls back if it throws
     com.iterator.sql.Work           the piece of work
-    com.iterator.sql.Session        the transaction in progress, given
+    com.iterator.sql.DatabaseSession
+                                    the transaction in progress, given
                                     to the work; Mapper's methods
                                     without the connection
     com.iterator.sql.ConnectionPool connections kept open, and lent
@@ -96,7 +98,7 @@ to a Database, which finds the connection and ends the transaction:
     ConnectionPool pool = new ConnectionPool(url, user, password, 8);
     Database database = new Database(pool, mapper);
     database.transact(new Work() {
-        public Object run(Session session) {
+        public Object run(DatabaseSession session) {
             session.update("manuscript.insert", manuscript);
             return null;
         }
@@ -128,6 +130,25 @@ database openpress_test that the user openpress may make tables in.
 Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
 under the GNU General Public License, version 2 or later; see the file
 COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.5
+log
+@Database.transact does a piece of work in a transaction: commits if
+the work returns, rolls back if it throws.  A session remembers that
+a statement failed and is never committed after, PostgreSQL 6.5 being
+willing to take the commit and keep nothing.  Connections rest in
+auto-commit so that a transaction begins when its work does.  Note
+SQL-5, section 5.
+@
+text
+@d22 2
+a23 1
+    com.iterator.sql.Session        the transaction in progress, given
+d46 1
+a46 1
+        public Object run(Session session) {
 @
 
 

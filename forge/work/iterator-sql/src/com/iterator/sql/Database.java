@@ -26,7 +26,7 @@ import java.sql.SQLException;
  *
  * <pre>
  *     Manuscript found = (Manuscript) database.transact(new Work() {
- *         public Object run(Session session) {
+ *         public Object run(DatabaseSession session) {
  *             session.update("manuscript.insert", manuscript);
  *             return session.queryOne("manuscript.byId", manuscript,
  *                                     Manuscript.class);

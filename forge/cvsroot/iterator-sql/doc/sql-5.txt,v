@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.02.14.13.09;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.02.13.53.56;	author miles;	state Exp;
@@ -15,11 +20,10 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@A pool of connections, of fixed size: lends, waits when all are lent,
-discards.  Note SQL-5 on transactions and connections, of which this
-is section 4.
+@Session is renamed DatabaseSession, to be told at a glance from the
+servlet engine's HttpSession.
 @
 text
 @Iterator Ltd.                                                   Miles
@@ -72,7 +76,8 @@ Status of this Note
    A pool holds connections that are open and lends them.
 
    A session is one transaction in progress on one borrowed
-   connection.  Statements are run through it.
+   connection.  Statements are run through it.  In the code it is
+   a DatabaseSession, there being sessions of other kinds about.
 
    A piece of work is what a program wants done in one transaction.
    It is an object with one method, which is given the session.
@@ -164,3 +169,17 @@ Status of this Note
 
    7.3.  The isolation level (2.4).
 @
+
+
+1.1
+log
+@A pool of connections, of fixed size: lends, waits when all are lent,
+discards.  Note SQL-5 on transactions and connections, of which this
+is section 4.
+@
+text
+@d51 2
+a52 1
+   connection.  Statements are run through it.
+@
+

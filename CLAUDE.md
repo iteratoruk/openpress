@@ -278,7 +278,7 @@ Update this section as the project moves. Last updated 2 December 2026.
   `doc/sql-5.txt`). `ConnectionPool` is a fixed-size pool that waits when
   all its connections are lent (no waiting limit, no check of idle
   connections yet). `Database.transact(Work)` borrows a connection, gives
-  the work a `Session` (the mapper's methods without the connection),
+  the work a `DatabaseSession` (the mapper's methods without the connection),
   commits when the work returns and rolls back when it throws. JDBC's
   exceptions come out as the unchecked `DatabaseException`. A session
   remembers a failed statement: it refuses later ones, is never committed,

@@ -136,7 +136,7 @@ public class DatabaseTest extends TestCase {
         final int[] seenMeanwhile = new int[1];
 
         Object result = database.transact(new Work() {
-            public Object run(Session session) {
+            public Object run(DatabaseSession session) {
                 session.update("insert", paper(1, "One"));
                 session.update("insert", paper(2, "Two"));
                 seenMeanwhile[0] = papers();
@@ -156,7 +156,7 @@ public class DatabaseTest extends TestCase {
         final RuntimeException thrown = new IllegalArgumentException("no");
         try {
             database.transact(new Work() {
-                public Object run(Session session) {
+                public Object run(DatabaseSession session) {
                     session.update("insert", paper(1, "One"));
                     throw thrown;
                 }
@@ -171,7 +171,7 @@ public class DatabaseTest extends TestCase {
     /** 5.1, 2.3, 4.5 */
     public void testATransactionBeginsWhenItsWorkDoes() throws Exception {
         Work askTheTime = new Work() {
-            public Object run(Session session) {
+            public Object run(DatabaseSession session) {
                 return session.queryOne("now", null, Manuscript.class);
             }
         };
@@ -201,7 +201,7 @@ public class DatabaseTest extends TestCase {
     public void testAStatementThatFailsIsADatabaseExceptionNamingIt() {
         try {
             database.transact(new Work() {
-                public Object run(Session session) {
+                public Object run(DatabaseSession session) {
                     session.update("insert", paper(1, "One"));
                     return new Integer(session.update("broken", paper(2, "")));
                 }
@@ -221,7 +221,7 @@ public class DatabaseTest extends TestCase {
     public void testWorkThatCatchesAFailureAndReturnsIsNotCommitted() {
         try {
             database.transact(new Work() {
-                public Object run(Session session) {
+                public Object run(DatabaseSession session) {
                     session.update("insert", paper(1, "One"));
                     try {
                         session.update("broken", paper(2, "Two"));
@@ -244,7 +244,7 @@ public class DatabaseTest extends TestCase {
         final String[] refusal = new String[1];
         try {
             database.transact(new Work() {
-                public Object run(Session session) {
+                public Object run(DatabaseSession session) {
                     try {
                         session.update("broken", paper(1, "One"));
                     } catch (DatabaseException pressOn) {
@@ -272,7 +272,7 @@ public class DatabaseTest extends TestCase {
         Connection used = inThePool();
         try {
             database.transact(new Work() {
-                public Object run(Session session) {
+                public Object run(DatabaseSession session) {
                     return new Integer(session.update("broken", paper(1, "")));
                 }
             });
@@ -281,7 +281,7 @@ public class DatabaseTest extends TestCase {
         assert(used.isClosed());
 
         database.transact(new Work() {
-            public Object run(Session session) {
+            public Object run(DatabaseSession session) {
                 return new Integer(session.update("insert", paper(1, "One")));
             }
         });
@@ -294,7 +294,7 @@ public class DatabaseTest extends TestCase {
         Connection used = inThePool();
         try {
             database.transact(new Work() {
-                public Object run(Session session) {
+                public Object run(DatabaseSession session) {
                     throw new IllegalArgumentException("no");
                 }
             });
@@ -306,9 +306,9 @@ public class DatabaseTest extends TestCase {
 
     /** 5.7 */
     public void testAFinishedSessionCannotBeUsed() {
-        final Session[] kept = new Session[1];
+        final DatabaseSession[] kept = new DatabaseSession[1];
         database.transact(new Work() {
-            public Object run(Session session) {
+            public Object run(DatabaseSession session) {
                 kept[0] = session;
                 return null;
             }
@@ -324,7 +324,7 @@ public class DatabaseTest extends TestCase {
     /** 5.8 */
     public void testARowThatCannotBeBoundDoesNotFailTheSession() {
         database.transact(new Work() {
-            public Object run(Session session) {
+            public Object run(DatabaseSession session) {
                 session.update("insert", paper(1, "One"));
                 try {
                     session.query("titleAsPages", null, Manuscript.class);

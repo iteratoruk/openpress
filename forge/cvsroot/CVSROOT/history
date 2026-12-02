@@ -128,3 +128,10 @@ A6b102435|miles|<remote>|iterator-sql/src/com/iterator/sql|1.1|DatabaseException
 A6b102435|miles|<remote>|iterator-sql/src/com/iterator/sql|1.1|Session.java
 A6b102435|miles|<remote>|iterator-sql/src/com/iterator/sql|1.1|Work.java
 A6b102435|miles|<remote>|iterator-sql/test/com/iterator/sql|1.1|DatabaseTest.java
+M6b102775|miles|<remote>|iterator-sql|1.6|README
+M6b102775|miles|<remote>|iterator-sql/doc|1.2|sql-5.txt
+M6b102775|miles|<remote>|iterator-sql/src/com/iterator/sql|1.2|ConnectionSession.java
+M6b102775|miles|<remote>|iterator-sql/src/com/iterator/sql|1.2|Database.java
+A6b102775|miles|<remote>|iterator-sql/src/com/iterator/sql|1.1|DatabaseSession.java
+M6b102775|miles|<remote>|iterator-sql/src/com/iterator/sql|1.2|Work.java
+M6b102775|miles|<remote>|iterator-sql/test/com/iterator/sql|1.2|DatabaseTest.java

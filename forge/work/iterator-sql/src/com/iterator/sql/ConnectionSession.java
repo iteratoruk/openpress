@@ -29,7 +29,7 @@ import java.util.List;
  * fails and thereafter accepts statements, and the commit, without
  * complaint; so this has to do the complaining.
  */
-class ConnectionSession implements Session {
+class ConnectionSession implements DatabaseSession {
 
     private Connection connection;
     private Mapper mapper;

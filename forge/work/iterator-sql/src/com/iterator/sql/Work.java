@@ -33,5 +33,5 @@ public interface Work {
      *
      * @return whatever the caller of transact is to be handed
      */
-    Object run(Session session);
+    Object run(DatabaseSession session);
 }

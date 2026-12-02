@@ -19,7 +19,8 @@ that come back.
                                     transaction: commits if the work
                                     returns, rolls back if it throws
     com.iterator.sql.Work           the piece of work
-    com.iterator.sql.Session        the transaction in progress, given
+    com.iterator.sql.DatabaseSession
+                                    the transaction in progress, given
                                     to the work; Mapper's methods
                                     without the connection
     com.iterator.sql.ConnectionPool connections kept open, and lent
@@ -42,7 +43,7 @@ to a Database, which finds the connection and ends the transaction:
     ConnectionPool pool = new ConnectionPool(url, user, password, 8);
     Database database = new Database(pool, mapper);
     database.transact(new Work() {
-        public Object run(Session session) {
+        public Object run(DatabaseSession session) {
             session.update("manuscript.insert", manuscript);
             return null;
         }

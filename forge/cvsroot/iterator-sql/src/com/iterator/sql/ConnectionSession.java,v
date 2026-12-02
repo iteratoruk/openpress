@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.02.14.13.09;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.02.13.59.17;	author miles;	state Exp;
@@ -15,14 +20,10 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Database.transact does a piece of work in a transaction: commits if
-the work returns, rolls back if it throws.  A session remembers that
-a statement failed and is never committed after, PostgreSQL 6.5 being
-willing to take the commit and keep nothing.  Connections rest in
-auto-commit so that a transaction begins when its work does.  Note
-SQL-5, section 5.
+@Session is renamed DatabaseSession, to be told at a glance from the
+servlet engine's HttpSession.
 @
 text
 @/*
@@ -56,7 +57,7 @@ import java.util.List;
  * fails and thereafter accepts statements, and the commit, without
  * complaint; so this has to do the complaining.
  */
-class ConnectionSession implements Session {
+class ConnectionSession implements DatabaseSession {
 
     private Connection connection;
     private Mapper mapper;
@@ -129,3 +130,20 @@ class ConnectionSession implements Session {
     }
 }
 @
+
+
+1.1
+log
+@Database.transact does a piece of work in a transaction: commits if
+the work returns, rolls back if it throws.  A session remembers that
+a statement failed and is never committed after, PostgreSQL 6.5 being
+willing to take the commit and keep nothing.  Connections rest in
+auto-commit so that a transaction begins when its work does.  Note
+SQL-5, section 5.
+@
+text
+@d32 1
+a32 1
+class ConnectionSession implements Session {
+@
+
