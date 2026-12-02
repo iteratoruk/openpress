@@ -46,6 +46,10 @@ check "PostgreSQL answers the user openpress over TCP in both databases" 'for d 
 check "dates come out of PostgreSQL year-month-day" 'PGUSER=openpress PGHOST=127.0.0.1 psql -q -t -d openpress_test -c "select date_trunc('"'"'day'"'"', '"'"'31 Jan 2000'"'"'::datetime)" | grep "2000-01-31" >/dev/null'
 check "a Java program reaches PostgreSQL through the JDBC 2 driver" --via telnet "$(cat provision/checks/jdbc.sh)"
 check "syslogd keeps a datagram of facility local0" --root --via telnet "$(cat provision/checks/syslog.sh)"
+check "Apache 1.3.9 serves a page"               --via telnet 'python -c "
+import urllib, sys
+sys.exit(urllib.urlopen(\"http://127.0.0.1/\").info().getheader(\"Server\", \"\")[:12] != \"Apache/1.3.9\")"'
+check "a servlet in Tomcat answers through Apache" --via telnet --timeout 300 "$(cat provision/checks/tomcat.sh)"
 want="$(md5sum < forge/cvsroot/CVSROOT/modules,v | cut -c1-32)"
 check "the CVS repository is restored from the mirror" "test \"\`md5sum < /var/lib/cvs/CVSROOT/modules,v | cut -c1-32\`\" = $want"
 check "the restored repository can be read"     'cvs -d /var/lib/cvs checkout -p CVSROOT/modules >/dev/null 2>&1'

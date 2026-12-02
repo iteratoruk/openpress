@@ -476,3 +476,52 @@ of inetd restores the service. The limit is the `max` of `nowait.max` in
 `forge-attach` was changed the same evening to check out every module in one
 `cvs checkout`, and `tests/forge.test.sh` then passed twice running with no
 new complaint from inetd. The limit itself is as it was.
+
+## Apache, mod_jserv and Tomcat, 2 December 2026
+
+Apache is potato's 1.3.9-14.1 (step `96-apache`), with `mime-support`. It
+would not start as installed: "cannot determine local host name", because
+the machine is called `openpress` and has no domain. `ServerName openpress`
+is appended to `/etc/apache/httpd.conf`.
+
+The `jserv` package in contrib holds `mod_jserv.so` built for that Apache,
+but apt will not install it: it depends on `java-virtual-machine`, a
+virtual package that the Blackdown JDK does not provide, and on `logrotate`;
+and it would set up Apache JServ's own Servlet 2.0 engine, which is not
+wanted. The step downloads the `.deb` in the guest, checks it against the
+MD5 in potato's Packages index (2b0af5c59835b45910e465cf4a685976), and takes
+the one file out with `dpkg --fsys-tarfile` into `/usr/local/lib/apache`.
+dpkg does not know the file.
+
+Tomcat 3.0 comes from the Apache Software Foundation's archive,
+`archive.apache.org/dist/tomcat/tomcat-3/archive/v3.0/bin/tomcat.tar.gz`
+(MD5 44fde5f06fa9bd9087b197b2cd9551f1; `scripts/fetch-tomcat.sh`). The
+archive's listing dates the file 20 April 2000, which is the date of a move.
+Inside, all 304 regular files are dated 15 December 1999 23:09, the README
+is `$Id: readme,v 1.7 1999/12/15`, and every class in `webserver.jar`,
+`servlet.jar` and `jasper.jar` carries 15 December 1999; `xml.jar` is of
+21 May 1999. The 53 directory entries are dated 16 March 2000, so the
+tarball was made again then from the same files. On that evidence it was
+taken as the release of December 1999. The source bundle beside it has the
+same pattern.
+
+Tried by hand first as `miles` from `/tmp`: `tomcat.sh start` with
+`JAVA_HOME` set printed "Tomcat Web Server Version 3.0", opened 8080 and
+8007 within about half a minute, and served
+`/examples/servlet/HelloWorldExample`; `tomcat.sh stop` took it down
+cleanly. With `LoadModule jserv_module`, `ApJServManual on`,
+`ApJServDefaultProtocol ajpv12`, port 8007 and `ApJServMount /examples
+/root`, the same servlet answered through Apache at the first attempt, with
+`Server: Apache/1.3.9 (Unix) Debian/GNU ApacheJServ/1.1`, and from the host
+on port 8080.
+
+Step `97-tomcat` then installs it properly: `/usr/local/tomcat` owned by
+root, a system user `tomcat` (its shell is `/bin/false`, so the init script
+uses `su tomcat -s /bin/sh`) owning only `work` and `/var/log/tomcat`,
+`/etc/init.d/tomcat` at sequence 90 (Apache is 91), and
+`/etc/apache/tomcat.conf` included from `httpd.conf`. After a clean stop
+and a boot the check passed without anything being started by hand.
+`inet="127.0.0.1"` in `server.xml` did not confine Tomcat's ports to the
+loopback address and was taken out again. The JVM runs with native threads
+and the JIT, the JDK's default; about 36 MB of memory was in use with
+Apache, Tomcat and PostgreSQL all up.

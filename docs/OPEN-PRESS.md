@@ -140,8 +140,8 @@ the guest and run there at least once.
 |---|---|---|---|
 | Debian GNU/Linux | 2.2 "potato", kernel 2.2, glibc 2.1 | Kernel 2.2.19-compact (built 9 June 2001), `libc6` 2.1.3-20 | Installed |
 | Java | Blackdown Java 2 SDK 1.2.2, a release candidate; needs glibc 2.1.2 or later | No Java 2 at all. `jdk1.1` 1.1.8v1-3 in non-free (JDK 1.1); `kaffe` 1.0.5e; `jikes` 1.10; `gcj` 2.95.2; `guavac` 1.2 | Installed from outside potato: Blackdown 1.2.2 RC4, built 27 January 2000, in `/usr/local/jdk1.2.2` |
-| Servlet container | Tomcat 3.0 (Servlet 2.2, JSP 1.1) | No Tomcat. `jserv` 1.1-3 in contrib, a Servlet 2.0 engine, which contains `/usr/lib/apache/1.3/mod_jserv.so` | Tomcat needs a period tarball |
-| Web server | Apache 1.3, connected by mod_jserv | `apache` 1.3.9-14.1, `apache-dev` 1.3.9-14.1; mod_jserv as above | Not installed |
+| Servlet container | Tomcat 3.0 (Servlet 2.2, JSP 1.1) | No Tomcat. `jserv` 1.1-3 in contrib, a Servlet 2.0 engine, which contains `/usr/lib/apache/1.3/mod_jserv.so` | Installed from outside potato: Tomcat 3.0 of 15 December 1999, in `/usr/local/tomcat` |
+| Web server | Apache 1.3, connected by mod_jserv | `apache` 1.3.9-14.1, `apache-dev` 1.3.9-14.1; mod_jserv as above | Installed: `apache` 1.3.9-14.1; `mod_jserv.so` taken out of the `jserv` package, which cannot itself be installed |
 | Database | PostgreSQL 6.5.3 | `postgresql` 6.5.3-27, `postgresql-client`, `postgresql-dev`; `libpgjava` 6.5.3-2 in contrib (a JDBC 1 driver, already built with JDK 1.1) | Installed: `postgresql` 6.5.3-27, accepting TCP; the JDBC 2 driver built from the 6.5.3 source as `/usr/local/lib/postgresql.jar` |
 | Scripting | Python 1.5.2 | `python-base` 1.5.2-10potato11. There is no package called `python` | Installed |
 | Scripting | Perl 5.005 | `perl-5.005` 5.005.03-7.1. The package called `perl` is an empty 5.004 placeholder | Installed |
@@ -489,6 +489,10 @@ For orientation only. None of this is to be built now.
 - Mail never leaves the machine.
 - The Java 2 SDK is not a Debian package; potato has none. It was installed
   by hand from Blackdown's own installer, as it would have been in 2000.
+- Tomcat 3.0 is not a Debian package either. Its files are all dated
+  15 December 1999, but the tarball that survives was rolled again on
+  16 March 2000 round those files (only its directory entries carry that
+  date).
 
 ## 16. Open questions and things to verify
 
@@ -532,6 +536,15 @@ For orientation only. None of this is to be built now.
   the driver is built from the source with the JDK, as section 11 says, and
   that build gives the JDBC 2 classes.
 
+**Verified in the guest on 2 December 2026:**
+
+- Tomcat 3.0 runs on the Blackdown JDK and connects to potato's
+  `mod_jserv.so` (Apache JServ 1.1) without anything being built: Apache
+  with `ApJServDefaultProtocol ajpv12` and `ApJServMount /examples /root`
+  passed a request to Tomcat's AJP 1.2 connector on port 8007 and returned
+  the servlet's page. `inet="127.0.0.1"` on Tomcat's `ContextManager` is
+  ignored; its ports listen on every address.
+
 **Still to verify in the guest or in period sources:**
 
 - Which threading mode and JIT setting of the Blackdown JDK is stable under
@@ -539,8 +552,6 @@ For orientation only. None of this is to be built now.
   and short trials pass in every mode (section 6).
 - Whether the JDK's AWT is needed at all. Its README says it requires the X
   printing library `libXp`, and no X libraries are installed.
-- Whether Tomcat 3.0 connects to potato's `mod_jserv.so`, or needs mod_jserv
-  built from source.
 - Whether dvips and pdfTeX embed the Type 1 Computer Modern outlines as
   installed.
 - Whether ISO 12083 was in real use for journal articles in 2000, and whether

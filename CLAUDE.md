@@ -36,7 +36,7 @@ You run on the host and work in the guest through the ports that
 | 2301 | the QEMU monitor, as a telnet server |
 | 2323 | the guest's telnetd (installed) |
 | 2401 | CVS pserver in the guest, serving `/var/lib/cvs` |
-| 8080 | Apache in the guest, once installed |
+| 8080 | Apache in the guest (port 80 there) |
 
 There is no SSH: the guest only speaks SSH protocol 1, which modern clients
 have dropped. The guest is emulated and slow, so allow generous timeouts and
@@ -252,7 +252,7 @@ Update this section as the project moves. Last updated 2 December 2026.
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
   the monitor and the forward to telnetd all work as described above. The
-  forward on 8080 exists but has nothing behind it yet.
+  forward on 8080 reaches Apache.
 - The guest is shut down between sessions; stop it with `scripts/stop.sh`
   at the end of a piece of work. After an unclean stop (2 December 2026) the
   boot forced an `fsck`, which passed; the check that followed compared the
@@ -459,7 +459,24 @@ Update this section as the project moves. Last updated 2 December 2026.
   is on no class path by default. Its `executeBatch` commits regardless of
   auto-commit. `provision/checks/jdbc.sh` is the check, shared by the step
   and the provisioning test.
-- Not installed: Apache, TeX, Tomcat, any mail system.
+- Apache is potato's 1.3.9 (step `96-apache`), started at boot, answering
+  on host port 8080; `ServerName openpress` was added to
+  `/etc/apache/httpd.conf` (original kept as `.orig`) because the machine
+  has no domain. `mod_jserv.so` is in `/usr/local/lib/apache`, taken out of
+  potato's `jserv` package, which cannot be installed (it depends on a
+  packaged Java and on `logrotate`).
+- Tomcat is 3.0 of 15 December 1999 in `/usr/local/tomcat` (step
+  `97-tomcat`, `scripts/fetch-tomcat.sh`), not from potato. It runs as the
+  user `tomcat` from `/etc/init.d/tomcat` (start, stop, restart), logs to
+  `/var/log/tomcat/tomcat.log`, and takes about half a minute to start.
+  Apache passes `/examples` to it through `mod_jserv` in AJP 1.2 on port
+  8007 (`/etc/apache/tomcat.conf`); `http://127.0.0.1:8080/examples/servlet/HelloWorldExample`
+  on the host goes the whole way. Its own web server on the guest's port
+  8080 and the AJP port listen on every address in the guest and are not
+  forwarded. `servlet.jar` (Servlet 2.2) is `/usr/local/tomcat/lib/servlet.jar`.
+  It runs with the JDK's default native threads and JIT; not tried under
+  load. `provision/checks/tomcat.sh` is the check.
+- Not installed: TeX, any mail system.
   With no mail system the guest cannot send mail at all; when Postfix goes
   in, configure it for local delivery before anything else.
 - The CVS repository exists in `/var/lib/cvs`, owned by `miles`, served by
