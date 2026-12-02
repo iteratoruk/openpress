@@ -1,10 +1,15 @@
-head	1.4;
+head	1.5;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.02.09.12.36;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.02.01.34.05;	author miles;	state Exp;
@@ -37,11 +42,10 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@DateConverter: a java.util.Date is a day of the calendar, written
-year-month-day (2000-01-31), and is midnight at Greenwich whatever the
-time zone of the machine.  Only text in exactly that form is accepted.
+@Built by iterator-build from now on: BUILD declares the module, and
+the build script that stood in for it is removed.
 @
 text
 @iterator-commons
@@ -61,9 +65,10 @@ So far it holds:
                                         Long, Boolean, BigDecimal and Date,
                                         and int, long and boolean
 
-To build it and run its tests:
+To build it and run its tests, with the
+modules checked out side by side:
 
-    python build.py
+    python iterator-build/build iterator-commons
 
 Classes are written to ~/build/iterator-commons/classes.  The tests need
 JUnit 2 in /usr/local/junit2.
@@ -71,6 +76,22 @@ JUnit 2 in /usr/local/junit2.
 Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
 under the GNU General Public License, version 2 or later; see the file
 COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.4
+log
+@DateConverter: a java.util.Date is a day of the calendar, written
+year-month-day (2000-01-31), and is midnight at Greenwich whatever the
+time zone of the machine.  Only text in exactly that form is accepted.
+@
+text
+@d18 2
+a19 1
+To build it and run its tests:
+d21 1
+a21 1
+    python build.py
 @
 
 

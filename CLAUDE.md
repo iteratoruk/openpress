@@ -220,13 +220,16 @@ downloads) instead of leaving them for later.
 
 ## Current state
 
-Update this section as the project moves. Last updated 1 December 2026.
+Update this section as the project moves. Last updated 3 December 2026.
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
   the monitor and the forward to telnetd all work as described above. The
-  forwards on 2401 and 8080 exist but have nothing behind them yet.
-- The guest is shut down. `images/potato.qcow2` holds the work so far;
+  forward on 8080 exists but has nothing behind it yet.
+- The guest is shut down between sessions; stop it with `scripts/stop.sh`
+  at the end of a piece of work. After an unclean stop (3 December 2026) the
+  boot forced an `fsck`, which passed; the check that followed compared the
+  repository with the mirror file by file, and they matched. `images/potato.qcow2` holds the work so far;
   `images/potato-base.qcow2` is still the untouched fresh install.
 - Installed from potato beyond the base system: `telnetd`, `gcc` 2.95.2,
   `make` 3.79.1, `cvs` 1.10.7, `python-base` 1.5.2 and `libc6-dev`, with what
@@ -249,9 +252,16 @@ Update this section as the project moves. Last updated 1 December 2026.
   simple bean properties from named texts and returns `Refusal`s.
 - Requirements for the libraries are written as RFC-style notes in the
   module (`iterator-bind/doc/binding.txt`), in period vocabulary with RFC 2119
-  key words, not as Gherkin; tests cite the note's section numbers. Each
-  module carries a copy of the stopgap `build.py`; a module's dependencies
-  must be built first.
+  key words, not as Gherkin; tests cite the note's section numbers.
+- `iterator-build` is the third module and builds the others. In the guest:
+  `cd work && python iterator-build/build [MODULE ...]` compiles each module
+  and runs its JUnit tests, dependencies first, into `~/build`; with no
+  names it builds every module. A module is a directory with a `BUILD` file
+  (Python; `depends = ['iterator-commons']`). Its own tests are Python
+  1.5.2 scripts run by `cd work/iterator-build && python test/run.py`
+  (Python 1.5.2 has no `unittest`; `test/run.py` is a hand-written runner).
+  Its note is `iterator-build/doc/build.txt`. No caching, jars or packages
+  yet.
 - JUnit is JUnit 2 of January 1999 in `/usr/local/junit2` (step `70-junit`,
   `scripts/fetch-junit.sh`); the surviving 3.2 of 25 January 2000 was passed
   over on purpose. Its text runner exits 0 even when tests fail and says so
@@ -262,8 +272,7 @@ Update this section as the project moves. Last updated 1 December 2026.
   With no mail system the guest cannot send mail at all; when Postfix goes
   in, configure it for local delivery before anything else.
 - The CVS repository exists in `/var/lib/cvs`, owned by `miles`, served by
-  pserver through inetd (provisioning step `60-cvs`). It holds no modules
-  yet. `forge-push`, `forge-mirror`, `forge-attach` and `forge-cvs` work and are tested
+  pserver through inetd (provisioning step `60-cvs`). `forge-push`, `forge-mirror`, `forge-attach` and `forge-cvs` work and are tested
   (`tests/forge.test.sh`).
 - The host's `cvs` 1.12.13 works against the guest's 1.10.7 pserver: login,
   checkout, import, commit, status and log have all been run. The password
@@ -272,9 +281,7 @@ Update this section as the project moves. Last updated 1 December 2026.
   the way in.
 - `iterator-commons` is the first module in CVS (imported 2 December 2026,
   vendor tag `iterator`, release tag `start`). It holds `StringUtil.split`
-  with one test, and `build.py`, a stopgap that builds the module and runs
-  its tests in the guest (`cd work/iterator-commons && python build.py`)
-  until `iterator-build` exists. Source files carry the GPL notice with
+  and the conversion package. Source files carry the GPL notice with
   "Copyright (C) 2000 Iterator Ltd."; `COPYING` is the guest's own copy of
   the GPL.
 - `docs/OPEN-PRESS.md` section 6 records what potato offers of each

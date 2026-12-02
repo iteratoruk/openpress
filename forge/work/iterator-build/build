@@ -1,0 +1,27 @@
+#! /usr/bin/env python
+#
+# The build command.
+#
+#     python iterator-build/build                  build every module
+#     python iterator-build/build iterator-bind    build that module, and
+#                                                  first what it depends on
+#
+# The tree of modules is the directory this module stands in.  What is
+# built goes to ~/build.  The exit status is 0 only if everything asked
+# for was built and passed its tests.
+#
+# Copyright (C) 2000 Iterator Ltd.  This program is free software; you
+# can redistribute it and/or modify it under the terms of the GNU General
+# Public License, version 2 or (at your option) any later version.  It
+# comes with NO WARRANTY.  See the file COPYING.
+
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(sys.argv[0]))
+sys.path.insert(0, HERE)
+
+import ibuild
+
+sys.exit(ibuild.main(sys.argv[1:], os.path.dirname(HERE),
+                     os.path.join(os.environ['HOME'], 'build'), sys.stdout))

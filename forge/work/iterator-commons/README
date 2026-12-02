@@ -15,9 +15,10 @@ So far it holds:
                                         Long, Boolean, BigDecimal and Date,
                                         and int, long and boolean
 
-To build it and run its tests:
+To build it and run its tests, with the
+modules checked out side by side:
 
-    python build.py
+    python iterator-build/build iterator-commons
 
 Classes are written to ~/build/iterator-commons/classes.  The tests need
 JUnit 2 in /usr/local/junit2.

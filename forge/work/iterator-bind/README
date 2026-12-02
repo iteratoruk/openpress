@@ -11,10 +11,10 @@ serves web forms and the bodies of jobs from the work queue alike.
 
 What it is required to do is set out in doc/binding.txt.
 
-It needs iterator-commons, which must be built first.  To build it and
-run its tests:
+It needs iterator-commons.  To build it and run its tests, with the
+modules checked out side by side:
 
-    python build.py
+    python iterator-build/build iterator-bind
 
 Classes are written to ~/build/iterator-bind/classes.  The tests need
 JUnit 2 in /usr/local/junit2.

@@ -1,39 +1,45 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 iterator:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.02.09.12.40;	author miles;	state dead;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.02.00.53.11;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.02.01.39.09;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.02.00.53.11;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.02.01.39.09;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.2
 log
-@Initial revision
+@Built by iterator-build from now on: BUILD declares the module, and
+the build script that stood in for it is removed.
 @
 text
 @#! /usr/bin/env python
 #
-# Build iterator-commons and run its tests.
+# Build iterator-bind and run its tests.
 #
 #     python build.py
 #
-# Classes go to ~/build/iterator-commons/classes, never into the source
+# Classes go to ~/build/iterator-bind/classes, never into the source
 # tree.  Every class under test/ whose name ends in "Test" is run with
 # JUnit's text runner.  That runner exits with status 0 whatever happens,
 # so its output is read: a run has passed only if it printed "OK".
@@ -51,7 +57,12 @@ import sys
 
 JUNIT = '/usr/local/junit2/junit.jar'
 HERE = os.path.dirname(os.path.abspath(sys.argv[0]))
-CLASSES = os.path.join(os.environ['HOME'], 'build', 'iterator-commons', 'classes')
+BUILD = os.path.join(os.environ['HOME'], 'build')
+CLASSES = os.path.join(BUILD, 'iterator-bind', 'classes')
+
+# Modules whose classes this one is compiled against.  Each must have
+# been built already.
+DEPENDS = ['iterator-commons']
 
 
 def sources(top):
@@ -85,16 +96,20 @@ def main():
     test = os.path.join(HERE, 'test')
     run('rm -rf %s && mkdir -p %s' % (CLASSES, CLASSES))
     files = sources(src) + sources(test)
-    run('javac -d %s -classpath %s:%s %s'
-        % (CLASSES, CLASSES, JUNIT, string.join(files)))
+    classpath = [CLASSES, JUNIT]
+    for module in DEPENDS:
+        classpath.append(os.path.join(BUILD, module, 'classes'))
+    classpath = string.join(classpath, ':')
+    run('javac -d %s -classpath %s %s'
+        % (CLASSES, classpath, string.join(files)))
 
     failed = 0
     for path in sources(test):
         if path[-9:] != 'Test.java':
             continue
         name = class_name(test, path)
-        output = os.popen('java -classpath %s:%s junit.textui.TestRunner %s 2>&1'
-                          % (CLASSES, JUNIT, name)).read()
+        output = os.popen('java -classpath %s junit.textui.TestRunner %s 2>&1'
+                          % (classpath, name)).read()
         print name
         print output
         passed = 0
@@ -113,10 +128,19 @@ main()
 @
 
 
+1.1
+log
+@Initial revision
+@
+text
+@@
+
+
 1.1.1.1
 log
-@Initial revision.  StringUtil.split, with its test, and a build script
-to serve until iterator-build exists.
+@Initial revision.  Binder puts named texts into the simple properties
+of a bean through a ConverterRegistry and returns a Refusal for each
+text it could not bind.  doc/binding.txt, part 1, says what is required.
 @
 text
 @@

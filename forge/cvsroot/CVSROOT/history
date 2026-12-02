@@ -39,3 +39,10 @@ A6b0f78a4|miles|<remote>|iterator-bind/src/com/iterator/bind|1.1|Reason.java
 M6b0f78a4|miles|<remote>|iterator-bind/src/com/iterator/bind|1.2|Refusal.java
 M6b0f78a4|miles|<remote>|iterator-bind/test/com/iterator/bind|1.2|BinderTest.java
 M6b0f78a4|miles|<remote>|iterator-bind/test/com/iterator/bind|1.2|Manuscript.java
+A6b0fe104|miles|<remote>|iterator-commons|1.1|BUILD
+M6b0fe104|miles|<remote>|iterator-commons|1.5|README
+A6b0fe108|miles|<remote>|iterator-bind|1.1|BUILD
+O6b0fe109|miles|<remote>/*0|iterator-bind||iterator-bind
+O6b0fe10b|miles|<remote>/*0|iterator-build||iterator-build
+O6b0fe10c|miles|<remote>/*0|iterator-commons||iterator-commons
+M6b0fe14a|miles|<remote>|iterator-bind|1.3|README

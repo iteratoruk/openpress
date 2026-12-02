@@ -1,0 +1,106 @@
+Iterator Ltd.                                                   Miles
+Internal Note: BUILD-1                                   January 2000
+
+
+                         The Iterator Build
+               Part 1: Modules, Order, Compiling, Testing
+
+
+Status of this Note
+
+   This note says what iterator-build is required to do in its first
+   stage.  It is a working paper: later parts will add to it.
+   Comments to the author.
+
+1.  Purpose
+
+   Iterator's software is kept as a number of modules, each its own
+   module in CVS, each depending on some of the others.  Until now
+   each module carried a copy of a script that built it, and the
+   person building had to know which other modules to build first.
+   Two copies were tolerable.  Ten will not be.
+
+   iterator-build is one program that knows the whole tree.  A module
+   says only what is particular to it; everything the modules have in
+   common is written once, here.
+
+   The build is a program and not a description for some other
+   program to interpret.  When a build must do something new, the
+   means of saying so should be a programming language, with
+   functions and tests, and we already have one.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   tree          A directory holding modules side by side, as they are
+                 checked out of CVS.
+
+   module        A directory of the tree that has a file named BUILD.
+
+   declaration   The module's BUILD file.
+
+   build area    A directory outside the tree where everything a build
+                 makes is put.  For a developer it is ~/build.
+
+3.  Requirements
+
+   3.1.  A declaration is Python.  A module that depends on others
+         says so by setting "depends" to a list of their names.  A
+         declaration that sets nothing declares a module that depends
+         on nothing.  A directory with no BUILD file is not a module,
+         and asking for it by name is an error.
+
+   3.2.  Building a module MUST compile every .java file under its
+         src and test directories into the build area, in a directory
+         of the module's own.  The class path MUST hold the module's
+         own classes, the classes of every module it depends on,
+         directly or through another, and JUnit.
+
+   3.3.  Building a module MUST then run, with JUnit's text runner,
+         every class under test whose name ends in "Test".  JUnit 2's
+         runner exits with status 0 whatever happened; a class has
+         passed only if the runner printed "OK".
+
+   3.4.  Before a module is built, every module it depends on MUST
+         have been built in the same run, and each once only.
+
+   3.5.  Modules that depend on each other in a circle cannot be
+         built.  The build MUST say so, naming the circle, before it
+         builds anything.
+
+   3.6.  A dependency that is not a module of the tree is an error,
+         and the message MUST name both it and the module that asked
+         for it.
+
+   3.7.  When a module does not compile, or a test fails, the build
+         MUST stop.  No module after it in the order is attempted.
+
+   3.8.  A build MUST NOT write anything into the tree.
+
+   3.9.  The command is given the names of modules and builds them.
+         Given no names, it builds every module of the tree.
+
+   3.10. The command's exit status MUST be 0 if everything asked for
+         was built and passed, and not 0 otherwise.  On failure its
+         last line of output says what failed.
+
+4.  Not Yet Covered
+
+   4.1.  Doing no more than is needed.  Every run compiles everything
+         it is asked for, whether or not anything has changed.
+
+   4.2.  Jar files, releases and Debian packages.
+
+   4.3.  Modules that are not Java.  iterator-build is itself a module
+         in CVS but not yet a module in the sense of this note: it
+         has no BUILD file, and its own tests are run by hand with
+         "python test/run.py".
+
+   4.4.  Libraries from outside Iterator, other than JUnit.
+
+5.  Security Considerations
+
+   A declaration is a program and is run by whoever runs the build.
+   Build only trees whose modules you would be willing to run.

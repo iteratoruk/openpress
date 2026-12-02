@@ -1,0 +1,25 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.02.09.12.40;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Built by iterator-build from now on: BUILD declares the module, and
+the build script that stood in for it is removed.
+@
+text
+@depends = ['iterator-commons']
+@

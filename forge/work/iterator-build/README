@@ -1,0 +1,36 @@
+iterator-build
+==============
+
+Builds Iterator's modules: compiles each, runs its tests, and sees to
+it that a module is built after the modules it depends on.  Written
+for Python 1.5.2.
+
+    build           the command
+    ibuild.py       what it does
+    doc/build.txt   what it is required to do
+
+Check the modules out side by side, this one among them.  Then
+
+    python iterator-build/build                  builds everything
+    python iterator-build/build iterator-bind    builds that module and
+                                                 what it depends on
+
+A module is a directory with a file named BUILD, which is Python.  It
+names the modules this one depends on:
+
+    depends = ['iterator-commons']
+
+Classes are written to ~/build/MODULE/classes.  Tests need JUnit 2 in
+/usr/local/junit2.
+
+To run the tests of iterator-build itself:
+
+    python test/run.py
+
+Python 1.5.2 has no test framework, so test/run.py is one: a test is
+a function named test_... in a file named test_..., and it fails by
+raising an exception.
+
+Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
+under the GNU General Public License, version 2 or later; see the file
+COPYING.  It comes with NO WARRANTY.
