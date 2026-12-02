@@ -1,0 +1,90 @@
+Iterator Ltd.                                                   Miles
+Internal Note: SQL-1                                     January 2000
+
+
+            Statements of SQL Written by Hand and Named
+                  Part 1: The Text of a Statement
+
+
+Status of this Note
+
+   This note says what iterator-sql is for and sets out the first of
+   its requirements.  The key words MUST, MUST NOT, SHOULD and MAY are
+   used as in RFC 2119.  Comments to the author.
+
+1.  Purpose
+
+   A program that keeps its data in a relational database has to say
+   what it wants in SQL, and has to carry values between the columns
+   of tables and the properties of its objects.  There are products
+   that undertake to write the SQL themselves from a description of
+   the objects.  We do not want one.  The database is the part of the
+   system that will outlive the rest, the person who looks after it
+   must be able to read every statement that is sent to it, and
+   PostgreSQL 6.5 has enough peculiarities that a statement nobody
+   wrote is a statement nobody can mend.
+
+   So in iterator-sql every statement is written by hand, in SQL, by
+   somebody who can be asked about it.  The library does the clerical
+   part only: it finds the values a statement needs among the
+   properties of a bean, hands statement and values to JDBC, and
+   makes beans of the rows that come back.
+
+   Part 1 concerns the written form of one statement.
+
+2.  Terms
+
+   written text  A statement as its author wrote it, in which the
+                 places for values are marked by names.
+
+   parameter     A place for a value: a colon followed by a name, as
+                 in ":title".  This is how embedded SQL has always
+                 marked a host variable, and anybody who has used
+                 Oracle or ecpg will read it without being told.
+
+   JDBC text     The same statement as JDBC wants it, with a question
+                 mark at each place.
+
+3.  Requirements
+
+   3.1.  From the written text the library MUST produce the JDBC text
+         and the names of the parameters in the order of their places.
+
+   3.2.  A parameter begins at a colon that is followed by a letter,
+         and its name runs on through letters, digits and underscores.
+         Case is kept: ":receivedOn" names the property receivedOn.
+
+   3.3.  A name MAY appear at more than one place.  It is listed once
+         for each, and the same value goes to every one.
+
+   3.4.  PostgreSQL writes a conversion of type with two colons, as in
+         '31 Jan 2000'::datetime.  Two colons together MUST be left as
+         they are and begin no parameter.
+
+   3.5.  Nothing between single quotation marks is a parameter.  A
+         quotation mark written twice inside a string is part of the
+         string and does not end it.
+
+   3.6.  Everything that is not a parameter MUST reach the JDBC text
+         exactly as written, line ends and comments included.
+
+4.  Not Yet Covered
+
+   4.1.  Where statements are kept and how they are named (Part 2).
+
+   4.2.  Taking the values from a bean and running the statement.
+
+   4.3.  Making beans of rows.
+
+   4.4.  Names that are paths into nested beans.
+
+   4.5.  A colon before a letter that is meant as a colon, as in the
+         array slice a[1:n].  For the present, write a[1 : n].
+
+5.  Security Considerations
+
+   A value that reaches the database through a parameter is never
+   part of the text of the statement, so no value, whatever it
+   contains, can be read by the database as SQL.  That holds only
+   while statements are not put together from strings by the
+   program.  This library offers no way of doing so, on purpose.

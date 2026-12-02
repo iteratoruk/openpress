@@ -86,6 +86,16 @@ Status of this Note
          was built and passed, and not 0 otherwise.  On failure its
          last line of output says what failed.
 
+   3.11. A module that needs classes written elsewhere (a JDBC
+         driver, say) names the jar files that hold them by setting
+         "jars" to a list of their full path names.  They go on the
+         class path of the module and of every module that depends on
+         it, directly or through another.  A jar that is not there
+         stops the build, with a message that names the jar and the
+         module that asked for it.  The build does not fetch jars or
+         keep them; putting them on the machine is the business of
+         whoever looks after the machine.
+
 4.  Not Yet Covered
 
    4.1.  Doing no more than is needed.  Every run compiles everything

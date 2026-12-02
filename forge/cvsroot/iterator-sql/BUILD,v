@@ -1,0 +1,41 @@
+head     1.1;
+branch   1.1.1;
+access   ;
+symbols  start:1.1.1.1 iterator:1.1.1;
+locks    ; strict;
+comment  @# @;
+
+
+1.1
+date     2026.12.02.11.06.33;  author miles;  state Exp;
+branches 1.1.1.1;
+next     ;
+
+1.1.1.1
+date     2026.12.02.11.06.33;  author miles;  state Exp;
+branches ;
+next     ;
+
+
+desc
+@@
+
+
+
+1.1
+log
+@Initial revision
+@
+text
+@depends = ['iterator-commons']
+@
+
+
+1.1.1.1
+log
+@iterator-sql: statements of SQL written by hand, bound to objects.
+The note SQL-1 and the first part, StatementText, which turns named
+parameters (:title) into the question marks JDBC wants.
+@
+text
+@@

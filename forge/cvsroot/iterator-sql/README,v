@@ -1,0 +1,67 @@
+head     1.1;
+branch   1.1.1;
+access   ;
+symbols  start:1.1.1.1 iterator:1.1.1;
+locks    ; strict;
+comment  @# @;
+
+
+1.1
+date     2026.12.02.11.06.33;  author miles;  state Exp;
+branches 1.1.1.1;
+next     ;
+
+1.1.1.1
+date     2026.12.02.11.06.33;  author miles;  state Exp;
+branches ;
+next     ;
+
+
+desc
+@@
+
+
+
+1.1
+log
+@Initial revision
+@
+text
+@iterator-sql
+============
+
+Statements of SQL, written by hand and bound to objects.  The library
+writes no SQL of its own.  It finds the values a statement needs,
+hands statement and values to JDBC, and makes objects of the rows
+that come back.
+
+So far there is only the first part:
+
+    com.iterator.sql.StatementText  a statement with named parameters,
+                                    ":title", and the same statement
+                                    as JDBC wants it
+
+What it is required to do is set out in doc/sql.txt.
+
+It needs iterator-commons.  To build it and run its tests, with the
+modules checked out side by side:
+
+    python iterator-build/build iterator-sql
+
+Classes are written to ~/build/iterator-sql/classes.  The tests need
+JUnit 2 in /usr/local/junit2.
+
+Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
+under the GNU General Public License, version 2 or later; see the file
+COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.1.1.1
+log
+@iterator-sql: statements of SQL written by hand, bound to objects.
+The note SQL-1 and the first part, StatementText, which turns named
+parameters (:title) into the question marks JDBC wants.
+@
+text
+@@

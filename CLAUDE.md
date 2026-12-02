@@ -257,6 +257,12 @@ Update this section as the project moves. Last updated 2 December 2026.
   cached per `Binder` (`PropertyTable`): measured in the guest, 2000
   bindings fell from about 40 s to under 1 s. Notes
   `doc/binding.txt` and `doc/binding-2.txt`.
+- `iterator-sql` is the fourth module (imported 2 December 2026). So far it
+  holds only `StatementText`: a statement written with named parameters
+  (`:title`, the embedded-SQL notation) and the same text with JDBC's
+  question marks; `::` casts and quoted strings are left alone. Its note is
+  `iterator-sql/doc/sql.txt` (SQL-1). Nothing in it touches the database
+  yet.
 - Requirements for the libraries are written as RFC-style notes in the
   module (`iterator-bind/doc/binding.txt`), in period vocabulary with RFC 2119
   key words, not as Gherkin; tests cite the note's section numbers.
@@ -264,7 +270,9 @@ Update this section as the project moves. Last updated 2 December 2026.
   `cd work && python iterator-build/build [MODULE ...]` compiles each module
   and runs its JUnit tests, dependencies first, into `~/build`; with no
   names it builds every module. A module is a directory with a `BUILD` file
-  (Python; `depends = ['iterator-commons']`). Its own tests are Python
+  (Python; `depends = ['iterator-commons']`, and `jars = [...]` for jar
+  files from outside the tree, which also reach the modules that depend on
+  it). Its own tests are Python
   1.5.2 scripts run by `cd work/iterator-build && python test/run.py`
   (Python 1.5.2 has no `unittest`; `test/run.py` is a hand-written runner).
   Its note is `iterator-build/doc/build.txt`. No caching, jars or packages

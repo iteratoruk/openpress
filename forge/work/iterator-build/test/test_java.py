@@ -110,3 +110,61 @@ def test_a_module_that_does_not_compile_stops_the_build():
     finally:
         remove(tree)
         remove(area)
+
+
+USES = """package uses;
+public class Echo {
+    public static String text() { return one.Greeting.text(); }
+}
+"""
+
+ECHO_TEST = """package four;
+import junit.framework.TestCase;
+public class EchoTest extends TestCase {
+    public EchoTest(String name) { super(name); }
+    public void testText() { assertEquals("hello", uses.Echo.text()); }
+}
+"""
+
+
+def jar_of_greeting():
+    """A jar, outside any tree, that holds the class one.Greeting."""
+    made = tempfile.mktemp()
+    write_files(made, {'one/Greeting.java': GREETING})
+    command = ('cd %s && javac one/Greeting.java && jar cf greeting.jar '
+               'one/Greeting.class' % made)
+    assert os.system(command) == 0
+    return made, os.path.join(made, 'greeting.jar')
+
+
+def test_a_module_may_name_jars_from_outside_the_tree():
+    made, jar = jar_of_greeting()
+    tree = tree_of({'uses': "jars = ['%s']\n" % jar,
+                    'four': "depends = ['uses']\n"})
+    write_files(tree, {'uses/src/uses/Echo.java': USES,
+                       'four/test/four/EchoTest.java': ECHO_TEST})
+    area = tempfile.mktemp()
+    try:
+        ibuild.build(tree, area, ['four'], Quiet())
+        assert os.path.isfile(os.path.join(area, 'uses', 'classes', 'uses',
+                                           'Echo.class'))
+    finally:
+        remove(tree)
+        remove(area)
+        remove(made)
+
+
+def test_a_jar_that_is_not_there_stops_the_build():
+    tree = tree_of({'uses': "jars = ['/nowhere/greeting.jar']\n"})
+    write_files(tree, {'uses/src/uses/Echo.java': USES})
+    area = tempfile.mktemp()
+    try:
+        try:
+            ibuild.build(tree, area, ['uses'], Quiet())
+            raise AssertionError, 'the build went on'
+        except ibuild.BuildError, error:
+            assert string.find(str(error), '/nowhere/greeting.jar') >= 0
+            assert string.find(str(error), 'uses') >= 0
+    finally:
+        remove(tree)
+        remove(area)

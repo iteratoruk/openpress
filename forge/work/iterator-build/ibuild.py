@@ -19,9 +19,10 @@ class BuildError(Exception):
 class Module:
     """One module of the tree, as it declares itself in its BUILD file."""
 
-    def __init__(self, name, depends):
+    def __init__(self, name, depends, jars=[]):
         self.name = name
         self.depends = depends
+        self.jars = jars
 
 
 def read_module(tree, name):
@@ -31,7 +32,7 @@ def read_module(tree, name):
         raise BuildError, '%s is not a module: it has no BUILD file' % name
     declared = {}
     execfile(declaration, declared)
-    return Module(name, declared.get('depends', []))
+    return Module(name, declared.get('depends', []), declared.get('jars', []))
 
 
 def build_order(tree, names):
@@ -105,8 +106,14 @@ def _build_java(tree, area, name, log):
     files = (_sources(os.path.join(tree, name, 'src'))
              + _sources(os.path.join(tree, name, 'test')))
     classpath = [classes, JUNIT]
-    for needed in build_order(tree, [name])[:-1]:
-        classpath.append(_classes(area, needed))
+    for needed in build_order(tree, [name]):
+        if needed != name:
+            classpath.append(_classes(area, needed))
+        for jar in read_module(tree, needed).jars:
+            if not os.path.isfile(jar):
+                raise BuildError, ('%s: %s needs %s, which is not there'
+                                   % (name, needed, jar))
+            classpath.append(jar)
     classpath = string.join(classpath, ':')
     output, succeeded = _run('javac -d %s -classpath %s %s'
                              % (classes, classpath, string.join(files)), log)

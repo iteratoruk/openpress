@@ -75,3 +75,10 @@ A6b0ff4fc|miles|<remote>|iterator-bind/src/com/iterator/bind|1.1|PropertyTable.j
 M6b0ff4fc|miles|<remote>|iterator-bind/test/com/iterator/bind|1.5|Manuscript.java
 M6b0ff4fc|miles|<remote>|iterator-bind/test/com/iterator/bind|1.4|PathTest.java
 A6b0ff4fc|miles|<remote>|iterator-bind/test/com/iterator/bind|1.1|PropertyTableTest.java
+O6b0ffbba|miles|<remote>/*0|iterator-bind||iterator-bind
+O6b0ffbbb|miles|<remote>/*0|iterator-build||iterator-build
+O6b0ffbbc|miles|<remote>/*0|iterator-commons||iterator-commons
+O6b0ffbbd|miles|<remote>/*0|iterator-sql||iterator-sql
+M6b0ffc41|miles|<remote>|iterator-build|1.2|ibuild.py
+M6b0ffc41|miles|<remote>|iterator-build/doc|1.2|build.txt
+M6b0ffc41|miles|<remote>|iterator-build/test|1.2|test_java.py
