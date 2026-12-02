@@ -2,9 +2,9 @@
 # Acceptance test for scripts/provision.sh: from the golden image to a
 # fully provisioned machine, on a scratch copy of the disk.
 #
-# Needs images/potato-base.qcow2 and dist/jdk (scripts/fetch-jdk.sh), and no
-# guest running. Takes several minutes. Leaves images/provision-test.qcow2
-# behind for inspection; delete it afterwards.
+# Needs images/potato-base.qcow2, dist/jdk (scripts/fetch-jdk.sh), a mirror in
+# forge/cvsroot, and no guest running. Takes several minutes. The scratch disk,
+# images/provision-test.qcow2, is kept only if a check fails.
 set -u
 cd "$(dirname "$0")/.."
 export DISK="$PWD/images/provision-test.qcow2"
@@ -40,6 +40,9 @@ check "no package is behind the archive"        --root 'apt-get -s upgrade | gre
 check "a C program can be built with make"      'cd /tmp && printf "int main(){return 0;}\n" > t.c && make t >/dev/null && ./t'
 check "python and cvs are present"              'python -c "print 1" >/dev/null && cvs --version >/dev/null'
 check "the Java 2 SDK answers as 1.2.2"         'java -version 2>&1 | grep -q "1\.2\.2"'
+want="$(md5sum < forge/cvsroot/CVSROOT/modules,v | cut -c1-32)"
+check "the CVS repository is restored from the mirror" "test \"\`md5sum < /var/lib/cvs/CVSROOT/modules,v | cut -c1-32\`\" = $want"
+check "the restored repository can be read"     'cvs -d /var/lib/cvs checkout -p CVSROOT/modules >/dev/null 2>&1'
 
 out="$(scripts/provision.sh 2>&1)"; status=$?
 if [ "$status" = 0 ] && ! echo "$out" | grep -q '^applying'; then ok "a second run finds nothing left to do"
@@ -49,6 +52,9 @@ if (exec 3<>/dev/tcp/127.0.0.1/2301) 2>/dev/null; then ok "a guest that was alre
 else bad "a guest that was already running is left running" "QEMU stopped"; fi
 
 scripts/stop.sh >/dev/null 2>&1 || bad "the provisioned guest shuts down cleanly" "stop.sh failed"
+
+# Keep the scratch disk only when there is something to look into.
+[ "$fail" = 0 ] && rm -f "$DISK"
 
 echo; echo "$pass passed, $fail failed"
 [ "$fail" = 0 ]

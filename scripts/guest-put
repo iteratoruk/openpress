@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Copy one file from the host into the guest.
+#
+#   scripts/guest-put LOCAL-FILE GUEST-PATH
+#
+# guest-run carries text through a terminal line; this carries bytes. The
+# guest reaches the host's loopback interface as 10.0.2.2, so the file is
+# served there by a web server that lives only as long as the transfer, and
+# fetched in the guest by Python's urllib. The copy is checked with md5sum
+# and owned by miles.
+set -euo pipefail
+source "$(dirname "$0")/common.sh"
+[ $# -eq 2 ] && [ -f "$1" ] || { echo "usage: guest-put LOCAL-FILE GUEST-PATH" >&2; exit 2; }
+local_file="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+guest_path="$2"
+PORT=8099
+
+sum="$(md5_of "$local_file")"
+stage="$(mktemp -d)"
+ln -s "$local_file" "$stage/file"
+python3 -I -m http.server "$PORT" --bind 127.0.0.1 --directory "$stage" >/dev/null 2>&1 &
+server=$!
+trap 'kill $server 2>/dev/null; rm -rf "$stage"' EXIT
+for i in $(seq 1 50); do (exec 3<>/dev/tcp/127.0.0.1/$PORT) 2>/dev/null && break; sleep 0.1; done
+
+"$ROOT/scripts/guest-run" --via "${GUEST_VIA:-telnet}" --timeout 900 "
+  set -e
+  python -c 'import urllib; urllib.urlretrieve(\"http://10.0.2.2:$PORT/file\", \"$guest_path\")'
+  test \"\`md5sum < '$guest_path' | cut -c1-32\`\" = $sum"

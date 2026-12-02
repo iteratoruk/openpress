@@ -1,0 +1,19 @@
+# forge
+
+Everything written for this project, as opposed to the machine it is written
+on.
+
+`work/` is the working copy: one directory per CVS module, read and edited
+here on the host. Nothing in it is compiled here. `scripts/forge-push` copies
+it to the build tree on the dev server (the guest), where it is built and
+tested.
+
+`cvsroot/` is a mirror of the CVS repository that lives on the dev server in
+`/var/lib/cvs`. The repository there is the source of truth. The mirror
+exists because the guest's disk is not in git: when the guest is rebuilt,
+provisioning restores the repository from here. `scripts/forge-mirror`
+refreshes it. Do not edit it by hand.
+
+The cycle: edit in `work/`; `scripts/forge-push`; build and test in the guest
+with `scripts/guest-run`; when the tests pass, `cvs commit` from `work/`;
+`scripts/forge-mirror`; commit both directories to git.

@@ -164,6 +164,7 @@ steps are:
 | `30-upgrade` | The last potato point release, 2.2r7 |
 | `40-basic-tools` | GCC 2.95.2, GNU make 3.79.1, CVS 1.10.7, Python 1.5.2 |
 | `50-jdk` | The Blackdown Java 2 SDK 1.2.2 RC4 of 27 January 2000, in `/usr/local/jdk1.2.2` |
+| `60-cvs` | A CVS repository in `/var/lib/cvs`, served by pserver, with its history restored from `forge/cvsroot` |
 
 The JDK's installer shows Sun's binary code licence of the time and asks for
 agreement. `JDK_LICENCE=accept` is how you give it; without it the script
@@ -193,7 +194,8 @@ lets QEMU exit, and refuses to stop QEMU on any other evidence.
 | 2300 | The serial console: boot messages and a login |
 | 2301 | The QEMU monitor |
 | 2323 | `telnetd` in the guest |
-| 2401, 8080 | Reserved for a CVS server and a web server in the guest |
+| 2401 | The CVS pserver in the guest |
+| 8080 | Reserved for a web server in the guest |
 
 There is no SSH. The guest speaks only SSH protocol 1, which modern clients
 have dropped. `telnet 127.0.0.1 2323` gives a login; so does port 2300, even
@@ -214,10 +216,30 @@ exits with its exit status. A terminal line echoes what is typed and has no
 notion of exit status, so this takes some care; the comment at the top of the
 script explains how it is done and what its limits are.
 
-To bring a file into the guest, serve its directory from the host with
-`python3 -m http.server 8099 --bind 127.0.0.1` and fetch it in the guest from
-`http://10.0.2.2:8099/`. Python 1.5.2 in the guest can do the fetching:
-`python -c 'import urllib; urllib.urlretrieve(URL, FILE)'`.
+`scripts/guest-put FILE GUEST-PATH` copies a file into the guest. It serves
+the file on a loopback port for the length of the transfer; the guest, which
+sees the host's loopback as 10.0.2.2, fetches it with Python 1.5.2's `urllib`
+and the copy is checked with `md5sum`.
+
+## Writing code for it
+
+The arrangement is the one a developer of the time would have had: a desktop
+where the code is read and edited, and a development server, reached over
+the network, that holds the CVS repository and does all the compiling. Here
+the host is the desktop and the guest is the server.
+
+`forge/work` is the working copy and `forge/cvsroot` a mirror of the
+repository in the guest; `forge/README.md` explains the pair.
+
+```
+scripts/forge-push      # make the guest's build tree, ~miles/work, match forge/work
+scripts/guest-run ...   # build and test there
+scripts/forge-mirror    # after a cvs commit: copy the repository into forge/cvsroot
+```
+
+The mirror is in git because the guest's disk is not. Rebuilding the machine
+from `potato-base.qcow2` restores the repository, history and all, from the
+mirror.
 
 ## How period-correct is it?
 
@@ -247,6 +269,7 @@ tests/guest-run.test.sh           # guest-run, through the serial console
 tests/guest-run.test.sh telnet    # and through telnetd
 tests/monitor.test.sh             # qemu-monitor and guest-screen
 tests/stop.test.sh                # stop.sh (stops the machine)
+tests/forge.test.sh               # the CVS server, guest-put, forge-push, forge-mirror
 tests/provision.test.sh           # potato-base.qcow2 to a finished machine, on a scratch copy
 ```
 

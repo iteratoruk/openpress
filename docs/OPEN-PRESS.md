@@ -386,8 +386,10 @@ Development is test-first. Tests run under `iterator-test`. A period release of
 JUnit may be used if one from before 2000 can be found; otherwise the harness
 is written by hand. Database tests run against a scratch database.
 
-Source lives in CVS in the guest, one module per library. Every source file
-carries the GPL version 2 notice.
+Source lives in CVS in the guest, one module per library, plus
+`iterator-build` and `openpress`. The Iterator libraries are in Java packages
+under `com.iterator` (Iterator is a company) and Open Press under
+`org.openpress`. Every source file carries the GPL version 2 notice.
 
 ## 14. Later releases
 

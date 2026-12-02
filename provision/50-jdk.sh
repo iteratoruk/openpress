@@ -23,18 +23,7 @@ MSG
   fi
   scripts/fetch-jdk.sh
 
-  # The guest reaches the host's loopback interface as 10.0.2.2. Serve the
-  # file there for as long as the guest needs to fetch it, and no longer.
-  python3 -I -m http.server 8099 --bind 127.0.0.1 --directory dist/jdk >/dev/null 2>&1 &
-  local server=$!
-  trap "kill $server 2>/dev/null" RETURN
-  sleep 1
-
-  guest --timeout 900 "
-    set -e
-    cd /tmp
-    python -c 'import urllib; urllib.urlretrieve(\"http://10.0.2.2:8099/$JDK_FILE\", \"$JDK_FILE\")'
-    test \"\`md5sum < $JDK_FILE | cut -c1-32\`\" = $JDK_MD5"
+  GUEST_VIA=telnet scripts/guest-put "dist/jdk/$JDK_FILE" "/tmp/$JDK_FILE"
   guest_root --timeout 1800 "
     set -e
     cd /usr/local

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Make the build tree on the dev server the same as the working copy here.
+#
+#   scripts/forge-push
+#
+# The working copy is forge/work on the host; the build tree is ~miles/work
+# in the guest. Nothing is compiled on the host, so this is run before every
+# build. It replaces the build tree outright: files deleted here disappear
+# there, and nothing made there survives, which is why builds must write
+# their output outside ~/work. CVS's own administrative directories stay
+# behind; the build tree is not a checkout, and commits are made from here.
+set -euo pipefail
+source "$(dirname "$0")/common.sh"
+
+mkdir -p "$FORGE/work"
+tarball="$(mktemp --suffix=.tar.gz)"
+trap 'rm -f "$tarball"' EXIT
+tar -C "$FORGE/work" --exclude=CVS --owner=0 --group=0 -czf "$tarball" .
+"$ROOT/scripts/guest-put" "$tarball" /tmp/forge-push.tar.gz
+"$ROOT/scripts/guest-run" --via "${GUEST_VIA:-telnet}" --timeout 600 '
+  set -e
+  rm -rf "$HOME/work.new"
+  mkdir "$HOME/work.new"
+  cd "$HOME/work.new"
+  gzip -dc /tmp/forge-push.tar.gz | tar xf -
+  cd "$HOME"
+  rm -rf work
+  mv work.new work
+  rm -f /tmp/forge-push.tar.gz'

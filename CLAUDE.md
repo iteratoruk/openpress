@@ -18,12 +18,14 @@ system, its scope and the reasons behind its design.
 
 ## Two machines
 
-- **The host** is the modern computer this repository lives on. The repository
-  (git) holds only the environment: scripts to build and run the virtual
-  machine, and documentation.
-- **The guest** is a Debian 2.2 "potato" system running under QEMU. All Open
-  Press code is written for it, compiled on it and run on it. The source of
-  truth for that code is a CVS repository inside the guest.
+- **The host** is the modern computer this repository lives on. Think of it as
+  the developer's desktop in a room in Oxford: the code is read and edited
+  here, in `forge/work`, and is never compiled here.
+- **The guest** is a Debian 2.2 "potato" system running under QEMU. Think of
+  it as the development server in the rack in London, reached over the
+  network. All Open Press code is written for it, compiled on it and run on
+  it. The source of truth for that code is the CVS repository inside the
+  guest, `/var/lib/cvs`.
 
 You run on the host and work in the guest through the ports that
 `scripts/run.sh` forwards to localhost:
@@ -33,7 +35,7 @@ You run on the host and work in the guest through the ports that
 | 2300 | the guest's serial console, as a telnet server |
 | 2301 | the QEMU monitor, as a telnet server |
 | 2323 | the guest's telnetd (installed) |
-| 2401 | CVS pserver in the guest, once configured |
+| 2401 | CVS pserver in the guest, serving `/var/lib/cvs` |
 | 8080 | Apache in the guest, once installed |
 
 There is no SSH: the guest only speaks SSH protocol 1, which modern clients
@@ -63,7 +65,8 @@ Use the helpers in `scripts/` instead of driving telnet by hand.
   console is a 640x480 graphics screen, so it can only be looked at, not read
   as text. Its cursor blinks, so two pictures of an idle screen differ.
 - `tests/guest-run.test.sh [telnet]`, `tests/monitor.test.sh`,
-  `tests/provision.test.sh` and `tests/stop.test.sh` check the helpers against a running guest. Run them
+  `tests/provision.test.sh`, `tests/forge.test.sh` and `tests/stop.test.sh`
+  check the helpers against a running guest. Run them
   after changing a helper. The last one stops the guest.
 
 The serial console has two traps. `guest-run` leaves `miles` logged in there
@@ -73,6 +76,34 @@ of port 2300 in a loop. And QEMU takes one connection to port 2300 at a time
 and notices that a caller has gone only when the guest next reads the line, so
 a connection that times out usually means a stale caller or a guest that is
 not listening on the line.
+
+### Writing code
+
+`forge/` holds everything in the Iterator and Open Press namespaces.
+`forge/work` is the working copy, one directory per CVS module (the
+libraries of section 7 of the guide, `iterator-build`, and `openpress`).
+`forge/cvsroot` is a mirror of the guest's repository, kept in git so that a
+rebuilt guest gets its history back; never edit it by hand.
+
+The cycle, which is test-first like everything else:
+
+1. Edit in `forge/work`.
+2. `scripts/forge-push` makes the build tree, `~miles/work` in the guest,
+   identical to the working copy. It replaces the tree outright, so builds
+   must write their output elsewhere (for example `~miles/build`).
+3. Build and test in the guest with `scripts/guest-run`.
+4. When the tests pass, and only then, `cvs commit` from `forge/work`. The
+   repository's history should read as a 1999 history would: working
+   changes, period wording, no failing intermediate states.
+5. `scripts/forge-mirror`, then commit `forge/` to git.
+
+Java packages are `com.iterator.*` for the Iterator libraries (Iterator is a
+company) and `org.openpress.*` for Open Press. Inside a module use the plain
+layout of the time: `src/` and `test/` trees of packages, `README`,
+`COPYING`; not `src/main/java`. `CVS/` directories in the working copy are
+ignored by git. Code from outside the two namespaces (a period JUnit, the
+servlet classes, Tomcat) does not go in `forge/`; it is fetched and
+checksummed like the JDK.
 
 ### Starting and stopping the guest
 
@@ -205,7 +236,14 @@ Update this section as the project moves. Last updated 1 December 2026.
 - Not installed: Apache, PostgreSQL, TeX, Tomcat, any mail system.
   With no mail system the guest cannot send mail at all; when Postfix goes
   in, configure it for local delivery before anything else.
-- No CVS repository exists and no pserver is configured.
+- The CVS repository exists in `/var/lib/cvs`, owned by `miles`, served by
+  pserver through inetd (provisioning step `60-cvs`). It holds no modules
+  yet. `forge-push` and `forge-mirror` work and are tested
+  (`tests/forge.test.sh`).
+- The host has no `cvs` client yet, so nothing has been checked out or
+  committed from `forge/work`, a modern client has not been tried against
+  the guest's 1.10.7 server, and the script that re-attaches a fresh git
+  clone to the repository is not written.
 - `docs/OPEN-PRESS.md` section 6 records what potato offers of each
   component, and section 16 what remains to verify. `docs/INSTALL-NOTES.md`
   records what happened in each session.
@@ -214,8 +252,6 @@ Update this section as the project moves. Last updated 1 December 2026.
   screen and the serial line; `/dev/console`, and so the output of the boot
   and shutdown scripts, is the serial line only. The screen shows kernel
   messages and the `tty1` login.
-- Not yet decided: whether source is edited in the guest directly, or in a CVS
-  working copy on the host that is committed to the guest and built there.
 - `scripts/provision.sh` replays everything done to the guest since the
   base install, from the numbered steps in `provision/`. **Every further
   change to the guest's system goes in as a new step there**, with a check

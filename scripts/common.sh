@@ -4,6 +4,7 @@ DIST="$ROOT/dist/current"          # mirror of .../potato/main/disks-i386/curren
 IMAGES="$ROOT/images"
 DISK="${DISK:-$IMAGES/potato.qcow2}"
 ISO="$IMAGES/install-media.iso"
+FORGE="${FORGE:-$ROOT/forge}"          # work/ is the working copy, cvsroot/ the mirror
 FLAVOUR="compact"
 BASE_URL="https://archive.debian.org/debian-archive/debian/dists/potato/main/disks-i386/current"
 

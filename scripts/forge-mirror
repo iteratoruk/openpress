@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Copy the CVS repository on the dev server into forge/cvsroot.
+#
+#   scripts/forge-mirror
+#
+# The repository in the guest (/var/lib/cvs) is the source of truth, but the
+# guest's disk is not in git and can be rebuilt from nothing. The mirror is
+# what the history is restored from when that happens (provision/60-cvs), so
+# run this after committing, and commit the mirror to git with the work.
+#
+# The mirror becomes exactly what the guest has: what is gone there is
+# removed here. Lock files are left out. The repository comes across as a
+# tar archive in base64 text, because guest-run carries only text.
+set -euo pipefail
+source "$(dirname "$0")/common.sh"
+
+stage="$(mktemp -d)"
+trap 'rm -rf "$stage"' EXIT
+"$ROOT/scripts/guest-run" --via "${GUEST_VIA:-telnet}" --timeout 900 '
+  set -e
+  cd /var/lib/cvs
+  tar cf - . | gzip | python -c "import base64, sys; base64.encode(sys.stdin, sys.stdout)"' \
+  > "$stage/repository.b64"
+mkdir "$stage/cvsroot"
+base64 -d "$stage/repository.b64" | tar -C "$stage/cvsroot" -xzf - --exclude='#cvs.*'
+[ -d "$stage/cvsroot/CVSROOT" ] || { echo "forge-mirror: what came back is not a CVS repository" >&2; exit 1; }
+chmod -R u+w "$stage/cvsroot"
+mkdir -p "$FORGE/cvsroot"
+rsync -a --delete "$stage/cvsroot/" "$FORGE/cvsroot/"
+echo "mirrored $(find "$FORGE/cvsroot" -name '*,v' | wc -l) history files into $FORGE/cvsroot"
