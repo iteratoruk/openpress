@@ -220,14 +220,14 @@ downloads) instead of leaving them for later.
 
 ## Current state
 
-Update this section as the project moves. Last updated 3 December 2026.
+Update this section as the project moves. Last updated 2 December 2026.
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
   the monitor and the forward to telnetd all work as described above. The
   forward on 8080 exists but has nothing behind it yet.
 - The guest is shut down between sessions; stop it with `scripts/stop.sh`
-  at the end of a piece of work. After an unclean stop (3 December 2026) the
+  at the end of a piece of work. After an unclean stop (2 December 2026) the
   boot forced an `fsck`, which passed; the check that followed compared the
   repository with the mirror file by file, and they matched. `images/potato.qcow2` holds the work so far;
   `images/potato-base.qcow2` is still the untouched fresh install.
