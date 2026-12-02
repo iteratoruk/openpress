@@ -1,0 +1,76 @@
+Iterator Ltd.                                                   Miles
+Internal Note: SQL-4                                     January 2000
+
+
+            Statements of SQL Written by Hand and Named
+               Part 4: The Notation of the Database
+
+
+Status of this Note
+
+   This note continues SQL-3 and amends its section 2.  Comments to
+   the author.
+
+1.  Purpose
+
+   SQL-3 has every value travel between bean and database as text,
+   and supposed that one notation would do for both ends.  It does
+   not quite.  PostgreSQL writes a truth value as "t" or "f", where
+   our converters insist on "true" and "false"; and it writes a time
+   in a form of its own, where our converters have no notion of a
+   time at all.
+
+   The converters are not to be loosened to suit: a form must not be
+   able to send "t" for true because a database happens to.  Nor need
+   they be.  A registry of converters is an object, and there may be
+   more than one.  The database is a different boundary from the
+   form and gets a registry of its own, in which the converters for
+   these types read and write what the database does.  Everything
+   else in that registry is as it was.
+
+2.  Requirements
+
+   2.1.  The library supplies a registry of converters for
+         PostgreSQL.  A mapper SHOULD be given a binder made with it.
+         The registry is the ordinary one of iterator-commons except
+         as follows.
+
+   2.2.  Truth values, for Boolean and boolean, are "t" and "f" and
+         nothing else.
+
+   2.3.  An instant, date and time of day together, is a
+         java.sql.Timestamp in the bean and a datetime column in the
+         database.  Its text is as PostgreSQL writes a datetime under
+         the date style ISO:
+
+            2000-01-31 12:34:56+00
+            2000-07-01 13:34:56.50+01
+
+         that is, year-month-day, a space, hours:minutes:seconds, an
+         optional fraction of a second, and the difference from
+         Greenwich as a sign and two digits of hours, with a colon
+         and two digits of minutes after them where it is not a whole
+         number of hours.  All of it is required but the fraction.
+         The date and time MUST be ones that exist.
+
+   2.4.  The same instant is the same value whatever difference from
+         Greenwich it was written with.  Going to the database it is
+         written at Greenwich, "+00", with thousandths of a second.
+
+   2.5.  A property of type java.util.Date remains a day (a date
+         column), as in iterator-commons.
+
+3.  A Warning
+
+   PostgreSQL 6.5 keeps a datetime to the hundredth of a second and
+   rounds what it is given.  An instant that has been to the database
+   and back may therefore differ from the one that went by up to five
+   thousandths of a second.  Do not compare them for equality, and do
+   not use one as a key.
+
+4.  Not Yet Covered
+
+   4.1.  The type "timestamp" of PostgreSQL 6.5, which is a lesser
+         thing than datetime, and a time of day without a date.
+
+   4.2.  Other databases.  There are none.

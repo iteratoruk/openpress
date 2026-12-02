@@ -18,6 +18,7 @@
  */
 package com.iterator.sql;
 
+import java.sql.Timestamp;
 import java.util.Date;
 
 /** A bean for the tests, with a property of each common kind. */
@@ -29,6 +30,7 @@ public class Manuscript {
     private Integer pages;
     private boolean accepted;
     private Author corresponding;
+    private Timestamp seenAt;
 
     public int getId() {
         return id;
@@ -68,6 +70,14 @@ public class Manuscript {
 
     public void setAccepted(boolean accepted) {
         this.accepted = accepted;
+    }
+
+    public Timestamp getSeenAt() {
+        return seenAt;
+    }
+
+    public void setSeenAt(Timestamp seenAt) {
+        this.seenAt = seenAt;
     }
 
     public Author getCorresponding() {

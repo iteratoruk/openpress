@@ -266,8 +266,13 @@ Update this section as the project moves. Last updated 2 December 2026.
   and `query`, values read from a bean through `Binder.readText` and sent
   with `setString`, rows bound back through `Binder.bind` from `getString`,
   column `received_on` to property `receivedOn`. Its tests use the
-  database `openpress_test` and make and drop their own table. Open: bool
-  columns come out as `t`/`f`, which the boolean converter refuses.
+  database `openpress_test` and make and drop their own table. The
+  binder given to a `Mapper` is made with `PostgresConverters.registry()`
+  (note `sql-4.txt`): booleans are `t`/`f`, and a `java.sql.Timestamp`
+  property is a `datetime` column, read in PostgreSQL's ISO notation and
+  written at Greenwich. 6.5 keeps a datetime to a hundredth of a second.
+  On this JDK `Timestamp.getTime()` is treated as possibly whole seconds;
+  the fraction is taken from `getNanos()`.
 - `iterator-bind` also reads: `Binder.read(bean, path)` and `readText`
   (note `doc/binding-3.txt`); reading creates nothing, and a path that
   cannot be followed is an `IllegalArgumentException`.

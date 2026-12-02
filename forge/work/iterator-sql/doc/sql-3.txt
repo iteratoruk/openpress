@@ -26,10 +26,11 @@ Status of this Note
    database is asked for each column as a string and iterator-bind
    turns the string into what the property wants.
 
-   This is on purpose.  There is then one set of rules, in one place,
+   This is on purpose.  There is then one mechanism, the converters,
    for what the text of a date or a number is, whether it came from a
-   form, from a job on the queue or from a row; and PostgreSQL is
-   good at reading text, having been built around types that say how
+   form, from a job on the queue or from a row (where the database
+   writes a value otherwise than a form does, see SQL-4); and
+   PostgreSQL is good at reading text, having been built around types that say how
    they are written.  The database MUST be set to write dates
    year-month-day (in PostgreSQL, the date style ISO).
 
@@ -74,18 +75,10 @@ Status of this Note
 
 4.  Not Yet Covered
 
-   4.1.  Times of day.  The converters know dates only.
+   4.1.  Columns bound into nested beans.
 
-   4.2.  Truth values coming out.  Going in, "true" and "false" are
-         understood by PostgreSQL.  Coming out it writes "t" and "f",
-         which the converter for boolean, rightly strict, refuses.
-         Until this is settled a query cannot select a bool column
-         into a boolean property.
+   4.2.  A query that is to return one row, or none.
 
-   4.3.  Columns bound into nested beans.
-
-   4.4.  A query that is to return one row, or none.
-
-   4.5.  Batches.  The JDBC driver for PostgreSQL 6.5 commits a batch
+   4.3.  Batches.  The JDBC driver for PostgreSQL 6.5 commits a batch
          whatever the connection has been told, so a batch cannot be
          part of a transaction, and none is offered.

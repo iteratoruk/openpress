@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.02.11.42.33;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.02.11.29.12;	author miles;	state Exp;
@@ -15,13 +20,13 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Mapper runs a named statement with values read from a bean and makes
-beans of the rows of a query.  Values travel as text both ways; the
-column received_on is the property receivedOn.  A parameter's name may
-be a path, :corresponding.surname.  Now needs iterator-bind and the
-JDBC driver.  Notes SQL-1 (3.7) and SQL-3.
+@The database has a registry of converters of its own,
+PostgresConverters.registry(): truth values are t and f, as PostgreSQL
+writes them, and a java.sql.Timestamp is a datetime column, read in
+PostgreSQL's notation with any difference from Greenwich and written
+at Greenwich.  Note SQL-4; SQL-3 amended.
 @
 text
 @/*
@@ -44,6 +49,7 @@ text
  */
 package com.iterator.sql;
 
+import java.sql.Timestamp;
 import java.util.Date;
 
 /** A bean for the tests, with a property of each common kind. */
@@ -55,6 +61,7 @@ public class Manuscript {
     private Integer pages;
     private boolean accepted;
     private Author corresponding;
+    private Timestamp seenAt;
 
     public int getId() {
         return id;
@@ -96,6 +103,14 @@ public class Manuscript {
         this.accepted = accepted;
     }
 
+    public Timestamp getSeenAt() {
+        return seenAt;
+    }
+
+    public void setSeenAt(Timestamp seenAt) {
+        this.seenAt = seenAt;
+    }
+
     public Author getCorresponding() {
         return corresponding;
     }
@@ -105,3 +120,19 @@ public class Manuscript {
     }
 }
 @
+
+
+1.1
+log
+@Mapper runs a named statement with values read from a bean and makes
+beans of the rows of a query.  Values travel as text both ways; the
+column received_on is the property receivedOn.  A parameter's name may
+be a path, :corresponding.surname.  Now needs iterator-bind and the
+JDBC driver.  Notes SQL-1 (3.7) and SQL-3.
+@
+text
+@d21 1
+d33 1
+d73 8
+@
+

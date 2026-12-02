@@ -24,13 +24,13 @@ import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Timestamp;
 import java.util.Date;
 import java.util.List;
 
 import junit.framework.TestCase;
 
 import com.iterator.bind.Binder;
-import com.iterator.commons.convert.ConverterRegistry;
 
 /**
  * Running statements against the scratch database.  Section numbers
@@ -41,15 +41,16 @@ public class MapperTest extends TestCase {
     private static final String STATEMENTS =
         "-- name: insert\n"
         + "insert into sql_manuscript\n"
-        + "       (id, title, received_on, pages, accepted, surname)\n"
+        + "       (id, title, received_on, pages, accepted, surname,\n"
+        + "        seen_at)\n"
         + "values (:id, :title, :receivedOn, :pages, :accepted,\n"
-        + "        :corresponding.surname);\n"
+        + "        :corresponding.surname, :seenAt);\n"
         + "\n"
         + "-- name: retitle\n"
         + "update sql_manuscript set title = :title where id >= :id;\n"
         + "\n"
         + "-- name: all\n"
-        + "select id, title, received_on, pages\n"
+        + "select id, title, received_on, pages, accepted, seen_at\n"
         + "  from sql_manuscript order by id;\n"
         + "\n"
         + "-- name: from\n"
@@ -61,6 +62,9 @@ public class MapperTest extends TestCase {
         + "\n"
         + "-- name: broken\n"
         + "select id from sql_manuscripts;\n";
+
+    /** 31 January 2000, 12:34:56.78 at Greenwich. */
+    private static final Timestamp SEEN = new Timestamp(949322096780L);
 
     /** 31 January 2000 at Greenwich. */
     private static final Date RECEIVED = new Date(949276800000L);
@@ -82,10 +86,10 @@ public class MapperTest extends TestCase {
             dropTable();
             run("create table sql_manuscript (id int4, title text,"
                 + " received_on date, pages int4, accepted bool,"
-                + " surname text)");
+                + " surname text, seen_at datetime)");
             mapper = new Mapper(
                     new StatementFile(new StringReader(STATEMENTS)),
-                    new Binder(new ConverterRegistry()));
+                    new Binder(PostgresConverters.registry()));
         } catch (Exception e) {
             throw new RuntimeException(e.toString());
         }
@@ -180,6 +184,7 @@ public class MapperTest extends TestCase {
         first.setReceivedOn(RECEIVED);
         first.setPages(new Integer(12));
         first.setAccepted(true);
+        first.setSeenAt(SEEN);
         mapper.update(connection, "insert", first);
         mapper.update(connection, "insert", manuscript(2, "Two"));
 
@@ -191,10 +196,14 @@ public class MapperTest extends TestCase {
         assertEquals("One", one.getTitle());
         assertEquals(RECEIVED, one.getReceivedOn());
         assertEquals(new Integer(12), one.getPages());
+        assert(one.isAccepted());
+        assertEquals(SEEN, one.getSeenAt());
         Manuscript two = (Manuscript) found.get(1);
         assertEquals(2, two.getId());
         assertEquals(null, two.getReceivedOn());
         assertEquals(null, two.getPages());
+        assert(!two.isAccepted());
+        assertEquals(null, two.getSeenAt());
     }
 
     /** 3.2, 3.4 */

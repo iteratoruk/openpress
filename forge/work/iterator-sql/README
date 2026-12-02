@@ -15,6 +15,11 @@ that come back.
     com.iterator.sql.Mapper         runs a named statement with values
                                     from a bean; makes beans of rows
 
+    com.iterator.sql.PostgresConverters
+                                    the converters for what PostgreSQL
+                                    writes: t and f, and datetimes
+
+    Binder binder = new Binder(PostgresConverters.registry());
     Mapper mapper = new Mapper(new StatementFile(reader), binder);
     mapper.update(connection, "manuscript.insert", manuscript);
     List found = mapper.query(connection, "manuscript.byJournal",
@@ -24,8 +29,8 @@ Values travel as text both ways, by the converters of iterator-commons;
 the column received_on is the property receivedOn.
 
 What it is required to do is set out in doc/sql.txt (the text of a
-statement), doc/sql-2.txt (statement files) and doc/sql-3.txt (running
-a statement).
+statement), doc/sql-2.txt (statement files), doc/sql-3.txt (running
+a statement) and doc/sql-4.txt (the notation of the database).
 
 It needs iterator-bind and iterator-commons, and the JDBC driver for
 PostgreSQL as /usr/local/lib/postgresql.jar.  To build it and run its tests, with the

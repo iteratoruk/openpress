@@ -1,10 +1,15 @@
-head	1.2;
+head	1.3;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.02.11.42.33;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.02.11.29.12;	author miles;	state Exp;
@@ -27,13 +32,13 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Mapper runs a named statement with values read from a bean and makes
-beans of the rows of a query.  Values travel as text both ways; the
-column received_on is the property receivedOn.  A parameter's name may
-be a path, :corresponding.surname.  Now needs iterator-bind and the
-JDBC driver.  Notes SQL-1 (3.7) and SQL-3.
+@The database has a registry of converters of its own,
+PostgresConverters.registry(): truth values are t and f, as PostgreSQL
+writes them, and a java.sql.Timestamp is a datetime column, read in
+PostgreSQL's notation with any difference from Greenwich and written
+at Greenwich.  Note SQL-4; SQL-3 amended.
 @
 text
 @iterator-sql
@@ -53,6 +58,11 @@ that come back.
     com.iterator.sql.Mapper         runs a named statement with values
                                     from a bean; makes beans of rows
 
+    com.iterator.sql.PostgresConverters
+                                    the converters for what PostgreSQL
+                                    writes: t and f, and datetimes
+
+    Binder binder = new Binder(PostgresConverters.registry());
     Mapper mapper = new Mapper(new StatementFile(reader), binder);
     mapper.update(connection, "manuscript.insert", manuscript);
     List found = mapper.query(connection, "manuscript.byJournal",
@@ -62,8 +72,8 @@ Values travel as text both ways, by the converters of iterator-commons;
 the column received_on is the property receivedOn.
 
 What it is required to do is set out in doc/sql.txt (the text of a
-statement), doc/sql-2.txt (statement files) and doc/sql-3.txt (running
-a statement).
+statement), doc/sql-2.txt (statement files), doc/sql-3.txt (running
+a statement) and doc/sql-4.txt (the notation of the database).
 
 It needs iterator-bind and iterator-commons, and the JDBC driver for
 PostgreSQL as /usr/local/lib/postgresql.jar.  To build it and run its tests, with the
@@ -78,6 +88,23 @@ database openpress_test that the user openpress may make tables in.
 Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
 under the GNU General Public License, version 2 or later; see the file
 COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.2
+log
+@Mapper runs a named statement with values read from a bean and makes
+beans of the rows of a query.  Values travel as text both ways; the
+column received_on is the property receivedOn.  A parameter's name may
+be a path, :corresponding.surname.  Now needs iterator-bind and the
+JDBC driver.  Notes SQL-1 (3.7) and SQL-3.
+@
+text
+@d18 5
+d32 2
+a33 2
+statement), doc/sql-2.txt (statement files) and doc/sql-3.txt (running
+a statement).
 @
 
 

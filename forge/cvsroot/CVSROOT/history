@@ -101,3 +101,12 @@ A6b100108|miles|<remote>|iterator-sql/test/com/iterator/sql|1.1|Author.java
 A6b100108|miles|<remote>|iterator-sql/test/com/iterator/sql|1.1|Manuscript.java
 A6b100108|miles|<remote>|iterator-sql/test/com/iterator/sql|1.1|MapperTest.java
 M6b100108|miles|<remote>|iterator-sql/test/com/iterator/sql|1.2|StatementTextTest.java
+M6b100429|miles|<remote>|iterator-sql|1.3|README
+M6b100429|miles|<remote>|iterator-sql/doc|1.2|sql-3.txt
+A6b100429|miles|<remote>|iterator-sql/doc|1.1|sql-4.txt
+A6b100429|miles|<remote>|iterator-sql/src/com/iterator/sql|1.1|PostgresBooleanConverter.java
+A6b100429|miles|<remote>|iterator-sql/src/com/iterator/sql|1.1|PostgresConverters.java
+A6b100429|miles|<remote>|iterator-sql/src/com/iterator/sql|1.1|PostgresTimestampConverter.java
+M6b100429|miles|<remote>|iterator-sql/test/com/iterator/sql|1.2|Manuscript.java
+M6b100429|miles|<remote>|iterator-sql/test/com/iterator/sql|1.2|MapperTest.java
+A6b100429|miles|<remote>|iterator-sql/test/com/iterator/sql|1.1|PostgresConvertersTest.java
