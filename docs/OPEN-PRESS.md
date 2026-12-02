@@ -360,6 +360,17 @@ It speaks TCP only. Observed in the guest on 2 December 2026:
 - In `CREATE USER ... WITH PASSWORD` the password is a name, not a string
   literal; a reserved word such as `password` has to be in double quotes.
   Passwords are kept in `pg_shadow` as written.
+- After a statement fails inside a transaction, later statements on the
+  connection raise no exception and `commit` raises none either, but nothing
+  from the transaction is kept: the database has abandoned it and says so
+  only in a notice. Code that catches an `SQLException` and carries on loses
+  its work silently.
+- Opening a connection took 40 ms in the guest and a trivial query on an open
+  one 2 ms. A connection closed without `commit` loses its work.
+- The driver's account of transaction isolation is not to be trusted: it
+  reports serializable as the level and the only one supported, and
+  `setTransactionIsolation` is not implemented.
+- `javax.sql` (the JDBC 2 optional package) is not present.
 - The postmaster listens on every address or on none (`-i`); there is no
   option to bind it to one. Access is limited by `pg_hba.conf`.
 

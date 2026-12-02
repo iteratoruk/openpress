@@ -78,7 +78,10 @@ Status of this Note
          is no row.  More than one row is a mistake in the statement
          or in what the caller supposed of the data, and the query
          fails with a MappingException that names the statement; the
-         first row is not returned as if it were the answer.
+         first row is not returned as if it were the answer.  The
+         mapper MUST NOT read further than the second row to find
+         this out: the statement that is wrong in this way may be one
+         that returns a whole table.
 
 4.  Not Yet Covered
 

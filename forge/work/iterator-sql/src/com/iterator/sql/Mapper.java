@@ -81,13 +81,19 @@ public class Mapper {
      */
     public List query(Connection connection, String name, Object bean,
                       Class rowClass) throws SQLException {
+        return rows(connection, name, bean, rowClass, Integer.MAX_VALUE);
+    }
+
+    /** As query, but reading no more than so many rows. */
+    private List rows(Connection connection, String name, Object bean,
+                      Class rowClass, int atMost) throws SQLException {
         PreparedStatement statement = prepare(connection, name, bean);
         try {
             ResultSet rows = statement.executeQuery();
             try {
                 String[] properties = propertiesOf(rows.getMetaData());
                 List beans = new ArrayList();
-                while (rows.next()) {
+                while (beans.size() < atMost && rows.next()) {
                     beans.add(beanOf(rows, properties, rowClass, name));
                 }
                 return beans;
@@ -108,10 +114,11 @@ public class Mapper {
      */
     public Object queryOne(Connection connection, String name, Object bean,
                            Class rowClass) throws SQLException {
-        List beans = query(connection, name, bean, rowClass);
+        // The second row is read only to learn that there is one.
+        List beans = rows(connection, name, bean, rowClass, 2);
         if (beans.size() > 1) {
-            throw new MappingException("statement " + name + ": "
-                    + beans.size() + " rows where one was expected");
+            throw new MappingException("statement " + name
+                    + ": more than one row where one was expected");
         }
         return beans.isEmpty() ? null : beans.get(0);
     }

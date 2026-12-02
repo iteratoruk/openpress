@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.02.12.03.53;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.02.11.53.49;	author miles;	state Exp;
@@ -20,11 +25,10 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Mapper.queryOne: the bean made of the only row of a query, null if
-there is no row; more than one row is a MappingException.  Note SQL-3,
-3.10.
+@queryOne reads no further than the second row, since a statement that
+wrongly returns many rows may return a whole table.  Note SQL-3, 3.10.
 @
 text
 @/*
@@ -110,13 +114,19 @@ public class Mapper {
      */
     public List query(Connection connection, String name, Object bean,
                       Class rowClass) throws SQLException {
+        return rows(connection, name, bean, rowClass, Integer.MAX_VALUE);
+    }
+
+    /** As query, but reading no more than so many rows. */
+    private List rows(Connection connection, String name, Object bean,
+                      Class rowClass, int atMost) throws SQLException {
         PreparedStatement statement = prepare(connection, name, bean);
         try {
             ResultSet rows = statement.executeQuery();
             try {
                 String[] properties = propertiesOf(rows.getMetaData());
                 List beans = new ArrayList();
-                while (rows.next()) {
+                while (beans.size() < atMost && rows.next()) {
                     beans.add(beanOf(rows, properties, rowClass, name));
                 }
                 return beans;
@@ -137,10 +147,11 @@ public class Mapper {
      */
     public Object queryOne(Connection connection, String name, Object bean,
                            Class rowClass) throws SQLException {
-        List beans = query(connection, name, bean, rowClass);
+        // The second row is read only to learn that there is one.
+        List beans = rows(connection, name, bean, rowClass, 2);
         if (beans.size() > 1) {
-            throw new MappingException("statement " + name + ": "
-                    + beans.size() + " rows where one was expected");
+            throw new MappingException("statement " + name
+                    + ": more than one row where one was expected");
         }
         return beans.isEmpty() ? null : beans.get(0);
     }
@@ -224,6 +235,27 @@ public class Mapper {
         return bean;
     }
 }
+@
+
+
+1.2
+log
+@Mapper.queryOne: the bean made of the only row of a query, null if
+there is no row; more than one row is a MappingException.  Note SQL-3,
+3.10.
+@
+text
+@d84 6
+d96 1
+a96 1
+                while (rows.next()) {
+d117 2
+a118 1
+        List beans = query(connection, name, bean, rowClass);
+d120 2
+a121 2
+            throw new MappingException("statement " + name + ": "
+                    + beans.size() + " rows where one was expected");
 @
 
 

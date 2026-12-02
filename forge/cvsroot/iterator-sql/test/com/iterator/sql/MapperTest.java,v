@@ -1,9 +1,14 @@
-head	1.3;
+head	1.4;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.02.12.03.53;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.02.11.53.49;	author miles;	state Exp;
@@ -25,11 +30,10 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@Mapper.queryOne: the bean made of the only row of a query, null if
-there is no row; more than one row is a MappingException.  Note SQL-3,
-3.10.
+@queryOne reads no further than the second row, since a statement that
+wrongly returns many rows may return a whole table.  Note SQL-3, 3.10.
 @
 text
 @/*
@@ -93,6 +97,9 @@ public class MapperTest extends TestCase {
         + "\n"
         + "-- name: surnames\n"
         + "select id, surname from sql_manuscript;\n"
+        + "\n"
+        + "-- name: surnameAsPages\n"
+        + "select id, surname as pages from sql_manuscript order by id;\n"
         + "\n"
         + "-- name: broken\n"
         + "select id from sql_manuscripts;\n";
@@ -315,7 +322,40 @@ public class MapperTest extends TestCase {
                    mistake.getMessage().indexOf("statement from") >= 0);
         }
     }
+
+    /** 3.10 */
+    public void testNoRowAfterTheSecondIsRead() throws Exception {
+        mapper.update(connection, "insert", manuscript(1, "One"));
+        mapper.update(connection, "insert", manuscript(2, "Two"));
+        Manuscript third = manuscript(3, "Three");
+        third.setCorresponding(new Author());
+        third.getCorresponding().setSurname("cannot be a number of pages");
+        mapper.update(connection, "insert", third);
+
+        try {
+            mapper.queryOne(connection, "surnameAsPages", null,
+                            Manuscript.class);
+            fail("a bean was returned");
+        } catch (MappingException mistake) {
+            // Had the third row been read it would have been refused,
+            // and the complaint would be about that.
+            assert(mistake.getMessage(),
+                   mistake.getMessage().indexOf("more than one row") >= 0);
+        }
+    }
 }
+@
+
+
+1.3
+log
+@Mapper.queryOne: the bean made of the only row of a query, null if
+there is no row; more than one row is a MappingException.  Note SQL-3,
+3.10.
+@
+text
+@d63 3
+d285 21
 @
 
 

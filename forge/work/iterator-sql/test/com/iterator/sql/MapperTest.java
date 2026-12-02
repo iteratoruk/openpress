@@ -60,6 +60,9 @@ public class MapperTest extends TestCase {
         + "-- name: surnames\n"
         + "select id, surname from sql_manuscript;\n"
         + "\n"
+        + "-- name: surnameAsPages\n"
+        + "select id, surname as pages from sql_manuscript order by id;\n"
+        + "\n"
         + "-- name: broken\n"
         + "select id from sql_manuscripts;\n";
 
@@ -279,6 +282,27 @@ public class MapperTest extends TestCase {
         } catch (MappingException mistake) {
             assert(mistake.getMessage(),
                    mistake.getMessage().indexOf("statement from") >= 0);
+        }
+    }
+
+    /** 3.10 */
+    public void testNoRowAfterTheSecondIsRead() throws Exception {
+        mapper.update(connection, "insert", manuscript(1, "One"));
+        mapper.update(connection, "insert", manuscript(2, "Two"));
+        Manuscript third = manuscript(3, "Three");
+        third.setCorresponding(new Author());
+        third.getCorresponding().setSurname("cannot be a number of pages");
+        mapper.update(connection, "insert", third);
+
+        try {
+            mapper.queryOne(connection, "surnameAsPages", null,
+                            Manuscript.class);
+            fail("a bean was returned");
+        } catch (MappingException mistake) {
+            // Had the third row been read it would have been refused,
+            // and the complaint would be about that.
+            assert(mistake.getMessage(),
+                   mistake.getMessage().indexOf("more than one row") >= 0);
         }
     }
 }
