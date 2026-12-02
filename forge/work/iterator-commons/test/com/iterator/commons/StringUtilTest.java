@@ -34,4 +34,20 @@ public class StringUtilTest extends TestCase {
         assertEquals("1", parts[1]);
         assertEquals("surname", parts[2]);
     }
+
+    public void testAdjacentSeparatorsEncloseAnEmptyPiece() {
+        String[] parts = StringUtil.split("a..b", '.');
+
+        assertEquals(3, parts.length);
+        assertEquals("a", parts[0]);
+        assertEquals("", parts[1]);
+        assertEquals("b", parts[2]);
+    }
+
+    public void testTextWithoutTheSeparatorIsOnePiece() {
+        String[] parts = StringUtil.split("surname", '.');
+
+        assertEquals(1, parts.length);
+        assertEquals("surname", parts[0]);
+    }
 }
