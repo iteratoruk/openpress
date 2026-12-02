@@ -115,9 +115,9 @@ Status of this Note
 
 4.  Not Yet Covered
 
-   4.1.  Paths.  A name such as "author.1.surname", reaching through
-         one bean into another and into the members of a list, is the
-         subject of Part 2, which is now written: doc/binding-2.txt.
+   4.1.  Paths.  A name such as "author[1].surname", reaching through
+         one bean into another and into the members of a property, is
+         the subject of Part 2: doc/binding-2.txt.
 
    4.2.  Several texts under one name, as a form sends for a group of
          check boxes.

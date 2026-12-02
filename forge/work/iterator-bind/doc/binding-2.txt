@@ -1,5 +1,5 @@
 Iterator Ltd.                                                   Miles
-Internal Note: BIND-2                                    January 2000
+Internal Note: BIND-2 (revised)                          January 2000
 
 
               Binding Text to the Properties of a Bean
@@ -9,8 +9,12 @@ Internal Note: BIND-2                                    January 2000
 Status of this Note
 
    This note continues BIND-1 (doc/binding.txt), whose terms and
-   requirements stand.  It is a working paper.  Comments to the
-   author.
+   requirements stand.  It replaces the first BIND-2, which wrote the
+   second author's surname as "author.1.surname" and allowed a number
+   only after an indexed property.  Both were wrong, the first because
+   the JavaBeans specification already has a way of writing it, the
+   second because reflection can see into more than that.  Comments
+   to the author.
 
 1.  Purpose
 
@@ -20,87 +24,115 @@ Status of this Note
    manuscript bean holds author beans.  Part 1 could set "title".
    This part lets a name say "the surname of the second author".
 
-2.  Terms
+2.  Terms and Notation
+
+   The JavaBeans specification (version 1.01, section 7.2) writes a
+   member of an indexed property "fred" of a bean "b" as "b.fred[3]".
+   Paths are written the same way.
 
    path          A name made of segments separated by full stops, as
-                 in "author.1.surname".  A name with no full stop is a
-                 path of one segment, and Part 1 is the whole of what
-                 happens to it.
+                 in "author[1].surname".  A name with no full stop and
+                 no subscript is a path of one segment, and Part 1 is
+                 the whole of what happens to it.
+
+   segment       The name of a property, which may be followed by one
+                 subscript.
+
+   subscript     A number in decimal digits between square brackets.
+                 Members are numbered from 0, as Java numbers them, so
+                 "author[1]" is the second author.
 
    nested bean   A bean that is the value of a property of another.
 
-   indexed property
-                 A property with numbered members, as the JavaBeans
-                 specification defines it: "author" is one if the
-                 bean has getAuthor(int) and setAuthor(int, Author).
-                 The type of its members is known from those methods.
-
-   member        One of the numbered values of an indexed property.
-                 Members are numbered from 0.
+   member        One of the numbered values of a property.  A property
+                 has members if it is an indexed property in the sense
+                 of the JavaBeans specification (getAuthor(int) and
+                 setAuthor(int, Author)), or if its value is an array,
+                 or if its value is a java.util.List.
 
 3.  Requirements
 
    3.1.  The binder follows a path from the bean it was given, one
          segment at a time.  Every segment but the last selects a
-         bean; the last says what is to be set in the bean reached.
+         bean; the last says what is to be set.
 
-   3.2.  A segment that names an ordinary property selects the nested
-         bean that is its value.
+   3.2.  A segment without a subscript selects the nested bean that
+         is the value of the property it names.
 
-   3.3.  A segment that names an indexed property MUST be followed by
-         a segment that is a number, in decimal digits.  The two
-         together select that member.
+   3.3.  A segment with a subscript selects that member of the
+         property it names.
 
-   3.4.  Where the path ends in the name of an ordinary property, that
-         property of the bean reached is set from the text, and
-         everything Part 1 requires of setting a property applies.
+   3.4.  Where the last segment has no subscript, the property it
+         names is set from the text, and everything Part 1 requires
+         of setting a property applies.
 
-   3.5.  Where the path ends in a number, the member itself is set
-         from the text, converted to the type of the members.  Thus
-         "keyword.0" and "keyword.1" fill a property of strings.
+   3.5.  Where the last segment has a subscript, the member itself is
+         set from the text, converted to the type of the members.
+         Thus "keyword[0]" and "keyword[1]" fill a property of
+         strings.
 
    3.6.  A nested bean that is absent MUST be created, by the public
          constructor without arguments of the property's type, and
          set through the property's write method, before the path is
          followed into it.
 
-   3.7.  A member that is absent MUST likewise be created, as an
-         object of the members' type, and set through the indexed
-         write method.  A member is absent if the indexed read method
-         returns null or throws IndexOutOfBoundsException.  How a
-         bean makes room for the member is its own affair.
+   3.7.  A member that is absent MUST likewise be created and put in
+         its place.  A member is absent if it is null, or if its
+         subscript is beyond the members there are (for an indexed
+         read method, if it throws IndexOutOfBoundsException, which
+         the specification allows it to).
 
-   3.8.  The name in a refusal is the whole path as it was received.
+         A member is put in its place by the indexed write method.
+         If there is none, or it throws IndexOutOfBoundsException,
+         then, as the specification says ("In order to change the
+         size of the array you must use the array setter method"),
+         the binder reads the array, makes a longer one where it must,
+         puts the member in it, and gives it to the array write
+         method.
 
-   3.9.  A path that cannot be followed is a refusal for the reason
+   3.8.  The type of a member is what the indexed methods or the
+         array declare.  A List declares nothing.  A member of a List
+         that is in place can be followed into, or set from text as a
+         value of its own class; a List is never made longer, and a
+         subscript beyond its members is a refusal, because nothing
+         says what the new member should be.
+
+   3.9.  The name in a refusal is the whole path as it was received.
+
+   3.10. A path that cannot be followed is a refusal for the reason
          "no such property", and the binding goes on.  That is: a
-         segment naming no property of the bean reached; an indexed
-         property not followed by a number; a number anywhere else;
-         an empty segment.
+         segment naming no property of the bean reached; a subscript
+         on a property that has no members; a property with members
+         used as a nested bean; a segment that is not a name with at
+         most one well-formed subscript.
 
-   3.10. A veto from a write method used in following a path (3.6,
-         3.7) is a refusal like any other veto.  This is how a bean
-         declines to hold more members than it is willing to.
+   3.11. A veto from a write method used in following a path is a
+         refusal like any other veto.  This is how a bean declines to
+         hold more members than it is willing to.
 
-   3.11. A nested bean or member that is absent and cannot be created
-         (no such constructor, no write method) is a mistake in the
-         program (BIND-1, 3.8).
+   3.12. A subscript above the binder's ceiling is a refusal.  The
+         ceiling is 255 unless the program sets another.  See
+         section 5.
+
+   3.13. A nested bean or member that is absent, whose type is known,
+         and which cannot be created (no such constructor, no write
+         method) is a mistake in the program (BIND-1, 3.8).
 
 4.  Not Yet Covered
 
-   4.1.  Properties whose value is a java.util.List or other
-         collection.  Nothing tells the binder what the members of
-         such a collection are to be, so a number cannot follow one.
-         Use an indexed property.
+   4.1.  Removing members.
 
-   4.2.  Removing members.
+   4.2.  More than one subscript on a segment, for arrays of arrays.
+
+   4.3.  Values that are a java.util.Map.
 
 5.  Security Considerations
 
-   The sender chooses the numbers.  A bean with an indexed property
-   MUST veto any index beyond what it is prepared to hold; otherwise
-   "author.900000.surname" has it make room for nine hundred thousand
-   authors.
+   The sender chooses the subscripts.  To put a member at
+   "author[900000]" the binder may have to make an array of nine
+   hundred thousand and one, before the bean has had any chance to
+   object; hence the ceiling of 3.12.  Below the ceiling a bean
+   SHOULD still veto what it is not prepared to hold.
 
    The sender also chooses the route.  A path reaches any bean that a
    bean on the way will hand out through a read method, and sets

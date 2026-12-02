@@ -1,10 +1,15 @@
-head	1.3;
+head	1.4;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.02.10.11.45;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.02.09.29.49;	author miles;	state Exp;
@@ -32,13 +37,15 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@Paths.  A name such as author.1.surname is followed through nested
-beans and the members of indexed properties, which are created where
-absent, and what the path ends at is set from the text.  A path that
-cannot be followed is a refusal; so is a veto met on the way.  Note
-BIND-2 says what is required.
+@Paths are now written as the JavaBeans specification writes them,
+author[1].surname, not author.1.surname.  A subscript may follow any
+property that has members: an indexed property, or one whose value is
+an array or a List.  Members are put in place as the specification
+directs, through the array write method where the indexed one has no
+room.  A subscript above a ceiling (255 unless set) is refused.  Note
+BIND-2 is revised throughout.
 @
 text
 @Iterator Ltd.                                                   Miles
@@ -158,9 +165,9 @@ Status of this Note
 
 4.  Not Yet Covered
 
-   4.1.  Paths.  A name such as "author.1.surname", reaching through
-         one bean into another and into the members of a list, is the
-         subject of Part 2, which is now written: doc/binding-2.txt.
+   4.1.  Paths.  A name such as "author[1].surname", reaching through
+         one bean into another and into the members of a property, is
+         the subject of Part 2: doc/binding-2.txt.
 
    4.2.  Several texts under one name, as a form sends for a group of
          check boxes.
@@ -174,6 +181,23 @@ Status of this Note
    handed to a binding MUST NOT have writable properties that the
    sender of the text ought not to be able to set.  Part 2 will have
    to return to this when names become paths.
+@
+
+
+1.3
+log
+@Paths.  A name such as author.1.surname is followed through nested
+beans and the members of indexed properties, which are created where
+absent, and what the path ends at is set from the text.  A path that
+cannot be followed is a refusal; so is a veto met on the way.  Note
+BIND-2 says what is required.
+@
+text
+@d118 3
+a120 3
+   4.1.  Paths.  A name such as "author.1.surname", reaching through
+         one bean into another and into the members of a list, is the
+         subject of Part 2, which is now written: doc/binding-2.txt.
 @
 
 

@@ -83,7 +83,7 @@ public class PathTest extends TestCase {
             throws Exception {
         manuscript.setAuthor(0, new Author());
         manuscript.setAuthor(1, new Author());
-        texts.put("author.1.surname", "Fenwick");
+        texts.put("author[1].surname", "Fenwick");
 
         List refusals = binder.bind(manuscript, texts);
 
@@ -94,8 +94,8 @@ public class PathTest extends TestCase {
 
     /** 3.7 */
     public void testAbsentMembersAreCreated() {
-        texts.put("author.0.surname", "Fenwick");
-        texts.put("author.1.surname", "Okafor");
+        texts.put("author[0].surname", "Fenwick");
+        texts.put("author[1].surname", "Okafor");
 
         List refusals = binder.bind(manuscript, texts);
 
@@ -106,8 +106,8 @@ public class PathTest extends TestCase {
 
     /** 3.5 */
     public void testAPathEndingInANumberSetsTheMemberItself() {
-        texts.put("keyword.0", "Brownian motion");
-        texts.put("keyword.1", "kinetic theory");
+        texts.put("keyword[0]", "Brownian motion");
+        texts.put("keyword[1]", "kinetic theory");
 
         List refusals = binder.bind(manuscript, texts);
 
@@ -119,8 +119,12 @@ public class PathTest extends TestCase {
     /** 3.9 */
     public void testAPathThatCannotBeFollowedIsARefusal() {
         String[] paths = { "nobody.surname", "author.surname", "author",
-                           "author.first.surname", "author.-1.surname",
-                           "title.0", "0.title", "corresponding..surname",
+                           "author.1.surname", "author[first].surname",
+                           "author[-1].surname", "author[].surname",
+                           "author[1.surname", "author1].surname",
+                           "author[1]x.surname", "author[1][2].surname",
+                           "[1].surname", "title[0]", "corresponding[0]",
+                           "corresponding..surname",
                            "corresponding.surname.", ".title", "" };
         for (int i = 0; i < paths.length; i++) {
             texts.put(paths[i], "Fenwick");
@@ -140,29 +144,97 @@ public class PathTest extends TestCase {
 
     /** 3.10, 3.8 */
     public void testAVetoOnTheWayIsARefusal() {
-        texts.put("author.900000.surname", "Fenwick");
-        texts.put("author.0.surname", "Okafor");
+        texts.put("author[5].surname", "Fenwick");
+        texts.put("author[0].surname", "Okafor");
 
         List refusals = binder.bind(manuscript, texts);
 
         assertEquals(1, refusals.size());
         Refusal refusal = (Refusal) refusals.get(0);
-        assertEquals("author.900000.surname", refusal.getName());
+        assertEquals("author[5].surname", refusal.getName());
         assertEquals(Reason.VETOED, refusal.getReason());
         assertEquals("Okafor", manuscript.getAuthor(0).getSurname());
     }
 
     /** 3.8, 3.4 */
     public void testARefusalAtTheEndOfAPathNamesTheWholePath() {
-        texts.put("author.0.position", "first");
+        texts.put("author[0].position", "first");
 
         List refusals = binder.bind(manuscript, texts);
 
         assertEquals(1, refusals.size());
         Refusal refusal = (Refusal) refusals.get(0);
-        assertEquals("author.0.position", refusal.getName());
+        assertEquals("author[0].position", refusal.getName());
         assertEquals("first", refusal.getText());
         assertEquals(Integer.TYPE, refusal.getType());
         assertEquals(Reason.NOT_A_VALUE, refusal.getReason());
+    }
+
+    /** 3.3, 3.7 */
+    public void testAPropertyWhoseValueIsAnArrayIsSubscripted() {
+        texts.put("editors[1].surname", "Fenwick");
+
+        List refusals = binder.bind(manuscript, texts);
+
+        assert(refusals.isEmpty());
+        assertEquals(2, manuscript.getEditors().length);
+        assertEquals(null, manuscript.getEditors()[0]);
+        assertEquals("Fenwick", manuscript.getEditors()[1].getSurname());
+    }
+
+    /** 3.3 */
+    public void testAMemberOfAListIsReached() {
+        manuscript.getReferees().add(new Author());
+        manuscript.getNotes().add("draft");
+        texts.put("referees[0].surname", "Fenwick");
+        texts.put("notes[0]", "final");
+
+        List refusals = binder.bind(manuscript, texts);
+
+        assert(refusals.isEmpty());
+        Author referee = (Author) manuscript.getReferees().get(0);
+        assertEquals("Fenwick", referee.getSurname());
+        assertEquals("final", manuscript.getNotes().get(0));
+    }
+
+    /** 3.8 */
+    public void testAListCannotSayWhatAnAbsentMemberWouldBe() {
+        texts.put("referees[0].surname", "Fenwick");
+        texts.put("notes[0]", "final");
+
+        List refusals = binder.bind(manuscript, texts);
+
+        assertEquals(2, refusals.size());
+        for (int i = 0; i < 2; i++) {
+            assertEquals(Reason.NO_SUCH_PROPERTY,
+                         ((Refusal) refusals.get(i)).getReason());
+        }
+        assert(manuscript.getReferees().isEmpty());
+        assert(manuscript.getNotes().isEmpty());
+    }
+
+    /** 3.12 */
+    public void testASubscriptBeyondTheCeilingIsARefusal() {
+        texts.put("keyword[900000]", "Brownian motion");
+
+        List refusals = binder.bind(manuscript, texts);
+
+        assertEquals(1, refusals.size());
+        assertEquals(Reason.NO_SUCH_PROPERTY,
+                     ((Refusal) refusals.get(0)).getReason());
+        assertEquals(0, manuscript.getKeyword().length);
+    }
+
+    /** 3.12 */
+    public void testTheCeilingCanBeMoved() {
+        binder.setHighestSubscript(2);
+        texts.put("keyword[2]", "Brownian motion");
+        texts.put("keyword[3]", "kinetic theory");
+
+        List refusals = binder.bind(manuscript, texts);
+
+        assertEquals(1, refusals.size());
+        assertEquals("keyword[3]", ((Refusal) refusals.get(0)).getName());
+        assertEquals(3, manuscript.getKeyword().length);
     }
 }

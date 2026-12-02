@@ -34,7 +34,10 @@ public class Manuscript {
     private Author corresponding;
     private Journal journal;
     private List authors = new ArrayList();
-    private List keywords = new ArrayList();
+    private String[] keywords = new String[0];
+    private Author[] editors;
+    private List referees = new ArrayList();
+    private List notes = new ArrayList();
 
     /** A nested bean: the author to whom letters are sent. */
     public Author getCorresponding() {
@@ -62,16 +65,44 @@ public class Manuscript {
         authors.set(index, author);
     }
 
-    /** An indexed property whose members are not beans. */
+    /**
+     * An indexed property kept as the JavaBeans specification describes:
+     * the indexed methods reach the members there are, and only the
+     * array methods change how many there are.
+     */
     public String getKeyword(int index) {
-        return (String) keywords.get(index);
+        return keywords[index];
     }
 
     public void setKeyword(int index, String keyword) {
-        while (keywords.size() <= index) {
-            keywords.add(null);
-        }
-        keywords.set(index, keyword);
+        keywords[index] = keyword;
+    }
+
+    public String[] getKeyword() {
+        return keywords;
+    }
+
+    public void setKeyword(String[] keywords) {
+        this.keywords = keywords;
+    }
+
+    /** A property whose value is an array, with no indexed methods. */
+    public Author[] getEditors() {
+        return editors;
+    }
+
+    public void setEditors(Author[] editors) {
+        this.editors = editors;
+    }
+
+    /** A property whose value is a List of beans. */
+    public List getReferees() {
+        return referees;
+    }
+
+    /** A property whose value is a List of strings. */
+    public List getNotes() {
+        return notes;
     }
 
     /** A nested bean of a type the binder cannot create. */

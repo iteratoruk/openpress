@@ -9,8 +9,9 @@ serves web forms and the bodies of jobs from the work queue alike.
     com.iterator.bind.Refusal       one text that could not be bound
     com.iterator.bind.Reason        why it could not
 
-A name may be a path, as in "author.1.surname", reaching through
-nested beans and the members of indexed properties.
+A name may be a path, written as the JavaBeans specification writes
+one: "author[1].surname" reaches through nested beans and the members
+of indexed properties, arrays and Lists.
 
 What it is required to do is set out in doc/binding.txt (simple
 properties) and doc/binding-2.txt (paths).

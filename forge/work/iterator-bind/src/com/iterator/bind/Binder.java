@@ -23,6 +23,7 @@ import java.beans.IndexedPropertyDescriptor;
 import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
 import java.beans.PropertyVetoException;
+import java.lang.reflect.Array;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -40,9 +41,20 @@ import com.iterator.commons.convert.ConverterRegistry;
 public class Binder {
 
     private ConverterRegistry converters;
+    private int highestSubscript = 255;
 
     public Binder(ConverterRegistry converters) {
         this.converters = converters;
+    }
+
+    /**
+     * Sets the highest subscript a path may use; any higher is refused.
+     * The sender of the text chooses the subscripts, and a bean may be
+     * made to grow to hold the member asked for, so there has to be a
+     * ceiling.  It is 255 unless set otherwise.
+     */
+    public void setHighestSubscript(int highestSubscript) {
+        this.highestSubscript = highestSubscript;
     }
 
     /**
@@ -73,46 +85,72 @@ public class Binder {
     private void follow(Object bean, String[] path, String text)
             throws Refused {
         Object reached = bean;
-        int last = path.length - 1;
-        int s = 0;
-        while (true) {
-            PropertyDescriptor property = propertyOf(reached, path[s]);
-            if (property instanceof IndexedPropertyDescriptor) {
-                IndexedPropertyDescriptor indexed =
-                        (IndexedPropertyDescriptor) property;
-                if (s == last) {
-                    throw new Refused(null, Reason.NO_SUCH_PROPERTY);
-                }
-                int index = number(path[s + 1]);
-                if (s + 1 == last) {
-                    setMember(reached, indexed, index, text);
-                    return;
-                }
-                reached = member(reached, indexed, index);
-                s = s + 2;
-            } else {
-                if (s == last) {
+        for (int s = 0; s < path.length; s++) {
+            boolean last = s == path.length - 1;
+            String name = nameIn(path[s]);
+            int index = subscriptIn(path[s]);
+            PropertyDescriptor property = propertyOf(reached, name);
+            if (property == null) {
+                throw new Refused(null, Reason.NO_SUCH_PROPERTY);
+            }
+            if (index == NONE) {
+                if (last) {
                     set(reached, property, text);
-                    return;
+                } else {
+                    reached = nestedBean(reached, property);
                 }
-                reached = nestedBean(reached, property);
-                s = s + 1;
+            } else {
+                if (last) {
+                    Class type = memberType(reached, property, index);
+                    writeMember(reached, property, index,
+                                valueOf(text, type), type);
+                } else {
+                    reached = memberBean(reached, property, index);
+                }
             }
         }
     }
 
-    /** The number a segment is, which selects a member. */
-    private int number(String segment) throws Refused {
-        for (int i = 0; i < segment.length(); i++) {
+    /** What subscriptIn answers for a segment without a subscript. */
+    private static final int NONE = -1;
+
+    /** The property name in a segment: "author" in "author[1]". */
+    private String nameIn(String segment) {
+        int bracket = segment.indexOf('[');
+        if (bracket < 0) {
+            return segment;
+        }
+        return segment.substring(0, bracket);
+    }
+
+    /**
+     * The subscript in a segment: 1 in "author[1]", NONE in "author".
+     * A segment may have one subscript, of decimal digits, at its end.
+     */
+    private int subscriptIn(String segment) throws Refused {
+        int open = segment.indexOf('[');
+        if (open < 0) {
+            return NONE;
+        }
+        int close = segment.length() - 1;
+        if (segment.charAt(close) != ']' || close == open + 1) {
+            throw new Refused(null, Reason.NO_SUCH_PROPERTY);
+        }
+        for (int i = open + 1; i < close; i++) {
             if (!Character.isDigit(segment.charAt(i))) {
                 throw new Refused(null, Reason.NO_SUCH_PROPERTY);
             }
         }
+        int subscript;
         try {
-            return Integer.parseInt(segment);
-        } catch (NumberFormatException noNumber) {
+            subscript = Integer.parseInt(segment.substring(open + 1, close));
+        } catch (NumberFormatException tooLarge) {
             throw new Refused(null, Reason.NO_SUCH_PROPERTY);
         }
+        if (subscript > highestSubscript) {
+            throw new Refused(null, Reason.NO_SUCH_PROPERTY);
+        }
+        return subscript;
     }
 
     /** Why, and for what type, one text could not be bound. */
@@ -141,23 +179,141 @@ public class Binder {
         return nested;
     }
 
-    /** The numbered member of an indexed property of a bean. */
-    private Object member(Object bean, IndexedPropertyDescriptor property,
-                          int index) throws Refused {
-        Object[] number = { new Integer(index) };
-        Object member;
-        try {
-            member = call(property.getIndexedReadMethod(), bean, number);
-        } catch (IndexOutOfBoundsException noSuchMember) {
-            member = null;
-        }
+    /**
+     * The bean that is a member of a property, created if it is absent.
+     */
+    private Object memberBean(Object bean, PropertyDescriptor property,
+                              int index) throws Refused {
+        Object member = readMember(bean, property, index);
         if (member == null) {
-            Class type = property.getIndexedPropertyType();
+            Class type = memberType(bean, property, index);
             member = create(type);
-            write(property.getIndexedWriteMethod(), bean,
-                  new Object[] { number[0], member }, type);
+            writeMember(bean, property, index, member, type);
         }
         return member;
+    }
+
+    /**
+     * A member of a property, or null if it is absent.  The property may
+     * have indexed methods, or its value may be an array or a List.
+     */
+    private Object readMember(Object bean, PropertyDescriptor property,
+                              int index) throws Refused {
+        Method indexedRead = indexedReadOf(property);
+        if (indexedRead != null) {
+            try {
+                return call(indexedRead, bean,
+                            new Object[] { new Integer(index) });
+            } catch (IndexOutOfBoundsException noSuchMember) {
+                return null;
+            }
+        }
+        Object members = membersOf(bean, property);
+        if (members instanceof List) {
+            List list = (List) members;
+            return index < list.size() ? list.get(index) : null;
+        }
+        if (members != null && members.getClass().isArray()) {
+            return index < Array.getLength(members)
+                    ? Array.get(members, index) : null;
+        }
+        if (members == null && property.getPropertyType().isArray()) {
+            return null;
+        }
+        throw new Refused(null, Reason.NO_SUCH_PROPERTY);
+    }
+
+    /**
+     * The type of a member of a property.  Indexed methods and arrays
+     * declare it.  A List does not, and there the type is that of the
+     * member already in place; with no member in place it is unknown,
+     * which is a refusal.
+     */
+    private Class memberType(Object bean, PropertyDescriptor property,
+                             int index) throws Refused {
+        if (property instanceof IndexedPropertyDescriptor) {
+            return ((IndexedPropertyDescriptor) property)
+                    .getIndexedPropertyType();
+        }
+        if (property.getPropertyType().isArray()) {
+            return property.getPropertyType().getComponentType();
+        }
+        Object member = readMember(bean, property, index);
+        if (member == null) {
+            throw new Refused(null, Reason.NO_SUCH_PROPERTY);
+        }
+        return member.getClass();
+    }
+
+    /**
+     * Puts a member into a property: by its indexed write method if
+     * that will take it; else, as the JavaBeans specification has it,
+     * by giving the array write method an array with the member in it,
+     * longer than the old one if need be; else into the List that is
+     * the property's value, where a member is already in that place.
+     */
+    private void writeMember(Object bean, PropertyDescriptor property,
+                             int index, Object member, Class type)
+            throws Refused {
+        Method indexedWrite = indexedWriteOf(property);
+        if (indexedWrite != null) {
+            try {
+                write(indexedWrite, bean,
+                      new Object[] { new Integer(index), member }, type);
+                return;
+            } catch (IndexOutOfBoundsException noRoom) {
+                // The array methods, if there are any, can make room.
+            }
+        }
+        Class propertyType = property.getPropertyType();
+        if (propertyType != null && propertyType.isArray()
+                && property.getReadMethod() != null
+                && property.getWriteMethod() != null) {
+            Object old = call(property.getReadMethod(), bean, new Object[0]);
+            int length = old == null ? 0 : Array.getLength(old);
+            Object members = old;
+            if (index >= length) {
+                members = Array.newInstance(propertyType.getComponentType(),
+                                            index + 1);
+                if (old != null) {
+                    System.arraycopy(old, 0, members, 0, length);
+                }
+            }
+            Array.set(members, index, member);
+            write(property.getWriteMethod(), bean, new Object[] { members },
+                  type);
+            return;
+        }
+        Object members = indexedWrite == null ? membersOf(bean, property) : null;
+        if (members instanceof List && index < ((List) members).size()) {
+            ((List) members).set(index, member);
+            return;
+        }
+        throw new Refused(type, Reason.NO_SUCH_PROPERTY);
+    }
+
+    /** The value of a property that is to be subscripted. */
+    private Object membersOf(Object bean, PropertyDescriptor property)
+            throws Refused {
+        if (property.getReadMethod() == null) {
+            throw new Refused(null, Reason.NO_SUCH_PROPERTY);
+        }
+        return call(property.getReadMethod(), bean, new Object[0]);
+    }
+
+    private Method indexedReadOf(PropertyDescriptor property) {
+        if (property instanceof IndexedPropertyDescriptor) {
+            return ((IndexedPropertyDescriptor) property).getIndexedReadMethod();
+        }
+        return null;
+    }
+
+    private Method indexedWriteOf(PropertyDescriptor property) {
+        if (property instanceof IndexedPropertyDescriptor) {
+            return ((IndexedPropertyDescriptor) property)
+                    .getIndexedWriteMethod();
+        }
+        return null;
     }
 
     /** A new object, made by the constructor without arguments. */
@@ -178,14 +334,6 @@ public class Binder {
         Class type = property.getPropertyType();
         write(property.getWriteMethod(), bean,
               new Object[] { valueOf(text, type) }, type);
-    }
-
-    /** Sets a member of an indexed property of a bean from text. */
-    private void setMember(Object bean, IndexedPropertyDescriptor property,
-                           int index, String text) throws Refused {
-        Class type = property.getIndexedPropertyType();
-        write(property.getIndexedWriteMethod(), bean,
-              new Object[] { new Integer(index), valueOf(text, type) }, type);
     }
 
     /** The text as a value of a type. */

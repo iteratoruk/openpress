@@ -191,7 +191,7 @@ equivalent existed.
 | Library | Purpose |
 |---|---|
 | `iterator-commons` | Logging, I/O, string and type conversion, configuration |
-| `iterator-bind` | Binds text to JavaBeans by dotted property path (`author.1.surname`), using `java.beans.Introspector`. Shared by web forms and queue messages |
+| `iterator-bind` | Binds text to JavaBeans by property path in the notation of the JavaBeans specification (`author[1].surname`, zero-based), using `java.beans.Introspector`. Shared by web forms and queue messages |
 | `iterator-sql` | SQL-first data mapper: statements declared in configuration and bound to objects. Every statement is written by hand and visible |
 | `iterator-container` | Component and service container: configuration, lifecycle, wiring |
 | `iterator-template` | Text templating for HTML and mail |

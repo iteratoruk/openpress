@@ -54,3 +54,9 @@ A6b0fe50d|miles|<remote>|iterator-bind/test/com/iterator/bind|1.1|Author.java
 A6b0fe50d|miles|<remote>|iterator-bind/test/com/iterator/bind|1.1|Journal.java
 M6b0fe50d|miles|<remote>|iterator-bind/test/com/iterator/bind|1.3|Manuscript.java
 A6b0fe50d|miles|<remote>|iterator-bind/test/com/iterator/bind|1.1|PathTest.java
+M6b0feee1|miles|<remote>|iterator-bind|1.5|README
+M6b0feee1|miles|<remote>|iterator-bind/doc|1.2|binding-2.txt
+M6b0feee1|miles|<remote>|iterator-bind/doc|1.4|binding.txt
+M6b0feee1|miles|<remote>|iterator-bind/src/com/iterator/bind|1.4|Binder.java
+M6b0feee1|miles|<remote>|iterator-bind/test/com/iterator/bind|1.4|Manuscript.java
+M6b0feee1|miles|<remote>|iterator-bind/test/com/iterator/bind|1.2|PathTest.java
