@@ -392,3 +392,22 @@ each; sources in `forge/work` must be plain ASCII. And `guest-run` cannot be
 used to write a Java file containing such escapes for the same reason: the
 escape is decoded before it reaches the guest.
 
+
+## A boot spoiled by the helper, 2 December 2026
+
+The root filesystem is checked in full at boot every twentieth mount
+(`Maximum mount count: 20`), which takes about a minute under emulation
+and writes a progress bar to the serial line. This evening's boot was the
+twentieth. `guest-run`, waiting for a login prompt on the serial console and
+seeing neither that nor a shell prompt, sent Ctrl-C and Ctrl-D as it is
+written to; these interrupted `fsck` and the boot scripts after it. The
+machine came up to a login prompt with the root filesystem still mounted
+read-only, `/proc` not mounted and no daemons, and `guest-run` then failed
+with "Read-only file system" because it stores the command in `/tmp`.
+
+Nothing was lost, since nothing had been mounted for writing: `e2fsck -n`
+from the half-booted system found the filesystem clean. The repair was
+`reboot -f` as root from a hand-driven serial session, and then listening on
+port 2300 without sending anything until `openpress login:` appeared. The
+check ran to its end and the mount count went back to 1. The helper has not
+been changed; the trap recurs at each twentieth boot.

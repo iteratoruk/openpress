@@ -1,0 +1,41 @@
+head     1.1;
+branch   1.1.1;
+access   ;
+symbols  start:1.1.1.1 iterator:1.1.1;
+locks    ; strict;
+comment  @# @;
+
+
+1.1
+date     2026.12.02.18.34.20;  author miles;  state Exp;
+branches 1.1.1.1;
+next     ;
+
+1.1.1.1
+date     2026.12.02.18.34.20;  author miles;  state Exp;
+branches ;
+next     ;
+
+
+desc
+@@
+
+
+
+1.1
+log
+@Initial revision
+@
+text
+@# iterator-text depends on no other module.
+@
+
+
+1.1.1.1
+log
+@iterator-text: editorial text typed as one types mail, made into
+HTML.  Headings, lists, quotations, text set as typed, rules,
+emphasis and links; HTML in the text is never obeyed (note TEXT-1).
+@
+text
+@@

@@ -1,0 +1,215 @@
+head     1.1;
+branch   1.1.1;
+access   ;
+symbols  start:1.1.1.1 iterator:1.1.1;
+locks    ; strict;
+comment  @# @;
+
+
+1.1
+date     2026.12.02.18.34.20;  author miles;  state Exp;
+branches 1.1.1.1;
+next     ;
+
+1.1.1.1
+date     2026.12.02.18.34.20;  author miles;  state Exp;
+branches ;
+next     ;
+
+
+desc
+@@
+
+
+
+1.1
+log
+@Initial revision
+@
+text
+@Iterator Ltd.                                                   Miles
+Internal Note: TEXT-1                                    January 2000
+
+
+                 Editorial Text Typed Plainly
+
+
+Status of this Note
+
+   This note says how the text an editor types into a form (the
+   aims of a journal, a call for papers, instructions for authors,
+   a notice) is made into HTML for a page.  Comments to the author.
+
+1.  Purpose
+
+   An editor is not asked to write HTML.  The text is typed as one
+   would type it in a letter sent by electronic mail, with the
+   habits people already have there: a blank line between
+   paragraphs, a title underlined, a star before each point of a
+   list, *stars* round a word that matters.  The conventions are
+   those of setext and of mail, with one borrowed from the wiki.
+
+   The same text can therefore be put on a page, where it is
+   rendered, and into a letter, where it is sent as it was typed
+   and still reads well.
+
+   This is for editorial text only.  A manuscript is never written
+   in it.
+
+2.  Terms
+
+   The text is what the editor typed.
+
+   A block is a run of lines of the text with no blank line among
+   them.
+
+   A mark is a character that is an instruction and not part of
+   the wording.
+
+   To render the text is to make HTML from it.
+
+3.  Blocks
+
+   3.1.  Blank lines separate blocks.  A line with only blanks on
+         it is a blank line, and blanks at the end of a line count
+         for nothing.  Lines may end in LF, CR LF or CR.
+
+   3.2.  What a block is, is settled by its first line, in the
+         order of the sections that follow: the first that fits is
+         taken, and a block that fits none is a paragraph.
+
+   3.3.  No text and a text of blank lines render to nothing.
+
+4.  Paragraphs
+
+   4.1.  The lines of a paragraph are kept as lines, which a
+         browser runs together.
+
+5.  Headings
+
+   5.1.  A line with, under it, a line made only of three or more
+         "=" is a heading; under a line made only of three or more
+         "-", a lesser heading.  The line of marks need not be as
+         long as the heading.
+
+   5.2.  Whatever follows in the same block is a block of its own.
+
+   5.3.  The text is a part of a page that has headings already, so
+         the level of a heading is not fixed here: the program says
+         at which level headings begin (2 unless it says otherwise,
+         for H2 and H3).
+
+6.  Lists
+
+   6.1.  A block whose first line begins "* " or "- " is a list of
+         points.  Each line beginning so is a point; any other line
+         belongs to the point before it.
+
+   6.2.  A block whose first line begins with one to three digits,
+         a full stop and a blank is a numbered list, in the same
+         way.  The numbers typed are not kept; the browser counts.
+         (A line beginning "1999. " is not a point.)
+
+   6.3.  A list is a block, so there MUST be a blank line before
+         it.  A line beginning with a star in the middle of a
+         paragraph is part of the paragraph.
+
+   6.4.  Lists within lists are not provided.
+
+7.  Quotations
+
+   7.1.  A block whose first line begins ">" is a quotation, as in
+         mail.  The ">" and one blank after it are taken from each
+         line that has them, and what is left is rendered as text
+         in its own right, so that a quotation may hold paragraphs,
+         a list or a quotation.
+
+8.  Text Set as Typed
+
+   8.1.  A block whose first line begins with a blank is set as it
+         was typed (PRE): commands, addresses, verse.  The
+         indentation that all its lines share is removed, and there
+         are no marks within it.
+
+   8.2.  Such a block followed, after blank lines, by another of
+         the kind is one with it, and the blank lines are kept.
+
+9.  Rules
+
+   9.1.  A first line made only of three or more "-" is a rule
+         across the page.  Whatever follows in the block is a block
+         of its own.
+
+10. Emphasis
+
+   10.1. *word* is strong emphasis and _word_ is emphasis, as a
+         title is underlined in typescript to be set in italic.
+         The marks may enclose several words, and lines, within one
+         paragraph, heading or point; and one may enclose the
+         other.
+
+   10.2. The opening mark MUST NOT follow a letter or digit and
+         MUST be followed by something other than a blank.  The
+         closing mark MUST NOT follow a blank and MUST NOT be
+         followed by a letter or digit.  So file_name, 2*3*4 and
+         "a * b" hold no marks.
+
+   10.3. A mark with no partner is an ordinary character.
+
+11. Links
+
+   11.1. An address beginning http://, https://, ftp:// or mailto:
+         is made a link to itself.  It runs to the next blank,
+         quotation mark, angle or square bracket; a full stop,
+         comma, colon, semicolon, question or exclamation mark,
+         apostrophe or closing parenthesis at its end is taken to
+         belong to the sentence and not to the address.
+
+   11.2. [ADDRESS WORDS] is a link to the address that reads as the
+         words, in which there may be emphasis but no further
+         link.  [ADDRESS] alone is as 11.1.
+
+   11.3. Square brackets round anything that does not begin with
+         one of those four are ordinary characters, as are an
+         address of any other kind and a bracket never closed.
+
+12. What Is Made
+
+   12.1. The result is a piece of HTML 4 to be put inside a page,
+         not a page.
+
+   12.2. Every & < > " and ' of the text is written as a character
+         reference, and every character outside ASCII as a numeric
+         reference.  HTML typed into the text is therefore shown as
+         it was typed and is never obeyed.  One editor's notice
+         cannot break the page round it, nor carry a script to
+         whoever reads it; and the markup has one grammar, not
+         two.
+
+   12.3. The result is well formed whatever was typed.  No text is
+         a mistake: what cannot be understood as a mark is wording.
+
+   12.4. Control characters other than the tab and the ends of
+         lines (those below space, and 127 to 159) have no place in
+         HTML and are left out.
+
+13. Not Yet Covered
+
+   13.1. Tables and pictures.
+
+   13.2. Lists within lists, and a line broken inside a paragraph.
+
+   13.3. A way to write *word* and have the stars shown.
+
+   13.4. Making a link of a bare mail address.
+@
+
+
+1.1.1.1
+log
+@iterator-text: editorial text typed as one types mail, made into
+HTML.  Headings, lists, quotations, text set as typed, rules,
+emphasis and links; HTML in the text is never obeyed (note TEXT-1).
+@
+text
+@@

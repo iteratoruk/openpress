@@ -1,0 +1,95 @@
+head     1.1;
+branch   1.1.1;
+access   ;
+symbols  start:1.1.1.1 iterator:1.1.1;
+locks    ; strict;
+comment  @# @;
+
+
+1.1
+date     2026.12.02.18.34.20;  author miles;  state Exp;
+branches 1.1.1.1;
+next     ;
+
+1.1.1.1
+date     2026.12.02.18.34.20;  author miles;  state Exp;
+branches ;
+next     ;
+
+
+desc
+@@
+
+
+
+1.1
+log
+@Initial revision
+@
+text
+@iterator-text
+=============
+
+Editorial text, typed plainly, made into HTML.  The aims of a
+journal, a call for papers or a notice is typed into a form as one
+would type a letter, and this makes of it the HTML for a page.  The
+same text can go into a letter as it stands.  It is not for
+manuscripts.
+
+    com.iterator.text.Markup    renders a text
+
+    String html = new Markup().toHtml(journal.getAims());
+
+What an editor types:
+
+    Aims of the Journal
+    ===================
+
+    The journal publishes *short* papers.  See _Notes for Authors_
+    at http://www.openpress.org/notes.html or write to
+    [mailto:editor@@openpress.org the editor].
+
+    Submissions
+    -----------
+
+    * one paper to a file
+    * no more than twenty pages
+
+    1. Send the paper.
+    2. Wait.
+
+    > A quotation, as in mail.
+
+        text indented is set exactly as typed
+
+    ---
+
+A blank line parts one block from the next, and a list must have one
+before it.  Stars and underlines emphasise only round whole words:
+file_name and 2*3*4 are left alone.  Only http, https, ftp and mailto
+addresses become links.
+
+HTML typed into the text is shown as typed, never obeyed.  The result
+is ASCII, well formed whatever was typed, and nothing is a mistake.
+Headings begin at H2 unless Markup is made with another level.
+
+What it is required to do is set out in doc/text.txt.
+
+It needs no other module.  To build it and run its tests:
+
+    python iterator-build/build iterator-text
+
+Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
+under the GNU General Public License, version 2 or later; see the file
+COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.1.1.1
+log
+@iterator-text: editorial text typed as one types mail, made into
+HTML.  Headings, lists, quotations, text set as typed, rules,
+emphasis and links; HTML in the text is never obeyed (note TEXT-1).
+@
+text
+@@

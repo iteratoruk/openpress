@@ -69,6 +69,14 @@ Use the helpers in `scripts/` instead of driving telnet by hand.
   check the helpers against a running guest. Run them
   after changing a helper. The last one stops the guest.
 
+Every twentieth boot the root filesystem is checked in full, which takes
+about a minute, and `guest-run` on the serial line interrupts it with the
+Ctrl-C and Ctrl-D it sends when it sees no prompt: the guest then comes up
+with `/` read-only and `guest-run` fails with "Read-only file system". If
+that happens, `reboot -f` as root in a hand-driven session on port 2300 and
+listen without typing until `login:` (`docs/INSTALL-NOTES.md`, 2 December
+2026). Not yet fixed in the helper.
+
 The serial console has two traps. `guest-run` leaves `miles` logged in there
 between runs, because `init` disables a line for five minutes when its getty
 has been restarted more than ten times in two minutes; do not log in and out
@@ -354,6 +362,17 @@ Update this section as the project moves. Last updated 2 December 2026.
   `Binder.toText(value)` was added for it.
 - 1.2's `javac` will not let a nested subclass call a private static
   method of its outer class by plain name; qualify it (`Condition.number`).
+- `iterator-text` is the eighth module (imported 2 December 2026; note
+  `doc/text.txt`, TEXT-1); it depends on no other. `new Markup([level])
+  .toHtml(text)` makes an HTML fragment in ASCII from editorial text in mail
+  conventions: blocks parted by blank lines and classed by their first
+  line (heading underlined with `===` or `---`, `* `/`- ` points, `1. `
+  numbered points, `>` quotation rendered recursively, indented text as
+  `<pre>`, `---` rule), `*strong*` and `_emphasis_` at word boundaries
+  only, bare `http`/`https`/`ftp`/`mailto` addresses as links and
+  `[ADDRESS words]`. Typed HTML is always escaped; nothing is an error;
+  control characters are dropped. Its `escape` duplicates the one in
+  `iterator-template` (which does not drop control characters).
 - `iterator-bind` also reads: `Binder.read(bean, path)` and `readText`
   (note `doc/binding-3.txt`); reading creates nothing, and a path that
   cannot be followed is an `IllegalArgumentException`.
