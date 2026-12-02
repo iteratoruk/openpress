@@ -18,6 +18,8 @@
  */
 package com.iterator.commons.convert;
 
+import java.math.BigDecimal;
+
 import junit.framework.TestCase;
 
 public class ConverterRegistryTest extends TestCase {
@@ -133,5 +135,109 @@ public class ConverterRegistryTest extends TestCase {
         ConverterRegistry registry = new ConverterRegistry();
 
         assertEquals(null, registry.fromText(null, Integer.class));
+    }
+
+    public void testTextOfALargeWholeNumberBecomesALong()
+            throws ConversionException {
+        ConverterRegistry registry = new ConverterRegistry();
+
+        assertEquals(new Long(9000000000L),
+                     registry.fromText("9000000000", Long.class));
+        assertEquals("9000000000", registry.toText(new Long(9000000000L)));
+    }
+
+    public void testTextThatIsNotAWholeNumberIsRefusedAsALong() {
+        ConverterRegistry registry = new ConverterRegistry();
+
+        try {
+            registry.fromText("9 billion", Long.class);
+            fail("9 billion was accepted as a Long");
+        } catch (ConversionException refused) {
+            assertEquals("9 billion", refused.getText());
+            assertEquals(Long.class, refused.getType());
+        }
+    }
+
+    public void testTrueAndFalseAreTheTextOfABoolean()
+            throws ConversionException {
+        ConverterRegistry registry = new ConverterRegistry();
+
+        assertEquals(Boolean.TRUE, registry.fromText("true", Boolean.class));
+        assertEquals(Boolean.FALSE, registry.fromText("false", Boolean.class));
+        assertEquals("true", registry.toText(Boolean.TRUE));
+        assertEquals("false", registry.toText(Boolean.FALSE));
+    }
+
+    public void testAnyOtherTextIsRefusedAsABoolean() {
+        ConverterRegistry registry = new ConverterRegistry();
+        String[] others = { "yes", "on", "1", "TRUE", "False" };
+
+        for (int i = 0; i < others.length; i++) {
+            try {
+                registry.fromText(others[i], Boolean.class);
+                fail(others[i] + " was accepted as a Boolean");
+            } catch (ConversionException refused) {
+                assertEquals(others[i], refused.getText());
+                assertEquals(Boolean.class, refused.getType());
+            }
+        }
+    }
+
+    public void testADecimalNumberKeepsEveryDigitItWasWrittenWith()
+            throws ConversionException {
+        ConverterRegistry registry = new ConverterRegistry();
+
+        assertEquals(new BigDecimal("10.50"),
+                     registry.fromText("10.50", BigDecimal.class));
+        assertEquals("10.50", registry.toText(new BigDecimal("10.50")));
+    }
+
+    public void testTextThatIsNotADecimalNumberIsRefused() {
+        ConverterRegistry registry = new ConverterRegistry();
+        String[] others = { "ten", "10,50", "1e3" };
+
+        for (int i = 0; i < others.length; i++) {
+            try {
+                registry.fromText(others[i], BigDecimal.class);
+                fail(others[i] + " was accepted as a BigDecimal");
+            } catch (ConversionException refused) {
+                assertEquals(others[i], refused.getText());
+                assertEquals(BigDecimal.class, refused.getType());
+            }
+        }
+    }
+
+    public void testAPrimitiveTypeTakesTheValueOfItsWrapper()
+            throws ConversionException {
+        ConverterRegistry registry = new ConverterRegistry();
+
+        assertEquals(new Integer(42), registry.fromText("42", Integer.TYPE));
+        assertEquals(new Long(42), registry.fromText("42", Long.TYPE));
+        assertEquals(Boolean.TRUE, registry.fromText("true", Boolean.TYPE));
+    }
+
+    public void testBlankTextIsRefusedForAPrimitiveType() {
+        ConverterRegistry registry = new ConverterRegistry();
+        String[] blanks = { "", "   " };
+
+        for (int i = 0; i < blanks.length; i++) {
+            try {
+                registry.fromText(blanks[i], Integer.TYPE);
+                fail("blank text was accepted as an int");
+            } catch (ConversionException refused) {
+                assertEquals(Integer.TYPE, refused.getType());
+            }
+        }
+    }
+
+    public void testMissingTextIsRefusedForAPrimitiveType() {
+        ConverterRegistry registry = new ConverterRegistry();
+
+        try {
+            registry.fromText(null, Boolean.TYPE);
+            fail("missing text was accepted as a boolean");
+        } catch (ConversionException refused) {
+            assertEquals(Boolean.TYPE, refused.getType());
+        }
     }
 }

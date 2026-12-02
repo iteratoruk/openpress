@@ -18,6 +18,7 @@
  */
 package com.iterator.commons.convert;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -30,14 +31,24 @@ import java.util.Map;
  * whatever the type, so no converter is ever handed either.  Blanks
  * around the text are not part of the value, except for a String,
  * which is kept as it was written.
+ *
+ * <p>A primitive type (int, long, boolean) is converted as its wrapper
+ * is, but cannot be absent: text that would be an absent value is
+ * refused with a ConversionException.
  */
 public class ConverterRegistry {
 
     private Map converters = new HashMap();
 
     public ConverterRegistry() {
+        register(BigDecimal.class, new BigDecimalConverter());
+        register(Boolean.class, new BooleanConverter());
         register(Integer.class, new IntegerConverter());
+        register(Long.class, new LongConverter());
         register(String.class, new StringConverter());
+        register(Boolean.TYPE, new BooleanConverter());
+        register(Integer.TYPE, new IntegerConverter());
+        register(Long.TYPE, new LongConverter());
     }
 
     public void register(Class type, Converter converter) {
@@ -45,13 +56,13 @@ public class ConverterRegistry {
     }
 
     public Object fromText(String text, Class type) throws ConversionException {
-        if (text == null) {
-            return null;
-        }
-        if (!keptAsWritten(type)) {
+        if (text != null && !keptAsWritten(type)) {
             text = text.trim();
         }
-        if (text.length() == 0) {
+        if (text == null || text.length() == 0) {
+            if (type.isPrimitive()) {
+                throw new ConversionException(text, type);
+            }
             return null;
         }
         return converterFor(type).fromText(text);

@@ -11,7 +11,9 @@ So far it holds:
                                         java.lang.String does not provide
     com.iterator.commons.convert        conversion between text and typed
                                         values; ConverterRegistry is the
-                                        way in
+                                        way in.  It knows String, Integer,
+                                        Long, Boolean and BigDecimal, and
+                                        int, long and boolean
 
 To build it and run its tests:
 

@@ -20,3 +20,9 @@ M6b0f704f|miles|<remote>|iterator-commons/test/com/iterator/commons/convert|1.2|
 M6b0f72b0|miles|<remote>|iterator-commons/src/com/iterator/commons/convert|1.3|ConverterRegistry.java
 A6b0f72b0|miles|<remote>|iterator-commons/src/com/iterator/commons/convert|1.1|StringConverter.java
 M6b0f72b0|miles|<remote>|iterator-commons/test/com/iterator/commons/convert|1.3|ConverterRegistryTest.java
+M6b0f73fc|miles|<remote>|iterator-commons|1.3|README
+A6b0f73fc|miles|<remote>|iterator-commons/src/com/iterator/commons/convert|1.1|BigDecimalConverter.java
+A6b0f73fc|miles|<remote>|iterator-commons/src/com/iterator/commons/convert|1.1|BooleanConverter.java
+M6b0f73fc|miles|<remote>|iterator-commons/src/com/iterator/commons/convert|1.4|ConverterRegistry.java
+A6b0f73fc|miles|<remote>|iterator-commons/src/com/iterator/commons/convert|1.1|LongConverter.java
+M6b0f73fc|miles|<remote>|iterator-commons/test/com/iterator/commons/convert|1.4|ConverterRegistryTest.java

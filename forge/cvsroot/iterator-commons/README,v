@@ -1,10 +1,15 @@
-head	1.2;
+head	1.3;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.02.01.27.24;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.02.01.11.43;	author miles;	state Exp;
@@ -27,13 +32,13 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@ConverterRegistry now hands each type to a Converter registered for it,
-so that a program can add converters for types of its own.  Integer
-moves into IntegerConverter.  Asking for a type that has no converter
-is an IllegalArgumentException: it is a mistake in the program, not in
-the text.
+@Converters for Long, Boolean and BigDecimal.  A Boolean is written
+true or false and in no other way.  A BigDecimal keeps the digits it
+was written with.  The primitive types int, long and boolean convert
+as their wrappers do, except that they cannot be absent: blank or
+missing text for a primitive type is refused.
 @
 text
 @iterator-commons
@@ -49,7 +54,9 @@ So far it holds:
                                         java.lang.String does not provide
     com.iterator.commons.convert        conversion between text and typed
                                         values; ConverterRegistry is the
-                                        way in
+                                        way in.  It knows String, Integer,
+                                        Long, Boolean and BigDecimal, and
+                                        int, long and boolean
 
 To build it and run its tests:
 
@@ -61,6 +68,21 @@ JUnit 2 in /usr/local/junit2.
 Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
 under the GNU General Public License, version 2 or later; see the file
 COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.2
+log
+@ConverterRegistry now hands each type to a Converter registered for it,
+so that a program can add converters for types of its own.  Integer
+moves into IntegerConverter.  Asking for a type that has no converter
+is an IllegalArgumentException: it is a mistake in the program, not in
+the text.
+@
+text
+@d14 3
+a16 1
+                                        way in
 @
 
 
