@@ -249,7 +249,10 @@ Update this section as the project moves. Last updated 2 December 2026.
   Long, Boolean, BigDecimal, Date as `2000-01-31` at Greenwich, and int, long,
   boolean). Blank or missing text is an absent value (null) for every type;
   primitives refuse it. `iterator-bind` is the second module: `Binder` sets
-  simple bean properties from named texts and returns `Refusal`s.
+  bean properties from named texts and returns `Refusal`s (with a `Reason`).
+  Names may be paths (`author.1.surname`, zero-based) through nested beans
+  and JavaBeans indexed properties, creating absent beans on the way; notes
+  `doc/binding.txt` and `doc/binding-2.txt`.
 - Requirements for the libraries are written as RFC-style notes in the
   module (`iterator-bind/doc/binding.txt`), in period vocabulary with RFC 2119
   key words, not as Gherkin; tests cite the note's section numbers.

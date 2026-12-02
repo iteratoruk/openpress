@@ -1,10 +1,15 @@
-head	1.3;
+head	1.4;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.02.09.29.49;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.02.09.13.46;	author miles;	state Exp;
@@ -32,9 +37,13 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@README: how to build with iterator-build.
+@Paths.  A name such as author.1.surname is followed through nested
+beans and the members of indexed properties, which are created where
+absent, and what the path ends at is set from the text.  A path that
+cannot be followed is a refusal; so is a veto met on the way.  Note
+BIND-2 says what is required.
 @
 text
 @iterator-bind
@@ -48,7 +57,11 @@ serves web forms and the bodies of jobs from the work queue alike.
     com.iterator.bind.Refusal       one text that could not be bound
     com.iterator.bind.Reason        why it could not
 
-What it is required to do is set out in doc/binding.txt.
+A name may be a path, as in "author.1.surname", reaching through
+nested beans and the members of indexed properties.
+
+What it is required to do is set out in doc/binding.txt (simple
+properties) and doc/binding-2.txt (paths).
 
 It needs iterator-commons.  To build it and run its tests, with the
 modules checked out side by side:
@@ -61,6 +74,17 @@ JUnit 2 in /usr/local/junit2.
 Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
 under the GNU General Public License, version 2 or later; see the file
 COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.3
+log
+@README: how to build with iterator-build.
+@
+text
+@d12 5
+a16 1
+What it is required to do is set out in doc/binding.txt.
 @
 
 

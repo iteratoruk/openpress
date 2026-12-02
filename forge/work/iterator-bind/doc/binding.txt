@@ -117,9 +117,7 @@ Status of this Note
 
    4.1.  Paths.  A name such as "author.1.surname", reaching through
          one bean into another and into the members of a list, is the
-         subject of Part 2.  One thing is settled already: members of
-         a list are numbered from 0, as Java numbers them, so that
-         "author.1.surname" is the surname of the second author.
+         subject of Part 2, which is now written: doc/binding-2.txt.
 
    4.2.  Several texts under one name, as a form sends for a group of
          check boxes.

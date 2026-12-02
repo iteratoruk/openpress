@@ -19,7 +19,9 @@
 package com.iterator.bind;
 
 import java.beans.PropertyVetoException;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 /**
  * A bean for the tests to bind to.
@@ -29,6 +31,57 @@ public class Manuscript {
     private String title;
     private int pages;
     private Date received;
+    private Author corresponding;
+    private Journal journal;
+    private List authors = new ArrayList();
+    private List keywords = new ArrayList();
+
+    /** A nested bean: the author to whom letters are sent. */
+    public Author getCorresponding() {
+        return corresponding;
+    }
+
+    public void setCorresponding(Author corresponding) {
+        this.corresponding = corresponding;
+    }
+
+    /** An indexed property: the authors, in the order of the title page. */
+    public Author getAuthor(int index) {
+        return (Author) authors.get(index);
+    }
+
+    /** A manuscript will not have more than five authors. */
+    public void setAuthor(int index, Author author)
+            throws PropertyVetoException {
+        if (index >= 5) {
+            throw new PropertyVetoException("more than five authors", null);
+        }
+        while (authors.size() <= index) {
+            authors.add(null);
+        }
+        authors.set(index, author);
+    }
+
+    /** An indexed property whose members are not beans. */
+    public String getKeyword(int index) {
+        return (String) keywords.get(index);
+    }
+
+    public void setKeyword(int index, String keyword) {
+        while (keywords.size() <= index) {
+            keywords.add(null);
+        }
+        keywords.set(index, keyword);
+    }
+
+    /** A nested bean of a type the binder cannot create. */
+    public Journal getJournal() {
+        return journal;
+    }
+
+    public void setJournal(Journal journal) {
+        this.journal = journal;
+    }
 
     /** A property that can be read and not written. */
     public String getReference() {
