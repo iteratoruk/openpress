@@ -1,10 +1,15 @@
-head	1.8;
+head	1.9;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.9
+date	2026.12.03.17.11.43;	author miles;	state Exp;
+branches;
+next	1.8;
 
 1.8
 date	2026.12.02.17.47.50;	author miles;	state Exp;
@@ -57,10 +62,10 @@ desc
 @@
 
 
-1.8
+1.9
 log
-@Binder.toText: a value in hand as text, by the same converters (note
-BIND-3, 2.6).
+@A path may be read through a Map, by the names of its entries
+(BIND-3, 2.7).
 @
 text
 @/*
@@ -190,6 +195,14 @@ public class Binder {
             for (int s = 0; s < segments.length && reached != null; s++) {
                 String name = nameIn(segments[s]);
                 int index = subscriptIn(segments[s]);
+                if (reached instanceof Map) {
+                    // A Map is read by the names of its entries.
+                    if (index != NONE) {
+                        throw new Refused(null, Reason.NO_SUCH_PROPERTY);
+                    }
+                    reached = ((Map) reached).get(name);
+                    continue;
+                }
                 PropertyDescriptor property = propertyOf(reached, name);
                 if (property == null) {
                     throw new Refused(null, Reason.NO_SUCH_PROPERTY);
@@ -508,6 +521,16 @@ public class Binder {
         return properties.propertyOf(bean.getClass(), name);
     }
 }
+@
+
+
+1.8
+log
+@Binder.toText: a value in hand as text, by the same converters (note
+BIND-3, 2.6).
+@
+text
+@d128 8
 @
 
 

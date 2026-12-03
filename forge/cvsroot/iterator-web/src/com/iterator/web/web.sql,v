@@ -1,0 +1,56 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.03.17.28.22;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@DatabaseSessions: sessions kept in the table web_session, which is
+change 1 of the series "web"; identifiers from SecureRandom; the
+time of last use written at most once a minute; the idle limit and
+sweeping (WEB-2, 4.2 and 4.8 to 4.11).  The module now depends on
+iterator-sql.
+@
+text
+@-- The statements of the sessions kept in the database (note WEB-2,
+-- section 4).  Times are the database's own throughout.
+
+-- name: session.find
+-- A session that has not ended; stale says whether its time of last
+-- use is more than a minute old and wants writing.
+select identifier, texts,
+       (last_used < 'now'::datetime - '60 seconds'::timespan) as stale
+  from web_session
+ where identifier = :identifier
+   and last_used > 'now'::datetime - :idle::timespan;
+
+-- name: session.used
+update web_session set last_used = 'now' where identifier = :identifier;
+
+-- name: session.begin
+insert into web_session (identifier, begun, last_used, texts)
+values (:identifier, 'now', 'now', :texts);
+
+-- name: session.keep
+update web_session set texts = :texts, last_used = 'now'
+ where identifier = :identifier;
+
+-- name: session.end
+delete from web_session where identifier = :identifier;
+
+-- name: session.sweep
+delete from web_session
+ where last_used <= 'now'::datetime - :idle::timespan;
+@

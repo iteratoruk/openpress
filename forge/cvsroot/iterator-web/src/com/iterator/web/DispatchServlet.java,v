@@ -1,10 +1,15 @@
-head	1.2;
+head	1.3;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.03.17.18.34;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.03.13.54.28;	author miles;	state Exp;
@@ -27,11 +32,11 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Reply is renamed Response, the word HTTP itself uses, in the classes
-and in the note.  Reply.java and ReplyTest.java are removed; their
-history continues in Response.java and ResponseTest.java.
+@Headers and cookies of a request; headers and cookies on a response;
+Response.redirect, sent as a whole address on the host the browser
+asked (note WEB-2, section 3).
 @
 text
 @/*
@@ -59,10 +64,12 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 
 import javax.servlet.ServletException;
 import javax.servlet.UnavailableException;
+import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -170,7 +177,7 @@ public class DispatchServlet extends HttpServlet {
         boolean head = asked.getMethod().equals("HEAD");
         Request request = new Request(identifier(),
                 head ? "GET" : asked.getMethod(), path(asked),
-                parameters(asked));
+                parameters(asked), headers(asked), cookies(asked));
         Response response = dispatcher.dispatch(request);
 
         byte[] text = response.getText().getBytes("UTF8");
@@ -178,12 +185,48 @@ public class DispatchServlet extends HttpServlet {
         sending.setContentType(response.getContentType()
                                + "; charset=UTF-8");
         sending.setContentLength(text.length);
+        for (Iterator i = response.getHeaders().entrySet().iterator();
+                i.hasNext();) {
+            Map.Entry header = (Map.Entry) i.next();
+            String value = (String) header.getValue();
+            if (header.getKey().equals("Location")) {
+                value = wholeAddress(value, asked);
+            }
+            sending.setHeader((String) header.getKey(), value);
+        }
+        for (Iterator i = response.getCookies().entrySet().iterator();
+                i.hasNext();) {
+            Map.Entry named = (Map.Entry) i.next();
+            String kept = (String) named.getValue();
+            Cookie cookie = new Cookie((String) named.getKey(),
+                                       kept == null ? "" : kept);
+            cookie.setPath("/");
+            // Below nought: until the browser is closed.  Nought:
+            // forget it now.
+            cookie.setMaxAge(kept == null ? 0 : -1);
+            sending.addCookie(cookie);
+        }
         sending.setHeader("X-Request", request.getIdentifier());
         if (!head) {
             OutputStream out = sending.getOutputStream();
             out.write(text);
             out.flush();
         }
+    }
+
+    /**
+     * A path to send the browser to, as a whole address on the host
+     * the browser asked: HTTP wants a whole address in "Location",
+     * and only the browser knows by what name and port it reached
+     * us.  Anything else is left as it is.
+     */
+    private static String wholeAddress(String address,
+                                       HttpServletRequest asked) {
+        String host = asked.getHeader("Host");
+        if (!address.startsWith("/") || host == null) {
+            return address;
+        }
+        return asked.getScheme() + "://" + host + address;
     }
 
     private synchronized String identifier() {
@@ -208,7 +251,47 @@ public class DispatchServlet extends HttpServlet {
         }
         return parameters;
     }
+
+    private static Map headers(HttpServletRequest asked) {
+        Map headers = new HashMap();
+        Enumeration names = asked.getHeaderNames();
+        while (names != null && names.hasMoreElements()) {
+            String name = (String) names.nextElement();
+            headers.put(name, asked.getHeader(name));
+        }
+        return headers;
+    }
+
+    private static Map cookies(HttpServletRequest asked) {
+        Map cookies = new HashMap();
+        Cookie[] sent = asked.getCookies();
+        for (int i = 0; sent != null && i < sent.length; i++) {
+            // The first of a name is the one for the nearest path.
+            if (!cookies.containsKey(sent[i].getName())) {
+                cookies.put(sent[i].getName(), sent[i].getValue());
+            }
+        }
+        return cookies;
+    }
 }
+@
+
+
+1.2
+log
+@Reply is renamed Response, the word HTTP itself uses, in the classes
+and in the note.  Reply.java and ReplyTest.java are removed; their
+history continues in Response.java and ResponseTest.java.
+@
+text
+@d26 1
+d31 1
+d139 1
+a139 1
+                parameters(asked));
+d147 21
+d176 15
+d212 22
 @
 
 

@@ -1,0 +1,45 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.03.17.28.22;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@DatabaseSessions: sessions kept in the table web_session, which is
+change 1 of the series "web"; identifiers from SecureRandom; the
+time of last use written at most once a minute; the idle limit and
+sweeping (WEB-2, 4.2 and 4.8 to 4.11).  The module now depends on
+iterator-sql.
+@
+text
+@-- Change 1 of the series "web": the table of sessions (note WEB-2,
+-- section 4).  Applied to a database once and never edited
+-- afterwards (note SQL-6 of iterator-sql).
+
+-- name: session
+-- One row for each session that has been begun and has not been
+-- ended or swept away.  The identifier is 32 hexadecimal digits.
+-- texts is an object literal of the texts the session holds.
+create table web_session (
+    identifier  char(32) not null primary key,
+    begun       datetime not null,
+    last_used   datetime not null,
+    texts       text not null
+);
+
+-- name: sessionByLastUse
+-- For sweeping.
+create index web_session_last_used on web_session (last_used);
+@

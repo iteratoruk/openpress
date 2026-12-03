@@ -23,10 +23,12 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 
 import javax.servlet.ServletException;
 import javax.servlet.UnavailableException;
+import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -134,7 +136,7 @@ public class DispatchServlet extends HttpServlet {
         boolean head = asked.getMethod().equals("HEAD");
         Request request = new Request(identifier(),
                 head ? "GET" : asked.getMethod(), path(asked),
-                parameters(asked));
+                parameters(asked), headers(asked), cookies(asked));
         Response response = dispatcher.dispatch(request);
 
         byte[] text = response.getText().getBytes("UTF8");
@@ -142,12 +144,48 @@ public class DispatchServlet extends HttpServlet {
         sending.setContentType(response.getContentType()
                                + "; charset=UTF-8");
         sending.setContentLength(text.length);
+        for (Iterator i = response.getHeaders().entrySet().iterator();
+                i.hasNext();) {
+            Map.Entry header = (Map.Entry) i.next();
+            String value = (String) header.getValue();
+            if (header.getKey().equals("Location")) {
+                value = wholeAddress(value, asked);
+            }
+            sending.setHeader((String) header.getKey(), value);
+        }
+        for (Iterator i = response.getCookies().entrySet().iterator();
+                i.hasNext();) {
+            Map.Entry named = (Map.Entry) i.next();
+            String kept = (String) named.getValue();
+            Cookie cookie = new Cookie((String) named.getKey(),
+                                       kept == null ? "" : kept);
+            cookie.setPath("/");
+            // Below nought: until the browser is closed.  Nought:
+            // forget it now.
+            cookie.setMaxAge(kept == null ? 0 : -1);
+            sending.addCookie(cookie);
+        }
         sending.setHeader("X-Request", request.getIdentifier());
         if (!head) {
             OutputStream out = sending.getOutputStream();
             out.write(text);
             out.flush();
         }
+    }
+
+    /**
+     * A path to send the browser to, as a whole address on the host
+     * the browser asked: HTTP wants a whole address in "Location",
+     * and only the browser knows by what name and port it reached
+     * us.  Anything else is left as it is.
+     */
+    private static String wholeAddress(String address,
+                                       HttpServletRequest asked) {
+        String host = asked.getHeader("Host");
+        if (!address.startsWith("/") || host == null) {
+            return address;
+        }
+        return asked.getScheme() + "://" + host + address;
     }
 
     private synchronized String identifier() {
@@ -171,5 +209,27 @@ public class DispatchServlet extends HttpServlet {
             parameters.put(name, asked.getParameter(name));
         }
         return parameters;
+    }
+
+    private static Map headers(HttpServletRequest asked) {
+        Map headers = new HashMap();
+        Enumeration names = asked.getHeaderNames();
+        while (names != null && names.hasMoreElements()) {
+            String name = (String) names.nextElement();
+            headers.put(name, asked.getHeader(name));
+        }
+        return headers;
+    }
+
+    private static Map cookies(HttpServletRequest asked) {
+        Map cookies = new HashMap();
+        Cookie[] sent = asked.getCookies();
+        for (int i = 0; sent != null && i < sent.length; i++) {
+            // The first of a name is the one for the nearest path.
+            if (!cookies.containsKey(sent[i].getName())) {
+                cookies.put(sent[i].getName(), sent[i].getValue());
+            }
+        }
+        return cookies;
     }
 }

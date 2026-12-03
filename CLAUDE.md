@@ -495,8 +495,50 @@ Update this section as the project moves. Last updated 3 December 2026.
   identifier and an error in the log. The servlet reads its wiring file
   from the init parameter `wiring` (`Container.read(File)`, added to
   `iterator-container`) and stops the components in `destroy`. Its tests
-  use hand-written fakes of the Servlet 2.2 interfaces. Not built yet:
-  sessions, forms, cookies, redirects.
+  use hand-written fakes of the Servlet 2.2 interfaces.
+- `iterator-web` has sessions and forms (note `doc/web-2.txt`, WEB-2,
+  3 December 2026); it now depends on `iterator-sql` too. `Request` has
+  headers (any capitals) and cookies; `Response` has `withHeader`,
+  `withCookie`, `withoutCookie` and `Response.redirect(address)` (302; a
+  path is sent as a whole address built from the browser's `Host`).
+  `request.getSession()` is null unless the browser sent the cookie
+  `session` of a live session, and looks nothing up until asked;
+  `beginSession()` makes one. A `Session` holds named texts (`get`, `put`,
+  `remove`, `end`); the `Dispatcher` (third constructor argument, a
+  `Sessions`) stores what the action did after it returns, never when it
+  throws, and adds or forgets the cookie. `DatabaseSessions(database,
+  idleSeconds)` keeps them in `web_session` (change 1 of series `web`,
+  `DatabaseSessions.changes()`; statements `DatabaseSessions.statements()`
+  for the mapper; texts as one object literal; last use written at most
+  once a minute; `sweep()` for cron). Identifiers and tokens are 128 bits
+  from `SecureRandom`, which takes about 12 seconds to seed on this JDK,
+  paid when `DatabaseSessions` is constructed. `Form(request, fields)`:
+  `bind(binder, bean)` binds only the named fields, `require`, `refuse`,
+  `isAcceptable`, `getTexts`/`getRefusals` (Maps, for
+  `${form.texts.title}`), `getToken` (hidden field `token`, one per
+  session, begins a session) and `accepted()`; a POST without the
+  session's token is refused under the name `form`. `Binder.read` follows
+  a path through a Map (BIND-3, 2.7), which is what lets templates read
+  those Maps. A template refuses a name it was given no value for: put the
+  name in with null. Tests without a database use `MemorySessions` in the
+  test tree. **Open Press's installed wiring has no sessions yet** (no page
+  needs one): when it does, the mapper needs the statements, a second
+  migrator the series `web`, the dispatcher its third argument, and cron
+  the sweep.
+- **Through Apache no request header reaches a servlet** (found 3 December
+  2026, WEB-2 section 7, `docs/INSTALL-NOTES.md`). `mod_jserv` 1.1 sends
+  two SSL fields that Tomcat 3.0's `Ajp12ConnectionHandler` does not read;
+  an empty one arrives as bytes 255 255, which Tomcat takes for
+  end-of-request, so headers, cookies and POST bodies are lost (query
+  parameters arrive, and `getRequestURI` keeps the query). Asked directly
+  on Tomcat's own port everything works. A three-line mend was proven in a
+  private copy of the engine (private Tomcat on 8081 with AJP on 8017,
+  private Apache on 8090, all as `miles`); **it is not applied to the
+  system: how to deal with it is an open decision.** Until then sessions
+  and forms cannot work at `http://127.0.0.1:8080/`.
+- The 6.5 JDBC driver reports an update count of 1 for every `DELETE`
+  whatever was deleted (an `UPDATE` is counted properly), so
+  `Mapper.update` cannot be trusted to count deletions.
 - Tomcat 3.0 faults found on 3 December 2026 by disassembling it in the
   guest (WEB-1 section 8). The pattern `/*` in `web.xml` gave a
   `NullPointerException` in `RequestMapper` on every request. **The

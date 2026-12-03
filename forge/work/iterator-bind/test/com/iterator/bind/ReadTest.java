@@ -120,4 +120,25 @@ public class ReadTest extends TestCase {
                      binder.toText(new java.util.Date(949276800000L)));
         assertEquals(null, binder.toText(null));
     }
+
+    /** 2.7 */
+    public void testAMapIsReadByTheNameOfItsEntry() {
+        java.util.Map refusals = new java.util.HashMap();
+        refusals.put("title", "A title is needed.");
+        java.util.Map form = new java.util.HashMap();
+        form.put("refusals", refusals);
+        form.put("pages", new Integer(12));
+        assertEquals("A title is needed.",
+                     binder.read(form, "refusals.title"));
+        assertEquals("12", binder.readText(form, "pages"));
+        // Nothing under the name is an absent value, not a mistake:
+        // a Map does not say beforehand what names it will hold.
+        assert(binder.read(form, "refusals.abstract") == null);
+        assert(binder.read(form, "nothing.at.all") == null);
+        try {
+            binder.read(form, "refusals[0]");
+            fail("read a Map by number");
+        } catch (IllegalArgumentException expected) {
+        }
+    }
 }

@@ -1,30 +1,37 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 iterator:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.03.17.18.34;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.03.13.01.03;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.03.13.01.03;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.03.13.01.03;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.03.13.01.03;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.2
 log
-@Initial revision
+@Headers and cookies of a request; headers and cookies on a response;
+Response.redirect, sent as a whole address on the host the browser
+asked (note WEB-2, section 3).
 @
 text
 @/*
@@ -49,7 +56,9 @@ package com.iterator.web;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintWriter;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -66,6 +75,7 @@ class FakeResponse implements HttpServletResponse {
     String contentType;
     int contentLength = -1;
     Map headers = new HashMap();
+    List cookies = new ArrayList();
     ByteArrayOutputStream sent = new ByteArrayOutputStream();
 
     byte[] bytes() {
@@ -74,6 +84,20 @@ class FakeResponse implements HttpServletResponse {
 
     String header(String name) {
         return (String) headers.get(name);
+    }
+
+    Cookie cookie(String name) {
+        for (int i = 0; i < cookies.size(); i++) {
+            Cookie cookie = (Cookie) cookies.get(i);
+            if (cookie.getName().equals(name)) {
+                return cookie;
+            }
+        }
+        return null;
+    }
+
+    public void addCookie(Cookie cookie) {
+        cookies.add(cookie);
     }
 
     public void setStatus(int status) {
@@ -106,7 +130,6 @@ class FakeResponse implements HttpServletResponse {
         return new UnsupportedOperationException("not in the fake");
     }
 
-    public void addCookie(Cookie cookie) { throw unused(); }
     public boolean containsHeader(String name) { throw unused(); }
     public String encodeURL(String url) { throw unused(); }
     public String encodeRedirectURL(String url) { throw unused(); }
@@ -131,6 +154,20 @@ class FakeResponse implements HttpServletResponse {
     public void setLocale(Locale locale) { throw unused(); }
     public Locale getLocale() { throw unused(); }
 }
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d23 1
+d25 1
+d42 1
+d53 14
+a96 1
+    public void addCookie(Cookie cookie) { throw unused(); }
 @
 
 

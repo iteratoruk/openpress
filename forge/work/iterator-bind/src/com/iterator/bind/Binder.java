@@ -125,6 +125,14 @@ public class Binder {
             for (int s = 0; s < segments.length && reached != null; s++) {
                 String name = nameIn(segments[s]);
                 int index = subscriptIn(segments[s]);
+                if (reached instanceof Map) {
+                    // A Map is read by the names of its entries.
+                    if (index != NONE) {
+                        throw new Refused(null, Reason.NO_SUCH_PROPERTY);
+                    }
+                    reached = ((Map) reached).get(name);
+                    continue;
+                }
                 PropertyDescriptor property = propertyOf(reached, name);
                 if (property == null) {
                     throw new Refused(null, Reason.NO_SUCH_PROPERTY);

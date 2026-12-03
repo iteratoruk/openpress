@@ -614,3 +614,84 @@ PostgreSQL printed "pq_recvbuf: unexpected EOF on client connection" on the
 console when the migration command ended: the command exits without closing
 the connection pool it made.
 
+## 3 December 2026: sessions and forms tried in the engine; AJP loses every header
+
+A trial page (a form with a name and an age, a notice kept in the session
+for the page after, a way to end the session) was compiled by hand into a
+copy of the built Open Press web application and run as `miles` in a
+private Tomcat (HTTP on 8081, AJP 1.2 on 8017) behind a private Apache on
+8090 carrying the same rewrite rule as the system's. Nothing in the system
+was changed and the trial's directories were removed afterwards.
+
+Asked directly on 8081 everything in note WEB-2 held: the first page set
+`session=<32 hex digits>;Path=/`; a POST without the cookie was refused
+and shown again with what was typed; a bad age gave "This should be a whole
+number." beside the field with the name kept and escaped; the good POST
+gave 302 with `Location: http://127.0.0.1:8081/visitors`; the same POST
+again was refused; the notice appeared once; ending the session sent
+`session=;Expires=<now>;Path=/` and removed the row.
+
+Asked through Apache on 8090 the action received no cookie and no posted
+field. Tomcat's own `CookieExample` and `SnoopServlet`, asked through the
+system's Apache, showed the same: no request headers at all. A listener put
+in Tomcat's place showed what `mod_jserv` 1.1 sends. After the
+server-software string come three absent strings (bytes 255 255 each: the
+JServ route, `SSL_CLIENT_DN`, `SSL_CLIENT_IDN`), then the headers, each
+behind a byte 3, then a byte 4 and the body. Tomcat 3.0's
+`Ajp12ConnectionHandler` reads only the first of the three; the two lines
+that would read the others are commented out in its source with the remark
+that they "don't want to depend on unreleased versions of the jserv
+module". It therefore reads a 255 where it expects a marker, treats it as
+end of request and returns, which also skips the code after the loop that
+strips the query from the request URI and notes the content length and
+type.
+
+The mend that was tried, compiled against the system's `webserver.jar` and
+put into a private copy of it:
+
+```diff
+--- Ajp12ConnectionHandler.java.orig	2026-12-03 17:40:28.621996990 +0000
++++ Ajp12ConnectionHandler.java	2026-12-03 17:40:28.700216443 +0000
+@@ -181,7 +181,7 @@
+ 	int signal;
+ 
+ 	try {
+-            while (true) {
++            reading: while (true) {
+ 	    marker = ajpin.read();
+ 	    switch (marker) {
+ 	    case 0:       //NOP marker useful for testing if stream is OK
+@@ -220,8 +220,8 @@
+                  * want to depend on unreleased versions of the jserv module. 
+                  *                                            - costin
+                  */
+-                //		dummy = ajpin.readString("");                     //SSL_CLIENT_DN
+-                //		dummy = ajpin.readString("");                     //SSL_CLIENT_IDN
++		dummy = ajpin.readString("");                     //SSL_CLIENT_DN
++		dummy = ajpin.readString("");                     //SSL_CLIENT_IDN
+ 		// XXX all dummy fields will be used after core is changed to make use
+ 		// of them!
+ 		
+@@ -257,7 +257,7 @@
+ 
+ 	    case 4:
+ 	    case 255:
+-		return;
++		break reading;
+ 
+ 	    case -1:
+ 		throw new java.io.IOException("Stream closed prematurely");
+```
+
+With it the trial gave the same results on 8090 as on 8081, the redirect
+naming `127.0.0.1:8090`. The system's Tomcat does not have it.
+
+Two smaller things. A template refuses a name it was given no value for, so
+a page that shows a notice only sometimes must always put the name in. And
+each showing of a form to a client that sends no cookie leaves a session
+row holding only a token, until the sweep removes it after the idle limit.
+
+The 6.5 JDBC driver answered 1 for a `DELETE` that removed three rows and 3
+for an `UPDATE` of three; `DatabaseSessions.sweep()` therefore returns
+nothing.
+

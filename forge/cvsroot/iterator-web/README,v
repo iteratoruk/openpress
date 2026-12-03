@@ -1,10 +1,15 @@
-head	1.2;
+head	1.3;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.03.17.42.22;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.03.13.54.27;	author miles;	state Exp;
@@ -27,11 +32,13 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Reply is renamed Response, the word HTTP itself uses, in the classes
-and in the note.  Reply.java and ReplyTest.java are removed; their
-history continues in Response.java and ResponseTest.java.
+@Form: the texts a reader sent, bound to a bean field by field, with
+refusals in words for the reader and a token kept in the session so
+that a form sent twice is known (WEB-2, sections 5 and 6).  What was
+found of Tomcat 3.0 behind mod_jserv 1.1 is in section 7: no header
+reaches a servlet through Apache.
 @
 text
 @iterator-web
@@ -49,6 +56,9 @@ made and called from a test with no servlet engine running.
     com.iterator.web.Route            one line of the table
     com.iterator.web.Dispatcher       the table
     com.iterator.web.DispatchServlet  the servlet
+    com.iterator.web.Session          what is remembered of a browser
+    com.iterator.web.DatabaseSessions where sessions are kept
+    com.iterator.web.Form             what a reader filled in
 
 An action:
 
@@ -89,10 +99,53 @@ initialisation parameter "wiring".  It makes and starts the
 components when the engine initialises it and stops them when the
 engine destroys it.
 
-What it is required to do is set out in doc/web.txt.  Sessions and
-forms are not there yet.
+A response may also carry headers and cookies, and Response.redirect
+sends the browser to another address.
 
-It needs iterator-container and iterator-commons, and the servlet
+Sessions are rows in the database and not the servlet engine's.  A
+request has one only when its browser sent the cookie of one, and an
+action that has something to remember begins one:
+
+    request.beginSession().put("notice", "Your paper was received.");
+    ...
+    Session session = request.getSession();      // null for most
+
+What was done to it is kept when the action has returned.  The
+dispatcher is given the sessions as its third argument:
+
+    sessions: { class: "com.iterator.web.DatabaseSessions",
+                args: [{ ref: "database" }, 28800] },
+
+The table is change 1 of the series "web" (DatabaseSessions.changes(),
+for a DatabaseMigrator) and the statements are
+DatabaseSessions.statements(), for the mapper.  Sessions idle for
+longer than the limit are removed by
+
+    java com.iterator.container.Command WIRING-FILE sessions sweep
+
+A form is what a reader sent, with the reasons any of it was refused:
+
+    Form form = new Form(request, new String[] {"title", "pages"});
+    if (request.getMethod().equals("POST")) {
+        form.bind(binder, submission);
+        form.require("title");
+        if (form.isAcceptable()) {
+            ...
+            form.accepted();
+            return Response.redirect("/submissions");
+        }
+    }
+    values.put("form", form);
+    return Response.html(templates.render("submit.html", values));
+
+and the template shows ${form.texts.title}, ${form.refusals.title}
+and, in a hidden field named "token", ${form.token}.
+
+What it is required to do is set out in doc/web.txt and, for
+sessions and forms, doc/web-2.txt.  Section 7 of the second says what
+does not yet work through Apache.
+
+It needs iterator-container, iterator-sql and iterator-commons, and the servlet
 classes (servlet.jar, version 2.2).  To build it and run its tests,
 with the modules checked out side by side:
 
@@ -101,6 +154,24 @@ with the modules checked out side by side:
 Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
 under the GNU General Public License, version 2 or later; see the file
 COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.2
+log
+@Reply is renamed Response, the word HTTP itself uses, in the classes
+and in the note.  Reply.java and ReplyTest.java are removed; their
+history continues in Response.java and ResponseTest.java.
+@
+text
+@d16 3
+d59 2
+a60 2
+What it is required to do is set out in doc/web.txt.  Sessions and
+forms are not there yet.
+d62 44
+a105 1
+It needs iterator-container and iterator-commons, and the servlet
 @
 
 

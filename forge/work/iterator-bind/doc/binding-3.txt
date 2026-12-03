@@ -48,3 +48,11 @@ Status of this Note
 
    2.6.  A value already in hand may be turned to text by the same
          converters, without a bean or a path.
+
+   2.7.  Where the path arrives at a Map, the next segment is the
+         name of an entry and not of a property, and leads to the
+         entry's value.  A Map does not say beforehand what names it
+         will hold, so a name it has not got is an absent value and
+         not a mistake.  A subscript on such a segment is a mistake.
+         (This is for reading only: binding into a Map is not
+         offered.)

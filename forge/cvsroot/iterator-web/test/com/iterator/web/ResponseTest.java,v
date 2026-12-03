@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.03.17.18.34;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.03.13.54.28;	author miles;	state Exp;
@@ -15,11 +20,11 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Reply is renamed Response, the word HTTP itself uses, in the classes
-and in the note.  Reply.java and ReplyTest.java are removed; their
-history continues in Response.java and ResponseTest.java.
+@Headers and cookies of a request; headers and cookies on a response;
+Response.redirect, sent as a whole address on the host the browser
+asked (note WEB-2, section 3).
 @
 text
 @/*
@@ -113,5 +118,68 @@ public class ResponseTest extends TestCase {
         } catch (IllegalArgumentException expected) {
         }
     }
+
+    /** WEB-2, 3.2 */
+    public void testAHeaderMakesAnotherResponse() {
+        Response plain = Response.html("<p>Hello.</p>");
+        Response dated = plain.withHeader("Last-Modified",
+                "Mon, 31 Jan 2000 09:00:00 GMT");
+        assert(plain.getHeaders().isEmpty());
+        assertEquals("Mon, 31 Jan 2000 09:00:00 GMT",
+                     dated.getHeaders().get("Last-Modified"));
+        assertEquals(200, dated.getStatus());
+        assertEquals("text/html", dated.getContentType());
+        assertEquals("<p>Hello.</p>", dated.getText());
+        try {
+            dated.getHeaders().put("X-Other", "x");
+            fail("changed the headers of a response");
+        } catch (UnsupportedOperationException expected) {
+        }
+    }
+
+    /** WEB-2, 3.3 */
+    public void testACookieToKeepAndACookieToForget() {
+        Response plain = Response.html("<p>Hello.</p>");
+        Response kept = plain.withCookie("session", "0123abcd");
+        assert(plain.getCookies().isEmpty());
+        assertEquals("0123abcd", kept.getCookies().get("session"));
+
+        Response forgotten = kept.withoutCookie("session");
+        assert(forgotten.getCookies().containsKey("session"));
+        assert(forgotten.getCookies().get("session") == null);
+        assertEquals("0123abcd", kept.getCookies().get("session"));
+    }
+
+    /** WEB-2, 3.2: headers and cookies together. */
+    public void testHeadersAndCookiesAreKeptThroughEachOther() {
+        Response response = Response.html("x").withHeader("X-One", "1")
+                .withCookie("session", "abc").withHeader("X-Two", "2");
+        assertEquals("1", response.getHeaders().get("X-One"));
+        assertEquals("2", response.getHeaders().get("X-Two"));
+        assertEquals("abc", response.getCookies().get("session"));
+    }
+
+    /** WEB-2, 3.4 */
+    public void testSendingTheReaderElsewhere() {
+        Response response = Response.redirect("/works/1999.1/0042?a=1&b=2");
+        assertEquals(302, response.getStatus());
+        assertEquals("/works/1999.1/0042?a=1&b=2",
+                     response.getHeaders().get("Location"));
+        assertEquals("text/html", response.getContentType());
+        assert(response.getText().indexOf(
+                "<a href=\"/works/1999.1/0042?a=1&amp;b=2\">") >= 0);
+    }
 }
 @
+
+
+1.1
+log
+@Reply is renamed Response, the word HTTP itself uses, in the classes
+and in the note.  Reply.java and ReplyTest.java are removed; their
+history continues in Response.java and ResponseTest.java.
+@
+text
+@d92 51
+@
+

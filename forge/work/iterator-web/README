@@ -13,6 +13,9 @@ made and called from a test with no servlet engine running.
     com.iterator.web.Route            one line of the table
     com.iterator.web.Dispatcher       the table
     com.iterator.web.DispatchServlet  the servlet
+    com.iterator.web.Session          what is remembered of a browser
+    com.iterator.web.DatabaseSessions where sessions are kept
+    com.iterator.web.Form             what a reader filled in
 
 An action:
 
@@ -53,10 +56,53 @@ initialisation parameter "wiring".  It makes and starts the
 components when the engine initialises it and stops them when the
 engine destroys it.
 
-What it is required to do is set out in doc/web.txt.  Sessions and
-forms are not there yet.
+A response may also carry headers and cookies, and Response.redirect
+sends the browser to another address.
 
-It needs iterator-container and iterator-commons, and the servlet
+Sessions are rows in the database and not the servlet engine's.  A
+request has one only when its browser sent the cookie of one, and an
+action that has something to remember begins one:
+
+    request.beginSession().put("notice", "Your paper was received.");
+    ...
+    Session session = request.getSession();      // null for most
+
+What was done to it is kept when the action has returned.  The
+dispatcher is given the sessions as its third argument:
+
+    sessions: { class: "com.iterator.web.DatabaseSessions",
+                args: [{ ref: "database" }, 28800] },
+
+The table is change 1 of the series "web" (DatabaseSessions.changes(),
+for a DatabaseMigrator) and the statements are
+DatabaseSessions.statements(), for the mapper.  Sessions idle for
+longer than the limit are removed by
+
+    java com.iterator.container.Command WIRING-FILE sessions sweep
+
+A form is what a reader sent, with the reasons any of it was refused:
+
+    Form form = new Form(request, new String[] {"title", "pages"});
+    if (request.getMethod().equals("POST")) {
+        form.bind(binder, submission);
+        form.require("title");
+        if (form.isAcceptable()) {
+            ...
+            form.accepted();
+            return Response.redirect("/submissions");
+        }
+    }
+    values.put("form", form);
+    return Response.html(templates.render("submit.html", values));
+
+and the template shows ${form.texts.title}, ${form.refusals.title}
+and, in a hidden field named "token", ${form.token}.
+
+What it is required to do is set out in doc/web.txt and, for
+sessions and forms, doc/web-2.txt.  Section 7 of the second says what
+does not yet work through Apache.
+
+It needs iterator-container, iterator-sql and iterator-commons, and the servlet
 classes (servlet.jar, version 2.2).  To build it and run its tests,
 with the modules checked out side by side:
 

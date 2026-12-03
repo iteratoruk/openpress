@@ -543,6 +543,12 @@ For orientation only. None of this is to be built now.
    says "Copyright (C) 2000 The Open Press Project".
 7. Whether identity claims and citations are in 1.0.0 as described or cut
    further.
+8. How request headers are to reach Tomcat through Apache. Tomcat 3.0 as
+   released does not read all that `mod_jserv` 1.1 sends, and so loses every
+   header, cookie and POST body on that path (`docs/INSTALL-NOTES.md`,
+   3 December 2026). A three-line mend to Tomcat's AJP handler is proven in
+   a private copy; it is not applied. Sessions and forms in `iterator-web`
+   wait on this.
 
 **Verified from the package archive on 1 December 2026:**
 

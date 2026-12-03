@@ -18,6 +18,7 @@
  */
 package com.iterator.web;
 
+import javax.servlet.http.Cookie;
 import junit.framework.TestCase;
 
 import com.iterator.commons.log.Destination;
@@ -140,5 +141,92 @@ public class DispatchServletTest extends TestCase {
         assertEquals("GET /works/0042 0042 null".length(),
                      response.contentLength);
         assertEquals(0, response.bytes().length);
+    }
+
+    /** Says what came with the request, and answers with extras. */
+    private static class Extras implements Action {
+        public Response answer(Request request) {
+            if (request.getPath().equals("/go")) {
+                return Response.redirect(request.getParameter("to"));
+            }
+            return Response.text(request.getHeader("user-agent") + " "
+                            + request.getCookie("session") + " "
+                            + request.getCookie("other"))
+                    .withHeader("Last-Modified", "long ago")
+                    .withCookie("session", "new1")
+                    .withoutCookie("old");
+        }
+    }
+
+    private static DispatchServlet extras() {
+        Log log = new Log("web", Level.INFO, new Destination[0]);
+        return new DispatchServlet(new Dispatcher(new Route[] {
+            new Route("GET", "/extras", new Extras()),
+            new Route("POST", "/go", new Extras()),
+        }, log), 1);
+    }
+
+    /** WEB-2, 3.1 */
+    public void testHeadersAndCookiesReachTheAction() throws Exception {
+        FakeRequest request = new FakeRequest("GET", "", "/extras");
+        request.headers.put("User-Agent", "Mozilla/4.7");
+        request.cookies = new Cookie[] {
+            new Cookie("session", "abc"), new Cookie("colour", "red"),
+        };
+        assertEquals("Mozilla/4.7 abc null",
+                     text(asked(extras(), request)));
+    }
+
+    /** WEB-2, 3.1: the engine gives null for no cookies at all. */
+    public void testNoCookiesAtAll() throws Exception {
+        FakeRequest request = new FakeRequest("GET", "", "/extras");
+        assertEquals("null null null", text(asked(extras(), request)));
+    }
+
+    /** WEB-2, 3.2, 3.3 */
+    public void testHeadersAndCookiesOfTheResponseAreSent()
+            throws Exception {
+        FakeResponse response = asked(extras(),
+                new FakeRequest("GET", "", "/extras"));
+        assertEquals("long ago", response.header("Last-Modified"));
+        assertNotNull("X-Request", response.header("X-Request"));
+        assertEquals(2, response.cookies.size());
+
+        Cookie kept = response.cookie("session");
+        assertEquals("new1", kept.getValue());
+        assertEquals("/", kept.getPath());
+        assert("until the browser is closed", kept.getMaxAge() < 0);
+
+        Cookie forgotten = response.cookie("old");
+        assertEquals("/", forgotten.getPath());
+        assertEquals(0, forgotten.getMaxAge());
+    }
+
+    /** WEB-2, 3.5 */
+    public void testAPathToGoToIsSentAsAWholeAddress() throws Exception {
+        FakeRequest request = new FakeRequest("POST", "", "/go");
+        request.send("to", new String[] {"/works/1999.1/0042"});
+        request.headers.put("Host", "127.0.0.1:8080");
+        FakeResponse response = asked(extras(), request);
+        assertEquals(302, response.status);
+        assertEquals("http://127.0.0.1:8080/works/1999.1/0042",
+                     response.header("Location"));
+    }
+
+    /** WEB-2, 3.5 */
+    public void testWithoutAHostThePathIsSentAsItIs() throws Exception {
+        FakeRequest request = new FakeRequest("POST", "", "/go");
+        request.send("to", new String[] {"/works/1999.1/0042"});
+        assertEquals("/works/1999.1/0042",
+                     asked(extras(), request).header("Location"));
+    }
+
+    /** WEB-2, 3.5: a whole address is left alone. */
+    public void testAWholeAddressToGoToIsLeftAlone() throws Exception {
+        FakeRequest request = new FakeRequest("POST", "", "/go");
+        request.send("to", new String[] {"http://www.w3.org/"});
+        request.headers.put("Host", "127.0.0.1:8080");
+        assertEquals("http://www.w3.org/",
+                     asked(extras(), request).header("Location"));
     }
 }

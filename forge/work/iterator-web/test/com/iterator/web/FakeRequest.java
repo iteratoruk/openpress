@@ -41,6 +41,12 @@ class FakeRequest implements HttpServletRequest {
     String pathInfo;
     Hashtable parameters = new Hashtable();
 
+    /** As sent: names with their capitals. */
+    Hashtable headers = new Hashtable();
+
+    /** Null for none, as the engine has it. */
+    Cookie[] cookies;
+
     FakeRequest(String method, String servletPath, String pathInfo) {
         this.method = method;
         this.servletPath = servletPath;
@@ -76,14 +82,29 @@ class FakeRequest implements HttpServletRequest {
         return (String[]) parameters.get(name);
     }
 
+    public Cookie[] getCookies() {
+        return cookies;
+    }
+
+    public String getHeader(String name) {
+        for (Enumeration names = headers.keys(); names.hasMoreElements();) {
+            String sent = (String) names.nextElement();
+            if (sent.equalsIgnoreCase(name)) {
+                return (String) headers.get(sent);
+            }
+        }
+        return null;
+    }
+
+    public Enumeration getHeaderNames() {
+        return headers.keys();
+    }
+
     // Nothing below is looked at.
 
     public String getAuthType() { return null; }
-    public Cookie[] getCookies() { return null; }
     public long getDateHeader(String name) { return -1; }
-    public String getHeader(String name) { return null; }
     public Enumeration getHeaders(String name) { return null; }
-    public Enumeration getHeaderNames() { return null; }
     public int getIntHeader(String name) { return -1; }
     public String getPathTranslated() { return null; }
     public String getContextPath() { return ""; }

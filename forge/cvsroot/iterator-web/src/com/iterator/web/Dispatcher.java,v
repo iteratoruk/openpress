@@ -1,10 +1,15 @@
-head	1.2;
+head	1.3;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.03.17.20.55;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.03.13.54.28;	author miles;	state Exp;
@@ -27,11 +32,13 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Reply is renamed Response, the word HTTP itself uses, in the classes
-and in the note.  Reply.java and ReplyTest.java are removed; their
-history continues in Response.java and ResponseTest.java.
+@Sessions: a request has one when its browser sent the cookie of one,
+looked for when first asked for; an action may begin one, change it
+and end it, and the dispatcher keeps what was done when the action
+has returned (WEB-2, 4.1 to 4.7 and 4.12).  Where they are kept is
+behind the interface Sessions; the database follows.
 @
 text
 @/*
@@ -75,12 +82,26 @@ public class Dispatcher {
     private Route[] routes;
     private Log log;
 
+    /** Null when the application keeps none. */
+    private Sessions sessions;
+
     /**
+     * A dispatcher of an application that keeps no sessions: an
+     * action that begins one has failed.
+     *
      * @@param routes the table; they are tried in this order
      */
     public Dispatcher(Route[] routes, Log log) {
+        this(routes, log, null);
+    }
+
+    /**
+     * @@param sessions where sessions are kept
+     */
+    public Dispatcher(Route[] routes, Log log, Sessions sessions) {
         this.routes = routes;
         this.log = log;
+        this.sessions = sessions;
     }
 
     /**
@@ -115,12 +136,13 @@ public class Dispatcher {
 
     private Response answer(Action action, Request request) {
         try {
+            request.place().keptIn(sessions);
             Response response = action.answer(request);
             if (response == null) {
                 throw new IllegalStateException(
                         action.getClass().getName() + " returned no response");
             }
-            return response;
+            return settled(request.place().used(), response);
         } catch (Throwable thrown) {
             if (thrown instanceof ThreadDeath) {
                 throw (ThreadDeath) thrown;
@@ -134,11 +156,63 @@ public class Dispatcher {
         }
     }
 
+    /**
+     * Keeps what the action did to the session, if it did anything,
+     * and tells the browser what it must know of it.
+     *
+     * @@param session the session the action had; null for none
+     */
+    private Response settled(Session session, Response response) {
+        if (session == null) {
+            return response;
+        }
+        if (session.isEnded()) {
+            if (session.isNew()) {
+                return response;
+            }
+            sessions.store(session);
+            return response.withoutCookie(Request.SESSION_COOKIE);
+        }
+        if (session.isNew()) {
+            if (sessions == null) {
+                throw new IllegalStateException("a session was begun, and"
+                        + " the dispatcher has been given no sessions to"
+                        + " keep it in");
+            }
+            sessions.store(session);
+            return response.withCookie(Request.SESSION_COOKIE,
+                                       session.getIdentifier());
+        }
+        if (session.isChanged()) {
+            sessions.store(session);
+        }
+        return response;
+    }
+
     private static String said(Request request) {
         return request.getIdentifier() + " " + request.getMethod() + " "
                 + request.getPath();
     }
 }
+@
+
+
+1.2
+log
+@Reply is renamed Response, the word HTTP itself uses, in the classes
+and in the note.  Reply.java and ReplyTest.java are removed; their
+history continues in Response.java and ResponseTest.java.
+@
+text
+@d42 3
+d46 3
+d52 7
+d61 1
+d96 1
+d102 1
+a102 1
+            return response;
+d114 33
 @
 
 

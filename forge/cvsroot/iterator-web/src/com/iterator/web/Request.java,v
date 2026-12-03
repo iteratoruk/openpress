@@ -1,30 +1,44 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 iterator:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.3;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.3
+date	2026.12.03.17.20.55;	author miles;	state Exp;
+branches;
+next	1.2;
+
+1.2
+date	2026.12.03.17.18.34;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.03.13.01.03;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.03.13.01.03;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.03.13.01.03;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.03.13.01.03;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.3
 log
-@Initial revision
+@Sessions: a request has one when its browser sent the cookie of one,
+looked for when first asked for; an action may begin one, change it
+and end it, and the dispatcher keeps what was done when the action
+has returned (WEB-2, 4.1 to 4.7 and 4.12).  Where they are kept is
+behind the interface Sessions; the database follows.
 @
 text
 @/*
@@ -49,32 +63,71 @@ package com.iterator.web;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 
 /**
- * What was asked: a method, a path, parameters, and the identifier
- * the request was given as it arrived.  A request is never changed.
+ * What was asked: a method, a path, parameters, the headers and
+ * cookies that came with it, and the identifier the request was
+ * given as it arrived.  A request is never changed.
  */
 public class Request {
+
+    /** The name of the cookie that carries a session's identifier. */
+    static final String SESSION_COOKIE = "session";
 
     private String identifier;
     private String method;
     private String path;
     private Map parameters;
 
+    /** By name in small letters. */
+    private Map headers;
+
+    private Map cookies;
+
+    /** Shared with every request made from this one. */
+    private SessionPlace place = new SessionPlace();
+
     /**
+     * A request that came with no headers and no cookies.
+     *
      * @@param parameters texts by name; null for none
      */
     public Request(String identifier, String method, String path,
                    Map parameters) {
+        this(identifier, method, path, parameters, null, null);
+    }
+
+    /**
+     * @@param parameters texts by name; null for none
+     * @@param headers texts by name, the names in any capitals; null
+     *        for none
+     * @@param cookies texts by name; null for none
+     */
+    public Request(String identifier, String method, String path,
+                   Map parameters, Map headers, Map cookies) {
         this.identifier = identifier;
         this.method = method;
         this.path = path;
-        Map own = new HashMap();
-        if (parameters != null) {
-            own.putAll(parameters);
+        this.parameters = Collections.unmodifiableMap(copy(parameters));
+        this.headers = new HashMap();
+        if (headers != null) {
+            for (Iterator i = headers.entrySet().iterator(); i.hasNext();) {
+                Map.Entry header = (Map.Entry) i.next();
+                this.headers.put(((String) header.getKey()).toLowerCase(),
+                                 header.getValue());
+            }
         }
-        this.parameters = Collections.unmodifiableMap(own);
+        this.cookies = copy(cookies);
+    }
+
+    private static Map copy(Map given) {
+        Map own = new HashMap();
+        if (given != null) {
+            own.putAll(given);
+        }
+        return own;
     }
 
     /**
@@ -84,7 +137,10 @@ public class Request {
     public Request with(Map more) {
         Map all = new HashMap(parameters);
         all.putAll(more);
-        return new Request(identifier, method, path, all);
+        Request made = new Request(identifier, method, path, all, headers,
+                                   cookies);
+        made.place = place;
+        return made;
     }
 
     public String getIdentifier() {
@@ -108,7 +164,93 @@ public class Request {
     public Map getParameters() {
         return parameters;
     }
+
+    /**
+     * The text of a header, by its name in any capitals, or null if
+     * it was not sent.
+     */
+    public String getHeader(String name) {
+        return (String) headers.get(name.toLowerCase());
+    }
+
+    /** The text of a cookie, or null if it was not sent. */
+    public String getCookie(String name) {
+        return (String) cookies.get(name);
+    }
+
+    /**
+     * The session this request belongs to, or null, which is the
+     * ordinary case: most requests are from nobody in particular.
+     */
+    public Session getSession() {
+        Session session = place.find(getCookie(SESSION_COOKIE));
+        return session == null || session.isEnded() ? null : session;
+    }
+
+    /**
+     * The session this request belongs to, begun now if there was
+     * none.  For an action that has something to remember.  It is
+     * kept, and the browser told of it, when the action has
+     * returned; the session of a request made by hand is kept in
+     * memory and nowhere else.
+     */
+    public Session beginSession() {
+        Session session = getSession();
+        if (session == null) {
+            session = place.begin();
+        }
+        return session;
+    }
+
+    /** For the dispatcher: where this request's session is. */
+    SessionPlace place() {
+        return place;
+    }
 }
+@
+
+
+1.2
+log
+@Headers and cookies of a request; headers and cookies on a response;
+Response.redirect, sent as a whole address on the host the browser
+asked (note WEB-2, section 3).
+@
+text
+@d33 3
+d46 3
+d97 4
+a100 1
+        return new Request(identifier, method, path, all, headers, cookies);
+d136 29
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d23 1
+d27 3
+a29 2
+ * What was asked: a method, a path, parameters, and the identifier
+ * the request was given as it arrived.  A request is never changed.
+d38 5
+d44 2
+d50 11
+d64 13
+d78 2
+a79 2
+        if (parameters != null) {
+            own.putAll(parameters);
+d81 1
+a81 1
+        this.parameters = Collections.unmodifiableMap(own);
+d91 1
+a91 1
+        return new Request(identifier, method, path, all);
+d114 13
 @
 
 

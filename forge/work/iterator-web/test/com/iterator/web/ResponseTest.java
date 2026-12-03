@@ -89,4 +89,55 @@ public class ResponseTest extends TestCase {
         } catch (IllegalArgumentException expected) {
         }
     }
+
+    /** WEB-2, 3.2 */
+    public void testAHeaderMakesAnotherResponse() {
+        Response plain = Response.html("<p>Hello.</p>");
+        Response dated = plain.withHeader("Last-Modified",
+                "Mon, 31 Jan 2000 09:00:00 GMT");
+        assert(plain.getHeaders().isEmpty());
+        assertEquals("Mon, 31 Jan 2000 09:00:00 GMT",
+                     dated.getHeaders().get("Last-Modified"));
+        assertEquals(200, dated.getStatus());
+        assertEquals("text/html", dated.getContentType());
+        assertEquals("<p>Hello.</p>", dated.getText());
+        try {
+            dated.getHeaders().put("X-Other", "x");
+            fail("changed the headers of a response");
+        } catch (UnsupportedOperationException expected) {
+        }
+    }
+
+    /** WEB-2, 3.3 */
+    public void testACookieToKeepAndACookieToForget() {
+        Response plain = Response.html("<p>Hello.</p>");
+        Response kept = plain.withCookie("session", "0123abcd");
+        assert(plain.getCookies().isEmpty());
+        assertEquals("0123abcd", kept.getCookies().get("session"));
+
+        Response forgotten = kept.withoutCookie("session");
+        assert(forgotten.getCookies().containsKey("session"));
+        assert(forgotten.getCookies().get("session") == null);
+        assertEquals("0123abcd", kept.getCookies().get("session"));
+    }
+
+    /** WEB-2, 3.2: headers and cookies together. */
+    public void testHeadersAndCookiesAreKeptThroughEachOther() {
+        Response response = Response.html("x").withHeader("X-One", "1")
+                .withCookie("session", "abc").withHeader("X-Two", "2");
+        assertEquals("1", response.getHeaders().get("X-One"));
+        assertEquals("2", response.getHeaders().get("X-Two"));
+        assertEquals("abc", response.getCookies().get("session"));
+    }
+
+    /** WEB-2, 3.4 */
+    public void testSendingTheReaderElsewhere() {
+        Response response = Response.redirect("/works/1999.1/0042?a=1&b=2");
+        assertEquals(302, response.getStatus());
+        assertEquals("/works/1999.1/0042?a=1&b=2",
+                     response.getHeaders().get("Location"));
+        assertEquals("text/html", response.getContentType());
+        assert(response.getText().indexOf(
+                "<a href=\"/works/1999.1/0042?a=1&amp;b=2\">") >= 0);
+    }
 }

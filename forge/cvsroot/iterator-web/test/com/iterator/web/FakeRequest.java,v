@@ -1,30 +1,37 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 iterator:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.03.17.18.34;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.03.13.01.03;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.03.13.01.03;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.03.13.01.03;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.03.13.01.03;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.2
 log
-@Initial revision
+@Headers and cookies of a request; headers and cookies on a response;
+Response.redirect, sent as a whole address on the host the browser
+asked (note WEB-2, section 3).
 @
 text
 @/*
@@ -70,6 +77,12 @@ class FakeRequest implements HttpServletRequest {
     String pathInfo;
     Hashtable parameters = new Hashtable();
 
+    /** As sent: names with their capitals. */
+    Hashtable headers = new Hashtable();
+
+    /** Null for none, as the engine has it. */
+    Cookie[] cookies;
+
     FakeRequest(String method, String servletPath, String pathInfo) {
         this.method = method;
         this.servletPath = servletPath;
@@ -105,14 +118,29 @@ class FakeRequest implements HttpServletRequest {
         return (String[]) parameters.get(name);
     }
 
+    public Cookie[] getCookies() {
+        return cookies;
+    }
+
+    public String getHeader(String name) {
+        for (Enumeration names = headers.keys(); names.hasMoreElements();) {
+            String sent = (String) names.nextElement();
+            if (sent.equalsIgnoreCase(name)) {
+                return (String) headers.get(sent);
+            }
+        }
+        return null;
+    }
+
+    public Enumeration getHeaderNames() {
+        return headers.keys();
+    }
+
     // Nothing below is looked at.
 
     public String getAuthType() { return null; }
-    public Cookie[] getCookies() { return null; }
     public long getDateHeader(String name) { return -1; }
-    public String getHeader(String name) { return null; }
     public Enumeration getHeaders(String name) { return null; }
-    public Enumeration getHeaderNames() { return null; }
     public int getIntHeader(String name) { return -1; }
     public String getPathTranslated() { return null; }
     public String getContextPath() { return ""; }
@@ -149,6 +177,22 @@ class FakeRequest implements HttpServletRequest {
     public RequestDispatcher getRequestDispatcher(String path) { return null; }
     public String getRealPath(String path) { return null; }
 }
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d44 6
+d85 18
+a105 1
+    public Cookie[] getCookies() { return null; }
+a106 1
+    public String getHeader(String name) { return null; }
+a107 1
+    public Enumeration getHeaderNames() { return null; }
 @
 
 

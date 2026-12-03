@@ -39,12 +39,26 @@ public class Dispatcher {
     private Route[] routes;
     private Log log;
 
+    /** Null when the application keeps none. */
+    private Sessions sessions;
+
     /**
+     * A dispatcher of an application that keeps no sessions: an
+     * action that begins one has failed.
+     *
      * @param routes the table; they are tried in this order
      */
     public Dispatcher(Route[] routes, Log log) {
+        this(routes, log, null);
+    }
+
+    /**
+     * @param sessions where sessions are kept
+     */
+    public Dispatcher(Route[] routes, Log log, Sessions sessions) {
         this.routes = routes;
         this.log = log;
+        this.sessions = sessions;
     }
 
     /**
@@ -79,12 +93,13 @@ public class Dispatcher {
 
     private Response answer(Action action, Request request) {
         try {
+            request.place().keptIn(sessions);
             Response response = action.answer(request);
             if (response == null) {
                 throw new IllegalStateException(
                         action.getClass().getName() + " returned no response");
             }
-            return response;
+            return settled(request.place().used(), response);
         } catch (Throwable thrown) {
             if (thrown instanceof ThreadDeath) {
                 throw (ThreadDeath) thrown;
@@ -96,6 +111,39 @@ public class Dispatcher {
                     + " write to us about it, please quote "
                     + request.getIdentifier() + "."));
         }
+    }
+
+    /**
+     * Keeps what the action did to the session, if it did anything,
+     * and tells the browser what it must know of it.
+     *
+     * @param session the session the action had; null for none
+     */
+    private Response settled(Session session, Response response) {
+        if (session == null) {
+            return response;
+        }
+        if (session.isEnded()) {
+            if (session.isNew()) {
+                return response;
+            }
+            sessions.store(session);
+            return response.withoutCookie(Request.SESSION_COOKIE);
+        }
+        if (session.isNew()) {
+            if (sessions == null) {
+                throw new IllegalStateException("a session was begun, and"
+                        + " the dispatcher has been given no sessions to"
+                        + " keep it in");
+            }
+            sessions.store(session);
+            return response.withCookie(Request.SESSION_COOKIE,
+                                       session.getIdentifier());
+        }
+        if (session.isChanged()) {
+            sessions.store(session);
+        }
+        return response;
     }
 
     private static String said(Request request) {

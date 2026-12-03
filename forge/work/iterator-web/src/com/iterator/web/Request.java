@@ -20,32 +20,71 @@ package com.iterator.web;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 
 /**
- * What was asked: a method, a path, parameters, and the identifier
- * the request was given as it arrived.  A request is never changed.
+ * What was asked: a method, a path, parameters, the headers and
+ * cookies that came with it, and the identifier the request was
+ * given as it arrived.  A request is never changed.
  */
 public class Request {
+
+    /** The name of the cookie that carries a session's identifier. */
+    static final String SESSION_COOKIE = "session";
 
     private String identifier;
     private String method;
     private String path;
     private Map parameters;
 
+    /** By name in small letters. */
+    private Map headers;
+
+    private Map cookies;
+
+    /** Shared with every request made from this one. */
+    private SessionPlace place = new SessionPlace();
+
     /**
+     * A request that came with no headers and no cookies.
+     *
      * @param parameters texts by name; null for none
      */
     public Request(String identifier, String method, String path,
                    Map parameters) {
+        this(identifier, method, path, parameters, null, null);
+    }
+
+    /**
+     * @param parameters texts by name; null for none
+     * @param headers texts by name, the names in any capitals; null
+     *        for none
+     * @param cookies texts by name; null for none
+     */
+    public Request(String identifier, String method, String path,
+                   Map parameters, Map headers, Map cookies) {
         this.identifier = identifier;
         this.method = method;
         this.path = path;
-        Map own = new HashMap();
-        if (parameters != null) {
-            own.putAll(parameters);
+        this.parameters = Collections.unmodifiableMap(copy(parameters));
+        this.headers = new HashMap();
+        if (headers != null) {
+            for (Iterator i = headers.entrySet().iterator(); i.hasNext();) {
+                Map.Entry header = (Map.Entry) i.next();
+                this.headers.put(((String) header.getKey()).toLowerCase(),
+                                 header.getValue());
+            }
         }
-        this.parameters = Collections.unmodifiableMap(own);
+        this.cookies = copy(cookies);
+    }
+
+    private static Map copy(Map given) {
+        Map own = new HashMap();
+        if (given != null) {
+            own.putAll(given);
+        }
+        return own;
     }
 
     /**
@@ -55,7 +94,10 @@ public class Request {
     public Request with(Map more) {
         Map all = new HashMap(parameters);
         all.putAll(more);
-        return new Request(identifier, method, path, all);
+        Request made = new Request(identifier, method, path, all, headers,
+                                   cookies);
+        made.place = place;
+        return made;
     }
 
     public String getIdentifier() {
@@ -78,5 +120,47 @@ public class Request {
     /** Every parameter, text by name; it cannot be changed. */
     public Map getParameters() {
         return parameters;
+    }
+
+    /**
+     * The text of a header, by its name in any capitals, or null if
+     * it was not sent.
+     */
+    public String getHeader(String name) {
+        return (String) headers.get(name.toLowerCase());
+    }
+
+    /** The text of a cookie, or null if it was not sent. */
+    public String getCookie(String name) {
+        return (String) cookies.get(name);
+    }
+
+    /**
+     * The session this request belongs to, or null, which is the
+     * ordinary case: most requests are from nobody in particular.
+     */
+    public Session getSession() {
+        Session session = place.find(getCookie(SESSION_COOKIE));
+        return session == null || session.isEnded() ? null : session;
+    }
+
+    /**
+     * The session this request belongs to, begun now if there was
+     * none.  For an action that has something to remember.  It is
+     * kept, and the browser told of it, when the action has
+     * returned; the session of a request made by hand is kept in
+     * memory and nowhere else.
+     */
+    public Session beginSession() {
+        Session session = getSession();
+        if (session == null) {
+            session = place.begin();
+        }
+        return session;
+    }
+
+    /** For the dispatcher: where this request's session is. */
+    SessionPlace place() {
+        return place;
     }
 }

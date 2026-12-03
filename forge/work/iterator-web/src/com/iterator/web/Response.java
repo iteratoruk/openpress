@@ -18,18 +18,23 @@
  */
 package com.iterator.web;
 
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 
+import com.iterator.commons.html.Html;
 import com.iterator.commons.literal.ObjectLiteral;
 
 /**
  * What is sent back for a request: a status, a content type and a
- * text.  A response is whole when it is made and is never changed.
+ * text, and perhaps headers and cookies.  A response is whole when
+ * it is made and is never changed.
  *
  * <pre>
  *     return Response.html(templates.render("work/show.html", values));
  *     return Response.xml(channel);
  *     return Response.notFound();
+ *     return Response.redirect("/works/" + handle);
  * </pre>
  */
 public class Response {
@@ -37,6 +42,10 @@ public class Response {
     private int status;
     private String contentType;
     private String text;
+    private Map headers;
+
+    /** Texts by name; a null text is a cookie to be forgotten. */
+    private Map cookies;
 
     /**
      * @param status HTTP's number
@@ -56,6 +65,47 @@ public class Response {
         this.status = status;
         this.contentType = contentType;
         this.text = text;
+        this.headers = Collections.unmodifiableMap(new HashMap());
+        this.cookies = Collections.unmodifiableMap(new HashMap());
+    }
+
+    /** Another like this one, with these headers and cookies. */
+    private Response(Response like, Map headers, Map cookies) {
+        this.status = like.status;
+        this.contentType = like.contentType;
+        this.text = like.text;
+        this.headers = Collections.unmodifiableMap(headers);
+        this.cookies = Collections.unmodifiableMap(cookies);
+    }
+
+    /**
+     * This response with a header added, or given another text if
+     * it has one of the name.
+     */
+    public Response withHeader(String name, String value) {
+        Map all = new HashMap(headers);
+        all.put(name, value);
+        return new Response(this, all, cookies);
+    }
+
+    /**
+     * This response asking the browser besides to keep a cookie:
+     * for the whole site, until the browser is closed.
+     */
+    public Response withCookie(String name, String text) {
+        if (text == null) {
+            throw new IllegalArgumentException("a cookie needs a text");
+        }
+        Map all = new HashMap(cookies);
+        all.put(name, text);
+        return new Response(this, headers, all);
+    }
+
+    /** This response asking the browser besides to forget a cookie. */
+    public Response withoutCookie(String name) {
+        Map all = new HashMap(cookies);
+        all.put(name, null);
+        return new Response(this, headers, all);
     }
 
     /** A page of HTML. */
@@ -85,6 +135,19 @@ public class Response {
                 "There is nothing at this address."));
     }
 
+    /**
+     * Sends the browser to another address, which it will ask for
+     * with GET.  A path ("/works/1999.1/0042") is sent as a whole
+     * address on the host the browser asked.
+     */
+    public static Response redirect(String address) {
+        StringBuffer link = new StringBuffer("The page you want is <a href=\"");
+        Html.escape(address, link);
+        link.append("\">here</a>.");
+        return new Response(302, "text/html", page("Found", link.toString()))
+                .withHeader("Location", address);
+    }
+
     /** A plain page for when there is no designed one. */
     static String page(String title, String sentence) {
         return "<html><head><title>" + title + "</title></head>\n"
@@ -102,5 +165,18 @@ public class Response {
 
     public String getText() {
         return text;
+    }
+
+    /** The headers, text by name; they cannot be changed. */
+    public Map getHeaders() {
+        return headers;
+    }
+
+    /**
+     * The cookies, text by name; a name with no text (null) is a
+     * cookie the browser is to forget.  They cannot be changed.
+     */
+    public Map getCookies() {
+        return cookies;
     }
 }

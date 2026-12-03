@@ -20,7 +20,9 @@ package com.iterator.web;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintWriter;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -37,6 +39,7 @@ class FakeResponse implements HttpServletResponse {
     String contentType;
     int contentLength = -1;
     Map headers = new HashMap();
+    List cookies = new ArrayList();
     ByteArrayOutputStream sent = new ByteArrayOutputStream();
 
     byte[] bytes() {
@@ -45,6 +48,20 @@ class FakeResponse implements HttpServletResponse {
 
     String header(String name) {
         return (String) headers.get(name);
+    }
+
+    Cookie cookie(String name) {
+        for (int i = 0; i < cookies.size(); i++) {
+            Cookie cookie = (Cookie) cookies.get(i);
+            if (cookie.getName().equals(name)) {
+                return cookie;
+            }
+        }
+        return null;
+    }
+
+    public void addCookie(Cookie cookie) {
+        cookies.add(cookie);
     }
 
     public void setStatus(int status) {
@@ -77,7 +94,6 @@ class FakeResponse implements HttpServletResponse {
         return new UnsupportedOperationException("not in the fake");
     }
 
-    public void addCookie(Cookie cookie) { throw unused(); }
     public boolean containsHeader(String name) { throw unused(); }
     public String encodeURL(String url) { throw unused(); }
     public String encodeRedirectURL(String url) { throw unused(); }

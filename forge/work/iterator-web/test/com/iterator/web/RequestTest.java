@@ -80,4 +80,46 @@ public class RequestTest extends TestCase {
         assertEquals("/works/0042", given.getPath());
         assertEquals("sent", request.getParameter("number"));
     }
+
+    private static Request withHeadersAndCookies() {
+        Map headers = new HashMap();
+        headers.put("Host", "www.openpress.org");
+        headers.put("User-Agent", "Mozilla/4.7");
+        Map cookies = new HashMap();
+        cookies.put("session", "0123abcd");
+        return new Request("r1", "GET", "/works", null, headers, cookies);
+    }
+
+    /** WEB-2, 3.1 */
+    public void testHeadersByNameWhateverTheCapitals() {
+        Request request = withHeadersAndCookies();
+        assertEquals("www.openpress.org", request.getHeader("Host"));
+        assertEquals("www.openpress.org", request.getHeader("host"));
+        assertEquals("Mozilla/4.7", request.getHeader("USER-AGENT"));
+        assert(request.getHeader("Referer") == null);
+    }
+
+    /** WEB-2, 3.1 */
+    public void testCookiesByName() {
+        Request request = withHeadersAndCookies();
+        assertEquals("0123abcd", request.getCookie("session"));
+        assert(request.getCookie("Session") == null);
+        assert(request.getCookie("other") == null);
+    }
+
+    /** WEB-2, 3.1: a request made the old way was sent neither. */
+    public void testARequestWithoutHeadersOrCookies() {
+        Request request = new Request("r1", "GET", "/works", null);
+        assert(request.getHeader("Host") == null);
+        assert(request.getCookie("session") == null);
+    }
+
+    /** WEB-2, 3.1; WEB-1, 5.3 */
+    public void testHeadersAndCookiesStayWhenParametersAreAdded() {
+        Map more = new HashMap();
+        more.put("number", "0042");
+        Request request = withHeadersAndCookies().with(more);
+        assertEquals("www.openpress.org", request.getHeader("host"));
+        assertEquals("0123abcd", request.getCookie("session"));
+    }
 }
