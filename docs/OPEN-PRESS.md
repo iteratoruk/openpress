@@ -543,12 +543,6 @@ For orientation only. None of this is to be built now.
    says "Copyright (C) 2000 The Open Press Project".
 7. Whether identity claims and citations are in 1.0.0 as described or cut
    further.
-8. How request headers are to reach Tomcat through Apache. Tomcat 3.0 as
-   released does not read all that `mod_jserv` 1.1 sends, and so loses every
-   header, cookie and POST body on that path (`docs/INSTALL-NOTES.md`,
-   3 December 2026). A three-line mend to Tomcat's AJP handler is proven in
-   a private copy; it is not applied. Sessions and forms in `iterator-web`
-   wait on this.
 
 **Verified from the package archive on 1 December 2026:**
 
@@ -598,11 +592,22 @@ For orientation only. None of this is to be built now.
   loaded. Open Press keeps the JDBC driver on the engine's class path for
   the second. For the first, the guest runs Tomcat 3.0 with
   `RequestMapper` rebuilt from the release's own source (step
-  `98-tomcat-mapping`, patch in `provision/patches/`); in the story the
+  `98-tomcat-mended`, patch in `provision/patches/`); in the story the
   technical lead does this on Sunday 30 January 2000, posts the patch to
   `tomcat-dev`, and the engineers do not mention it to the architect or the
   system administrator. This is a customised copy of a distributed jar and
   is recorded here as such; it uses nothing later than the 3.0 source.
+- Tomcat 3.0 as released reads no request headers from `mod_jserv` 1.1:
+  its AJP 1.2 handler leaves unread two SSL fields that the module sends
+  before them, and takes an empty one for the end of the request. Found
+  and mended on 3 December 2026 (decision: patch Tomcat again, not proxy
+  to its HTTP port and not bring 3.1 forward; step `98-tomcat-mended`,
+  `provision/patches/tomcat-3.0-ajp12.diff`). In the story this is Monday
+  31 January 2000: the technical lead argued that the Tomcat source
+  already expected the fields, the architect and the sysadmin objected to
+  a second change in a distributed jar, and Miles ruled for the patch on
+  condition that it went to the developers' list. Whether Tomcat 3.1 reads
+  the fields has not been checked.
 - With hindsight, from the sources of later releases (read on the host
   only, never brought into the guest): the patch was never needed
   upstream, because `RequestMapper` did not survive. Tomcat 3.1 of April

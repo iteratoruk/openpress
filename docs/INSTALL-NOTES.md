@@ -695,3 +695,20 @@ The 6.5 JDBC driver answered 1 for a `DELETE` that removed three rows and 3
 for an `UPDATE` of three; `DatabaseSessions.sweep()` therefore returns
 nothing.
 
+## 3 December 2026: Tomcat mended for AJP (step 98 now applies two patches)
+
+The check was written first (`provision/checks/tomcat-ajp.sh`): through the
+system's Apache it sends Tomcat's `SnoopServlet` a header and a cookie and
+`RequestParamExample` a form by POST. On the engine as it stood it failed
+on all four counts: no header, no cookie, the query still on the request
+URI, no posted field.
+
+Step `98-tomcat-mapping` became `98-tomcat-mended`. Because the mended jar
+is always made from `webserver.jar.orig`, two steps would each have undone
+the other; one step now extracts both source files from the 3.0 bundle,
+applies `tomcat-3.0-requestmapper.diff` and `tomcat-3.0-ajp12.diff`,
+compiles the two files together and adds every resulting class to a copy
+of the released jar (the AJP file compiles to four classes).
+`/usr/local/src/tomcat-3.0-iterator/README` describes both. Applied to the
+working image, the step's two checks and the Open Press check passed.
+

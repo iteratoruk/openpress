@@ -1,0 +1,43 @@
+--- a/src/share/org/apache/tomcat/service/connector/Ajp12ConnectionHandler.java	1999-12-15 22:49:00.000000000 +0000
++++ b/src/share/org/apache/tomcat/service/connector/Ajp12ConnectionHandler.java	2000-01-31 20:05:00.000000000 +0000
+@@ -181,7 +181,7 @@
+ 	int signal;
+ 
+ 	try {
+-            while (true) {
++            reading: while (true) {
+ 	    marker = ajpin.read();
+ 	    switch (marker) {
+ 	    case 0:       //NOP marker useful for testing if stream is OK
+@@ -215,13 +215,13 @@
+ 		dummy = ajpin.readString("");                     //server signature
+ 		dummy = ajpin.readString("");                     //server software
+ 		dummy = ajpin.readString("");                     //JSERV ROUTE
+-                /**
+-                 * The two following lines are commented out because we don't 
+-                 * want to depend on unreleased versions of the jserv module. 
+-                 *                                            - costin
++                /*
++                 * mod_jserv 1.1 sends these two.  An empty one comes
++                 * as 0xFFFF, and unread it was taken for the mark at
++                 * the end of the request: no header was read at all.
+                  */
+-                //		dummy = ajpin.readString("");                     //SSL_CLIENT_DN
+-                //		dummy = ajpin.readString("");                     //SSL_CLIENT_IDN
++		dummy = ajpin.readString("");                     //SSL_CLIENT_DN
++		dummy = ajpin.readString("");                     //SSL_CLIENT_IDN
+ 		// XXX all dummy fields will be used after core is changed to make use
+ 		// of them!
+ 		
+@@ -257,7 +257,10 @@
+ 
+ 	    case 4:
+ 	    case 255:
+-		return;
++		// out of the loop, not out of the method: the query
++		// is still to be cut from the URI and the length and
++		// type of the content noted, below
++		break reading;
+ 
+ 	    case -1:
+ 		throw new java.io.IOException("Stream closed prematurely");

@@ -18,7 +18,7 @@ source "$(dirname "$0")/common.sh"
 
 #
 # The source bundle of the same release is fetched too, for the one class
-# that step 98-tomcat-mapping mends. All 1216 of its files are dated
+# that step 98-tomcat-mended mends. All 1216 of its files are dated
 # 15 December 1999 and its directory entries 16 March 2000, as in the
 # binary archive.
 TOMCAT="$ROOT/dist/tomcat"

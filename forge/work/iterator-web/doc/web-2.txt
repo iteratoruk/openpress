@@ -226,11 +226,15 @@ Status of this Note
          examples show it: its CookieExample says that the browser
          is sending no cookies when it is.
 
-   7.3.  With those two fields read (three lines of
-         Ajp12ConnectionHandler), everything in 7.1 is so through
-         Apache too, and the redirect of 3.5 names the host and
-         port the browser used.  This was tried in a copy of the
-         engine and is not yet done on our machines.
+   7.3.  The Tomcat on our machines has that mended as well:
+         tomcat-3.0-ajp12.diff in /usr/local/src/tomcat-3.0-iterator
+         reads the two fields, and the README there says how it was
+         built.  The patch was sent to the Tomcat developers' list
+         on 31 January 2000.  With it everything in 7.1 is so
+         through Apache too, and the redirect of 3.5 names the host
+         and port the browser used.  A Tomcat 3.0 that has not been
+         mended cannot be used behind this mod_jserv for anything
+         that has a session or a form in it.
 
    7.4.  A template refuses a name it was given no value for
          (TEMPLATE-1).  An action that shows a notice only

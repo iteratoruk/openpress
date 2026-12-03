@@ -51,6 +51,7 @@ import urllib, sys
 sys.exit(urllib.urlopen(\"http://127.0.0.1/\").info().getheader(\"Server\", \"\")[:12] != \"Apache/1.3.9\")"'
 check "a servlet in Tomcat answers through Apache" --via telnet --timeout 300 "$(cat provision/checks/tomcat.sh)"
 check "Tomcat gives a servlet mapped to /* its requests" --via telnet --timeout 300 "$(cat provision/checks/tomcat-mapping.sh)"
+check "headers, cookies and posted forms reach Tomcat through Apache" --via telnet --timeout 300 "$(cat provision/checks/tomcat-ajp.sh)"
 check "Open Press answers through Apache at the root of the site" --via telnet --timeout 300 "$(cat provision/checks/openpress.sh)"
 want="$(md5sum < forge/cvsroot/CVSROOT/modules,v | cut -c1-32)"
 check "the CVS repository is restored from the mirror" "test \"\`md5sum < /var/lib/cvs/CVSROOT/modules,v | cut -c1-32\`\" = $want"

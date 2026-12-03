@@ -1,0 +1,105 @@
+To: tomcat-dev@jakarta.apache.org
+Subject: [PATCH] 3.0: no request headers at all behind mod_jserv 1.1
+Date: Mon, 31 Jan 2000 20:31:08 +0000
+
+Hello again,
+
+A second one, and I should take back a line of yesterday's message: I
+said the examples work through mod_jserv.  The ones I tried do.  The
+ones that need anything the browser sends do not.
+
+With Tomcat 3.0 behind Apache 1.3.9 and the mod_jserv of Apache JServ
+1.1 (the module as Debian packages it; AJP 1.2), a servlet receives no
+request headers.  CookieExample says "Your browser isn't sending any
+cookies" to a browser that is.  SnoopServlet prints no headers, and
+its "Request URI" has the query string still on it.  A form sent by
+POST to RequestParamExample comes back with no parameters.  On
+Tomcat's own HTTP port all three are right.
+
+I put a socket where Tomcat should be and looked at what the module
+sends.  After the server software string there are three strings, not
+one, before the first header:
+
+    ... Apache/1.3.9 (Unix) Debian/GNU ApacheJServ/1.1
+    FF FF                       (JSERV ROUTE, none)
+    FF FF                       (SSL_CLIENT_DN, none)
+    FF FF                       (SSL_CLIENT_IDN, none)
+    03 00 0E Content-Length 00 01 8
+    03 00 0C Content-Type ...
+    03 00 06 Cookie ...
+    04
+    (the body)
+
+In AJP12RequestAdapter.readNextRequest() the two lines that read the
+SSL strings are commented out, with a note that Tomcat should not
+depend on unreleased versions of the module.  So the route is read,
+the next byte is taken for a marker, and FF is the marker for the end
+of the request.  Nothing after it is read.  And because that case is
+a "return", the lines after the loop are never reached either: the
+ones that cut the query from requestURI and take contentLength and
+contentType from the headers.  (That is so for the 04 marker too, so
+I think it has never run.)
+
+The patch below, against the 3.0 source, reads the two strings and
+leaves the loop with a labelled break in place of the return.  With
+it the three examples above behave through Apache as they do
+directly, and our own application gets its cookies and its forms.
+
+It does mean a mod_jserv that does NOT send the two strings would now
+be misread the other way: the first header's 03 marker and length
+would be eaten as a string.  I do not have a 1.0 module here to try.
+If both must be served, the adapter could look at the next byte
+before deciding (a string's first length byte is 00 for anything
+under 256 characters, or FF for none; a marker is 03, 04 or FF) but
+FF is ambiguous, which is the whole trouble, so I have not attempted
+it.  You will know which modules are in the field better than I do.
+
+JDK 1.2.2 on Linux, as before.
+
+Regards,
+
+[the technical lead], Iterator Ltd., London
+
+--- a/src/share/org/apache/tomcat/service/connector/Ajp12ConnectionHandler.java	1999-12-15 22:49:00.000000000 +0000
++++ b/src/share/org/apache/tomcat/service/connector/Ajp12ConnectionHandler.java	2000-01-31 20:05:00.000000000 +0000
+@@ -181,7 +181,7 @@
+ 	int signal;
+ 
+ 	try {
+-            while (true) {
++            reading: while (true) {
+ 	    marker = ajpin.read();
+ 	    switch (marker) {
+ 	    case 0:       //NOP marker useful for testing if stream is OK
+@@ -215,13 +215,13 @@
+ 		dummy = ajpin.readString("");                     //server signature
+ 		dummy = ajpin.readString("");                     //server software
+ 		dummy = ajpin.readString("");                     //JSERV ROUTE
+-                /**
+-                 * The two following lines are commented out because we don't 
+-                 * want to depend on unreleased versions of the jserv module. 
+-                 *                                            - costin
++                /*
++                 * mod_jserv 1.1 sends these two.  An empty one comes
++                 * as 0xFFFF, and unread it was taken for the mark at
++                 * the end of the request: no header was read at all.
+                  */
+-                //		dummy = ajpin.readString("");                     //SSL_CLIENT_DN
+-                //		dummy = ajpin.readString("");                     //SSL_CLIENT_IDN
++		dummy = ajpin.readString("");                     //SSL_CLIENT_DN
++		dummy = ajpin.readString("");                     //SSL_CLIENT_IDN
+ 		// XXX all dummy fields will be used after core is changed to make use
+ 		// of them!
+ 		
+@@ -257,7 +257,10 @@
+ 
+ 	    case 4:
+ 	    case 255:
+-		return;
++		// out of the loop, not out of the method: the query
++		// is still to be cut from the URI and the length and
++		// type of the content noted, below
++		break reading;
+ 
+ 	    case -1:
+ 		throw new java.io.IOException("Stream closed prematurely");

@@ -525,24 +525,31 @@ Update this section as the project moves. Last updated 3 December 2026.
   needs one): when it does, the mapper needs the statements, a second
   migrator the series `web`, the dispatcher its third argument, and cron
   the sweep.
-- **Through Apache no request header reaches a servlet** (found 3 December
-  2026, WEB-2 section 7, `docs/INSTALL-NOTES.md`). `mod_jserv` 1.1 sends
-  two SSL fields that Tomcat 3.0's `Ajp12ConnectionHandler` does not read;
-  an empty one arrives as bytes 255 255, which Tomcat takes for
-  end-of-request, so headers, cookies and POST bodies are lost (query
-  parameters arrive, and `getRequestURI` keeps the query). Asked directly
-  on Tomcat's own port everything works. A three-line mend was proven in a
-  private copy of the engine (private Tomcat on 8081 with AJP on 8017,
-  private Apache on 8090, all as `miles`); **it is not applied to the
-  system: how to deal with it is an open decision.** Until then sessions
-  and forms cannot work at `http://127.0.0.1:8080/`.
+- **Tomcat 3.0 is also mended for AJP** (decided and done 3 December 2026;
+  step `98-tomcat-mended` applies both patches, always from
+  `webserver.jar.orig`). As released, `Ajp12ConnectionHandler` does not
+  read the two SSL fields that `mod_jserv` 1.1 sends before the headers;
+  an empty one arrives as bytes 255 255, which Tomcat took for
+  end-of-request, so no header, cookie or POST body reached any servlet
+  through Apache. `provision/patches/tomcat-3.0-ajp12.diff` reads them and
+  leaves the loop by a labelled break, so the code after it (query cut
+  from the request URI, content length and type) now runs.
+  `provision/checks/tomcat-ajp.sh` proves it with Tomcat's own examples
+  through the system's Apache. In the story the technical lead did this on
+  Monday 31 January 2000 on Miles's word, over the architect's and
+  sysadmin's objections; `provision/patches/tomcat-3.0-ajp12.mail` is the
+  second message to `tomcat-dev`, a document **never to be sent**. A
+  `mod_jserv` that does not send the two fields would now be misread.
+  Sessions and forms were proven through Apache with this mend in a
+  private engine (private Tomcat 8081 with AJP on 8017, private Apache
+  8090, as `miles`).
 - The 6.5 JDBC driver reports an update count of 1 for every `DELETE`
   whatever was deleted (an `UPDATE` is counted properly), so
   `Mapper.update` cannot be trusted to count deletions.
 - Tomcat 3.0 faults found on 3 December 2026 by disassembling it in the
   guest (WEB-1 section 8). The pattern `/*` in `web.xml` gave a
   `NullPointerException` in `RequestMapper` on every request. **The
-  guest's Tomcat is patched for this** (step `98-tomcat-mapping`): the one
+  guest's Tomcat is patched for this** (step `98-tomcat-mended`): the one
   class is rebuilt in the guest from the 3.0 source bundle with
   `provision/patches/tomcat-3.0-requestmapper.diff` and put into
   `/usr/local/tomcat/webserver.jar`; the released jar is
