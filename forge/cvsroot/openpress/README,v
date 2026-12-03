@@ -1,10 +1,15 @@
-head	1.4;
+head	1.5;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.03.20.00.29;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.03.15.13.09;	author miles;	state Exp;
@@ -37,20 +42,20 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@The tables are made by the migrator of iterator-sql: schema.sql is
-now change 1, 001-works.sql, and Works.changes() lists the changes.
-The wiring as installed (etc/web), which checks the tables when the
-application starts, and the script that installs Open Press on a
-server (install).
+@Installed with accounts and sessions: the wiring has the sessions,
+the accounts, the pages of registration and a migrator for each
+series of changes; install runs the three and gives cron its
+instructions (etc/cron: ended sessions are removed each night).
 @
 text
 @Open Press
 ==========
 
 Scholarly journals published on the web, free to read and free to
-publish in.  This is the beginning of it: works and their revisions.
+publish in.  This is the beginning of it: works and their revisions,
+and persons and their accounts.
 
     org.openpress.work.Works        submits a manuscript, revises a
                                     work, finds a work by its handle
@@ -62,6 +67,13 @@ publish in.  This is the beginning of it: works and their revisions.
                                     are kept; never writes over a file
     org.openpress.web.ShowWork      the page of a work, at the address
                                     /works/1999.1/0042
+    org.openpress.account.Accounts  takes a registration, confirms it,
+                                    finds an account by its address
+    org.openpress.account.Person    a human being as we know them
+    org.openpress.account.Account   how one person signs in
+    org.openpress.account.Password  the digest kept of a password
+    org.openpress.web.Register      the form at /register
+    org.openpress.web.Confirm       the link /confirm/TOKEN
 
     Works works = new Works(database, new FileStore(root), "1999.1");
     Manuscript manuscript = new Manuscript();
@@ -78,11 +90,23 @@ works/NUMBER/REVISION/ in the file store, and the database holds the
 length and SHA-1 digest of each.  Whatever happens to a work is added
 to its history.
 
+A person is not an account.  Somebody asks for an account at
+/register with a name, a mail address and a password; a message with
+a link is queued for the address (queue "mail" of iterator-queue;
+nothing sends it yet); following the link makes the person and
+their account.  A password is never kept, only a digest made slowly
+with a salt.  Set out in doc/accounts.txt.
+
 The tables are made, and will be altered, by numbered changes kept
-beside the classes (001-works.sql is the first), which the migrator
-of iterator-sql applies to a database once each; Works.changes()
-lists them.  The statements used are in works.sql.  What all this is
-required to do is set out in doc/works.txt.
+beside the classes (001-works.sql, 002-accounts.sql), which the
+migrator of iterator-sql applies to a database once each;
+org.openpress.Tables.changes() lists them.  The statements used are
+in works.sql and accounts.sql.  What works are required to do is set
+out in doc/works.txt.
+
+The script "install" puts a built web application on a server:
+etc/web is the wiring it starts with and etc/cron what cron is given
+to do.
 
 On the web it is one web application, in the directory web: web.xml
 gives every address to the servlet of iterator-web, the
@@ -91,8 +115,8 @@ under web/WEB-INF/templates.  The build leaves the application ready
 for a servlet engine in ~/build/openpress/webapp.  What the page of a
 work shows is set out in doc/pages.txt.
 
-It needs iterator-web and iterator-template, iterator-sql and what
-that needs, a PostgreSQL database and its JDBC driver.  The tests use
+It needs iterator-web, iterator-template and iterator-queue,
+iterator-sql and what that needs, a PostgreSQL database and its JDBC driver.  The tests use
 the database openpress_test, and make and drop their own tables.  To build it and run its tests, with the
 modules checked out side by side:
 
@@ -101,6 +125,33 @@ modules checked out side by side:
 Copyright (C) 2000 The Open Press Project.  This is free software,
 distributed under the GNU General Public License, version 2 or later;
 see the file COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.4
+log
+@The tables are made by the migrator of iterator-sql: schema.sql is
+now change 1, 001-works.sql, and Works.changes() lists the changes.
+The wiring as installed (etc/web), which checks the tables when the
+application starts, and the script that installs Open Press on a
+server (install).
+@
+text
+@d5 2
+a6 1
+publish in.  This is the beginning of it: works and their revisions.
+d18 7
+d41 7
+d49 9
+a57 4
+beside the classes (001-works.sql is the first), which the migrator
+of iterator-sql applies to a database once each; Works.changes()
+lists them.  The statements used are in works.sql.  What all this is
+required to do is set out in doc/works.txt.
+d66 2
+a67 2
+It needs iterator-web and iterator-template, iterator-sql and what
+that needs, a PostgreSQL database and its JDBC driver.  The tests use
 @
 
 

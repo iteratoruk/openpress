@@ -14,25 +14,52 @@
                      method: "registry" }] },
   mapper: { class: "com.iterator.sql.Mapper",
             args: [[{ class: "org.openpress.work.Works",
+                      method: "statements" },
+                    { class: "org.openpress.account.Accounts",
+                      method: "statements" },
+                    { class: "com.iterator.web.DatabaseSessions",
+                      method: "statements" },
+                    { class: "com.iterator.queue.JobQueue",
                       method: "statements" }],
                    { ref: "binder" }] },
   database: { class: "com.iterator.sql.Database",
               args: [{ ref: "pool" }, { ref: "mapper" }] },
 
-  // The tables.  The web application will not start on tables that
-  // are not the ones it was written for; "install" brings them up
-  // to date before it starts Tomcat.
+  // The tables: Open Press's own, the sessions of iterator-web and
+  // the work table of iterator-queue, each a series of changes.  The
+  // web application will not start on tables that are not the ones it
+  // was written for; "install" brings them up to date before it
+  // starts Tomcat.
   migrator: { class: "com.iterator.sql.DatabaseMigrator",
               args: [{ ref: "pool" }, "openpress",
-                     { class: "org.openpress.work.Works",
+                     { class: "org.openpress.Tables",
                        method: "changes" }],
               start: "check" },
+  webMigrator: { class: "com.iterator.sql.DatabaseMigrator",
+                 args: [{ ref: "pool" }, "web",
+                        { class: "com.iterator.web.DatabaseSessions",
+                          method: "changes" }],
+                 start: "check" },
+  queueMigrator: { class: "com.iterator.sql.DatabaseMigrator",
+                   args: [{ ref: "pool" }, "queue",
+                          { class: "com.iterator.queue.JobQueue",
+                            method: "changes" }],
+                   start: "check" },
+
+  // Sessions end after eight hours unused.  cron removes the ended
+  // ones each night (/etc/cron.d/openpress).
+  sessions: { class: "com.iterator.web.DatabaseSessions",
+              args: [{ ref: "database" }, 28800] },
 
   store: { class: "org.openpress.files.FileStore",
            args: [{ class: "java.io.File",
                     args: ["/var/lib/openpress/store"] }] },
   works: { class: "org.openpress.work.Works",
            args: [{ ref: "database" }, { ref: "store" }, "1999.1"] },
+
+  // A registration is good for three days.
+  accounts: { class: "org.openpress.account.Accounts",
+              args: [{ ref: "database" }, 259200] },
 
   templates: { class: "com.iterator.template.Templates",
                args: [{ class: "java.io.File",
@@ -50,11 +77,28 @@
   // The pages.
   showWork: { class: "org.openpress.web.ShowWork",
               args: [{ ref: "works" }, { ref: "templates" }] },
+  register: { class: "org.openpress.web.Register",
+              args: [{ ref: "accounts" }, { ref: "templates" },
+                     { ref: "binder" }] },
+  registerSent: { class: "org.openpress.web.ShowPage",
+                  args: [{ ref: "templates" }, "account/sent.html"] },
+  confirm: { class: "org.openpress.web.Confirm",
+             args: [{ ref: "accounts" }, { ref: "templates" }] },
 
   // Which page answers which address.
   dispatcher: { class: "com.iterator.web.Dispatcher",
                 args: [[{ class: "com.iterator.web.Route",
                           args: ["GET", "/works/:prefix/:number",
-                                 { ref: "showWork" }] }],
-                       { ref: "log" }] }
+                                 { ref: "showWork" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/register", { ref: "register" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/register", { ref: "register" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/register/sent",
+                                 { ref: "registerSent" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/confirm/:token",
+                                 { ref: "confirm" }] }],
+                       { ref: "log" }, { ref: "sessions" }] }
 }

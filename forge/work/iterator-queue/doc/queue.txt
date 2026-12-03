@@ -63,7 +63,8 @@ Status of this Note
    3.5.  The library's statements are in a statement file of its own
          (queue.sql, names beginning "queue."), which the application
          lists with its own when it makes its mapper (SQL-2, 3.7).
-         The table is made from schema.sql.
+         The table is made by change 1 of the series "queue"
+         (SQL-6): JobQueue.changes(), for a migrator.
 
 4.  Claiming a Job
 

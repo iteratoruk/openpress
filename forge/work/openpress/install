@@ -12,6 +12,7 @@
 #   puts the wiring in /etc/openpress/web the first time, and leaves
 #     alone one that is there;
 #   brings the tables of the database up to date;
+#   puts cron's instructions in /etc/cron.d/openpress;
 #   starts Tomcat again.
 #
 # It expects the machine to be ready for it: Tomcat run by the user
@@ -46,6 +47,9 @@ if [ ! -f $WIRING ]; then
     # It holds the password of the database.
     chown root.tomcat $WIRING
     chmod 640 $WIRING
+elif ! cmp -s $HERE/etc/web $WIRING; then
+    echo "$WIRING is not the wiring this Open Press comes with."
+    echo "It is left as it is; compare it with $HERE/etc/web."
 fi
 
 /etc/init.d/tomcat stop >/dev/null 2>&1 || true
@@ -61,9 +65,19 @@ fi
 mv $PLACE/webapp.new $PLACE/webapp
 rm -rf $PLACE/webapp.old
 
-# The tables, with the classes just installed.  If this fails Tomcat is
-# left stopped: the application would refuse to start on them anyway.
-su tomcat -s /bin/sh -c "$JAVA -classpath $PLACE/webapp/WEB-INF/classes:$DRIVER com.iterator.container.Command $WIRING migrator migrate"
+# The tables, with the classes just installed: Open Press's own, the
+# sessions and the work table.  If this fails Tomcat is left stopped:
+# the application would refuse to start on them anyway.
+for migrator in migrator webMigrator queueMigrator; do
+    su tomcat -s /bin/sh -c "$JAVA -classpath $PLACE/webapp/WEB-INF/classes:$DRIVER com.iterator.container.Command $WIRING $migrator migrate"
+done
+
+# What cron is to do for us.
+if [ -d /etc/cron.d ]; then
+    cp $HERE/etc/cron /etc/cron.d/openpress
+    chown root.root /etc/cron.d/openpress
+    chmod 644 /etc/cron.d/openpress
+fi
 
 /etc/init.d/tomcat start >/dev/null
 echo "Open Press is installed in $PLACE/webapp"

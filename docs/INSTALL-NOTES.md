@@ -712,3 +712,37 @@ of the released jar (the AJP file compiles to four classes).
 `/usr/local/src/tomcat-3.0-iterator/README` describes both. Applied to the
 working image, the step's two checks and the Open Press check passed.
 
+## 3 December 2026: accounts and registration installed; cron (step 85)
+
+The guest had no cron: `dpkg -l cron` showed it not installed, though
+`/etc/cron.d/postgresql` was already there waiting for one. Step `85-cron`
+installs potato's `cron` 3.0pl1-57.3. It only recommends a mail system and
+none was brought in, so cron cannot mail the output of a job; Open Press's
+job writes to `/var/log/openpress/cron.log`. PostgreSQL's nightly
+maintenance at 04:00 now runs as its package intended.
+
+Step 99's check was extended first and failed: it now also asks for
+`/register` through Apache, expects a session cookie and a token, sends the
+form back nearly empty and expects it refused field by field with what was
+typed kept. The step now removes `/etc/openpress/web` before installing,
+since the old wiring named a method that no longer exists
+(`Works.changes`). The install script ran three migrations; the table
+`schema_change` afterwards held `openpress 1 works`, `openpress 2 accounts`,
+`queue 1 jobs` and `web 1 sessions`.
+
+A whole registration was then made from the host with `curl` on port 8080:
+the form, a refused form (200), the good form (302 to
+`http://127.0.0.1:8080/register/sent`), the token read from the newest row
+of `job`, `/confirm/TOKEN` (200) and the same again (404). The database
+then held person 1, "Ada Lovelace", with an active account under
+`Ada.Lovelace@example.ac.uk` whose password began `sha1$1000$`, and one
+event, `opened`. The password appeared in no log. The token does appear in
+the web log, in the address of the request that used it up. The cron
+command, run by hand as `tomcat`, exited 0.
+
+While building: PostgreSQL 6.5 cut the name of the sequence it made for
+`op_registration.registration_no serial` to `op_registrati_registration__seq`,
+so the table has a named sequence instead. A thousand rounds of SHA-1 took
+about a second until the code stopped asking `MessageDigest.getInstance`
+for a new digest each round; with one digest object it takes 12 to 14 ms.
+

@@ -52,7 +52,8 @@ sys.exit(urllib.urlopen(\"http://127.0.0.1/\").info().getheader(\"Server\", \"\"
 check "a servlet in Tomcat answers through Apache" --via telnet --timeout 300 "$(cat provision/checks/tomcat.sh)"
 check "Tomcat gives a servlet mapped to /* its requests" --via telnet --timeout 300 "$(cat provision/checks/tomcat-mapping.sh)"
 check "headers, cookies and posted forms reach Tomcat through Apache" --via telnet --timeout 300 "$(cat provision/checks/tomcat-ajp.sh)"
-check "Open Press answers through Apache at the root of the site" --via telnet --timeout 300 "$(cat provision/checks/openpress.sh)"
+check "cron is running" --via telnet 'test -x /usr/sbin/cron && ps ax | grep "[/]usr/sbin/cron" >/dev/null'
+check "Open Press answers through Apache, with sessions and its registration form" --via telnet --timeout 300 "$(cat provision/checks/openpress.sh)"
 want="$(md5sum < forge/cvsroot/CVSROOT/modules,v | cut -c1-32)"
 check "the CVS repository is restored from the mirror" "test \"\`md5sum < /var/lib/cvs/CVSROOT/modules,v | cut -c1-32\`\" = $want"
 check "the restored repository can be read"     'cvs -d /var/lib/cvs checkout -p CVSROOT/modules >/dev/null 2>&1'

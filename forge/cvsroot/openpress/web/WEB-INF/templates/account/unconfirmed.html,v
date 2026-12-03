@@ -1,0 +1,41 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.03.19.47.57;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The pages of registration (ACCOUNT-1, section 8): the form at
+/register, the page it sends the browser on to, and the link
+/confirm/TOKEN that opens the account.
+@
+text
+@<html>
+<head>
+<title>Open Press: this link cannot be used</title>
+</head>
+<body>
+<h1>This link cannot be used</h1>
+
+<p>This link cannot be used.  It may have been followed already, in
+which case your account is open; it may be more than three days old;
+or a part of it may have been lost on the way from the message to
+your browser.</p>
+
+<p>If you have no account yet, please <a href="/register">ask
+again</a>.</p>
+</body>
+</html>
+@

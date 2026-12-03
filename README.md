@@ -168,12 +168,13 @@ steps are:
 | `60-cvs` | A CVS repository in `/var/lib/cvs`, served by pserver, with its history restored from `forge/cvsroot` |
 | `70-junit` | JUnit 2 of January 1999, in `/usr/local/junit2` |
 | `80-postgresql` | PostgreSQL 6.5.3, accepting TCP from the guest itself; user `openpress`, databases `openpress` and `openpress_test` |
+| `85-cron` | `cron` from potato, which the base installation leaves out |
 | `90-pgjdbc` | The JDBC 2 driver, built from the PostgreSQL 6.5.3 source with the JDK, as `/usr/local/lib/postgresql.jar` |
 | `95-syslog` | `syslogd` accepts messages over UDP (`-r`) and keeps facility `local0` in `/var/log/openpress.log` |
 | `96-apache` | Apache 1.3.9 from potato, answering on host port 8080; `mod_jserv.so` taken from potato's `jserv` package into `/usr/local/lib/apache` |
 | `97-tomcat` | Tomcat 3.0 of December 1999 in `/usr/local/tomcat`, run by the user `tomcat` from `/etc/init.d/tomcat`, reached through Apache and `mod_jserv` |
 | `98-tomcat-mended` | Tomcat 3.0 mended in two places, each class rebuilt from the release's source with a patch in `provision/patches/`: `RequestMapper`, so that a servlet can be mapped to `/*`, and `Ajp12ConnectionHandler`, so that request headers, cookies and posted forms arrive from `mod_jserv` 1.1. The released `webserver.jar` is kept as `webserver.jar.orig` |
-| `99-openpress` | The machine made ready for Open Press (Tomcat's root context, the JDBC driver on Tomcat's class path, Apache passing every address that is not a file to Tomcat by `mod_rewrite`), and Open Press built from `forge/work` and installed in `/usr/local/openpress` with `scripts/forge-install` |
+| `99-openpress` | The machine made ready for Open Press (Tomcat's root context, the JDBC driver on Tomcat's class path, Apache passing every address that is not a file to Tomcat by `mod_rewrite`), and Open Press built from `forge/work` and installed in `/usr/local/openpress` with `scripts/forge-install`: its wiring, its tables (three series of changes) and its nightly cron job |
 
 The JDK's installer shows Sun's binary code licence of the time and asks for
 agreement. `JDK_LICENCE=accept` is how you give it; without it the script

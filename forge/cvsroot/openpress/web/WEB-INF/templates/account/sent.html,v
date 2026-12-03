@@ -1,0 +1,39 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.03.19.47.57;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The pages of registration (ACCOUNT-1, section 8): the form at
+/register, the page it sends the browser on to, and the link
+/confirm/TOKEN that opens the account.
+@
+text
+@<html>
+<head>
+<title>Open Press: a message is on its way</title>
+</head>
+<body>
+<h1>A message is on its way</h1>
+
+<p>We have sent a message to the address you gave.  It has a link in
+it.  Follow the link within three days and the account is yours.</p>
+
+<p>If no message comes, look at the address you typed: the
+<a href="/register">form</a> can be filled in again.</p>
+</body>
+</html>
+@

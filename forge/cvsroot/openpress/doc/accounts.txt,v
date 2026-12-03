@@ -1,0 +1,262 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.03.19.31.28;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Persons, accounts and registration (note ACCOUNT-1): somebody asks
+for an account with a name, an address and a password; the
+registration is stored with a token of its own and a message for the
+address is put on the queue "mail" in the same transaction;
+confirming the token makes the person and their account.  Passwords
+are kept as salted SHA-1 digests of a thousand rounds that say how
+they were made.  The tables are change 2; the changes are now listed
+by org.openpress.Tables.
+@
+text
+@Open Press                                                      Miles
+Note: ACCOUNT-1                                          January 2000
+
+
+                   Persons, Accounts and Registration
+
+
+Status of this Note
+
+   This note says what Open Press knows of the people who use it,
+   and how somebody comes to have an account.  Signing in, and what
+   to do about a forgotten password, are for the notes that follow.
+   Comments to the author.
+
+1.  Purpose
+
+   A journal is made by people: authors, reviewers, editors.  The
+   program has to know which of them it is talking to, and it has
+   to go on knowing who wrote what long after the author has moved
+   to another university and another mail address, or has stopped
+   using the program at all.
+
+   So there are two things and not one.  A person is the human
+   being, as far as we know them.  An account is how one person
+   proves to the program that it is they.  Works belong to persons.
+   An account can be closed or replaced and nothing that the person
+   wrote is disturbed; and a person can be known to us, as the
+   second author of somebody's paper, who has never had an account.
+
+   Somebody gets an account by asking for one and then showing that
+   mail sent to the address they gave reaches them.  Until they
+   have shown it there is no account and no person, only the
+   asking.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   person        A human being as the program knows them.  A person
+                 has a number, which never changes, and a name as
+                 they wish it written.
+
+   account       The means by which one person signs in: a mail
+                 address and a password.  A person has at most one.
+
+   address       A mail address.  Two addresses that differ only in
+                 capitals are the same address.
+
+   registration  One asking for an account: a name, an address and a
+                 password, and the token that was sent to the
+                 address.
+
+   token         A secret of SECRET-1 (iterator-commons), sent in a
+                 link to the address of a registration.
+
+   to confirm    To show the token again, by following the link.
+
+3.  Asking for an Account
+
+   3.1.  Whoever asks gives the name they wish to be known by, their
+         mail address, and a password.
+
+   3.2.  The name MUST NOT be empty and MUST NOT be longer than 200
+         characters.  It is kept as written, less the space at
+         either end.
+
+   3.3.  The address MUST have the shape of one: something, one
+         "@@", and a domain with a dot in it; no space; not longer
+         than 200 characters.  Whether mail to it arrives is found
+         out by sending some (4), and in no other way.
+
+   3.4.  The password MUST have at least 8 characters.  Nothing else
+         is asked of it: a rule about digits and capitals gets
+         "Password1".
+
+   3.5.  What is wrong with what was given is said to whoever gave
+         it, each fault against the thing it is a fault of, in words
+         they can act on.  Nothing is stored and nothing is sent
+         while there is a fault.
+
+   3.6.  A registration that is in order is stored, with a token of
+         its own, and a message for its address is put on the queue
+         "mail" in the same transaction (QUEUE-1): there is never
+         the one without the other.  The message is described in 6.
+
+   3.7.  A registration is good for three days from the asking, by
+         the database's clock.  The time is given in seconds when
+         the accounts are wired.
+
+   3.8.  The same address MAY be registered again while an earlier
+         registration is waiting.  Each registration has its own
+         name, password and token, and confirming one of them (4)
+         takes the name and the password that came with that one.
+         Nobody can set the password of an account by registering
+         somebody else's address after them: the link that person
+         was sent still leads to what that person typed.
+
+4.  Confirming
+
+   4.1.  A registration is confirmed by showing its token.  The
+         person and their account are made then, together, in one
+         transaction: the person with the name of the registration,
+         the account with its address and its password.  The
+         registration is marked as used.
+
+   4.2.  A token that is not known, or belongs to a registration
+         that has been used or is more than three days old (3.7),
+         confirms nothing.  Whoever showed it is told that the link
+         cannot be used and that they may ask again; they are not
+         told which of the three it was.
+
+   4.3.  If the address has come to have an account since the
+         registration was made (another registration of it was
+         confirmed first), the registration is marked as used and
+         confirms nothing.
+
+   4.4.  What happens to an account is recorded as it happens
+         (op_account_event), as for works (WORK-1): its opening is
+         the first event.  The state of an account is "active" from
+         its opening.  Other states will come with the means of
+         closing one.
+
+5.  An Address That Already Has an Account
+
+   5.1.  Whoever asks for an account MUST be answered in the same
+         way whether or not the address they gave has one already:
+         that a message has been sent to it.
+
+         Reviewers have accounts.  A program that says "this
+         address is already registered" will tell any author who
+         cares to try a few addresses who the journal's reviewers
+         are.
+
+   5.2.  No registration is stored for an address that has an
+         account.  A message is put on the queue for the address
+         all the same, which says that an account was asked for and
+         that there is one already (6).
+
+6.  The Messages
+
+   6.1.  A message on the queue "mail" is an object literal
+         (LITERAL-1, QUEUE-1 section 7).  This note uses two:
+
+            { message: "registration", to: "a.lovelace@@example.ac.uk",
+              name: "Ada Lovelace", token: "5736110a..." }
+
+            { message: "already-registered",
+              to: "a.lovelace@@example.ac.uk" }
+
+         What is written to the person, and the sending of it, are
+         the business of whatever consumes the queue.
+
+   6.2.  The token is in the message because it has to be: it is
+         what is sent.  The work table is therefore to be guarded as
+         a mail spool is.
+
+7.  Passwords
+
+   7.1.  A password MUST NOT be stored, and MUST NOT be written to
+         a log or put in a message.  What is stored is a digest
+         from which the password is not to be had, and against
+         which a password offered later can be tried.
+
+   7.2.  The digest is made with a salt, a secret of SECRET-1 made
+         for the occasion, so that two people with the same
+         password have different digests and a table of digests
+         made beforehand is of no use.
+
+   7.3.  The digest is made slowly on purpose.  Passwords are
+         chosen by people and guessed by programs, and SHA-1 was
+         designed to be fast: whoever gets hold of the table can
+         try a dictionary against it at the speed of their machine.
+         Unix crypt(3) repeats its cipher 25 times for this reason
+         and the MD5 scheme of FreeBSD a thousand.  Ours is
+
+            d(1) = SHA-1(salt, password)
+            d(n) = SHA-1(d(n-1), password)
+
+         the salt as its ASCII digits and the password as UTF-8,
+         carried to d(1000).
+
+   7.4.  What is stored says how it was made:
+
+            sha1$1000$SALT$DIGEST
+
+         the scheme, the number of rounds, the salt and the digest
+         d(rounds) as 40 hexadecimal digits.  A password is tried
+         against a stored digest by the scheme and rounds written
+         there, not by whatever the program uses for new ones.  The
+         number of rounds, or the scheme, can then be changed for
+         new passwords without anybody's old one ceasing to work.
+
+   7.5.  The password of a registration is digested when the
+         registration is stored, and the account is given that
+         digest.  The password itself is nowhere after the request
+         that brought it has been answered.
+
+8.  The Pages
+
+   8.1.  /register shows the form: name, address, the password
+         twice.  The two passwords MUST be the same.  A form that
+         is refused is shown again with the name and the address
+         as typed and the passwords empty (WEB-2, 5.5).
+
+   8.2.  A form that is accepted sends the browser to
+         /register/sent (WEB-2, 5.6), which says that a message has
+         been sent and what to do with it.
+
+   8.3.  The link in the message is /confirm/TOKEN.  It is followed
+         by GET, because a link in a mail message can be followed
+         in no other way, and so a GET here changes what is stored;
+         it does so once (4.2).
+
+   8.4.  The page that follows says either that the account is
+         open, or that the link cannot be used (status 404).
+
+9.  The Tables
+
+   Change 2 of the series "openpress" (SQL-6) makes op_person,
+   op_account, op_account_event and op_registration.  The token of
+   a registration is kept as its SHA-1 digest only (SECRET-1, 3.1).
+
+10. Not Yet Covered
+
+   Signing in and out.  A forgotten password.  Changing a name, an
+   address or a password.  Closing an account.  What an account may
+   do: roles.  The writing and sending of the messages.  Removing
+   registrations that were never confirmed, and jobs that are done.
+   A person without an account (a co-author).  Two registrations of
+   one address confirmed in the same instant: the second fails on
+   the index and its reader sees our apology, not theirs.
+@

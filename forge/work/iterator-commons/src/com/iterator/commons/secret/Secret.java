@@ -1,0 +1,97 @@
+/*
+ * iterator-commons: logging, I/O, string and type conversion, configuration.
+ * Copyright (C) 2000 Iterator Ltd.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+package com.iterator.commons.secret;
+
+import java.io.UnsupportedEncodingException;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+
+/**
+ * Texts that cannot be guessed, and the digests by which they are
+ * kept.  A secret is 128 random bits as 32 hexadecimal digits: the
+ * identifier of a session, the token in a link sent by mail.
+ * Whoever can guess one has what it guards, so java.util.Random
+ * will not do.
+ *
+ * <p>The generator is one for the whole program.  It takes some
+ * twelve seconds to find its seed the first time it is asked;
+ * ready() asks it, and is called when a program starts so that the
+ * wait is not the first reader's.
+ */
+public final class Secret {
+
+    private static SecureRandom generator;
+
+    private Secret() {
+    }
+
+    /** Has the generator find its seed, if it has not yet. */
+    public static void ready() {
+        next();
+    }
+
+    /** A new secret. */
+    public static synchronized String next() {
+        if (generator == null) {
+            generator = new SecureRandom();
+        }
+        byte[] bits = new byte[16];
+        generator.nextBytes(bits);
+        return hexadecimal(bits);
+    }
+
+    /**
+     * The SHA-1 digest of a text, taken as UTF-8, as 40 hexadecimal
+     * digits.  What is kept of a secret that need only be
+     * recognised again: a table that is read by the wrong person
+     * then gives nothing that can be used.
+     */
+    public static String sha1(String text) {
+        return hexadecimal(sha1(utf8(text)));
+    }
+
+    /** The SHA-1 digest of some bytes. */
+    public static byte[] sha1(byte[] bytes) {
+        try {
+            return MessageDigest.getInstance("SHA-1").digest(bytes);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("this Java has no SHA-1: " + e);
+        }
+    }
+
+    /** A text as the bytes of its UTF-8. */
+    public static byte[] utf8(String text) {
+        try {
+            return text.getBytes("UTF8");
+        } catch (UnsupportedEncodingException e) {
+            throw new IllegalStateException("this Java has no UTF-8: " + e);
+        }
+    }
+
+    /** Bytes as hexadecimal digits, two to a byte, in small letters. */
+    public static String hexadecimal(byte[] bytes) {
+        StringBuffer text = new StringBuffer(2 * bytes.length);
+        for (int i = 0; i < bytes.length; i++) {
+            text.append(Character.forDigit((bytes[i] >> 4) & 15, 16));
+            text.append(Character.forDigit(bytes[i] & 15, 16));
+        }
+        return text.toString();
+    }
+}

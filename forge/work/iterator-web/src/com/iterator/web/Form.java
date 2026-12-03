@@ -28,6 +28,7 @@ import java.util.Map;
 import com.iterator.bind.Binder;
 import com.iterator.bind.Reason;
 import com.iterator.bind.Refusal;
+import com.iterator.commons.secret.Secret;
 
 /**
  * What a reader filled in and sent: the texts as they were typed,

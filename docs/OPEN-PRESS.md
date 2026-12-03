@@ -84,6 +84,10 @@ Four kinds of thing carry the meaning of the system.
 - **Person.** A stable identity for a human being, separate from any account
   and from the various ways a name is written. A person may claim authorship
   of works; in 1.0.0 claims are checked by hand.
+  An **account** is how one person signs in (a mail address and a password)
+  and a person has at most one; a **registration** is one request for an
+  account, and the person and account come into being only when the address
+  is confirmed (decided 3 December 2026; `openpress/doc/accounts.txt`).
 - **Assertion.** A signed, citable statement by a person about a work or a
   revision: a review or a comment.
 - **Citation.** A typed link from one work to another, stored in adjacency
@@ -241,7 +245,14 @@ typesetting, publication, search and identifiers.
 ## 8. Subsystems
 
 **Accounts.** Registration is confirmed by a link sent by mail. Passwords are
-stored as salted SHA-1 digests using `java.security.MessageDigest`. A forgotten
+stored as salted SHA-1 digests using `java.security.MessageDigest`, repeated
+a thousand times and stored as a text that names its own scheme
+(`sha1$1000$SALT$DIGEST`). The repetition was decided on 3 December 2026; its
+period reason is that Unix `crypt` and FreeBSD's MD5 scheme already repeated
+their function to slow guessing. An account is signed in to by its mail
+address. A request to register an address that already has an account is
+answered exactly as any other, and the holder is told by mail, because
+reviewers have accounts and their identities are confidential. A forgotten
 password is reset through a one-time token sent by mail. In the story the
 sign-in form is posted over HTTPS and the session then continues over HTTP,
 which was normal practice and is a known weakness. This reconstruction has no
@@ -533,7 +544,8 @@ For orientation only. None of this is to be built now.
 
 1. Whether reviews are shown to authors with the reviewer's name.
 2. The roles an account can hold (author, reviewer, editor, administrator is
-   the obvious set).
+   the obvious set). Deliberately left out of accounts as first built;
+   to be settled with the editorial workflow.
 3. Whether replies to review mail are processed, or mail is outgoing only.
 4. Whether PDF is produced by pdfTeX directly or by dvips and Ghostscript, and
    whether PostScript is also offered.

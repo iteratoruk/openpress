@@ -1,9 +1,14 @@
-head	1.4;
+head	1.5;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.03.19.01.48;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.03.18.20.39;	author miles;	state Exp;
@@ -30,9 +35,9 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@WEB-2, 7.3: our Tomcat now reads what mod_jserv 1.1 sends.
+@Secret is now in iterator-commons.
 @
 text
 @Iterator Ltd.                                                   Miles
@@ -131,12 +136,13 @@ Status of this Note
          identifier is never put into an address.  A reader whose
          browser refuses cookies can read and cannot sign in.
 
-   4.2.  An identifier is 128 bits from java.security.SecureRandom,
-         written as 32 hexadecimal digits.  Whoever can guess an
-         identifier is that reader, so nothing weaker will do.  The
-         generator takes some twelve seconds to find its seed on our
-         machines the first time it is asked; it MUST be asked when
-         the program starts and not when the first reader signs in.
+   4.2.  An identifier is a secret of SECRET-1 (iterator-commons):
+         128 bits from java.security.SecureRandom, written as 32
+         hexadecimal digits.  Whoever can guess an identifier is
+         that reader, so nothing weaker will do.  The generator
+         takes some twelve seconds to find its seed on our machines
+         the first time it is asked; it MUST be asked when the
+         program starts and not when the first reader signs in.
 
    4.3.  An action asks the request for its session.  There is one
          if the browser sent the cookie of a session that is in the
@@ -289,6 +295,22 @@ Status of this Note
    Forms that send files.  Who is signed in: the session will carry
    it when there are accounts.  Wording of refusals in the
    templates and not in the program.  Sessions over HTTPS only.
+@
+
+
+1.4
+log
+@WEB-2, 7.3: our Tomcat now reads what mod_jserv 1.1 sends.
+@
+text
+@d97 7
+a103 6
+   4.2.  An identifier is 128 bits from java.security.SecureRandom,
+         written as 32 hexadecimal digits.  Whoever can guess an
+         identifier is that reader, so nothing weaker will do.  The
+         generator takes some twelve seconds to find its seed on our
+         machines the first time it is asked; it MUST be asked when
+         the program starts and not when the first reader signs in.
 @
 
 

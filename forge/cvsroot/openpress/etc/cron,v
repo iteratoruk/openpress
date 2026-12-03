@@ -1,0 +1,33 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.03.20.00.29;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Installed with accounts and sessions: the wiring has the sessions,
+the accounts, the pages of registration and a migrator for each
+series of changes; install runs the three and gives cron its
+instructions (etc/cron: ended sessions are removed each night).
+@
+text
+@# /etc/cron.d/openpress: what Open Press has cron do.  Installed by the
+# "install" script of Open Press, which replaces it each time.
+#
+# Each night, remove the sessions that ended more than a day's work ago
+# (note WEB-2 of iterator-web, 4.10).  What goes wrong is said in the
+# log beside the web application's.
+23 4 * * * tomcat /usr/local/jdk1.2.2/bin/java -classpath /usr/local/openpress/webapp/WEB-INF/classes:/usr/local/lib/postgresql.jar com.iterator.container.Command /etc/openpress/web sessions sweep >> /var/log/openpress/cron.log 2>&1
+@

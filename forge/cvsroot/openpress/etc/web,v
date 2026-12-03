@@ -1,9 +1,19 @@
-head	1.1;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.03.20.00.29;	author miles;	state Exp;
+branches;
+next	1.2;
+
+1.2
+date	2026.12.03.19.31.28;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.03.15.13.09;	author miles;	state Exp;
@@ -15,13 +25,12 @@ desc
 @@
 
 
-1.1
+1.3
 log
-@The tables are made by the migrator of iterator-sql: schema.sql is
-now change 1, 001-works.sql, and Works.changes() lists the changes.
-The wiring as installed (etc/web), which checks the tables when the
-application starts, and the script that installs Open Press on a
-server (install).
+@Installed with accounts and sessions: the wiring has the sessions,
+the accounts, the pages of registration and a migrator for each
+series of changes; install runs the three and gives cron its
+instructions (etc/cron: ended sessions are removed each night).
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -40,25 +49,52 @@ text
                      method: "registry" }] },
   mapper: { class: "com.iterator.sql.Mapper",
             args: [[{ class: "org.openpress.work.Works",
+                      method: "statements" },
+                    { class: "org.openpress.account.Accounts",
+                      method: "statements" },
+                    { class: "com.iterator.web.DatabaseSessions",
+                      method: "statements" },
+                    { class: "com.iterator.queue.JobQueue",
                       method: "statements" }],
                    { ref: "binder" }] },
   database: { class: "com.iterator.sql.Database",
               args: [{ ref: "pool" }, { ref: "mapper" }] },
 
-  // The tables.  The web application will not start on tables that
-  // are not the ones it was written for; "install" brings them up
-  // to date before it starts Tomcat.
+  // The tables: Open Press's own, the sessions of iterator-web and
+  // the work table of iterator-queue, each a series of changes.  The
+  // web application will not start on tables that are not the ones it
+  // was written for; "install" brings them up to date before it
+  // starts Tomcat.
   migrator: { class: "com.iterator.sql.DatabaseMigrator",
               args: [{ ref: "pool" }, "openpress",
-                     { class: "org.openpress.work.Works",
+                     { class: "org.openpress.Tables",
                        method: "changes" }],
               start: "check" },
+  webMigrator: { class: "com.iterator.sql.DatabaseMigrator",
+                 args: [{ ref: "pool" }, "web",
+                        { class: "com.iterator.web.DatabaseSessions",
+                          method: "changes" }],
+                 start: "check" },
+  queueMigrator: { class: "com.iterator.sql.DatabaseMigrator",
+                   args: [{ ref: "pool" }, "queue",
+                          { class: "com.iterator.queue.JobQueue",
+                            method: "changes" }],
+                   start: "check" },
+
+  // Sessions end after eight hours unused.  cron removes the ended
+  // ones each night (/etc/cron.d/openpress).
+  sessions: { class: "com.iterator.web.DatabaseSessions",
+              args: [{ ref: "database" }, 28800] },
 
   store: { class: "org.openpress.files.FileStore",
            args: [{ class: "java.io.File",
                     args: ["/var/lib/openpress/store"] }] },
   works: { class: "org.openpress.work.Works",
            args: [{ ref: "database" }, { ref: "store" }, "1999.1"] },
+
+  // A registration is good for three days.
+  accounts: { class: "org.openpress.account.Accounts",
+              args: [{ ref: "database" }, 259200] },
 
   templates: { class: "com.iterator.template.Templates",
                args: [{ class: "java.io.File",
@@ -76,12 +112,73 @@ text
   // The pages.
   showWork: { class: "org.openpress.web.ShowWork",
               args: [{ ref: "works" }, { ref: "templates" }] },
+  register: { class: "org.openpress.web.Register",
+              args: [{ ref: "accounts" }, { ref: "templates" },
+                     { ref: "binder" }] },
+  registerSent: { class: "org.openpress.web.ShowPage",
+                  args: [{ ref: "templates" }, "account/sent.html"] },
+  confirm: { class: "org.openpress.web.Confirm",
+             args: [{ ref: "accounts" }, { ref: "templates" }] },
 
   // Which page answers which address.
   dispatcher: { class: "com.iterator.web.Dispatcher",
                 args: [[{ class: "com.iterator.web.Route",
                           args: ["GET", "/works/:prefix/:number",
-                                 { ref: "showWork" }] }],
-                       { ref: "log" }] }
+                                 { ref: "showWork" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/register", { ref: "register" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/register", { ref: "register" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/register/sent",
+                                 { ref: "registerSent" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/confirm/:token",
+                                 { ref: "confirm" }] }],
+                       { ref: "log" }, { ref: "sessions" }] }
 }
 @
+
+
+1.2
+log
+@Persons, accounts and registration (note ACCOUNT-1): somebody asks
+for an account with a name, an address and a password; the
+registration is stored with a token of its own and a message for the
+address is put on the queue "mail" in the same transaction;
+confirming the token makes the person and their account.  Passwords
+are kept as salted SHA-1 digests of a thousand rounds that say how
+they were made.  The tables are change 2; the changes are now listed
+by org.openpress.Tables.
+@
+text
+@d17 6
+d28 5
+a32 3
+  // The tables.  The web application will not start on tables that
+  // are not the ones it was written for; "install" brings them up
+  // to date before it starts Tomcat.
+d38 15
+d60 4
+d80 7
+d92 12
+a103 2
+                                 { ref: "showWork" }] }],
+                       { ref: "log" }] }
+@
+
+
+1.1
+log
+@The tables are made by the migrator of iterator-sql: schema.sql is
+now change 1, 001-works.sql, and Works.changes() lists the changes.
+The wiring as installed (etc/web), which checks the tables when the
+application starts, and the script that installs Open Press on a
+server (install).
+@
+text
+@d27 1
+a27 1
+                     { class: "org.openpress.work.Works",
+@
+

@@ -18,17 +18,14 @@
  */
 package org.openpress.work;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
 
 import com.iterator.sql.Database;
 import com.iterator.sql.DatabaseSession;
-import com.iterator.sql.SchemaChange;
 import com.iterator.sql.StatementFile;
 
+import org.openpress.Tables;
 import org.openpress.files.FileStore;
 import org.openpress.files.StoredFile;
 
@@ -68,35 +65,7 @@ public class Works {
 
     /** The statements this needs, for the mapper of its database. */
     public static StatementFile statements() {
-        return file("works.sql");
-    }
-
-    /**
-     * The changes that make and alter the tables of Open Press, for
-     * the migrator of its database.  A new change is added at the
-     * end, here and as a file beside this class.
-     */
-    public static SchemaChange[] changes() {
-        return new SchemaChange[] {
-            SchemaChange.beside(Works.class, "001-works.sql"),
-        };
-    }
-
-    private static StatementFile file(String name) {
-        InputStream in = Works.class.getResourceAsStream(name);
-        if (in == null) {
-            throw new IllegalStateException(name + " is not with the classes"
-                                            + " of Open Press");
-        }
-        try {
-            try {
-                return new StatementFile(new InputStreamReader(in));
-            } finally {
-                in.close();
-            }
-        } catch (IOException e) {
-            throw new IllegalStateException(name + ": " + e);
-        }
+        return Tables.file(Works.class, "works.sql");
     }
 
     /**

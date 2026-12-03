@@ -24,6 +24,7 @@ import java.io.InputStreamReader;
 import java.util.HashMap;
 
 import com.iterator.commons.literal.ObjectLiteral;
+import com.iterator.commons.secret.Secret;
 import com.iterator.sql.Database;
 import com.iterator.sql.DatabaseSession;
 import com.iterator.sql.SchemaChange;

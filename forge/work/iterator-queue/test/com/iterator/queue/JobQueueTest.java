@@ -133,4 +133,10 @@ public class JobQueueTest extends TestCase {
         }
         assertEquals("1", table.found("select count(*) from job"));
     }
+
+    /** 3.5 */
+    public void testTheTableIsChangeOneOfTheSeriesQueue() throws Exception {
+        assertEquals("queue|1|jobs", table.found(
+                "select series, number, name from schema_change"));
+    }
 }

@@ -28,12 +28,16 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 import com.iterator.bind.Binder;
+import com.iterator.queue.JobQueue;
 import com.iterator.sql.ConnectionPool;
 import com.iterator.sql.Database;
 import com.iterator.sql.DatabaseMigrator;
 import com.iterator.sql.Mapper;
 import com.iterator.sql.PostgresConverters;
 import com.iterator.sql.StatementFile;
+
+import org.openpress.Tables;
+import org.openpress.account.Accounts;
 
 /**
  * For the tests: the tables of works made afresh in the scratch
@@ -47,11 +51,15 @@ public class Scratch {
 
     private static final String[] TABLES = {
         "op_work", "op_revision", "op_byline", "op_file", "op_work_event",
-        "op_refusal", "schema_change"
+        "op_person", "op_account", "op_account_event", "op_registration",
+        "op_refusal", "job", "schema_change"
     };
 
     private static final String[] SEQUENCES = {
-        "op_work_number", "op_work_event_sequence_seq"
+        "op_work_number", "op_work_event_sequence_seq",
+        "op_person_number", "op_account_number",
+        "op_account_event_sequence_seq",
+        "op_registration_number", "job_sequence_seq"
     };
 
     private Connection onlooker;
@@ -64,7 +72,8 @@ public class Scratch {
         onlooker = DriverManager.getConnection(URL, "openpress", "password");
         drop();
         pool = new ConnectionPool(URL, "openpress", "password", 2);
-        new DatabaseMigrator(pool, "openpress", Works.changes()).migrate();
+        new DatabaseMigrator(pool, "openpress", Tables.changes()).migrate();
+        new DatabaseMigrator(pool, "queue", JobQueue.changes()).migrate();
         long now = System.currentTimeMillis();
         root = new File("/tmp/works-test-" + now + "-store");
         desk = new File("/tmp/works-test-" + now + "-desk");
@@ -73,7 +82,10 @@ public class Scratch {
 
     public Database database() {
         return new Database(pool, new Mapper(
-                new StatementFile[] {Works.statements()},
+                new StatementFile[] {
+                    Works.statements(), Accounts.statements(),
+                    JobQueue.statements(),
+                },
                 new Binder(PostgresConverters.registry())));
     }
 
@@ -132,7 +144,7 @@ public class Scratch {
     }
 
     /** @return how many rows it says it changed */
-    int run(String sql) throws SQLException {
+    public int run(String sql) throws SQLException {
         Statement statement = onlooker.createStatement();
         try {
             return statement.executeUpdate(sql);
@@ -145,7 +157,7 @@ public class Scratch {
      * What the onlooker finds: the columns of each row joined by
      * bars, the rows by new lines.
      */
-    String found(String sql) throws SQLException {
+    public String found(String sql) throws SQLException {
         Statement statement = onlooker.createStatement();
         try {
             ResultSet rows = statement.executeQuery(sql);

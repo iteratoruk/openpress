@@ -1,0 +1,79 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.03.19.47.57;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The pages of registration (ACCOUNT-1, section 8): the form at
+/register, the page it sends the browser on to, and the link
+/confirm/TOKEN that opens the account.
+@
+text
+@<html>
+<head>
+<title>Open Press: ask for an account</title>
+</head>
+<body>
+<h1>Ask for an account</h1>
+
+<p>An account lets you submit papers to the journals here and follow
+what becomes of them.  We shall send a message to the address you
+give, with a link in it; the account is yours when you have followed
+the link.</p>
+
+<form method="post" action="/register">
+<input type="hidden" name="token" value="${form.token}">
+#if form.refusals.form
+<p class="refusal">${form.refusals.form}</p>
+#end
+
+<p>Your name, as you wish it to appear<br>
+<input type="text" name="name" size="40" maxlength="200"
+       value="${form.texts.name}">
+#if form.refusals.name
+<br><span class="refusal">${form.refusals.name}</span>
+#end
+</p>
+
+<p>Your mail address<br>
+<input type="text" name="address" size="40" maxlength="200"
+       value="${form.texts.address}">
+#if form.refusals.address
+<br><span class="refusal">${form.refusals.address}</span>
+#end
+</p>
+
+<p>A password, of at least 8 characters<br>
+<input type="password" name="password" size="20">
+#if form.refusals.password
+<br><span class="refusal">${form.refusals.password}</span>
+#end
+</p>
+
+<p>The password again<br>
+<input type="password" name="passwordAgain" size="20">
+#if form.refusals.passwordAgain
+<br><span class="refusal">${form.refusals.passwordAgain}</span>
+#end
+</p>
+
+<p><input type="submit" value="Ask for an account"></p>
+</form>
+
+<p>Your browser must accept a cookie from us for this form to work.</p>
+</body>
+</html>
+@

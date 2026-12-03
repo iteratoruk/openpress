@@ -23,6 +23,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 
 import com.iterator.sql.DatabaseSession;
+import com.iterator.sql.SchemaChange;
 import com.iterator.sql.StatementFile;
 
 /**
@@ -50,9 +51,14 @@ public class JobQueue {
         return file("queue.sql");
     }
 
-    /** The statements that make the work table. */
-    public static StatementFile schema() {
-        return file("schema.sql");
+    /**
+     * The changes that make the work table, for a migrator of the
+     * series "queue".
+     */
+    public static SchemaChange[] changes() {
+        return new SchemaChange[] {
+            SchemaChange.beside(JobQueue.class, "001-jobs.sql"),
+        };
     }
 
     private static StatementFile file(String name) {

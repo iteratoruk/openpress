@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.03.19.01.48;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.03.17.42.22;	author miles;	state Exp;
@@ -15,13 +20,9 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Form: the texts a reader sent, bound to a bean field by field, with
-refusals in words for the reader and a token kept in the session so
-that a form sent twice is known (WEB-2, sections 5 and 6).  What was
-found of Tomcat 3.0 behind mod_jserv 1.1 is in section 7: no header
-reaches a servlet through Apache.
+@Secret is now in iterator-commons.
 @
 text
 @/*
@@ -54,6 +55,7 @@ import java.util.Map;
 import com.iterator.bind.Binder;
 import com.iterator.bind.Reason;
 import com.iterator.bind.Refusal;
+import com.iterator.commons.secret.Secret;
 
 /**
  * What a reader filled in and sent: the texts as they were typed,
@@ -265,3 +267,17 @@ public class Form {
     }
 }
 @
+
+
+1.1
+log
+@Form: the texts a reader sent, bound to a bean field by field, with
+refusals in words for the reader and a token kept in the session so
+that a form sent twice is known (WEB-2, sections 5 and 6).  What was
+found of Tomcat 3.0 behind mod_jserv 1.1 is in section 7: no header
+reaches a servlet through Apache.
+@
+text
+@d31 1
+@
+

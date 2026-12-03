@@ -74,7 +74,10 @@ application lists them with its own when it makes its mapper:
 
     new Mapper(new StatementFile[] {own, JobQueue.statements()}, binder)
 
-The table is made from schema.sql, in the same place.
+The table is made by a numbered change, 001-jobs.sql in the same
+place, which the migrator of iterator-sql applies to a database once:
+
+    new DatabaseMigrator(pool, "queue", JobQueue.changes()).migrate();
 
 What it is required to do is set out in doc/queue.txt.
 

@@ -60,6 +60,10 @@ RewriteRule ^/(.*)$ /openpress/$1 [PT]
 CONF
 SCRIPT
 )"
+  # This machine has made no changes of its own to the wiring, so it takes
+  # whatever wiring the working copy comes with. On a machine that had, the
+  # install script leaves the file alone and says that it differs.
+  guest_root 'rm -f /etc/openpress/web'
   scripts/forge-install
   guest_root --timeout 120 '/etc/init.d/apache restart >/dev/null 2>&1; sleep 2'
 }

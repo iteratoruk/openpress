@@ -28,13 +28,14 @@ import java.sql.Statement;
 import com.iterator.bind.Binder;
 import com.iterator.sql.ConnectionPool;
 import com.iterator.sql.Database;
+import com.iterator.sql.DatabaseMigrator;
 import com.iterator.sql.Mapper;
 import com.iterator.sql.PostgresConverters;
 import com.iterator.sql.StatementFile;
 
 /**
  * For the tests: the work table in the scratch database, made from
- * the library's own schema, and an onlooker's connection to it.
+ * the library's own change, and an onlooker's connection to it.
  */
 class WorkTable {
 
@@ -48,12 +49,8 @@ class WorkTable {
         Class.forName("postgresql.Driver");
         onlooker = DriverManager.getConnection(URL, "openpress", "password");
         drop();
-        StatementFile schema = JobQueue.schema();
-        String[] names = schema.getNames();
-        for (int i = 0; i < names.length; i++) {
-            run(schema.get(names[i]).getJdbcText());
-        }
         pool = new ConnectionPool(URL, "openpress", "password", 1);
+        new DatabaseMigrator(pool, "queue", JobQueue.changes()).migrate();
     }
 
     /** A database whose mapper has the library's statements. */
@@ -72,6 +69,10 @@ class WorkTable {
     private void drop() {
         try {
             run("drop table job");
+        } catch (SQLException thereWasNone) {
+        }
+        try {
+            run("drop table schema_change");
         } catch (SQLException thereWasNone) {
         }
         try {

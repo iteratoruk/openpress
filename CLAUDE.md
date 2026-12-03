@@ -521,10 +521,7 @@ Update this section as the project moves. Last updated 3 December 2026.
   a path through a Map (BIND-3, 2.7), which is what lets templates read
   those Maps. A template refuses a name it was given no value for: put the
   name in with null. Tests without a database use `MemorySessions` in the
-  test tree. **Open Press's installed wiring has no sessions yet** (no page
-  needs one): when it does, the mapper needs the statements, a second
-  migrator the series `web`, the dispatcher its third argument, and cron
-  the sweep.
+  test tree.
 - **Tomcat 3.0 is also mended for AJP** (decided and done 3 December 2026;
   step `98-tomcat-mended` applies both patches, always from
   `webserver.jar.orig`). As released, `Ajp12ConnectionHandler` does not
@@ -615,9 +612,52 @@ Update this section as the project moves. Last updated 3 December 2026.
   in `httpd.conf`. The site root `/` is a 404 from Open Press until it has
   a home page; `/index.html` is still Debian's. A Debian package is to
   follow later, and with it Tomcat 3.1 as a recorded departure.
-- `iterator-queue` still makes its table from `schema.sql`, not a change
-  file. `Command` does not stop the components it made, so PostgreSQL
-  logs "unexpected EOF on client connection" after a migration.
+- `Command` does not stop the components it made, so PostgreSQL logs
+  "unexpected EOF on client connection" after each use of it.
+- `com.iterator.commons.secret.Secret` (note `doc/secret.txt`, SECRET-1):
+  `next()` is 128 random bits as 32 hex digits, `ready()` seeds the
+  generator, `sha1(text)` is the digest by which a secret is kept; moved
+  from `iterator-web` on 3 December 2026. `iterator-queue`'s table is now
+  change 1 of series `queue` (`JobQueue.changes()`; `schema.sql` is gone).
+- **Accounts and registration** (note `openpress/doc/accounts.txt`,
+  ACCOUNT-1, 3 December 2026; package `org.openpress.account`). A
+  **person** (`op_person`) is not an **account** (`op_account`, at most one
+  per person, found by `address_key`, the address in small letters). A
+  **registration** (`op_registration`) is one asking: name, address,
+  password digest and the SHA-1 of its own token; **the person and account
+  are made only when its token is confirmed**, with the name and password
+  of that registration, so nobody can set an account's password by
+  registering someone else's address after them. `Accounts(database,
+  secondsToConfirm)`: `objections(Registration)` (field to words; the one
+  place the rules are), `register` (stores, and puts a job on queue `mail`
+  in the same transaction: `{ message: "registration", to, name, token }`,
+  or `{ message: "already-registered", to }` with nothing stored when the
+  address has an account; the caller cannot tell which), `confirm(token)`
+  (null when unknown, used or over three days old) and `find(address)`.
+  `Password.digest`/`matches`: `sha1$1000$SALT$DIGEST`, salted SHA-1 of a
+  thousand rounds, about 13 ms in the guest; tried by the rounds written
+  in the stored text. Account history is `op_account_event`, state
+  `active`. Roles are deliberately not there yet. Tables are change
+  `002-accounts.sql`; `org.openpress.Tables.changes()` now lists the
+  changes (`Works.changes()` is gone). Pages: `Register` at `/register`
+  (GET and POST), `ShowPage` at `/register/sent`, `Confirm` at
+  `/confirm/:token` (a GET that changes state, once; 404 when unusable).
+  **Nothing sends the mail yet**: the token is read from the `job` table.
+- PostgreSQL 6.5 cuts the implicit sequence name of a `serial` column at
+  31 characters (`op_registrati_registration__seq`); long table names get
+  an explicit sequence instead.
+- The installed Open Press has all of this (step `99-openpress`): the
+  wiring has sessions, accounts, three migrators (`migrator`,
+  `webMigrator`, `queueMigrator`; `install` runs each through `Command`)
+  and the routes; `install` leaves an existing `/etc/openpress/web` alone
+  and says when it differs from the module's, and the provisioning step
+  removes it first because this machine has no changes of its own.
+  `cron` is installed (step `85-cron`; the base install had none) and
+  `/etc/cron.d/openpress`, from the module's `etc/cron`, sweeps ended
+  sessions at 04:23 as `tomcat`, logging to `/var/log/openpress/cron.log`.
+  Cron has no mail system to report through. The database `openpress`
+  holds one account made in the trial of 3 December 2026 (Ada Lovelace,
+  `Ada.Lovelace@example.ac.uk`, password `analytical engine`).
 - Not installed: TeX, any mail system.
   With no mail system the guest cannot send mail at all; when Postfix goes
   in, configure it for local delivery before anything else.
