@@ -1,0 +1,89 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.03.13.34.25;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The page of a work, at /works/PREFIX/NUMBER (note PAGE-1): the action
+ShowWork, its template, and Open Press as a web application with the
+one servlet of iterator-web.  Tried in Tomcat 3.0.
+@
+text
+@/*
+ * Open Press: scholarly journals published on the web.
+ * Copyright (C) 2000 The Open Press Project
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+package org.openpress.web;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import com.iterator.template.Templates;
+import com.iterator.web.Action;
+import com.iterator.web.Reply;
+import com.iterator.web.Request;
+
+import org.openpress.work.Work;
+import org.openpress.work.Works;
+
+/**
+ * The page of a work, at /works/PREFIX/NUMBER (note doc/pages.txt).
+ * The route gives the two halves of the handle as the parameters
+ * "prefix" and "number".
+ */
+public class ShowWork implements Action {
+
+    private Works works;
+    private Templates templates;
+
+    public ShowWork(Works works, Templates templates) {
+        this.works = works;
+        this.templates = templates;
+    }
+
+    public Reply answer(Request request) {
+        Work work = works.find(request.getParameter("prefix") + "/"
+                               + request.getParameter("number"));
+        if (work == null) {
+            return Reply.notFound();
+        }
+        List revisions = new ArrayList(work.getRevisions());
+        Collections.reverse(revisions);
+        Map values = new HashMap();
+        values.put("work", work);
+        values.put("current", revisions.get(0));
+        values.put("revisions", revisions);
+        return Reply.html(templates.render("work/show.html", values));
+    }
+}
+@

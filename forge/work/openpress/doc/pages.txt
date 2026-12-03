@@ -1,0 +1,56 @@
+Open Press                                                      Miles
+Note: PAGE-1                                             January 2000
+
+
+                        The Page of a Work
+
+
+Status of this Note
+
+   This note says what Open Press shows of a work on the web.  It
+   is the first page there is, and is here as much to prove the
+   road from the browser to the database as for its own sake.
+   Comments to the author.
+
+1.  Purpose
+
+   A work has a handle from the day it arrives (WORK-1), and a
+   handle is for giving to other people.  So the handle must lead
+   somewhere: to a page that says what the work is and what has
+   become of it.
+
+2.  Requirements
+
+   The key words "MUST", "MUST NOT" and "SHOULD" are to be read as
+   in RFC 2119.
+
+   2.1.  The page of the work whose handle is PREFIX/NUMBER is at
+         the address /works/PREFIX/NUMBER, the handle written as it
+         is: /works/1999.1/0042.
+
+   2.2.  The page shows the handle, the state of the work, and of
+         its latest revision the title, the byline in its order,
+         with each affiliation that was given, and the abstract.
+
+   2.3.  It lists every revision, latest first, with its number,
+         when it was stored and the names of its files; and the
+         history of the work in the order it happened.
+
+   2.4.  Everything shown that an author wrote MUST be shown as
+         text.  A title with "<" in it is a title with "<" in it.
+
+   2.5.  An address that is the handle of no work gets the reply
+         "not found" (status 404), and so does an address that could
+         not be a handle at all.
+
+3.  Not Yet Covered
+
+   Who may see it.  Until there are accounts, anyone who has the
+   address sees the page, though a work that has only been submitted
+   is nobody's business but its authors' and the editors'.  This
+   MUST be settled before the program is let out of the building.
+
+   The files themselves.  Their names are listed and cannot yet be
+   fetched.
+
+   Dates are shown as the database writes them.

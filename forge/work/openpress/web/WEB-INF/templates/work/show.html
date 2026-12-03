@@ -1,0 +1,43 @@
+<html>
+<head>
+<title>${current.title}</title>
+</head>
+<body>
+<h1>${current.title}</h1>
+
+<ul>
+#each author in current.byline
+#if author.affiliation
+<li>${author.name}, ${author.affiliation}</li>
+#else
+<li>${author.name}</li>
+#end
+#end
+</ul>
+
+<p>Handle: ${work.handle}<br>
+State: ${work.state}</p>
+
+<h2>Abstract</h2>
+<p>${current.abstract}</p>
+
+<h2>Revisions</h2>
+#each revision in revisions
+<h3>Revision ${revision.revisionNo}</h3>
+<p>Stored ${revision.storedAt}</p>
+<ul>
+#each file in revision.files
+<li>${file.name} (${file.length} bytes)</li>
+#end
+</ul>
+#end
+
+<h2>History</h2>
+<table>
+#each event in work.history
+<tr><td>${event.happenedAt}</td><td>${event.event}</td></tr>
+#end
+</table>
+
+</body>
+</html>

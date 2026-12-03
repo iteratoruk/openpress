@@ -1,30 +1,37 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 openpress:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 openpress:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.03.13.34.25;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.02.21.42.44;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.02.21.42.44;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.02.21.42.44;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.02.21.42.44;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.2
 log
-@Initial revision
+@The page of a work, at /works/PREFIX/NUMBER (note PAGE-1): the action
+ShowWork, its template, and Open Press as a web application with the
+one servlet of iterator-web.  Tried in Tomcat 3.0.
 @
 text
 @/*
@@ -68,7 +75,7 @@ import com.iterator.sql.StatementFile;
  * database from the schema, an empty file store, a directory of
  * files to hand in, and an onlooker's connection.
  */
-class Scratch {
+public class Scratch {
 
     private static final String URL =
             "jdbc:postgresql://127.0.0.1/openpress_test";
@@ -87,7 +94,7 @@ class Scratch {
     private File root;
     private File desk;
 
-    Scratch() throws Exception {
+    public Scratch() throws Exception {
         Class.forName("postgresql.Driver");
         onlooker = DriverManager.getConnection(URL, "openpress", "password");
         drop();
@@ -103,19 +110,19 @@ class Scratch {
         desk.mkdir();
     }
 
-    Database database() {
+    public Database database() {
         return new Database(pool, new Mapper(
                 new StatementFile[] {Works.statements()},
                 new Binder(PostgresConverters.registry())));
     }
 
     /** The root of the file store. */
-    File root() {
+    public File root() {
         return root;
     }
 
     /** A file on the author's desk, holding that text. */
-    File written(String name, String text) {
+    public File written(String name, String text) {
         try {
             File file = new File(desk, name);
             FileWriter writer = new FileWriter(file);
@@ -132,7 +139,7 @@ class Scratch {
         return new File(desk, name);
     }
 
-    void close() throws SQLException {
+    public void close() throws SQLException {
         pool.close();
         drop();
         onlooker.close();
@@ -197,6 +204,32 @@ class Scratch {
         }
     }
 }
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d42 1
+a42 1
+class Scratch {
+d61 1
+a61 1
+    Scratch() throws Exception {
+d77 1
+a77 1
+    Database database() {
+d84 1
+a84 1
+    File root() {
+d89 1
+a89 1
+    File written(String name, String text) {
+d106 1
+a106 1
+    void close() throws SQLException {
 @
 
 

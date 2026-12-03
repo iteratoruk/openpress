@@ -1,25 +1,41 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 iterator:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.03.13.34.23;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.03.13.01.03;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.03.13.01.03;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.03.13.01.03;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.03.13.01.03;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
+
+1.2
+log
+@The servlet classes are the engine's.  What was found of Tomcat 3.0:
+it cannot map /*, and does not load jars from WEB-INF/lib (WEB-1, 8).
+@
+text
+@depends = ['iterator-container']
+engine_jars = ['/usr/local/tomcat/lib/servlet.jar']
+@
 
 
 1.1
@@ -27,7 +43,8 @@ log
 @Initial revision
 @
 text
-@depends = ['iterator-container']
+@d2 1
+a2 1
 jars = ['/usr/local/tomcat/lib/servlet.jar']
 @
 

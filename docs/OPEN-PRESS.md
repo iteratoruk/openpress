@@ -545,6 +545,21 @@ For orientation only. None of this is to be built now.
   the servlet's page. `inet="127.0.0.1"` on Tomcat's `ContextManager` is
   ignored; its ports listen on every address.
 
+**Verified in the guest on 3 December 2026:**
+
+- Tomcat 3.0 runs a web application built from this repository: the page of
+  a work came from PostgreSQL through `iterator-sql`, `iterator-template` and
+  the one servlet of `iterator-web`, in a Tomcat run by an ordinary user
+  from its own directory. Two faults of the 3.0 release were found on the
+  way, both by disassembling its classes, since the binary distribution
+  carries no source for them. A servlet mapped to `/*` cannot be reached:
+  `RequestMapper` reduces the servlet path to an empty string, stores null,
+  and dereferences it. And `ServletClassLoader` lists the jars in
+  `WEB-INF/lib` but builds each address without that directory, so none is
+  loaded. Open Press therefore maps each top-level path separately and
+  keeps the JDBC driver on the engine's class path. Both are consistent
+  with what a team shipping on Tomcat 3.0 in January 2000 would have met.
+
 **Still to verify in the guest or in period sources:**
 
 - Which threading mode and JIT setting of the Blackdown JDK is stable under

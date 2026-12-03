@@ -1,30 +1,36 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 iterator:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.03.13.34.23;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.03.13.01.03;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.03.13.01.03;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.03.13.01.03;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.03.13.01.03;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.2
 log
-@Initial revision
+@The servlet classes are the engine's.  What was found of Tomcat 3.0:
+it cannot map /*, and does not load jars from WEB-INF/lib (WEB-1, 8).
 @
 text
 @Iterator Ltd.                                                   Miles
@@ -193,11 +199,50 @@ Status of this Note
          stops them when the engine destroys it.  If they cannot be
          made or started the servlet is unavailable, and says why.
 
-8.  Not Yet Covered
+8.  The Engine We Have
+
+   What follows was found with Tomcat 3.0 and is true of it; another
+   engine, or a later Tomcat, may differ.
+
+   8.1.  The servlet cannot be given every address by the one
+         pattern "/*" in web.xml.  Tomcat makes an empty servlet
+         path of that pattern, keeps it as null, and fails on it at
+         every request (a NullPointerException in its
+         RequestMapper).  A pattern with a first part, "/works/*",
+         is taken properly.  So web.xml has one mapping for each
+         first part of the addresses the application answers, and
+         the path of 3.2 is the servlet path and the rest joined
+         again.
+
+   8.2.  Tomcat does not load the jars in WEB-INF/lib.  It lists
+         them and then looks for each in the top directory of the
+         application.  Classes under WEB-INF/classes are loaded.  A
+         jar the application needs, the JDBC driver above all, goes
+         on the engine's own class path: tomcat.sh adds whatever is
+         in CLASSPATH when it is run.
+
+   8.3.  When it is shut down by "tomcat.sh stop" Tomcat does
+         destroy the servlet, and the components are stopped (7.5),
+         though of all the servlets it reports only its own default
+         one.  A Tomcat that is killed stops nothing.
+
+9.  Not Yet Covered
+
 
    Sessions.  Forms, and the sending of files.  Cookies.  Sending
    the reader elsewhere.  A designed page for 404 and 500.  Files
    that are not text.  Anything about who may ask for what.
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d167 29
+a195 1
+8.  Not Yet Covered
 @
 
 

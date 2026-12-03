@@ -1,10 +1,15 @@
-head	1.3;
+head	1.4;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.03.13.34.21;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.02.15.09.47;	author miles;	state Exp;
@@ -32,10 +37,11 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@Files under src and test that are not Java source are copied beside
-the classes (note BUILD-1, 3.12).  README: jars.
+@A module may be a web application (webapp), made in the build area
+laid out for a servlet engine; engine_jars are jars the engine has
+already; a test is told where its module is (BUILD-1, 3.13 to 3.15).
 @
 text
 @Iterator Ltd.                                                   Miles
@@ -142,6 +148,40 @@ Status of this Note
          path beside the classes of its package: a file of SQL
          statements, say.  CVS's own directories are not copied.
 
+   3.13. A module that is a web application says so by setting
+         "webapp" to the name of the directory, in the module, that
+         holds the application's own files: WEB-INF/web.xml, and
+         whatever pages and pictures go with it.  When the module has
+         been built and its tests have passed, the application is
+         made in the build area, in the directory "webapp" of the
+         module's own, laid out as the servlet specification (2.2,
+         chapter 9) has it:
+
+            the files of the module's web directory, as they are
+            WEB-INF/classes   the classes of the module and of every
+                              module it depends on, with the files
+                              copied beside them (3.12)
+            WEB-INF/lib       the jars they name (3.11)
+
+         It is made afresh each time.  A servlet engine can be
+         pointed at the directory as it stands.  A module that sets
+         "webapp" and has no WEB-INF/web.xml there stops the build.
+
+   3.14. A servlet engine has some classes already, the servlet
+         interface itself for one, and an application MUST NOT carry
+         its own copy of them.  A module names such jars by setting
+         "engine_jars".  They are on the class path exactly as
+         "jars" are (3.11), and are not copied into a web
+         application.  The JDBC driver is named so as well: the
+         engine we have does not load jars from WEB-INF/lib (WEB-1,
+         8.2), and the driver is on its class path.
+
+   3.15. A test is told where its module is in the tree by the
+         system property "module.directory", so that it can read
+         files of the module that are not on the class path: the
+         pages of a web application, say.  A test MUST NOT write
+         there (3.8).
+
 4.  Not Yet Covered
 
    4.1.  Doing no more than is needed.  Every run compiles everything
@@ -156,10 +196,29 @@ Status of this Note
 
    4.4.  Libraries from outside Iterator, other than JUnit.
 
+   4.5.  Leaving the tests out of a web application.  A module's
+         classes and its tests' classes are compiled into the one
+         directory, so the tests go into WEB-INF/classes with the
+         rest.  They do no harm there, never being loaded, but they
+         do not belong.
+
+   4.6.  A web application as one file (a .war).
+
 5.  Security Considerations
 
    A declaration is a program and is run by whoever runs the build.
    Build only trees whose modules you would be willing to run.
+@
+
+
+1.3
+log
+@Files under src and test that are not Java source are copied beside
+the classes (note BUILD-1, 3.12).  README: jars.
+@
+text
+@d105 34
+d152 8
 @
 
 

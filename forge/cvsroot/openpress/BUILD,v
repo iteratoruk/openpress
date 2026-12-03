@@ -1,25 +1,42 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 openpress:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 openpress:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.03.13.34.25;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.02.21.42.44;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.02.21.42.44;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.02.21.42.44;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.02.21.42.44;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
+
+1.2
+log
+@The page of a work, at /works/PREFIX/NUMBER (note PAGE-1): the action
+ShowWork, its template, and Open Press as a web application with the
+one servlet of iterator-web.  Tried in Tomcat 3.0.
+@
+text
+@depends = ['iterator-sql', 'iterator-web', 'iterator-template']
+webapp = 'web'
+@
 
 
 1.1
@@ -27,7 +44,9 @@ log
 @Initial revision
 @
 text
-@depends = ['iterator-sql']
+@d1 2
+a2 1
+depends = ['iterator-sql']
 @
 
 

@@ -12,6 +12,8 @@ publish in.  This is the beginning of it: works and their revisions.
                                     history (WorkEvent)
     org.openpress.files.FileStore   the directory tree in which files
                                     are kept; never writes over a file
+    org.openpress.web.ShowWork      the page of a work, at the address
+                                    /works/1999.1/0042
 
     Works works = new Works(database, new FileStore(root), "1999.1");
     Manuscript manuscript = new Manuscript();
@@ -32,9 +34,16 @@ The tables are made by the statements of schema.sql, beside the
 classes, and the statements used are in works.sql.  What all this is
 required to do is set out in doc/works.txt.
 
-It needs iterator-sql and what that needs, a PostgreSQL database and
-its JDBC driver.  The tests use the database openpress_test, and make
-and drop their own tables.  To build it and run its tests, with the
+On the web it is one web application, in the directory web: web.xml
+gives every address under /works to the servlet of iterator-web, the
+wiring says which page answers which, and the pages are the templates
+under web/WEB-INF/templates.  The build leaves the application ready
+for a servlet engine in ~/build/openpress/webapp.  What the page of a
+work shows is set out in doc/pages.txt.
+
+It needs iterator-web and iterator-template, iterator-sql and what
+that needs, a PostgreSQL database and its JDBC driver.  The tests use
+the database openpress_test, and make and drop their own tables.  To build it and run its tests, with the
 modules checked out side by side:
 
     python iterator-build/build openpress

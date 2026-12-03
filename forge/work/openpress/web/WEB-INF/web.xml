@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+
+<!DOCTYPE web-app
+    PUBLIC "-//Sun Microsystems, Inc.//DTD Web Application 2.2//EN"
+    "http://java.sun.com/j2ee/dtds/web-app_2.2.dtd">
+
+<!--
+  Open Press as a web application.  There is one servlet; which page
+  answers which address is in the wiring, not here.
+
+  The servlet would be given every address with the one pattern "/*"
+  if Tomcat 3.0 could take it: it makes an empty servlet path of that
+  pattern and then falls over it (a NullPointerException in its
+  RequestMapper) at every request.  So each first part of an address
+  that the application answers has a mapping of its own below, and a
+  new one must be added here as well as in the wiring.
+-->
+<web-app>
+    <servlet>
+        <servlet-name>dispatch</servlet-name>
+        <servlet-class>com.iterator.web.DispatchServlet</servlet-class>
+        <init-param>
+            <param-name>wiring</param-name>
+            <param-value>/etc/openpress/web</param-value>
+        </init-param>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>dispatch</servlet-name>
+        <url-pattern>/works/*</url-pattern>
+    </servlet-mapping>
+</web-app>

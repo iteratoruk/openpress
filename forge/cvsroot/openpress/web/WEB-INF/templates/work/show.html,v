@@ -1,0 +1,68 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.03.13.34.25;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The page of a work, at /works/PREFIX/NUMBER (note PAGE-1): the action
+ShowWork, its template, and Open Press as a web application with the
+one servlet of iterator-web.  Tried in Tomcat 3.0.
+@
+text
+@<html>
+<head>
+<title>${current.title}</title>
+</head>
+<body>
+<h1>${current.title}</h1>
+
+<ul>
+#each author in current.byline
+#if author.affiliation
+<li>${author.name}, ${author.affiliation}</li>
+#else
+<li>${author.name}</li>
+#end
+#end
+</ul>
+
+<p>Handle: ${work.handle}<br>
+State: ${work.state}</p>
+
+<h2>Abstract</h2>
+<p>${current.abstract}</p>
+
+<h2>Revisions</h2>
+#each revision in revisions
+<h3>Revision ${revision.revisionNo}</h3>
+<p>Stored ${revision.storedAt}</p>
+<ul>
+#each file in revision.files
+<li>${file.name} (${file.length} bytes)</li>
+#end
+</ul>
+#end
+
+<h2>History</h2>
+<table>
+#each event in work.history
+<tr><td>${event.happenedAt}</td><td>${event.event}</td></tr>
+#end
+</table>
+
+</body>
+</html>
+@

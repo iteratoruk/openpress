@@ -1,0 +1,144 @@
+/*
+ * Open Press: scholarly journals published on the web.
+ * Copyright (C) 2000 The Open Press Project
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+package org.openpress.web;
+
+import java.io.File;
+
+import junit.framework.TestCase;
+
+import com.iterator.bind.Binder;
+import com.iterator.sql.PostgresConverters;
+import com.iterator.template.Templates;
+import com.iterator.web.Reply;
+import com.iterator.web.Request;
+
+import org.openpress.files.FileStore;
+import org.openpress.work.Manuscript;
+import org.openpress.work.Scratch;
+import org.openpress.work.Works;
+
+/**
+ * The page of a work.  Section numbers are those of the note
+ * doc/pages.txt.  The page is made from the template that is
+ * shipped, web/WEB-INF/templates/work/show.html.
+ */
+public class ShowWorkTest extends TestCase {
+
+    private Scratch scratch;
+    private Works works;
+    private ShowWork action;
+
+    public ShowWorkTest(String name) {
+        super(name);
+    }
+
+    protected void setUp() {
+        try {
+            scratch = new Scratch();
+        } catch (Exception e) {
+            throw new RuntimeException(e.toString());
+        }
+        works = new Works(scratch.database(), new FileStore(scratch.root()),
+                          "1999.1");
+        File templates = new File(System.getProperty("module.directory"),
+                                  "web/WEB-INF/templates");
+        action = new ShowWork(works, new Templates(templates,
+                new Binder(PostgresConverters.registry())));
+    }
+
+    protected void tearDown() {
+        try {
+            scratch.close();
+        } catch (Exception e) {
+            throw new RuntimeException(e.toString());
+        }
+    }
+
+    private Manuscript manuscript(String title) {
+        Manuscript manuscript = new Manuscript();
+        manuscript.setTitle(title);
+        manuscript.setAbstract("We find that they are <small>.");
+        manuscript.addAuthor("A. N. Fenwick", "University of Oxford");
+        manuscript.addAuthor("Siobhan O'Brien", null);
+        manuscript.addFile("paper.tex",
+                           scratch.written("upload1", "\\title{Particles}\n"));
+        manuscript.addFile("figures/one.eps", scratch.written("upload2", "abc"));
+        return manuscript;
+    }
+
+    private Reply asked(String prefix, String number) throws Exception {
+        java.util.Map named = new java.util.HashMap();
+        named.put("prefix", prefix);
+        named.put("number", number);
+        return action.answer(new Request("a1-7", "GET",
+                "/works/" + prefix + "/" + number, named));
+    }
+
+    private void assertShows(Reply reply, String text) {
+        assert("no \"" + text + "\" in:\n" + reply.getText(),
+               reply.getText().indexOf(text) >= 0);
+    }
+
+    /** 2.1, 2.2, 2.4 */
+    public void testTheLatestRevisionOfTheWork() throws Exception {
+        works.submit(manuscript("On Small Particles & Waves"));
+        Reply reply = asked("1999.1", "0001");
+        assertEquals(200, reply.getStatus());
+        assertEquals("text/html", reply.getContentType());
+        assertShows(reply, "<title>On Small Particles &amp; Waves</title>");
+        assertShows(reply, "<h1>On Small Particles &amp; Waves</h1>");
+        assertShows(reply, "1999.1/0001");
+        assertShows(reply, "submitted");
+        assertShows(reply, "A. N. Fenwick");
+        assertShows(reply, "University of Oxford");
+        assertShows(reply, "Siobhan O&#39;Brien");
+        assertShows(reply, "We find that they are &lt;small&gt;.");
+        assert(reply.getText(),
+               reply.getText().indexOf("Fenwick")
+               < reply.getText().indexOf("Siobhan"));
+    }
+
+    /** 2.3 */
+    public void testEveryRevisionAndTheHistory() throws Exception {
+        works.submit(manuscript("On Small Particles"));
+        works.revise("1999.1/0001", manuscript("On Very Small Particles"));
+        Reply reply = asked("1999.1", "0001");
+        assertShows(reply, "<h1>On Very Small Particles</h1>");
+        assertShows(reply, "Revision 2");
+        assertShows(reply, "Revision 1");
+        assert(reply.getText(),
+               reply.getText().indexOf("Revision 2")
+               < reply.getText().indexOf("Revision 1"));
+        assertShows(reply, "paper.tex");
+        assertShows(reply, "figures/one.eps");
+        assertShows(reply, "revised");
+        assert(reply.getText(),
+               reply.getText().lastIndexOf("submitted")
+               < reply.getText().lastIndexOf("revised"));
+    }
+
+    /** 2.5 */
+    public void testNoSuchWork() throws Exception {
+        works.submit(manuscript("On Small Particles"));
+        assertEquals(404, asked("1999.1", "0002").getStatus());
+        assertEquals(404, asked("1998.4", "0001").getStatus());
+        assertEquals(404, asked("1999.1", "1").getStatus());
+        assertEquals(404, asked("1999.1", "o'brien").getStatus());
+    }
+}

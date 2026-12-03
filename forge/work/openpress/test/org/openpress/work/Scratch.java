@@ -39,7 +39,7 @@ import com.iterator.sql.StatementFile;
  * database from the schema, an empty file store, a directory of
  * files to hand in, and an onlooker's connection.
  */
-class Scratch {
+public class Scratch {
 
     private static final String URL =
             "jdbc:postgresql://127.0.0.1/openpress_test";
@@ -58,7 +58,7 @@ class Scratch {
     private File root;
     private File desk;
 
-    Scratch() throws Exception {
+    public Scratch() throws Exception {
         Class.forName("postgresql.Driver");
         onlooker = DriverManager.getConnection(URL, "openpress", "password");
         drop();
@@ -74,19 +74,19 @@ class Scratch {
         desk.mkdir();
     }
 
-    Database database() {
+    public Database database() {
         return new Database(pool, new Mapper(
                 new StatementFile[] {Works.statements()},
                 new Binder(PostgresConverters.registry())));
     }
 
     /** The root of the file store. */
-    File root() {
+    public File root() {
         return root;
     }
 
     /** A file on the author's desk, holding that text. */
-    File written(String name, String text) {
+    public File written(String name, String text) {
         try {
             File file = new File(desk, name);
             FileWriter writer = new FileWriter(file);
@@ -103,7 +103,7 @@ class Scratch {
         return new File(desk, name);
     }
 
-    void close() throws SQLException {
+    public void close() throws SQLException {
         pool.close();
         drop();
         onlooker.close();

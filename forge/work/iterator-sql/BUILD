@@ -1,2 +1,2 @@
 depends = ['iterator-bind']
-jars = ['/usr/local/lib/postgresql.jar']
+engine_jars = ['/usr/local/lib/postgresql.jar']

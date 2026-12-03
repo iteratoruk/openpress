@@ -108,7 +108,7 @@ not listening on the line.
 `forge/` holds everything in the Iterator and Open Press namespaces.
 `forge/work` is the working copy, one directory per CVS module (the
 libraries of section 7 of the guide, `iterator-build`, and `openpress`;
-`iterator-web` and `iterator-test` are not written yet).
+`iterator-test` is not written yet).
 `forge/cvsroot` is a mirror of the guest's repository, kept in git so that a
 rebuilt guest gets its history back; never edit it by hand.
 
@@ -247,7 +247,7 @@ downloads) instead of leaving them for later.
 
 ## Current state
 
-Update this section as the project moves. Last updated 2 December 2026.
+Update this section as the project moves. Last updated 3 December 2026.
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
@@ -476,6 +476,45 @@ Update this section as the project moves. Last updated 2 December 2026.
   forwarded. `servlet.jar` (Servlet 2.2) is `/usr/local/tomcat/lib/servlet.jar`.
   It runs with the JDK's default native threads and JIT; not tried under
   load. `provision/checks/tomcat.sh` is the check.
+- `iterator-web` is the ninth module (imported 3 December 2026; note
+  `doc/web.txt`, WEB-1); it depends on `iterator-container`. One servlet,
+  `DispatchServlet`, makes a `Request` (identifier, method, path,
+  parameters) of the engine's request; a `Dispatcher` finds the `Action` in
+  a table of `Route`s (`"GET"`, `/works/:prefix/:number`; named parts become
+  parameters; first match wins; 404, 405) kept in the wiring; the action
+  returns a whole `Reply` (`Reply.html`, `text`, `xml`, `literal`,
+  `notFound`, or status, type and text), sent as UTF-8 with the identifier
+  in `X-Request`. An action that throws gives a 500 page quoting the
+  identifier and an error in the log. The servlet reads its wiring file
+  from the init parameter `wiring` (`Container.read(File)`, added to
+  `iterator-container`) and stops the components in `destroy`. Its tests
+  use hand-written fakes of the Servlet 2.2 interfaces. Not built yet:
+  sessions, forms, cookies, redirects.
+- Tomcat 3.0 faults found on 3 December 2026 by disassembling it in the
+  guest (WEB-1 section 8): the pattern `/*` in `web.xml` gives a
+  `NullPointerException` in `RequestMapper` on every request, so each first
+  part of an address has its own mapping (`/works/*`); and jars in
+  `WEB-INF/lib` are never loaded (the loader looks for them in the
+  application's top directory), so the JDBC driver goes on the engine's
+  class path through `CLASSPATH`, which `tomcat.sh` honours. Tomcat does
+  call `destroy` on `tomcat.sh stop` without logging it.
+- `iterator-build` makes a web application: a module whose `BUILD` sets
+  `webapp = 'web'` gets `~/build/MODULE/webapp` (its `web` directory,
+  `WEB-INF/classes` from itself and its dependencies, `WEB-INF/lib` from
+  `jars`). `engine_jars` are on the class path but not copied
+  (`servlet.jar`, and `postgresql.jar` because of the fault above). Tests
+  are told their module's directory in the system property
+  `module.directory`. Test classes still go into `WEB-INF/classes`.
+- `openpress` has its first page (note `doc/pages.txt`, PAGE-1):
+  `org.openpress.web.ShowWork` at `/works/PREFIX/NUMBER`, template
+  `web/WEB-INF/templates/work/show.html`, `web/WEB-INF/web.xml` naming the
+  wiring `/etc/openpress/web`. It is **not deployed**: the system Tomcat
+  and Apache know nothing of it, and no wiring file exists in `/etc`. It
+  was proven in a private Tomcat run as `miles` from a directory holding
+  its own `server.xml` (port 8081, absolute `docBase`, a copy of
+  `/usr/local/tomcat/etc`), which changes nothing in the system; where it
+  is installed for good is an open decision. The page is public and shows
+  submitted works: PAGE-1 says this must be settled before release.
 - Not installed: TeX, any mail system.
   With no mail system the guest cannot send mail at all; when Postfix goes
   in, configure it for local delivery before anything else.

@@ -192,3 +192,28 @@ def test_a_jar_that_is_not_there_stops_the_build():
     finally:
         remove(tree)
         remove(area)
+
+
+WHERE_TEST = """package one;
+import java.io.File;
+import junit.framework.TestCase;
+public class WhereTest extends TestCase {
+    public WhereTest(String name) { super(name); }
+    public void testWhere() {
+        File module = new File(System.getProperty("module.directory"));
+        assert(new File(module, "pages/hello.html").isFile());
+    }
+}
+"""
+
+
+def test_a_test_is_told_where_its_module_is():
+    tree = tree_of({'one': ""})
+    write_files(tree, {'one/test/one/WhereTest.java': WHERE_TEST,
+                       'one/pages/hello.html': '<p>hello</p>\n'})
+    area = tempfile.mktemp()
+    try:
+        ibuild.build(tree, area, ['one'], Quiet())
+    finally:
+        remove(tree)
+        remove(area)

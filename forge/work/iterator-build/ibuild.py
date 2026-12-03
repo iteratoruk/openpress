@@ -19,10 +19,12 @@ class BuildError(Exception):
 class Module:
     """One module of the tree, as it declares itself in its BUILD file."""
 
-    def __init__(self, name, depends, jars=[]):
+    def __init__(self, name, depends, jars=[], engine_jars=[], webapp=None):
         self.name = name
         self.depends = depends
         self.jars = jars
+        self.engine_jars = engine_jars
+        self.webapp = webapp
 
 
 def read_module(tree, name):
@@ -32,7 +34,8 @@ def read_module(tree, name):
         raise BuildError, '%s is not a module: it has no BUILD file' % name
     declared = {}
     execfile(declaration, declared)
-    return Module(name, declared.get('depends', []), declared.get('jars', []))
+    return Module(name, declared.get('depends', []), declared.get('jars', []),
+                  declared.get('engine_jars', []), declared.get('webapp'))
 
 
 def build_order(tree, names):
@@ -80,6 +83,8 @@ def build(tree, area, names, log):
     for name in build_order(tree, names):
         log.write('building %s\n' % name)
         _build_java(tree, area, name, log)
+        if read_module(tree, name).webapp:
+            _build_webapp(tree, area, name)
 
 
 def _classes(area, name):
@@ -102,17 +107,50 @@ def _copy_others(directory, classes):
     """Copy every file under a directory that is not Java source to
     the same place under the classes, so that a program finds it on
     its class path.  What CVS keeps there is left behind."""
-    def visit(classes, here, names, directory=directory):
+    _copy(directory, classes, '.java')
+
+
+def _copy(directory, to, but_not=None):
+    """Copy the files under one directory, which need not exist, to
+    the same places under another, except CVS's own and those whose
+    names end with but_not."""
+    def visit(to, here, names, directory=directory, but_not=but_not):
         if 'CVS' in names:
             names.remove('CVS')
         for name in names:
             path = os.path.join(here, name)
-            if os.path.isfile(path) and name[-5:] != '.java':
-                beside = classes + here[len(directory):]
+            if but_not and name[-len(but_not):] == but_not:
+                continue
+            if os.path.isfile(path):
+                beside = to + here[len(directory):]
                 if not os.path.isdir(beside):
                     os.makedirs(beside)
                 shutil.copy(path, beside)
-    os.path.walk(directory, visit, classes)
+    os.path.walk(directory, visit, to)
+
+
+def _build_webapp(tree, area, name):
+    """Make the module's web application in the build area: its own
+    web directory, the classes of the module and of all it depends
+    on, and their jars other than those the servlet engine has."""
+    own = os.path.join(tree, name, read_module(tree, name).webapp)
+    if not os.path.isfile(os.path.join(own, 'WEB-INF', 'web.xml')):
+        raise BuildError, ('%s: there is no %s/WEB-INF/web.xml to make a '
+                           'web application of'
+                           % (name, read_module(tree, name).webapp))
+    webapp = os.path.join(area, name, 'webapp')
+    if os.path.isdir(webapp):
+        shutil.rmtree(webapp)
+    os.makedirs(webapp)
+    _copy(own, webapp)
+    lib = os.path.join(webapp, 'WEB-INF', 'lib')
+    for needed in build_order(tree, [name]):
+        _copy(_classes(area, needed), os.path.join(webapp, 'WEB-INF',
+                                                    'classes'))
+        for jar in read_module(tree, needed).jars:
+            if not os.path.isdir(lib):
+                os.makedirs(lib)
+            shutil.copy(jar, lib)
 
 
 def _build_java(tree, area, name, log):
@@ -128,7 +166,8 @@ def _build_java(tree, area, name, log):
     for needed in build_order(tree, [name]):
         if needed != name:
             classpath.append(_classes(area, needed))
-        for jar in read_module(tree, needed).jars:
+        module = read_module(tree, needed)
+        for jar in module.jars + module.engine_jars:
             if not os.path.isfile(jar):
                 raise BuildError, ('%s: %s needs %s, which is not there'
                                    % (name, needed, jar))
@@ -144,8 +183,10 @@ def _build_java(tree, area, name, log):
             continue
         test_class = string.join(string.split(path[len(test) + 1:-5], os.sep),
                                  '.')
-        output, succeeded = _run('java -classpath %s junit.textui.TestRunner %s'
-                                 % (classpath, test_class), log)
+        output, succeeded = _run('java -classpath %s -Dmodule.directory=%s '
+                                 'junit.textui.TestRunner %s'
+                                 % (classpath, os.path.join(tree, name),
+                                    test_class), log)
         if not _passed(output):
             raise BuildError, '%s: tests failed in %s' % (name, test_class)
 

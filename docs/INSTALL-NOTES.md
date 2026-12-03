@@ -525,3 +525,31 @@ and a boot the check passed without anything being started by hand.
 loopback address and was taken out again. The JVM runs with native threads
 and the JIT, the JDK's default; about 36 MB of memory was in use with
 Apache, Tomcat and PostgreSQL all up.
+
+## 3 December 2026: the first page through Tomcat
+
+Nothing was installed. `iterator-web` and the first Open Press page were
+tried in a private Tomcat: as `miles`, in a directory holding a copy of
+`/usr/local/tomcat/etc`, a `server.xml` with one context (`path="/"`, an
+absolute `docBase`, the HTTP connector on port 8081 and no AJP connector)
+and a wiring file, `tomcat.sh start` with `TOMCAT_HOME` set reads the
+`server.xml` of the current directory. The system's Tomcat was running on
+8080 and 8007 throughout and was not touched. The directory was removed
+afterwards.
+
+Three things went wrong in turn. With `<url-pattern>/*</url-pattern>` every
+request died in Tomcat with a `NullPointerException` in
+`RequestMapper.getMapPath`; `javap -c` on the class from `webserver.jar`
+showed `getPrefixMatch` storing null for an empty servlet path and
+`getMapPath` calling `equals` on it. `/works/*` avoids that branch. Then the
+wiring could not find `postgresql.Driver` although the jar was in
+`WEB-INF/lib`: `ServletClassLoader.initURLs` appends the bare jar name to the
+application's base directory. Tomcat's own `NetworkClassLoader` loaded the
+same jar when given its real address in a three-line program, which ruled
+out the jar. Starting Tomcat with `CLASSPATH=/usr/local/lib/postgresql.jar`
+was the cure. Last, Tomcat's shutdown output names only `default: destroy`;
+a component in the wiring whose stop method creates a file showed that our
+servlet's `destroy` is called all the same.
+
+The scratch database `openpress_test` was given the schema and one work by
+`psql` for the trial and emptied again.

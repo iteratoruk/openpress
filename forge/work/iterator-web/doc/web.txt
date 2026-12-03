@@ -164,7 +164,35 @@ Status of this Note
          stops them when the engine destroys it.  If they cannot be
          made or started the servlet is unavailable, and says why.
 
-8.  Not Yet Covered
+8.  The Engine We Have
+
+   What follows was found with Tomcat 3.0 and is true of it; another
+   engine, or a later Tomcat, may differ.
+
+   8.1.  The servlet cannot be given every address by the one
+         pattern "/*" in web.xml.  Tomcat makes an empty servlet
+         path of that pattern, keeps it as null, and fails on it at
+         every request (a NullPointerException in its
+         RequestMapper).  A pattern with a first part, "/works/*",
+         is taken properly.  So web.xml has one mapping for each
+         first part of the addresses the application answers, and
+         the path of 3.2 is the servlet path and the rest joined
+         again.
+
+   8.2.  Tomcat does not load the jars in WEB-INF/lib.  It lists
+         them and then looks for each in the top directory of the
+         application.  Classes under WEB-INF/classes are loaded.  A
+         jar the application needs, the JDBC driver above all, goes
+         on the engine's own class path: tomcat.sh adds whatever is
+         in CLASSPATH when it is run.
+
+   8.3.  When it is shut down by "tomcat.sh stop" Tomcat does
+         destroy the servlet, and the components are stopped (7.5),
+         though of all the servlets it reports only its own default
+         one.  A Tomcat that is killed stops nothing.
+
+9.  Not Yet Covered
+
 
    Sessions.  Forms, and the sending of files.  Cookies.  Sending
    the reader elsewhere.  A designed page for 404 and 500.  Files
