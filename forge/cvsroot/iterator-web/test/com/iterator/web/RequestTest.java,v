@@ -1,0 +1,122 @@
+head     1.1;
+branch   1.1.1;
+access   ;
+symbols  start:1.1.1.1 iterator:1.1.1;
+locks    ; strict;
+comment  @# @;
+
+
+1.1
+date     2026.12.03.13.01.03;  author miles;  state Exp;
+branches 1.1.1.1;
+next     ;
+
+1.1.1.1
+date     2026.12.03.13.01.03;  author miles;  state Exp;
+branches ;
+next     ;
+
+
+desc
+@@
+
+
+
+1.1
+log
+@Initial revision
+@
+text
+@/*
+ * iterator-web: answering requests from the web.
+ * Copyright (C) 2000 Iterator Ltd.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+package com.iterator.web;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import junit.framework.TestCase;
+
+/**
+ * Requests, section 3 of doc/web.txt.
+ */
+public class RequestTest extends TestCase {
+
+    public RequestTest(String name) {
+        super(name);
+    }
+
+    /** 3.4 */
+    public void testMadeByHand() {
+        Map sent = new HashMap();
+        sent.put("page", "2");
+        Request request = new Request("a1-7", "GET", "/works", sent);
+        assertEquals("a1-7", request.getIdentifier());
+        assertEquals("GET", request.getMethod());
+        assertEquals("/works", request.getPath());
+        assertEquals("2", request.getParameter("page"));
+    }
+
+    /** 3.3 */
+    public void testAParameterNotSentIsAbsent() {
+        Request request = new Request("a1-7", "GET", "/works", null);
+        assert(request.getParameter("page") == null);
+        assertEquals(0, request.getParameters().size());
+    }
+
+    /** 3.4: what the request was made from may change afterwards. */
+    public void testKeepsItsOwnParameters() {
+        Map sent = new HashMap();
+        sent.put("page", "2");
+        Request request = new Request("a1-7", "GET", "/works", sent);
+        sent.put("page", "3");
+        assertEquals("2", request.getParameter("page"));
+        try {
+            request.getParameters().put("page", "4");
+            fail("changed");
+        } catch (UnsupportedOperationException expected) {
+        }
+    }
+
+    /** 5.3 */
+    public void testWithMoreParameters() {
+        Map sent = new HashMap();
+        sent.put("page", "2");
+        sent.put("number", "sent");
+        Request request = new Request("a1-7", "GET", "/works/0042", sent);
+        Map named = new HashMap();
+        named.put("number", "0042");
+        Request given = request.with(named);
+        assertEquals("0042", given.getParameter("number"));
+        assertEquals("2", given.getParameter("page"));
+        assertEquals("a1-7", given.getIdentifier());
+        assertEquals("GET", given.getMethod());
+        assertEquals("/works/0042", given.getPath());
+        assertEquals("sent", request.getParameter("number"));
+    }
+}
+@
+
+
+1.1.1.1
+log
+@iterator-web: requests, replies, actions, the table of routes and the
+one servlet (note WEB-1).  Sessions and forms are still to come.
+@
+text
+@@

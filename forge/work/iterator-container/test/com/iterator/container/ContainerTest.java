@@ -18,6 +18,9 @@
  */
 package com.iterator.container;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 
@@ -289,5 +292,39 @@ public class ContainerTest extends TestCase {
                 + " method go()", "{" + JOURNAL
                 + " pump: { class: \"Part\", args: [\"p\", { ref: \"journal\" }],"
                 + "         start: \"go\" } }");
+    }
+
+    // From a file
+
+    /** 6.4 */
+    public void testAContainerIsReadFromAFile() throws IOException {
+        File file = new File("/tmp/container-test-" + System.currentTimeMillis());
+        FileWriter writer = new FileWriter(file);
+        writer.write("{ // the journal\n"
+                + " journal: { class: \"java.util.ArrayList\" } }");
+        writer.close();
+        try {
+            Container container = Container.read(file);
+            assert(container.get("journal") instanceof List);
+            writer = new FileWriter(file);
+            writer.write("{ journal: { class: \"no.such.Class\" } }");
+            writer.close();
+            try {
+                Container.read(file);
+                fail("made");
+            } catch (WiringException e) {
+                assert(e.getMessage(),
+                       e.getMessage().startsWith(file.getPath() + ": "));
+            }
+        } finally {
+            file.delete();
+        }
+        try {
+            Container.read(file);
+            fail("read a file that is not there");
+        } catch (WiringException e) {
+            assert(e.getMessage(),
+                   e.getMessage().startsWith(file.getPath() + ": "));
+        }
     }
 }

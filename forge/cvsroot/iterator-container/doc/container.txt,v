@@ -1,10 +1,15 @@
-head	1.2;
+head	1.3;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.03.13.01.01;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.02.16.46.48;	author miles;	state Exp;
@@ -27,10 +32,10 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Program runs a wiring as a program, until its stop file appears
-(note CONTAINER-1, section 6).
+@Container.read makes the components of a wiring file, for programs
+that are not run by Program (CONTAINER-1, 6.4).  Program uses it.
 @
 text
 @Iterator Ltd.                                                   Miles
@@ -187,12 +192,27 @@ Status of this Note
          program stopped by its stop file, 2 for one that could not
          be made or started, 1 for one that would not stop cleanly.
 
+   6.4.  A program of another kind, a servlet for one, that wants
+         the components of a wiring file has them from
+         Container.read(file), not yet started.  Its complaints are
+         those of 6.3, with the name of the file.
+
 7.  Not Yet Covered
 
    7.1.  Values kept apart from the wiring (a password that should
          not be in a file many can read).
 
    7.2.  More than one of a component, or one for each request.
+@
+
+
+1.2
+log
+@Program runs a wiring as a program, until its stop file appears
+(note CONTAINER-1, section 6).
+@
+text
+@d155 5
 @
 
 

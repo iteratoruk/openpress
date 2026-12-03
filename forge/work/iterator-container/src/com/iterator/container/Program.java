@@ -19,12 +19,6 @@
 package com.iterator.container;
 
 import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
-import java.io.Reader;
-import java.util.Map;
-
-import com.iterator.commons.literal.ObjectLiteral;
 
 /**
  * A wiring run as a program: its components are made and started,
@@ -69,18 +63,7 @@ public class Program {
 
     /** Makes the components and starts them. */
     private Container started() {
-        Container container;
-        try {
-            container = new Container(ObjectLiteral.read(text()));
-        } catch (IOException e) {
-            throw new WiringException(wiring.getPath() + ": " + e);
-        } catch (IllegalArgumentException e) {
-            throw new WiringException(wiring.getPath() + ": "
-                                      + e.getMessage());
-        } catch (WiringException e) {
-            throw new WiringException(wiring.getPath() + ": "
-                                      + e.getMessage());
-        }
+        Container container = Container.read(wiring);
         // One left from before would stop us before we had begun.
         stopFile.delete();
         container.start();
@@ -99,20 +82,6 @@ public class Program {
             container.stop();
         } finally {
             stopFile.delete();
-        }
-    }
-
-    private String text() throws IOException {
-        Reader in = new FileReader(wiring);
-        try {
-            StringBuffer text = new StringBuffer();
-            char[] some = new char[4096];
-            for (int n = in.read(some); n >= 0; n = in.read(some)) {
-                text.append(some, 0, n);
-            }
-            return text.toString();
-        } finally {
-            in.close();
         }
     }
 

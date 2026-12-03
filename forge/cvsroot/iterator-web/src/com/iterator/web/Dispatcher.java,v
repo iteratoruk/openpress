@@ -1,0 +1,144 @@
+head     1.1;
+branch   1.1.1;
+access   ;
+symbols  start:1.1.1.1 iterator:1.1.1;
+locks    ; strict;
+comment  @# @;
+
+
+1.1
+date     2026.12.03.13.01.03;  author miles;  state Exp;
+branches 1.1.1.1;
+next     ;
+
+1.1.1.1
+date     2026.12.03.13.01.03;  author miles;  state Exp;
+branches ;
+next     ;
+
+
+desc
+@@
+
+
+
+1.1
+log
+@Initial revision
+@
+text
+@/*
+ * iterator-web: answering requests from the web.
+ * Copyright (C) 2000 Iterator Ltd.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+package com.iterator.web;
+
+import java.util.Map;
+
+import com.iterator.commons.log.Log;
+
+/**
+ * The table that says which action answers a request for which
+ * path, and the finding of the action in it.  In a wiring:
+ *
+ * <pre>
+ *     dispatcher: { class: "com.iterator.web.Dispatcher",
+ *                   args: [[{ class: "com.iterator.web.Route",
+ *                             args: ["GET", "/works/:prefix/:number",
+ *                                    { ref: "showWork" }] }],
+ *                          { ref: "log" }] }
+ * </pre>
+ */
+public class Dispatcher {
+
+    private Route[] routes;
+    private Log log;
+
+    /**
+     * @@param routes the table; they are tried in this order
+     */
+    public Dispatcher(Route[] routes, Log log) {
+        this.routes = routes;
+        this.log = log;
+    }
+
+    /**
+     * Has the request answered.  There is always a reply: when no
+     * route matches, and when the action fails, the reply says so.
+     */
+    public Reply dispatch(Request request) {
+        Reply reply = answer(request);
+        log.info(said(request) + " " + reply.getStatus());
+        return reply;
+    }
+
+    private Reply answer(Request request) {
+        boolean pathKnown = false;
+        for (int i = 0; i < routes.length; i++) {
+            Map named = routes[i].match(request.getPath());
+            if (named == null) {
+                continue;
+            }
+            pathKnown = true;
+            if (routes[i].getMethod().equals(request.getMethod())) {
+                return answer(routes[i].getAction(), request.with(named));
+            }
+        }
+        if (pathKnown) {
+            return new Reply(405, "text/html", Reply.page(
+                    "Method Not Allowed",
+                    "This address does not take that kind of request."));
+        }
+        return Reply.notFound();
+    }
+
+    private Reply answer(Action action, Request request) {
+        try {
+            Reply reply = action.answer(request);
+            if (reply == null) {
+                throw new IllegalStateException(
+                        action.getClass().getName() + " returned no reply");
+            }
+            return reply;
+        } catch (Throwable thrown) {
+            if (thrown instanceof ThreadDeath) {
+                throw (ThreadDeath) thrown;
+            }
+            log.error(said(request), thrown);
+            return new Reply(500, "text/html", Reply.page(
+                    "Something Went Wrong",
+                    "The fault is ours and has been recorded.  If you"
+                    + " write to us about it, please quote "
+                    + request.getIdentifier() + "."));
+        }
+    }
+
+    private static String said(Request request) {
+        return request.getIdentifier() + " " + request.getMethod() + " "
+                + request.getPath();
+    }
+}
+@
+
+
+1.1.1.1
+log
+@iterator-web: requests, replies, actions, the table of routes and the
+one servlet (note WEB-1).  Sessions and forms are still to come.
+@
+text
+@@

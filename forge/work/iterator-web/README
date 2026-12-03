@@ -1,0 +1,66 @@
+iterator-web
+============
+
+Answering requests from the web.  One servlet turns what the servlet
+engine gives it into a small request of our own; a table says which
+action answers a request for which path; the action returns a reply,
+and the servlet sends it.  An action is an ordinary class: it can be
+made and called from a test with no servlet engine running.
+
+    com.iterator.web.Request          what was asked
+    com.iterator.web.Reply            what is sent back
+    com.iterator.web.Action           what answers
+    com.iterator.web.Route            one line of the table
+    com.iterator.web.Dispatcher       the table
+    com.iterator.web.DispatchServlet  the servlet
+
+An action:
+
+    public class ShowWork implements Action {
+        public Reply answer(Request request) {
+            Work work = works.find(request.getParameter("prefix") + "/"
+                                   + request.getParameter("number"));
+            if (work == null) {
+                return Reply.notFound();
+            }
+            Map values = new HashMap();
+            values.put("work", work);
+            return Reply.html(templates.render("work/show.html", values));
+        }
+    }
+
+A reply is text of a stated type and is whole before any of it is
+sent: Reply.html, Reply.text, Reply.xml, and Reply.literal for an
+object literal that another program is to read.
+
+The table is part of the wiring (see iterator-container):
+
+    dispatcher: { class: "com.iterator.web.Dispatcher",
+                  args: [[{ class: "com.iterator.web.Route",
+                            args: ["GET", "/works/:prefix/:number",
+                                   { ref: "showWork" }] }],
+                         { ref: "log" }] }
+
+In a pattern ":name" matches any one part of the path, and the action
+finds that part among the request's parameters under the name.  A
+path no route matches gets 404; an action that throws gets the reader
+a page of status 500 that quotes the request's identifier, and gets
+us the exception in the log beside the same identifier.
+
+The servlet is told the file of the wiring in web.xml, by the
+initialisation parameter "wiring".  It makes and starts the
+components when the engine initialises it and stops them when the
+engine destroys it.
+
+What it is required to do is set out in doc/web.txt.  Sessions and
+forms are not there yet.
+
+It needs iterator-container and iterator-commons, and the servlet
+classes (servlet.jar, version 2.2).  To build it and run its tests,
+with the modules checked out side by side:
+
+    python iterator-build/build iterator-web
+
+Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
+under the GNU General Public License, version 2 or later; see the file
+COPYING.  It comes with NO WARRANTY.

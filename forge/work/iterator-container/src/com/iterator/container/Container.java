@@ -18,6 +18,10 @@
  */
 package com.iterator.container;
 
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.io.Reader;
 import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
@@ -32,6 +36,7 @@ import java.util.TreeSet;
 
 import com.iterator.commons.convert.ConversionException;
 import com.iterator.commons.convert.ConverterRegistry;
+import com.iterator.commons.literal.ObjectLiteral;
 
 /**
  * The components of a program, made and joined as its wiring says.
@@ -95,6 +100,42 @@ public class Container {
         for (Iterator i = new TreeSet(wiring.keySet()).iterator();
                 i.hasNext();) {
             named((String) i.next(), new ArrayList());
+        }
+    }
+
+    /**
+     * Makes the components of the wiring in a file.  They are not
+     * started.
+     *
+     * @exception WiringException if the file cannot be read or the
+     *            wiring is mistaken; the message begins with the
+     *            name of the file
+     */
+    public static Container read(File wiring) {
+        try {
+            return new Container(ObjectLiteral.read(text(wiring)));
+        } catch (IOException e) {
+            throw new WiringException(wiring.getPath() + ": " + e);
+        } catch (IllegalArgumentException e) {
+            throw new WiringException(wiring.getPath() + ": "
+                                      + e.getMessage());
+        } catch (WiringException e) {
+            throw new WiringException(wiring.getPath() + ": "
+                                      + e.getMessage());
+        }
+    }
+
+    private static String text(File file) throws IOException {
+        Reader in = new FileReader(file);
+        try {
+            StringBuffer text = new StringBuffer();
+            char[] some = new char[4096];
+            for (int n = in.read(some); n >= 0; n = in.read(some)) {
+                text.append(some, 0, n);
+            }
+            return text.toString();
+        } finally {
+            in.close();
         }
     }
 

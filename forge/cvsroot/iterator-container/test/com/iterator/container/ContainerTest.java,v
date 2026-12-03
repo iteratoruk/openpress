@@ -1,30 +1,36 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 iterator:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.03.13.01.02;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.02.16.38.40;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.02.16.38.40;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.02.16.38.40;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.02.16.38.40;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.2
 log
-@Initial revision
+@Container.read makes the components of a wiring file, for programs
+that are not run by Program (CONTAINER-1, 6.4).  Program uses it.
 @
 text
 @/*
@@ -47,6 +53,9 @@ text
  */
 package com.iterator.container;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 
@@ -319,7 +328,51 @@ public class ContainerTest extends TestCase {
                 + " pump: { class: \"Part\", args: [\"p\", { ref: \"journal\" }],"
                 + "         start: \"go\" } }");
     }
+
+    // From a file
+
+    /** 6.4 */
+    public void testAContainerIsReadFromAFile() throws IOException {
+        File file = new File("/tmp/container-test-" + System.currentTimeMillis());
+        FileWriter writer = new FileWriter(file);
+        writer.write("{ // the journal\n"
+                + " journal: { class: \"java.util.ArrayList\" } }");
+        writer.close();
+        try {
+            Container container = Container.read(file);
+            assert(container.get("journal") instanceof List);
+            writer = new FileWriter(file);
+            writer.write("{ journal: { class: \"no.such.Class\" } }");
+            writer.close();
+            try {
+                Container.read(file);
+                fail("made");
+            } catch (WiringException e) {
+                assert(e.getMessage(),
+                       e.getMessage().startsWith(file.getPath() + ": "));
+            }
+        } finally {
+            file.delete();
+        }
+        try {
+            Container.read(file);
+            fail("read a file that is not there");
+        } catch (WiringException e) {
+            assert(e.getMessage(),
+                   e.getMessage().startsWith(file.getPath() + ": "));
+        }
+    }
 }
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d21 3
+d295 34
 @
 
 

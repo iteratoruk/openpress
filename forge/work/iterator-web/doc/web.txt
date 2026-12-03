@@ -1,0 +1,171 @@
+Iterator Ltd.                                                   Miles
+Internal Note: WEB-1                                     January 2000
+
+
+                  Answering Requests from the Web
+
+
+Status of this Note
+
+   This note says how a request that reaches the servlet engine is
+   given to the piece of the program that answers it, and how the
+   answer is sent.  Sessions and forms are left to later notes.
+   Comments to the author.
+
+1.  Purpose
+
+   The servlet interface is wide, and a class written against it can
+   be run only inside a servlet engine, which takes half a minute to
+   start.  Most of what a page does is to look something up and say
+   what it found, and that can be said without the servlet interface
+   at all.
+
+   So there is one servlet.  It turns what the engine gives it into
+   a request, a small object of our own; a table says which action
+   answers a request for which path; the action returns a reply,
+   another small object; and the servlet sends the reply.  An action
+   is an ordinary class that can be made and called from a test.
+
+   A reply is text of a stated type.  A page of HTML is the usual
+   case and not the only one: the same action may as well return
+   XML, a channel in Netscape's RSS for instance, or an object
+   literal (LITERAL-1) for another program of ours to read.
+
+   A reply is whole before any of it is sent.  An action that fails
+   half way has sent nothing, and the reader gets a page that says
+   so and not the top half of the page they asked for.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   request      What was asked: a method, a path, parameters and an
+                identifier.
+
+   reply        What is sent back: a status, a content type and a
+                text.
+
+   action       A component that is given a request and returns a
+                reply.
+
+   route        One line of the table: a method, a pattern for the
+                path, and the action that answers.
+
+   dispatcher   The table, and the finding of the action in it.
+
+   identifier   A short text given to each request as it arrives,
+                different for each, by which the request is known
+                in the log and to the reader.
+
+3.  Requests
+
+   3.1.  The method is as HTTP writes it, in capitals: GET, POST.
+
+   3.2.  The path begins with "/" and is the part of the address
+         after the place where the application is mounted, with
+         escapes undone and without the query.
+
+   3.3.  A parameter has a name and a text.  Where a name was sent
+         more than once the first is taken.  A parameter that was
+         not sent is absent (null), and so is none of them an error.
+
+   3.4.  A request can be made by hand from an identifier, a method,
+         a path and a Map of parameters, which is how the test of an
+         action makes one.
+
+4.  Replies
+
+   4.1.  A reply has a status, which is HTTP's number; a content
+         type, written without a character set; and a text.
+
+   4.2.  There are short ways to make the usual replies, all of
+         status 200:
+
+            Reply.html(text)       text/html
+            Reply.text(text)       text/plain
+            Reply.xml(text)        text/xml
+            Reply.literal(map)     text/x-object-literal, the map
+                                   written as LITERAL-1 writes it
+
+         and Reply.notFound(), of status 404, for an action that was
+         asked for a thing that does not exist.  Any other reply is
+         made from its three parts.
+
+   4.3.  A reply cannot be changed once made.
+
+5.  Routes
+
+   5.1.  A pattern is a path in which a part between two strokes may
+         be written ":name".  Such a part matches any one part that
+         is not empty; every other part matches itself alone.  This
+         is the notation of the statement files (SQL-1), where
+         ":title" likewise marks the place of a value.
+
+            /works/:prefix/:number     matches /works/1999.1/0042
+
+   5.2.  A path matches a pattern only when both have the same
+         number of parts.  "/works" and "/works/" are different
+         paths.
+
+   5.3.  The action is given the request with each named part added
+         to its parameters under its name.  A named part takes the
+         place of a parameter of the same name that was sent.
+
+   5.4.  The routes are tried in the order of the table and the
+         first whose method and pattern both match answers.
+
+   5.5.  When no pattern matches the path, the reply is of status
+         404.  When a pattern matches but under other methods only,
+         the reply is of status 405.
+
+   5.6.  A pattern that does not begin with "/", or has an empty
+         name, is a mistake found when the route is made, that is,
+         when the program starts.
+
+6.  When an Action Fails
+
+   6.1.  Whatever an action throws MUST be caught.  The reply is of
+         status 500 and its text gives the request's identifier and
+         nothing of what was thrown: that is for us, not for the
+         reader.
+
+   6.2.  What was thrown MUST be written to the log as an error,
+         with the identifier, the method and the path.
+
+   6.3.  An action that returns no reply (null) has failed.
+
+   6.4.  Every request answered is written to the log as
+         information: identifier, method, path and status.
+
+7.  The Servlet
+
+   7.1.  The servlet gives each request an identifier.  Two requests
+         MUST NOT be given the same one, whether they arrive
+         together or either side of a restart.
+
+   7.2.  The text of a reply is sent in UTF-8, and the content type
+         sent says so: "text/html; charset=UTF-8".  The length sent
+         is the number of bytes.  UTF-8 is what XML is taken to be
+         when it does not say, and pages made by TEMPLATE-1 are
+         ASCII in any case, which is the same thing.
+
+   7.3.  The identifier is sent with every reply in the header
+         "X-Request".
+
+   7.4.  A HEAD request is answered as the GET would be, with the
+         same headers and no text.
+
+   7.5.  The servlet is told by its initialisation parameter
+         "wiring" the file of a wiring (CONTAINER-1), and by
+         "dispatcher" the name of the component in it that is the
+         dispatcher, "dispatcher" when not told.  It makes and
+         starts the components when the engine initialises it and
+         stops them when the engine destroys it.  If they cannot be
+         made or started the servlet is unavailable, and says why.
+
+8.  Not Yet Covered
+
+   Sessions.  Forms, and the sending of files.  Cookies.  Sending
+   the reader elsewhere.  A designed page for 404 and 500.  Files
+   that are not text.  Anything about who may ask for what.
