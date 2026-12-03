@@ -1,0 +1,116 @@
+Iterator Ltd.                                                   Miles
+Internal Note: SQL-6                                     January 2000
+
+
+            Statements of SQL Written by Hand and Named
+                  Part 6: Changes to the Tables
+
+
+Status of this Note
+
+   This note says how the tables of a database are made, and how
+   they are changed once there is data in them that must be kept.
+   The class it describes began as a tool of its author's own and
+   keeps the name it had there.  Comments to the author.
+
+1.  Purpose
+
+   A program and its tables must agree.  On a developer's machine
+   that is easy: drop everything and make it again.  On the machine
+   that holds the journals it is not, and from the day the first
+   paper is stored every alteration to a table has to be made to
+   the tables as they stand, once, in the right order, on every
+   machine, including the one that was switched off the week it was
+   announced.
+
+   Left to memory this goes wrong.  So each alteration is written
+   down as a file of SQL with a number; the database keeps a record
+   of which it has had; and one class compares the two and applies
+   what is missing.  Nobody has to remember anything, and anybody
+   can ask the database how far it has got.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT" and "SHOULD" are to be read as
+   in RFC 2119.
+
+   change       One alteration to the tables: a number, a name and
+                the statements that make it, in a statement file
+                (SQL-2).  The first change of all makes the tables.
+
+   series       The changes of one owner, in the order of their
+                numbers, under a name: "openpress", "queue".  One
+                database may hold the tables of several series.
+
+   record       The table schema_change, in which the database
+                keeps one row for each change it has had.
+
+   pending      A change of the program's that the database has not
+                had.
+
+3.  Requirements
+
+   3.1.  The changes of a series are numbered from 1 without a gap.
+         A series given otherwise is a mistake, found when the
+         migrator is made.
+
+   3.2.  To migrate is to apply every pending change, lowest number
+         first, and to say how many were applied.  The statements
+         of a change are run in the order they stand in its file.
+         A database that has had them all is left alone, so that it
+         is safe to migrate at every installation whether or not
+         anything is new.
+
+   3.3.  A change and its row in the record MUST be committed
+         together or not at all.  When a statement of a change
+         fails, nothing of that change remains, the changes before
+         it stand, those after it are not attempted, and the error
+         names the series, the change and the statement.
+
+   3.4.  The record is made the first time it is needed.  Each row
+         has the series, the number and name of the change, and
+         when it was applied by the database's clock.
+
+   3.5.  Two programs migrating one database at the same moment
+         MUST NOT both apply a change.  The record is locked while
+         a change is applied.
+
+   3.6.  The database may be ahead of the program: its record may
+         hold a change of the series with a number the program has
+         not got.  That is an old program on a new database, and
+         migrating MUST refuse and touch nothing.  So it MUST when
+         the record gives a number a name other than the program's,
+         for then the two are not talking of the same changes.
+
+   3.7.  To check is to ask whether program and database agree,
+         changing nothing: it fails, saying which, if any change is
+         pending or if 3.6 applies.  A program SHOULD check when it
+         starts and refuse to run on tables that are not its own.
+
+   3.8.  The series of one database do not concern one another.
+
+   3.9.  A change is kept in a file beside the classes of its owner,
+         named by its number in three digits and its name:
+         "001-works.sql", "002-keywords.sql".  SchemaChange.beside
+         reads one, taking number and name from the file's name.
+
+4.  Writing a Change
+
+   4.1.  A change that has been applied anywhere is never edited.
+         What it got wrong is put right by another change.
+
+   4.2.  There is no undoing.  A change that could be run backwards
+         in theory will not have been tried backwards in practice,
+         and the way back from a bad change is the backup taken
+         before it.
+
+   4.3.  PostgreSQL 6.5 undoes "create table" with the rest of a
+         transaction that fails; this was tried.  It was not tried
+         for every statement there is, and a change SHOULD be small
+         enough to put right by hand.
+
+5.  Not Yet Covered
+
+   A command to migrate from the shell.  Changes that are programs
+   and not SQL.  Telling that an applied change's file has since
+   been edited (4.1).

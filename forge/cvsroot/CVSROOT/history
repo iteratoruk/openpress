@@ -521,3 +521,11 @@ M6b117495|miles|<remote>|openpress/test/org/openpress/web|1.2|ShowWorkTest.java
 M6b1176b7|miles|<remote>|iterator-web/doc|1.4|web.txt
 M6b1176b9|miles|<remote>|openpress|1.3|README
 M6b1176b9|miles|<remote>|openpress/web/WEB-INF|1.2|web.xml
+M6b118296|miles|<remote>|iterator-sql|1.7|README
+A6b118296|miles|<remote>|iterator-sql/doc|1.1|sql-6.txt
+A6b118296|miles|<remote>|iterator-sql/src/com/iterator/sql|1.1|AppliedChange.java
+A6b118296|miles|<remote>|iterator-sql/src/com/iterator/sql|1.1|DatabaseMigrator.java
+A6b118296|miles|<remote>|iterator-sql/src/com/iterator/sql|1.1|SchemaChange.java
+A6b118296|miles|<remote>|iterator-sql/src/com/iterator/sql|1.1|migrator.sql
+A6b118296|miles|<remote>|iterator-sql/test/com/iterator/sql|1.1|001-papers.sql
+A6b118296|miles|<remote>|iterator-sql/test/com/iterator/sql|1.1|DatabaseMigratorTest.java

@@ -1,10 +1,15 @@
-head	1.6;
+head	1.7;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.7
+date	2026.12.03.14.54.14;	author miles;	state Exp;
+branches;
+next	1.6;
 
 1.6
 date	2026.12.02.14.13.09;	author miles;	state Exp;
@@ -47,10 +52,12 @@ desc
 @@
 
 
-1.6
+1.7
 log
-@Session is renamed DatabaseSession, to be told at a glance from the
-servlet engine's HttpSession.
+@DatabaseMigrator: changes to the tables are numbered files of SQL,
+the database records which it has had, and what is pending is applied
+in order, each change committed with its record or not at all
+(note SQL-6).  check() says whether program and tables agree.
 @
 text
 @iterator-sql
@@ -80,6 +87,13 @@ that come back.
                                     without the connection
     com.iterator.sql.ConnectionPool connections kept open, and lent
 
+    com.iterator.sql.DatabaseMigrator
+                                    applies the changes to the tables
+                                    that a database has not had, and
+                                    checks that program and tables
+                                    agree
+    com.iterator.sql.SchemaChange   one such change: a number, a name
+                                    and a statement file
     com.iterator.sql.PostgresConverters
                                     the converters for what PostgreSQL
                                     writes: t and f, and datetimes
@@ -115,7 +129,8 @@ the column received_on is the property receivedOn.
 What it is required to do is set out in doc/sql.txt (the text of a
 statement), doc/sql-2.txt (statement files), doc/sql-3.txt (running
 a statement), doc/sql-4.txt (the notation of the database) and
-doc/sql-5.txt (transactions and connections).
+doc/sql-5.txt (transactions and connections) and doc/sql-6.txt
+(changes to the tables).
 
 It needs iterator-bind and iterator-commons, and the JDBC driver for
 PostgreSQL as /usr/local/lib/postgresql.jar.  To build it and run its tests, with the
@@ -130,6 +145,19 @@ database openpress_test that the user openpress may make tables in.
 Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
 under the GNU General Public License, version 2 or later; see the file
 COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.6
+log
+@Session is renamed DatabaseSession, to be told at a glance from the
+servlet engine's HttpSession.
+@
+text
+@d28 7
+d70 2
+a71 1
+doc/sql-5.txt (transactions and connections).
 @
 
 

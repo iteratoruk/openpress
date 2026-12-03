@@ -111,6 +111,34 @@ the queue consumers (section 9).
 Sessions are kept in the database, so the web tier holds no state and any web
 server can answer any request.
 
+### Installation (decided 3 December 2026)
+
+Open Press is installed on a server by a deliberate step, not served from a
+developer's build area: the built web application is copied to
+`/usr/local/openpress`, its wiring is `/etc/openpress/web`, the file store
+is under `/var/lib/openpress` and the logs under `/var/log/openpress`. A
+Debian package is to follow later. When it does, the locally mended Tomcat
+3.0 (section 16) will be given up for the earliest Tomcat release that has
+`SimpleMapper`, which is 3.1 of April 2000; that will be a recorded
+departure from the January 2000 rule, standing in for the story's
+assumption that the technical lead's patch was taken upstream.
+
+Open Press answers at the root of the site: `/works/1999.1/0042`, with no
+prefix naming the software, because an address that is cited must outlive
+the program behind it. Apache keeps serving files itself and hands the rest
+to Tomcat. Whether it does so by one `ApJServMount` per top-level path or
+by a `mod_rewrite` rule is still open; both work in the guest (potato's
+Apache 1.3.9 ships `mod_rewrite.so` and loads it by default). A rule that
+rewrites every address that is not a file under the document root onto a
+mounted prefix with the `PT` flag reaches Tomcat, and `mod_jserv` sends
+Tomcat the address as the browser gave it, not the rewritten one, provided
+`mod_rewrite` is loaded after `mod_jserv`.
+
+The tables are made and altered by numbered change files applied by
+`com.iterator.sql.DatabaseMigrator`, which records each in the table
+`schema_change` (note SQL-6 in `iterator-sql`). In the story it is a tool
+the technical lead wrote in his own time and brought into `iterator-sql`.
+
 ### Server roles
 
 In the story the system runs on ten machines in half a rack in London. Here one

@@ -527,6 +527,25 @@ Update this section as the project moves. Last updated 3 December 2026.
   `/usr/local/tomcat/etc`), which changes nothing in the system; where it
   is installed for good is an open decision. The page is public and shows
   submitted works: PAGE-1 says this must be settled before release.
+- `iterator-sql` has `DatabaseMigrator(pool, series, SchemaChange[])` (note
+  `doc/sql-6.txt`, SQL-6): `migrate()` applies the pending changes in
+  order, each in one transaction with its row in the table `schema_change`
+  (series, number, name, applied_at), which is locked meanwhile;
+  `pending()`; `check()` fails unless program and database agree and
+  changes nothing. A database ahead of the program, or a number known by
+  another name, is refused. Changes are numbered from 1 without a gap;
+  `SchemaChange.beside(Class, "001-works.sql")` reads one from beside the
+  classes. PostgreSQL 6.5 rolls back `create table` with a failed
+  transaction (tried). Not done yet: a shell command for it, and moving
+  `openpress` and `iterator-queue` from `schema.sql` to change files.
+- Decided on 3 December 2026 (`docs/OPEN-PRESS.md` section 5,
+  "Installation"): Open Press is installed by a provisioning step into
+  `/usr/local/openpress` with `/etc/openpress/web`, a Debian package later
+  (then on Tomcat 3.1, as a recorded departure); it answers at the site
+  root; tables are made by the migrator. Open: Apache hands requests to
+  Tomcat by per-path `ApJServMount` or by a `mod_rewrite` rule (both tried
+  and working; `mod_rewrite` must be loaded after `mod_jserv`, and Tomcat
+  is sent the original address). None of this is built yet.
 - Not installed: TeX, any mail system.
   With no mail system the guest cannot send mail at all; when Postfix goes
   in, configure it for local delivery before anything else.

@@ -1,0 +1,33 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.03.14.54.14;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@DatabaseMigrator: changes to the tables are numbered files of SQL,
+the database records which it has had, and what is pending is applied
+in order, each change committed with its record or not at all
+(note SQL-6).  check() says whether program and tables agree.
+@
+text
+@-- The first change of the series the tests keep beside them.
+
+-- name: paper
+create table mig_paper (id int4, title text);
+
+-- name: first
+insert into mig_paper (id, title) values (1, 'On Small Particles');
+@

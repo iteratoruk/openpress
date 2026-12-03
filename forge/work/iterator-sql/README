@@ -25,6 +25,13 @@ that come back.
                                     without the connection
     com.iterator.sql.ConnectionPool connections kept open, and lent
 
+    com.iterator.sql.DatabaseMigrator
+                                    applies the changes to the tables
+                                    that a database has not had, and
+                                    checks that program and tables
+                                    agree
+    com.iterator.sql.SchemaChange   one such change: a number, a name
+                                    and a statement file
     com.iterator.sql.PostgresConverters
                                     the converters for what PostgreSQL
                                     writes: t and f, and datetimes
@@ -60,7 +67,8 @@ the column received_on is the property receivedOn.
 What it is required to do is set out in doc/sql.txt (the text of a
 statement), doc/sql-2.txt (statement files), doc/sql-3.txt (running
 a statement), doc/sql-4.txt (the notation of the database) and
-doc/sql-5.txt (transactions and connections).
+doc/sql-5.txt (transactions and connections) and doc/sql-6.txt
+(changes to the tables).
 
 It needs iterator-bind and iterator-commons, and the JDBC driver for
 PostgreSQL as /usr/local/lib/postgresql.jar.  To build it and run its tests, with the
