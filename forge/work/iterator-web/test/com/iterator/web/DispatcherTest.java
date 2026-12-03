@@ -54,21 +54,21 @@ public class DispatcherTest extends TestCase {
             this.name = name;
         }
 
-        public Reply answer(Request request) {
-            return Reply.text(name + " " + request.getParameter("prefix")
+        public Response answer(Request request) {
+            return Response.text(name + " " + request.getParameter("prefix")
                               + " " + request.getParameter("number")
                               + " " + request.getParameter("page"));
         }
     }
 
     private static class Failing implements Action {
-        public Reply answer(Request request) throws Exception {
+        public Response answer(Request request) throws Exception {
             throw new Exception("the database is away");
         }
     }
 
     private static class Silent implements Action {
-        public Reply answer(Request request) {
+        public Response answer(Request request) {
             return null;
         }
     }
@@ -91,10 +91,10 @@ public class DispatcherTest extends TestCase {
 
     /** 5.1, 5.3 */
     public void testNamedPartsBecomeParameters() {
-        Reply reply = dispatcher().dispatch(
+        Response response = dispatcher().dispatch(
                 request("GET", "/works/1999.1/0042"));
-        assertEquals(200, reply.getStatus());
-        assertEquals("show 1999.1 0042 null", reply.getText());
+        assertEquals(200, response.getStatus());
+        assertEquals("show 1999.1 0042 null", response.getText());
     }
 
     /** 5.3 */
@@ -102,9 +102,9 @@ public class DispatcherTest extends TestCase {
         Map sent = new HashMap();
         sent.put("number", "9999");
         sent.put("page", "2");
-        Reply reply = dispatcher().dispatch(
+        Response response = dispatcher().dispatch(
                 new Request("a1-7", "GET", "/works/1999.1/0042", sent));
-        assertEquals("show 1999.1 0042 2", reply.getText());
+        assertEquals("show 1999.1 0042 2", response.getText());
     }
 
     /** 5.2 */
@@ -135,9 +135,9 @@ public class DispatcherTest extends TestCase {
 
     /** 5.5 */
     public void testNoSuchPath() {
-        Reply reply = dispatcher().dispatch(request("GET", "/journals"));
-        assertEquals(404, reply.getStatus());
-        assertEquals("text/html", reply.getContentType());
+        Response response = dispatcher().dispatch(request("GET", "/journals"));
+        assertEquals(404, response.getStatus());
+        assertEquals("text/html", response.getContentType());
     }
 
     /** 5.5 */
@@ -164,11 +164,11 @@ public class DispatcherTest extends TestCase {
 
     /** 6.1 */
     public void testAnActionThatThrows() {
-        Reply reply = dispatcher().dispatch(request("GET", "/broken"));
-        assertEquals(500, reply.getStatus());
-        assertEquals("text/html", reply.getContentType());
-        assert(reply.getText(), reply.getText().indexOf("a1-7") >= 0);
-        assert(reply.getText(), reply.getText().indexOf("database") < 0);
+        Response response = dispatcher().dispatch(request("GET", "/broken"));
+        assertEquals(500, response.getStatus());
+        assertEquals("text/html", response.getContentType());
+        assert(response.getText(), response.getText().indexOf("a1-7") >= 0);
+        assert(response.getText(), response.getText().indexOf("database") < 0);
     }
 
     /** 6.2 */
@@ -183,8 +183,8 @@ public class DispatcherTest extends TestCase {
 
     /** 6.3 */
     public void testAnActionThatReturnsNothingHasFailed() {
-        Reply reply = dispatcher().dispatch(request("GET", "/silent"));
-        assertEquals(500, reply.getStatus());
+        Response response = dispatcher().dispatch(request("GET", "/silent"));
+        assertEquals(500, response.getStatus());
         assertNotNull("no error logged", error());
     }
 

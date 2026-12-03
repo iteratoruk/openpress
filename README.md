@@ -172,6 +172,7 @@ steps are:
 | `95-syslog` | `syslogd` accepts messages over UDP (`-r`) and keeps facility `local0` in `/var/log/openpress.log` |
 | `96-apache` | Apache 1.3.9 from potato, answering on host port 8080; `mod_jserv.so` taken from potato's `jserv` package into `/usr/local/lib/apache` |
 | `97-tomcat` | Tomcat 3.0 of December 1999 in `/usr/local/tomcat`, run by the user `tomcat` from `/etc/init.d/tomcat`, reached through Apache and `mod_jserv` |
+| `98-tomcat-mapping` | Tomcat 3.0's `RequestMapper` rebuilt from the release's source with `provision/patches/tomcat-3.0-requestmapper.diff`, so that a servlet can be mapped to `/*`; the released `webserver.jar` is kept as `webserver.jar.orig` |
 
 The JDK's installer shows Sun's binary code licence of the time and asks for
 agreement. `JDK_LICENCE=accept` is how you give it; without it the script

@@ -556,9 +556,24 @@ For orientation only. None of this is to be built now.
   `RequestMapper` reduces the servlet path to an empty string, stores null,
   and dereferences it. And `ServletClassLoader` lists the jars in
   `WEB-INF/lib` but builds each address without that directory, so none is
-  loaded. Open Press therefore maps each top-level path separately and
-  keeps the JDBC driver on the engine's class path. Both are consistent
-  with what a team shipping on Tomcat 3.0 in January 2000 would have met.
+  loaded. Open Press keeps the JDBC driver on the engine's class path for
+  the second. For the first, the guest runs Tomcat 3.0 with
+  `RequestMapper` rebuilt from the release's own source (step
+  `98-tomcat-mapping`, patch in `provision/patches/`); in the story the
+  technical lead does this on Sunday 30 January 2000, posts the patch to
+  `tomcat-dev`, and the engineers do not mention it to the architect or the
+  system administrator. This is a customised copy of a distributed jar and
+  is recorded here as such; it uses nothing later than the 3.0 source.
+- With hindsight, from the sources of later releases (read on the host
+  only, never brought into the guest): the patch was never needed
+  upstream, because `RequestMapper` did not survive. Tomcat 3.1 of April
+  2000 replaced it with `org.apache.tomcat.request.SimpleMapper`, whose
+  prefix match sets the servlet path to whatever is left of the path when
+  the pattern matches (the empty string for `/*`) and the path info to the
+  rest, which is the behaviour of our patch. The same release carries a
+  comment "Fix for the jar@lib directory problem" where `WEB-INF/lib` is
+  scanned. So both faults were gone three months after the story's date,
+  by rewriting rather than by patching.
 
 **Still to verify in the guest or in period sources:**
 

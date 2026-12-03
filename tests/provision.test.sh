@@ -50,6 +50,7 @@ check "Apache 1.3.9 serves a page"               --via telnet 'python -c "
 import urllib, sys
 sys.exit(urllib.urlopen(\"http://127.0.0.1/\").info().getheader(\"Server\", \"\")[:12] != \"Apache/1.3.9\")"'
 check "a servlet in Tomcat answers through Apache" --via telnet --timeout 300 "$(cat provision/checks/tomcat.sh)"
+check "Tomcat gives a servlet mapped to /* its requests" --via telnet --timeout 300 "$(cat provision/checks/tomcat-mapping.sh)"
 want="$(md5sum < forge/cvsroot/CVSROOT/modules,v | cut -c1-32)"
 check "the CVS repository is restored from the mirror" "test \"\`md5sum < /var/lib/cvs/CVSROOT/modules,v | cut -c1-32\`\" = $want"
 check "the restored repository can be read"     'cvs -d /var/lib/cvs checkout -p CVSROOT/modules >/dev/null 2>&1'

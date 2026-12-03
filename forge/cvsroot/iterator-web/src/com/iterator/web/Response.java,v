@@ -1,4 +1,28 @@
-/*
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.03.13.54.28;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Reply is renamed Response, the word HTTP itself uses, in the classes
+and in the note.  Reply.java and ReplyTest.java are removed; their
+history continues in Response.java and ResponseTest.java.
+@
+text
+@/*
  * iterator-web: answering requests from the web.
  * Copyright (C) 2000 Iterator Ltd.
  *
@@ -24,34 +48,34 @@ import com.iterator.commons.literal.ObjectLiteral;
 
 /**
  * What is sent back for a request: a status, a content type and a
- * text.  A reply is whole when it is made and is never changed.
+ * text.  A response is whole when it is made and is never changed.
  *
  * <pre>
- *     return Reply.html(templates.render("work/show.html", values));
- *     return Reply.xml(channel);
- *     return Reply.notFound();
+ *     return Response.html(templates.render("work/show.html", values));
+ *     return Response.xml(channel);
+ *     return Response.notFound();
  * </pre>
  */
-public class Reply {
+public class Response {
 
     private int status;
     private String contentType;
     private String text;
 
     /**
-     * @param status HTTP's number
-     * @param contentType the type alone, "text/html", without a
+     * @@param status HTTP's number
+     * @@param contentType the type alone, "text/html", without a
      *        character set
-     * @exception IllegalArgumentException if the type or the text
+     * @@exception IllegalArgumentException if the type or the text
      *            is missing
      */
-    public Reply(int status, String contentType, String text) {
+    public Response(int status, String contentType, String text) {
         if (contentType == null) {
             throw new IllegalArgumentException(
-                    "a reply needs a content type");
+                    "a response needs a content type");
         }
         if (text == null) {
-            throw new IllegalArgumentException("a reply needs a text");
+            throw new IllegalArgumentException("a response needs a text");
         }
         this.status = status;
         this.contentType = contentType;
@@ -59,29 +83,29 @@ public class Reply {
     }
 
     /** A page of HTML. */
-    public static Reply html(String text) {
-        return new Reply(200, "text/html", text);
+    public static Response html(String text) {
+        return new Response(200, "text/html", text);
     }
 
     /** Plain text. */
-    public static Reply text(String text) {
-        return new Reply(200, "text/plain", text);
+    public static Response text(String text) {
+        return new Response(200, "text/plain", text);
     }
 
     /** XML. */
-    public static Reply xml(String text) {
-        return new Reply(200, "text/xml", text);
+    public static Response xml(String text) {
+        return new Response(200, "text/xml", text);
     }
 
     /** An object literal, for another program to read. */
-    public static Reply literal(Map object) {
-        return new Reply(200, "text/x-object-literal",
+    public static Response literal(Map object) {
+        return new Response(200, "text/x-object-literal",
                          ObjectLiteral.write(object));
     }
 
-    /** The reply to a request for a thing that does not exist. */
-    public static Reply notFound() {
-        return new Reply(404, "text/html", page("Not Found",
+    /** The response to a request for a thing that does not exist. */
+    public static Response notFound() {
+        return new Response(404, "text/html", page("Not Found",
                 "There is nothing at this address."));
     }
 
@@ -104,3 +128,4 @@ public class Reply {
         return text;
     }
 }
+@

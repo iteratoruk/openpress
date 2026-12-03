@@ -1,30 +1,37 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 iterator:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.03.13.54.27;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.03.13.01.03;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.03.13.01.03;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.03.13.01.03;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.03.13.01.03;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.2
 log
-@Initial revision
+@Reply is renamed Response, the word HTTP itself uses, in the classes
+and in the note.  Reply.java and ReplyTest.java are removed; their
+history continues in Response.java and ResponseTest.java.
 @
 text
 @iterator-web
@@ -32,12 +39,12 @@ text
 
 Answering requests from the web.  One servlet turns what the servlet
 engine gives it into a small request of our own; a table says which
-action answers a request for which path; the action returns a reply,
+action answers a request for which path; the action returns a response,
 and the servlet sends it.  An action is an ordinary class: it can be
 made and called from a test with no servlet engine running.
 
     com.iterator.web.Request          what was asked
-    com.iterator.web.Reply            what is sent back
+    com.iterator.web.Response            what is sent back
     com.iterator.web.Action           what answers
     com.iterator.web.Route            one line of the table
     com.iterator.web.Dispatcher       the table
@@ -46,21 +53,22 @@ made and called from a test with no servlet engine running.
 An action:
 
     public class ShowWork implements Action {
-        public Reply answer(Request request) {
+        public Response answer(Request request) {
             Work work = works.find(request.getParameter("prefix") + "/"
                                    + request.getParameter("number"));
             if (work == null) {
-                return Reply.notFound();
+                return Response.notFound();
             }
             Map values = new HashMap();
             values.put("work", work);
-            return Reply.html(templates.render("work/show.html", values));
+            return Response.html(
+                    templates.render("work/show.html", values));
         }
     }
 
-A reply is text of a stated type and is whole before any of it is
-sent: Reply.html, Reply.text, Reply.xml, and Reply.literal for an
-object literal that another program is to read.
+A response is text of a stated type and is whole before any of it is
+sent: Response.html, Response.text, Response.xml, and Response.literal
+for an object literal that another program is to read.
 
 The table is part of the wiring (see iterator-container):
 
@@ -93,6 +101,34 @@ with the modules checked out side by side:
 Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
 under the GNU General Public License, version 2 or later; see the file
 COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d6 1
+a6 1
+action answers a request for which path; the action returns a reply,
+d11 1
+a11 1
+    com.iterator.web.Reply            what is sent back
+d20 1
+a20 1
+        public Reply answer(Request request) {
+d24 1
+a24 1
+                return Reply.notFound();
+d28 2
+a29 1
+            return Reply.html(templates.render("work/show.html", values));
+d33 3
+a35 3
+A reply is text of a stated type and is whole before any of it is
+sent: Reply.html, Reply.text, Reply.xml, and Reply.literal for an
+object literal that another program is to read.
 @
 
 

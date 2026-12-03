@@ -1,30 +1,37 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 iterator:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.03.13.54.28;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.03.13.01.03;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.03.13.01.03;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.03.13.01.03;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.03.13.01.03;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.2
 log
-@Initial revision
+@Reply is renamed Response, the word HTTP itself uses, in the classes
+and in the note.  Reply.java and ReplyTest.java are removed; their
+history continues in Response.java and ResponseTest.java.
 @
 text
 @/*
@@ -77,16 +84,16 @@ public class Dispatcher {
     }
 
     /**
-     * Has the request answered.  There is always a reply: when no
-     * route matches, and when the action fails, the reply says so.
+     * Has the request answered.  There is always a response: when no
+     * route matches, and when the action fails, the response says so.
      */
-    public Reply dispatch(Request request) {
-        Reply reply = answer(request);
-        log.info(said(request) + " " + reply.getStatus());
-        return reply;
+    public Response dispatch(Request request) {
+        Response response = answer(request);
+        log.info(said(request) + " " + response.getStatus());
+        return response;
     }
 
-    private Reply answer(Request request) {
+    private Response answer(Request request) {
         boolean pathKnown = false;
         for (int i = 0; i < routes.length; i++) {
             Map named = routes[i].match(request.getPath());
@@ -99,27 +106,27 @@ public class Dispatcher {
             }
         }
         if (pathKnown) {
-            return new Reply(405, "text/html", Reply.page(
+            return new Response(405, "text/html", Response.page(
                     "Method Not Allowed",
                     "This address does not take that kind of request."));
         }
-        return Reply.notFound();
+        return Response.notFound();
     }
 
-    private Reply answer(Action action, Request request) {
+    private Response answer(Action action, Request request) {
         try {
-            Reply reply = action.answer(request);
-            if (reply == null) {
+            Response response = action.answer(request);
+            if (response == null) {
                 throw new IllegalStateException(
-                        action.getClass().getName() + " returned no reply");
+                        action.getClass().getName() + " returned no response");
             }
-            return reply;
+            return response;
         } catch (Throwable thrown) {
             if (thrown instanceof ThreadDeath) {
                 throw (ThreadDeath) thrown;
             }
             log.error(said(request), thrown);
-            return new Reply(500, "text/html", Reply.page(
+            return new Response(500, "text/html", Response.page(
                     "Something Went Wrong",
                     "The fault is ours and has been recorded.  If you"
                     + " write to us about it, please quote "
@@ -132,6 +139,49 @@ public class Dispatcher {
                 + request.getPath();
     }
 }
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d51 2
+a52 2
+     * Has the request answered.  There is always a reply: when no
+     * route matches, and when the action fails, the reply says so.
+d54 4
+a57 4
+    public Reply dispatch(Request request) {
+        Reply reply = answer(request);
+        log.info(said(request) + " " + reply.getStatus());
+        return reply;
+d60 1
+a60 1
+    private Reply answer(Request request) {
+d73 1
+a73 1
+            return new Reply(405, "text/html", Reply.page(
+d77 1
+a77 1
+        return Reply.notFound();
+d80 1
+a80 1
+    private Reply answer(Action action, Request request) {
+d82 2
+a83 2
+            Reply reply = action.answer(request);
+            if (reply == null) {
+d85 1
+a85 1
+                        action.getClass().getName() + " returned no reply");
+d87 1
+a87 1
+            return reply;
+d93 1
+a93 1
+            return new Reply(500, "text/html", Reply.page(
 @
 
 

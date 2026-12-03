@@ -3,12 +3,12 @@ iterator-web
 
 Answering requests from the web.  One servlet turns what the servlet
 engine gives it into a small request of our own; a table says which
-action answers a request for which path; the action returns a reply,
+action answers a request for which path; the action returns a response,
 and the servlet sends it.  An action is an ordinary class: it can be
 made and called from a test with no servlet engine running.
 
     com.iterator.web.Request          what was asked
-    com.iterator.web.Reply            what is sent back
+    com.iterator.web.Response            what is sent back
     com.iterator.web.Action           what answers
     com.iterator.web.Route            one line of the table
     com.iterator.web.Dispatcher       the table
@@ -17,21 +17,22 @@ made and called from a test with no servlet engine running.
 An action:
 
     public class ShowWork implements Action {
-        public Reply answer(Request request) {
+        public Response answer(Request request) {
             Work work = works.find(request.getParameter("prefix") + "/"
                                    + request.getParameter("number"));
             if (work == null) {
-                return Reply.notFound();
+                return Response.notFound();
             }
             Map values = new HashMap();
             values.put("work", work);
-            return Reply.html(templates.render("work/show.html", values));
+            return Response.html(
+                    templates.render("work/show.html", values));
         }
     }
 
-A reply is text of a stated type and is whole before any of it is
-sent: Reply.html, Reply.text, Reply.xml, and Reply.literal for an
-object literal that another program is to read.
+A response is text of a stated type and is whole before any of it is
+sent: Response.html, Response.text, Response.xml, and Response.literal
+for an object literal that another program is to read.
 
 The table is part of the wiring (see iterator-container):
 

@@ -39,7 +39,7 @@ Status of this Note
    2.4.  Everything shown that an author wrote MUST be shown as
          text.  A title with "<" in it is a title with "<" in it.
 
-   2.5.  An address that is the handle of no work gets the reply
+   2.5.  An address that is the handle of no work gets the response
          "not found" (status 404), and so does an address that could
          not be a handle at all.
 

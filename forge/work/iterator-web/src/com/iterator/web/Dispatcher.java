@@ -48,16 +48,16 @@ public class Dispatcher {
     }
 
     /**
-     * Has the request answered.  There is always a reply: when no
-     * route matches, and when the action fails, the reply says so.
+     * Has the request answered.  There is always a response: when no
+     * route matches, and when the action fails, the response says so.
      */
-    public Reply dispatch(Request request) {
-        Reply reply = answer(request);
-        log.info(said(request) + " " + reply.getStatus());
-        return reply;
+    public Response dispatch(Request request) {
+        Response response = answer(request);
+        log.info(said(request) + " " + response.getStatus());
+        return response;
     }
 
-    private Reply answer(Request request) {
+    private Response answer(Request request) {
         boolean pathKnown = false;
         for (int i = 0; i < routes.length; i++) {
             Map named = routes[i].match(request.getPath());
@@ -70,27 +70,27 @@ public class Dispatcher {
             }
         }
         if (pathKnown) {
-            return new Reply(405, "text/html", Reply.page(
+            return new Response(405, "text/html", Response.page(
                     "Method Not Allowed",
                     "This address does not take that kind of request."));
         }
-        return Reply.notFound();
+        return Response.notFound();
     }
 
-    private Reply answer(Action action, Request request) {
+    private Response answer(Action action, Request request) {
         try {
-            Reply reply = action.answer(request);
-            if (reply == null) {
+            Response response = action.answer(request);
+            if (response == null) {
                 throw new IllegalStateException(
-                        action.getClass().getName() + " returned no reply");
+                        action.getClass().getName() + " returned no response");
             }
-            return reply;
+            return response;
         } catch (Throwable thrown) {
             if (thrown instanceof ThreadDeath) {
                 throw (ThreadDeath) thrown;
             }
             log.error(said(request), thrown);
-            return new Reply(500, "text/html", Reply.page(
+            return new Response(500, "text/html", Response.page(
                     "Something Went Wrong",
                     "The fault is ours and has been recorded.  If you"
                     + " write to us about it, please quote "

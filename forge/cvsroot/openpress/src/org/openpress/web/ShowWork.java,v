@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.03.13.54.29;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.03.13.34.25;	author miles;	state Exp;
@@ -15,11 +20,9 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The page of a work, at /works/PREFIX/NUMBER (note PAGE-1): the action
-ShowWork, its template, and Open Press as a web application with the
-one servlet of iterator-web.  Tried in Tomcat 3.0.
+@Reply of iterator-web is now Response.
 @
 text
 @/*
@@ -50,7 +53,7 @@ import java.util.Map;
 
 import com.iterator.template.Templates;
 import com.iterator.web.Action;
-import com.iterator.web.Reply;
+import com.iterator.web.Response;
 import com.iterator.web.Request;
 
 import org.openpress.work.Work;
@@ -71,11 +74,11 @@ public class ShowWork implements Action {
         this.templates = templates;
     }
 
-    public Reply answer(Request request) {
+    public Response answer(Request request) {
         Work work = works.find(request.getParameter("prefix") + "/"
                                + request.getParameter("number"));
         if (work == null) {
-            return Reply.notFound();
+            return Response.notFound();
         }
         List revisions = new ArrayList(work.getRevisions());
         Collections.reverse(revisions);
@@ -83,7 +86,30 @@ public class ShowWork implements Action {
         values.put("work", work);
         values.put("current", revisions.get(0));
         values.put("revisions", revisions);
-        return Reply.html(templates.render("work/show.html", values));
+        return Response.html(templates.render("work/show.html", values));
     }
 }
 @
+
+
+1.1
+log
+@The page of a work, at /works/PREFIX/NUMBER (note PAGE-1): the action
+ShowWork, its template, and Open Press as a web application with the
+one servlet of iterator-web.  Tried in Tomcat 3.0.
+@
+text
+@d29 1
+a29 1
+import com.iterator.web.Reply;
+d50 1
+a50 1
+    public Reply answer(Request request) {
+d54 1
+a54 1
+            return Reply.notFound();
+d62 1
+a62 1
+        return Reply.html(templates.render("work/show.html", values));
+@
+

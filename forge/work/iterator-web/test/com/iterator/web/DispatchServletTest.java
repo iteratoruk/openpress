@@ -40,11 +40,11 @@ public class DispatchServletTest extends TestCase {
 
     /** Says what it was asked. */
     private static class Echo implements Action {
-        public Reply answer(Request request) {
+        public Response answer(Request request) {
             if ("xml".equals(request.getParameter("as"))) {
-                return Reply.xml("<said>" + CAFE + "</said>");
+                return Response.xml("<said>" + CAFE + "</said>");
             }
-            return Reply.html(request.getMethod() + " " + request.getPath()
+            return Response.html(request.getMethod() + " " + request.getPath()
                     + " " + request.getParameter("number")
                     + " " + request.getParameter("page"));
         }

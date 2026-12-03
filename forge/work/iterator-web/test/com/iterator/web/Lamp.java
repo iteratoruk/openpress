@@ -34,7 +34,7 @@ public class Lamp implements Action {
         lit--;
     }
 
-    public Reply answer(Request request) {
-        return Reply.text("lit " + lit);
+    public Response answer(Request request) {
+        return Response.text("lit " + lit);
     }
 }

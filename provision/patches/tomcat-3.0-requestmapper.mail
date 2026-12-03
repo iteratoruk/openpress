@@ -1,0 +1,88 @@
+To: tomcat-dev@jakarta.apache.org
+Subject: [PATCH] 3.0: NullPointerException for a servlet mapped to /*
+Date: Sun, 30 Jan 2000 11:42:17 +0000
+
+Hello,
+
+With Tomcat 3.0 a servlet cannot be mapped to the whole of a context.
+Given
+
+    <servlet-mapping>
+        <servlet-name>dispatch</servlet-name>
+        <url-pattern>/*</url-pattern>
+    </servlet-mapping>
+
+every request to the context ends like this, and the browser gets
+nothing at all:
+
+    HANDLER THREAD PROBLEM: java.lang.NullPointerException
+    java.lang.NullPointerException
+        at org.apache.tomcat.core.RequestMapper.getMapPath(RequestMapper.java)
+        at org.apache.tomcat.core.RequestMapper.lookupServlet(RequestMapper.java)
+        at org.apache.tomcat.core.Container.lookupServlet(Container.java)
+        at org.apache.tomcat.core.Context.handleRequest(Context.java)
+        at org.apache.tomcat.core.ContextManager.service(ContextManager.java)
+
+A mapping with something before the star ("/works/*") is fine.
+
+What happens, in RequestMapper.getPrefixMatch(): the path is cut back
+part by part until only "/" is left, which matches "/*".  The branch
+for a path that ends in "/" then takes the servlet path to be
+everything before that "/", which is the empty string, and stores an
+empty string as null.  getMapPath() calls equals() on it.  In the same
+branch the path info is set to the last character of what was matched,
+so it would be "/" whatever the request was for, if we got that far.
+
+The patch below, against the 3.0 source, keeps the empty string as the
+servlet path in that branch, sets the path info to all of the path
+after the servlet path, and has getMapPath() look before it calls
+equals().  For a mapping with something before the star nothing
+changes: I get the same servlet path and path info as before for
+/works, /works/ and /works/a/b against "/works/*".  With "/*" a
+request for /works/a/b now reaches the servlet with getServletPath()
+"" and getPathInfo() "/works/a/b", which is what I would expect of
+the two together.
+
+We run 3.0 with this one class rebuilt (JDK 1.2.2, Linux) and the
+examples still work, through the HTTP connector and through mod_jserv.
+I have not tried JSPs beyond the examples.
+
+One other thing I noticed and have not patched: jars in WEB-INF/lib
+are not loaded.  ServletClassLoader.initURLs() collects their names
+from the lib directory and then makes each URL from the context's base
+and the bare name, so it looks for them beside WEB-INF.  Is that
+known?
+
+Regards,
+
+[the technical lead], Iterator Ltd., London
+
+--- a/src/share/org/apache/tomcat/core/RequestMapper.java	1999-12-15 22:49:00.000000000 +0000
++++ b/src/share/org/apache/tomcat/core/RequestMapper.java	2000-01-30 11:20:00.000000000 +0000
+@@ -163,8 +163,14 @@
+ 	        if (s.endsWith("/")) {
+                     String t = s.substring(0, s.length() - 1);
+ 
+-		    this.servletPath = (t.trim().length() == 0) ? null : t;
+-		    t = s.substring(s.length() - 1);
++		    // For the pattern "/*" t is empty, and the servlet
++		    // path is then the empty string, not null: see
++		    // getMapPath(), and any servlet that adds
++		    // getServletPath() to getPathInfo().
++		    this.servletPath = t;
++		    // All of the path beyond the servlet path, which
++		    // is more than the "/" when the pattern is "/*".
++		    t = path.substring(t.length());
+ 		    this.pathInfo = (t.trim().length() == 0) ? null : t;
+ 		} else {
+                     String t = s;
+@@ -268,7 +274,8 @@
+         // this is added to make available the destination
+         // resource be it a servlet or jsp file - could be
+         // cleaned up a bit (wobbly)
+-        if (this.servletPath.equals(Constants.Servlet.Invoker.Map) &&
++        if (this.servletPath != null &&
++            this.servletPath.equals(Constants.Servlet.Invoker.Map) &&
+             this.pathInfo != null) {
+             String s = this.pathInfo;
+ 

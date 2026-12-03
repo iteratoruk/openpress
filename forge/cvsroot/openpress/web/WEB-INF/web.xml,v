@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.03.14.03.37;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.03.13.34.25;	author miles;	state Exp;
@@ -15,11 +20,9 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The page of a work, at /works/PREFIX/NUMBER (note PAGE-1): the action
-ShowWork, its template, and Open Press as a web application with the
-one servlet of iterator-web.  Tried in Tomcat 3.0.
+@One mapping, /*, now that Tomcat can take it.
 @
 text
 @<?xml version="1.0" encoding="ISO-8859-1"?>
@@ -29,15 +32,12 @@ text
     "http://java.sun.com/j2ee/dtds/web-app_2.2.dtd">
 
 <!--
-  Open Press as a web application.  There is one servlet; which page
-  answers which address is in the wiring, not here.
+  Open Press as a web application.  There is one servlet, and every
+  request is given to it; which page answers which address is in the
+  wiring, not here.
 
-  The servlet would be given every address with the one pattern "/*"
-  if Tomcat 3.0 could take it: it makes an empty servlet path of that
-  pattern and then falls over it (a NullPointerException in its
-  RequestMapper) at every request.  So each first part of an address
-  that the application answers has a mapping of its own below, and a
-  new one must be added here as well as in the wiring.
+  Tomcat 3.0 as it was released cannot take the pattern "/*" (see the
+  note WEB-1 of iterator-web, section 8.1).  Ours has been mended.
 -->
 <web-app>
     <servlet>
@@ -50,7 +50,33 @@ text
     </servlet>
     <servlet-mapping>
         <servlet-name>dispatch</servlet-name>
-        <url-pattern>/works/*</url-pattern>
+        <url-pattern>/*</url-pattern>
     </servlet-mapping>
 </web-app>
 @
+
+
+1.1
+log
+@The page of a work, at /works/PREFIX/NUMBER (note PAGE-1): the action
+ShowWork, its template, and Open Press as a web application with the
+one servlet of iterator-web.  Tried in Tomcat 3.0.
+@
+text
+@d8 3
+a10 2
+  Open Press as a web application.  There is one servlet; which page
+  answers which address is in the wiring, not here.
+d12 2
+a13 6
+  The servlet would be given every address with the one pattern "/*"
+  if Tomcat 3.0 could take it: it makes an empty servlet path of that
+  pattern and then falls over it (a NullPointerException in its
+  RequestMapper) at every request.  So each first part of an address
+  that the application answers has a mapping of its own below, and a
+  new one must be added here as well as in the wiring.
+d26 1
+a26 1
+        <url-pattern>/works/*</url-pattern>
+@
+

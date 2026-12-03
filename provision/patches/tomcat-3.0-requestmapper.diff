@@ -1,0 +1,29 @@
+--- a/src/share/org/apache/tomcat/core/RequestMapper.java	1999-12-15 22:49:00.000000000 +0000
++++ b/src/share/org/apache/tomcat/core/RequestMapper.java	2000-01-30 11:20:00.000000000 +0000
+@@ -163,8 +163,14 @@
+ 	        if (s.endsWith("/")) {
+                     String t = s.substring(0, s.length() - 1);
+ 
+-		    this.servletPath = (t.trim().length() == 0) ? null : t;
+-		    t = s.substring(s.length() - 1);
++		    // For the pattern "/*" t is empty, and the servlet
++		    // path is then the empty string, not null: see
++		    // getMapPath(), and any servlet that adds
++		    // getServletPath() to getPathInfo().
++		    this.servletPath = t;
++		    // All of the path beyond the servlet path, which
++		    // is more than the "/" when the pattern is "/*".
++		    t = path.substring(t.length());
+ 		    this.pathInfo = (t.trim().length() == 0) ? null : t;
+ 		} else {
+                     String t = s;
+@@ -268,7 +274,8 @@
+         // this is added to make available the destination
+         // resource be it a servlet or jsp file - could be
+         // cleaned up a bit (wobbly)
+-        if (this.servletPath.equals(Constants.Servlet.Invoker.Map) &&
++        if (this.servletPath != null &&
++            this.servletPath.equals(Constants.Servlet.Invoker.Map) &&
+             this.pathInfo != null) {
+             String s = this.pathInfo;
+ 

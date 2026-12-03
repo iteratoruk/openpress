@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.03.13.54.29;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.03.13.34.25;	author miles;	state Exp;
@@ -15,11 +20,9 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The page of a work, at /works/PREFIX/NUMBER (note PAGE-1): the action
-ShowWork, its template, and Open Press as a web application with the
-one servlet of iterator-web.  Tried in Tomcat 3.0.
+@Reply of iterator-web is now Response.
 @
 text
 @/*
@@ -49,7 +52,7 @@ import junit.framework.TestCase;
 import com.iterator.bind.Binder;
 import com.iterator.sql.PostgresConverters;
 import com.iterator.template.Templates;
-import com.iterator.web.Reply;
+import com.iterator.web.Response;
 import com.iterator.web.Request;
 
 import org.openpress.files.FileStore;
@@ -106,7 +109,7 @@ public class ShowWorkTest extends TestCase {
         return manuscript;
     }
 
-    private Reply asked(String prefix, String number) throws Exception {
+    private Response asked(String prefix, String number) throws Exception {
         java.util.Map named = new java.util.HashMap();
         named.put("prefix", prefix);
         named.put("number", number);
@@ -114,14 +117,81 @@ public class ShowWorkTest extends TestCase {
                 "/works/" + prefix + "/" + number, named));
     }
 
-    private void assertShows(Reply reply, String text) {
-        assert("no \"" + text + "\" in:\n" + reply.getText(),
-               reply.getText().indexOf(text) >= 0);
+    private void assertShows(Response response, String text) {
+        assert("no \"" + text + "\" in:\n" + response.getText(),
+               response.getText().indexOf(text) >= 0);
     }
 
     /** 2.1, 2.2, 2.4 */
     public void testTheLatestRevisionOfTheWork() throws Exception {
         works.submit(manuscript("On Small Particles & Waves"));
+        Response response = asked("1999.1", "0001");
+        assertEquals(200, response.getStatus());
+        assertEquals("text/html", response.getContentType());
+        assertShows(response, "<title>On Small Particles &amp; Waves</title>");
+        assertShows(response, "<h1>On Small Particles &amp; Waves</h1>");
+        assertShows(response, "1999.1/0001");
+        assertShows(response, "submitted");
+        assertShows(response, "A. N. Fenwick");
+        assertShows(response, "University of Oxford");
+        assertShows(response, "Siobhan O&#39;Brien");
+        assertShows(response, "We find that they are &lt;small&gt;.");
+        assert(response.getText(),
+               response.getText().indexOf("Fenwick")
+               < response.getText().indexOf("Siobhan"));
+    }
+
+    /** 2.3 */
+    public void testEveryRevisionAndTheHistory() throws Exception {
+        works.submit(manuscript("On Small Particles"));
+        works.revise("1999.1/0001", manuscript("On Very Small Particles"));
+        Response response = asked("1999.1", "0001");
+        assertShows(response, "<h1>On Very Small Particles</h1>");
+        assertShows(response, "Revision 2");
+        assertShows(response, "Revision 1");
+        assert(response.getText(),
+               response.getText().indexOf("Revision 2")
+               < response.getText().indexOf("Revision 1"));
+        assertShows(response, "paper.tex");
+        assertShows(response, "figures/one.eps");
+        assertShows(response, "revised");
+        assert(response.getText(),
+               response.getText().lastIndexOf("submitted")
+               < response.getText().lastIndexOf("revised"));
+    }
+
+    /** 2.5 */
+    public void testNoSuchWork() throws Exception {
+        works.submit(manuscript("On Small Particles"));
+        assertEquals(404, asked("1999.1", "0002").getStatus());
+        assertEquals(404, asked("1998.4", "0001").getStatus());
+        assertEquals(404, asked("1999.1", "1").getStatus());
+        assertEquals(404, asked("1999.1", "o'brien").getStatus());
+    }
+}
+@
+
+
+1.1
+log
+@The page of a work, at /works/PREFIX/NUMBER (note PAGE-1): the action
+ShowWork, its template, and Open Press as a web application with the
+one servlet of iterator-web.  Tried in Tomcat 3.0.
+@
+text
+@d28 1
+a28 1
+import com.iterator.web.Reply;
+d85 1
+a85 1
+    private Reply asked(String prefix, String number) throws Exception {
+d93 3
+a95 3
+    private void assertShows(Reply reply, String text) {
+        assert("no \"" + text + "\" in:\n" + reply.getText(),
+               reply.getText().indexOf(text) >= 0);
+d101 14
+a114 14
         Reply reply = asked("1999.1", "0001");
         assertEquals(200, reply.getStatus());
         assertEquals("text/html", reply.getContentType());
@@ -136,12 +206,8 @@ public class ShowWorkTest extends TestCase {
         assert(reply.getText(),
                reply.getText().indexOf("Fenwick")
                < reply.getText().indexOf("Siobhan"));
-    }
-
-    /** 2.3 */
-    public void testEveryRevisionAndTheHistory() throws Exception {
-        works.submit(manuscript("On Small Particles"));
-        works.revise("1999.1/0001", manuscript("On Very Small Particles"));
+d121 13
+a133 13
         Reply reply = asked("1999.1", "0001");
         assertShows(reply, "<h1>On Very Small Particles</h1>");
         assertShows(reply, "Revision 2");
@@ -155,15 +221,5 @@ public class ShowWorkTest extends TestCase {
         assert(reply.getText(),
                reply.getText().lastIndexOf("submitted")
                < reply.getText().lastIndexOf("revised"));
-    }
-
-    /** 2.5 */
-    public void testNoSuchWork() throws Exception {
-        works.submit(manuscript("On Small Particles"));
-        assertEquals(404, asked("1999.1", "0002").getStatus());
-        assertEquals(404, asked("1998.4", "0001").getStatus());
-        assertEquals(404, asked("1999.1", "1").getStatus());
-        assertEquals(404, asked("1999.1", "o'brien").getStatus());
-    }
-}
 @
+

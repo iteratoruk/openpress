@@ -1,10 +1,20 @@
-head	1.2;
+head	1.4;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.03.14.03.35;	author miles;	state Exp;
+branches;
+next	1.3;
+
+1.3
+date	2026.12.03.13.54.27;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.03.13.34.23;	author miles;	state Exp;
@@ -27,10 +37,10 @@ desc
 @@
 
 
-1.2
+1.4
 log
-@The servlet classes are the engine's.  What was found of Tomcat 3.0:
-it cannot map /*, and does not load jars from WEB-INF/lib (WEB-1, 8).
+@WEB-1, 8.1: our Tomcat is mended and takes the pattern /*; what to
+do on one that is not.
 @
 text
 @Iterator Ltd.                                                   Miles
@@ -57,16 +67,16 @@ Status of this Note
 
    So there is one servlet.  It turns what the engine gives it into
    a request, a small object of our own; a table says which action
-   answers a request for which path; the action returns a reply,
-   another small object; and the servlet sends the reply.  An action
+   answers a request for which path; the action returns a response,
+   another small object; and the servlet sends the response.  An action
    is an ordinary class that can be made and called from a test.
 
-   A reply is text of a stated type.  A page of HTML is the usual
+   A response is text of a stated type.  A page of HTML is the usual
    case and not the only one: the same action may as well return
    XML, a channel in Netscape's RSS for instance, or an object
    literal (LITERAL-1) for another program of ours to read.
 
-   A reply is whole before any of it is sent.  An action that fails
+   A response is whole before any of it is sent.  An action that fails
    half way has sent nothing, and the reader gets a page that says
    so and not the top half of the page they asked for.
 
@@ -78,11 +88,11 @@ Status of this Note
    request      What was asked: a method, a path, parameters and an
                 identifier.
 
-   reply        What is sent back: a status, a content type and a
+   response     What is sent back: a status, a content type and a
                 text.
 
    action       A component that is given a request and returns a
-                reply.
+                response.
 
    route        One line of the table: a method, a pattern for the
                 path, and the action that answers.
@@ -109,25 +119,26 @@ Status of this Note
          a path and a Map of parameters, which is how the test of an
          action makes one.
 
-4.  Replies
+4.  Responses
 
-   4.1.  A reply has a status, which is HTTP's number; a content
+   4.1.  A response has a status, which is HTTP's number; a content
          type, written without a character set; and a text.
 
-   4.2.  There are short ways to make the usual replies, all of
+   4.2.  There are short ways to make the usual responses, all of
          status 200:
 
-            Reply.html(text)       text/html
-            Reply.text(text)       text/plain
-            Reply.xml(text)        text/xml
-            Reply.literal(map)     text/x-object-literal, the map
-                                   written as LITERAL-1 writes it
+            Response.html(text)      text/html
+            Response.text(text)      text/plain
+            Response.xml(text)       text/xml
+            Response.literal(map)    text/x-object-literal, the
+                                     map written as LITERAL-1
+                                     writes it
 
-         and Reply.notFound(), of status 404, for an action that was
-         asked for a thing that does not exist.  Any other reply is
+         and Response.notFound(), of status 404, for an action that was
+         asked for a thing that does not exist.  Any other response is
          made from its three parts.
 
-   4.3.  A reply cannot be changed once made.
+   4.3.  A response cannot be changed once made.
 
 5.  Routes
 
@@ -150,9 +161,9 @@ Status of this Note
    5.4.  The routes are tried in the order of the table and the
          first whose method and pattern both match answers.
 
-   5.5.  When no pattern matches the path, the reply is of status
+   5.5.  When no pattern matches the path, the response is of status
          404.  When a pattern matches but under other methods only,
-         the reply is of status 405.
+         the response is of status 405.
 
    5.6.  A pattern that does not begin with "/", or has an empty
          name, is a mistake found when the route is made, that is,
@@ -160,7 +171,7 @@ Status of this Note
 
 6.  When an Action Fails
 
-   6.1.  Whatever an action throws MUST be caught.  The reply is of
+   6.1.  Whatever an action throws MUST be caught.  The response is of
          status 500 and its text gives the request's identifier and
          nothing of what was thrown: that is for us, not for the
          reader.
@@ -168,7 +179,7 @@ Status of this Note
    6.2.  What was thrown MUST be written to the log as an error,
          with the identifier, the method and the path.
 
-   6.3.  An action that returns no reply (null) has failed.
+   6.3.  An action that returns no response (null) has failed.
 
    6.4.  Every request answered is written to the log as
          information: identifier, method, path and status.
@@ -179,13 +190,13 @@ Status of this Note
          MUST NOT be given the same one, whether they arrive
          together or either side of a restart.
 
-   7.2.  The text of a reply is sent in UTF-8, and the content type
+   7.2.  The text of a response is sent in UTF-8, and the content type
          sent says so: "text/html; charset=UTF-8".  The length sent
          is the number of bytes.  UTF-8 is what XML is taken to be
          when it does not say, and pages made by TEMPLATE-1 are
          ASCII in any case, which is the same thing.
 
-   7.3.  The identifier is sent with every reply in the header
+   7.3.  The identifier is sent with every response in the header
          "X-Request".
 
    7.4.  A HEAD request is answered as the GET would be, with the
@@ -204,15 +215,26 @@ Status of this Note
    What follows was found with Tomcat 3.0 and is true of it; another
    engine, or a later Tomcat, may differ.
 
-   8.1.  The servlet cannot be given every address by the one
-         pattern "/*" in web.xml.  Tomcat makes an empty servlet
-         path of that pattern, keeps it as null, and fails on it at
-         every request (a NullPointerException in its
-         RequestMapper).  A pattern with a first part, "/works/*",
-         is taken properly.  So web.xml has one mapping for each
-         first part of the addresses the application answers, and
-         the path of 3.2 is the servlet path and the rest joined
-         again.
+   8.1.  Tomcat 3.0 as released cannot give the servlet every
+         address by the one pattern "/*" in web.xml.  It makes an
+         empty servlet path of that pattern, keeps it as null, and
+         fails on it at every request (a NullPointerException in
+         its RequestMapper); and it would give "/" as the rest of
+         the path whatever was asked for.
+
+         The Tomcat on our machines has that class mended, from the
+         source of the release: /usr/local/src/tomcat-3.0-iterator
+         has the patch and says how it was built.  The patch was
+         sent to the Tomcat developers' list on 30 January 2000.
+         With it "/*" is taken, the servlet path is the empty
+         string and the rest is the whole path, which is what 3.2
+         needs.
+
+         On a Tomcat 3.0 that has not been mended, give web.xml one
+         mapping for each first part of the addresses the
+         application answers ("/works/*"); a pattern with a first
+         part is taken properly, and the path of 3.2 comes out the
+         same.
 
    8.2.  Tomcat does not load the jars in WEB-INF/lib.  It lists
          them and then looks for each in the top directory of the
@@ -232,6 +254,93 @@ Status of this Note
    Sessions.  Forms, and the sending of files.  Cookies.  Sending
    the reader elsewhere.  A designed page for 404 and 500.  Files
    that are not text.  Anything about who may ask for what.
+@
+
+
+1.3
+log
+@Reply is renamed Response, the word HTTP itself uses, in the classes
+and in the note.  Reply.java and ReplyTest.java are removed; their
+history continues in Response.java and ResponseTest.java.
+@
+text
+@d173 20
+a192 9
+   8.1.  The servlet cannot be given every address by the one
+         pattern "/*" in web.xml.  Tomcat makes an empty servlet
+         path of that pattern, keeps it as null, and fails on it at
+         every request (a NullPointerException in its
+         RequestMapper).  A pattern with a first part, "/works/*",
+         is taken properly.  So web.xml has one mapping for each
+         first part of the addresses the application answers, and
+         the path of 3.2 is the servlet path and the rest joined
+         again.
+@
+
+
+1.2
+log
+@The servlet classes are the engine's.  What was found of Tomcat 3.0:
+it cannot map /*, and does not load jars from WEB-INF/lib (WEB-1, 8).
+@
+text
+@d25 2
+a26 2
+   answers a request for which path; the action returns a reply,
+   another small object; and the servlet sends the reply.  An action
+d29 1
+a29 1
+   A reply is text of a stated type.  A page of HTML is the usual
+d34 1
+a34 1
+   A reply is whole before any of it is sent.  An action that fails
+d46 1
+a46 1
+   reply        What is sent back: a status, a content type and a
+d50 1
+a50 1
+                reply.
+d77 1
+a77 1
+4.  Replies
+d79 1
+a79 1
+   4.1.  A reply has a status, which is HTTP's number; a content
+d82 1
+a82 1
+   4.2.  There are short ways to make the usual replies, all of
+d85 6
+a90 5
+            Reply.html(text)       text/html
+            Reply.text(text)       text/plain
+            Reply.xml(text)        text/xml
+            Reply.literal(map)     text/x-object-literal, the map
+                                   written as LITERAL-1 writes it
+d92 2
+a93 2
+         and Reply.notFound(), of status 404, for an action that was
+         asked for a thing that does not exist.  Any other reply is
+d96 1
+a96 1
+   4.3.  A reply cannot be changed once made.
+d119 1
+a119 1
+   5.5.  When no pattern matches the path, the reply is of status
+d121 1
+a121 1
+         the reply is of status 405.
+d129 1
+a129 1
+   6.1.  Whatever an action throws MUST be caught.  The reply is of
+d137 1
+a137 1
+   6.3.  An action that returns no reply (null) has failed.
+d148 1
+a148 1
+   7.2.  The text of a reply is sent in UTF-8, and the content type
+d154 1
+a154 1
+   7.3.  The identifier is sent with every reply in the header
 @
 
 

@@ -36,8 +36,8 @@ import com.iterator.container.WiringException;
 
 /**
  * The one servlet of an application.  It makes a request of what
- * the engine gives it, has the dispatcher find the reply, and sends
- * the reply.  Nothing else in the program touches the servlet
+ * the engine gives it, has the dispatcher find the response, and sends
+ * the response.  Nothing else in the program touches the servlet
  * interface.
  *
  * <p>In web.xml it is told the file of the wiring, and the engine
@@ -129,21 +129,22 @@ public class DispatchServlet extends HttpServlet {
     }
 
     protected void service(HttpServletRequest asked,
-                           HttpServletResponse response)
+                           HttpServletResponse sending)
             throws IOException {
         boolean head = asked.getMethod().equals("HEAD");
         Request request = new Request(identifier(),
                 head ? "GET" : asked.getMethod(), path(asked),
                 parameters(asked));
-        Reply reply = dispatcher.dispatch(request);
+        Response response = dispatcher.dispatch(request);
 
-        byte[] text = reply.getText().getBytes("UTF8");
-        response.setStatus(reply.getStatus());
-        response.setContentType(reply.getContentType() + "; charset=UTF-8");
-        response.setContentLength(text.length);
-        response.setHeader("X-Request", request.getIdentifier());
+        byte[] text = response.getText().getBytes("UTF8");
+        sending.setStatus(response.getStatus());
+        sending.setContentType(response.getContentType()
+                               + "; charset=UTF-8");
+        sending.setContentLength(text.length);
+        sending.setHeader("X-Request", request.getIdentifier());
         if (!head) {
-            OutputStream out = response.getOutputStream();
+            OutputStream out = sending.getOutputStream();
             out.write(text);
             out.flush();
         }

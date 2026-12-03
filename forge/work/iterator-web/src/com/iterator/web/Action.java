@@ -28,10 +28,10 @@ public interface Action {
     /**
      * Answers a request.
      *
-     * @return the whole reply; never null
+     * @return the whole response; never null
      * @exception Exception if it cannot answer; the reader is told
      *            that something went wrong and the exception is
      *            written to the log
      */
-    Reply answer(Request request) throws Exception;
+    Response answer(Request request) throws Exception;
 }

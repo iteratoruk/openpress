@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.03.13.54.29;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.03.13.34.25;	author miles;	state Exp;
@@ -15,11 +20,9 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The page of a work, at /works/PREFIX/NUMBER (note PAGE-1): the action
-ShowWork, its template, and Open Press as a web application with the
-one servlet of iterator-web.  Tried in Tomcat 3.0.
+@Reply of iterator-web is now Response.
 @
 text
 @Open Press                                                      Miles
@@ -63,7 +66,7 @@ Status of this Note
    2.4.  Everything shown that an author wrote MUST be shown as
          text.  A title with "<" in it is a title with "<" in it.
 
-   2.5.  An address that is the handle of no work gets the reply
+   2.5.  An address that is the handle of no work gets the response
          "not found" (status 404), and so does an address that could
          not be a handle at all.
 
@@ -79,3 +82,17 @@ Status of this Note
 
    Dates are shown as the database writes them.
 @
+
+
+1.1
+log
+@The page of a work, at /works/PREFIX/NUMBER (note PAGE-1): the action
+ShowWork, its template, and Open Press as a web application with the
+one servlet of iterator-web.  Tried in Tomcat 3.0.
+@
+text
+@d42 1
+a42 1
+   2.5.  An address that is the handle of no work gets the reply
+@
+

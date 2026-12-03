@@ -482,8 +482,9 @@ Update this section as the project moves. Last updated 3 December 2026.
   parameters) of the engine's request; a `Dispatcher` finds the `Action` in
   a table of `Route`s (`"GET"`, `/works/:prefix/:number`; named parts become
   parameters; first match wins; 404, 405) kept in the wiring; the action
-  returns a whole `Reply` (`Reply.html`, `text`, `xml`, `literal`,
-  `notFound`, or status, type and text), sent as UTF-8 with the identifier
+  returns a whole `Response` (`Response.html`, `text`, `xml`, `literal`,
+  `notFound`, or status, type and text; it was `Reply` until the rename of
+  3 December 2026), sent as UTF-8 with the identifier
   in `X-Request`. An action that throws gives a 500 page quoting the
   identifier and an error in the log. The servlet reads its wiring file
   from the init parameter `wiring` (`Container.read(File)`, added to
@@ -491,13 +492,23 @@ Update this section as the project moves. Last updated 3 December 2026.
   use hand-written fakes of the Servlet 2.2 interfaces. Not built yet:
   sessions, forms, cookies, redirects.
 - Tomcat 3.0 faults found on 3 December 2026 by disassembling it in the
-  guest (WEB-1 section 8): the pattern `/*` in `web.xml` gives a
-  `NullPointerException` in `RequestMapper` on every request, so each first
-  part of an address has its own mapping (`/works/*`); and jars in
+  guest (WEB-1 section 8). The pattern `/*` in `web.xml` gave a
+  `NullPointerException` in `RequestMapper` on every request. **The
+  guest's Tomcat is patched for this** (step `98-tomcat-mapping`): the one
+  class is rebuilt in the guest from the 3.0 source bundle with
+  `provision/patches/tomcat-3.0-requestmapper.diff` and put into
+  `/usr/local/tomcat/webserver.jar`; the released jar is
+  `webserver.jar.orig`, and `/usr/local/src/tomcat-3.0-iterator` holds the
+  patch, the patched source and a README. In the story the technical lead
+  did this on Sunday 30 January 2000 and posted the patch to `tomcat-dev`;
+  `provision/patches/tomcat-3.0-requestmapper.mail` is that message, kept
+  as a document and **never to be sent**. `provision/checks/tomcat-mapping.sh`
+  proves it with a private Tomcat on port 8082. Still unpatched: jars in
   `WEB-INF/lib` are never loaded (the loader looks for them in the
   application's top directory), so the JDBC driver goes on the engine's
   class path through `CLASSPATH`, which `tomcat.sh` honours. Tomcat does
-  call `destroy` on `tomcat.sh stop` without logging it.
+  call `destroy` on `tomcat.sh stop` without logging it. `patch` 2.5 from
+  potato is installed by the step.
 - `iterator-build` makes a web application: a module whose `BUILD` sets
   `webapp = 'web'` gets `~/build/MODULE/webapp` (its `web` directory,
   `WEB-INF/classes` from itself and its dependencies, `WEB-INF/lib` from
@@ -507,7 +518,8 @@ Update this section as the project moves. Last updated 3 December 2026.
   `module.directory`. Test classes still go into `WEB-INF/classes`.
 - `openpress` has its first page (note `doc/pages.txt`, PAGE-1):
   `org.openpress.web.ShowWork` at `/works/PREFIX/NUMBER`, template
-  `web/WEB-INF/templates/work/show.html`, `web/WEB-INF/web.xml` naming the
+  `web/WEB-INF/templates/work/show.html`, `web/WEB-INF/web.xml` (one
+  mapping, `/*`) naming the
   wiring `/etc/openpress/web`. It is **not deployed**: the system Tomcat
   and Apache know nothing of it, and no wiring file exists in `/etc`. It
   was proven in a private Tomcat run as `miles` from a directory holding

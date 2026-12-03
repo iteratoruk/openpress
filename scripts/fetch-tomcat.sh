@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Download Tomcat 3.0 into dist/tomcat/ and verify it.
+# Download Tomcat 3.0, binary and source, into dist/tomcat/ and verify them.
 #
 # Tomcat 3.0 is the first release of the Jakarta project's servlet
 # container, for Servlet 2.2 and JSP 1.1. Every file in this archive is
@@ -16,20 +16,29 @@
 set -euo pipefail
 source "$(dirname "$0")/common.sh"
 
+#
+# The source bundle of the same release is fetched too, for the one class
+# that step 98-tomcat-mapping mends. All 1216 of its files are dated
+# 15 December 1999 and its directory entries 16 March 2000, as in the
+# binary archive.
 TOMCAT="$ROOT/dist/tomcat"
-name=tomcat.tar.gz
-sum=44fde5f06fa9bd9087b197b2cd9551f1
-url="https://archive.apache.org/dist/tomcat/tomcat-3/archive/v3.0/bin/tomcat.tar.gz"
+base="https://archive.apache.org/dist/tomcat/tomcat-3/archive/v3.0"
+
+fetch() {  # NAME MD5 URL
+  local dest="$TOMCAT/$1"
+  if [ ! -f "$dest" ]; then
+    echo "fetching $1"
+    curl -fL -o "$dest" "$3"
+  fi
+  local got
+  got="$(md5_of "$dest")"
+  if [ "$got" = "$2" ]; then
+    echo "ok       $1"
+  else
+    echo "MISMATCH $1 (expected $2, got $got)"; exit 1
+  fi
+}
 
 mkdir -p "$TOMCAT"
-dest="$TOMCAT/$name"
-if [ ! -f "$dest" ]; then
-  echo "fetching $name"
-  curl -fL -o "$dest" "$url"
-fi
-got="$(md5_of "$dest")"
-if [ "$got" = "$sum" ]; then
-  echo "ok       $name"
-else
-  echo "MISMATCH $name (expected $sum, got $got)"; exit 1
-fi
+fetch tomcat.tar.gz 44fde5f06fa9bd9087b197b2cd9551f1 "$base/bin/tomcat.tar.gz"
+fetch jakarta-tomcat-src.tar.gz 7f469f0f753771d125188e8cdcf2eca6 "$base/src/jakarta-tomcat.tar.gz"

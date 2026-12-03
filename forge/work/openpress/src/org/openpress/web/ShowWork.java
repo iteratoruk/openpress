@@ -26,7 +26,7 @@ import java.util.Map;
 
 import com.iterator.template.Templates;
 import com.iterator.web.Action;
-import com.iterator.web.Reply;
+import com.iterator.web.Response;
 import com.iterator.web.Request;
 
 import org.openpress.work.Work;
@@ -47,11 +47,11 @@ public class ShowWork implements Action {
         this.templates = templates;
     }
 
-    public Reply answer(Request request) {
+    public Response answer(Request request) {
         Work work = works.find(request.getParameter("prefix") + "/"
                                + request.getParameter("number"));
         if (work == null) {
-            return Reply.notFound();
+            return Response.notFound();
         }
         List revisions = new ArrayList(work.getRevisions());
         Collections.reverse(revisions);
@@ -59,6 +59,6 @@ public class ShowWork implements Action {
         values.put("work", work);
         values.put("current", revisions.get(0));
         values.put("revisions", revisions);
-        return Reply.html(templates.render("work/show.html", values));
+        return Response.html(templates.render("work/show.html", values));
     }
 }

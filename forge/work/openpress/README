@@ -35,7 +35,7 @@ classes, and the statements used are in works.sql.  What all this is
 required to do is set out in doc/works.txt.
 
 On the web it is one web application, in the directory web: web.xml
-gives every address under /works to the servlet of iterator-web, the
+gives every address to the servlet of iterator-web, the
 wiring says which page answers which, and the pages are the templates
 under web/WEB-INF/templates.  The build leaves the application ready
 for a servlet engine in ~/build/openpress/webapp.  What the page of a

@@ -24,27 +24,27 @@ import java.util.Map;
 import junit.framework.TestCase;
 
 /**
- * Replies, section 4 of doc/web.txt.
+ * Responses, section 4 of doc/web.txt.
  */
-public class ReplyTest extends TestCase {
+public class ResponseTest extends TestCase {
 
-    public ReplyTest(String name) {
+    public ResponseTest(String name) {
         super(name);
     }
 
     /** 4.1, 4.2 */
     public void testAPageOfHtml() {
-        Reply reply = Reply.html("<p>Hello</p>");
-        assertEquals(200, reply.getStatus());
-        assertEquals("text/html", reply.getContentType());
-        assertEquals("<p>Hello</p>", reply.getText());
+        Response response = Response.html("<p>Hello</p>");
+        assertEquals(200, response.getStatus());
+        assertEquals("text/html", response.getContentType());
+        assertEquals("<p>Hello</p>", response.getText());
     }
 
     /** 4.2 */
     public void testPlainTextAndXml() {
-        assertEquals("text/plain", Reply.text("Hello").getContentType());
-        assertEquals("Hello", Reply.text("Hello").getText());
-        Reply channel = Reply.xml("<rss version=\"0.91\"/>");
+        assertEquals("text/plain", Response.text("Hello").getContentType());
+        assertEquals("Hello", Response.text("Hello").getText());
+        Response channel = Response.xml("<rss version=\"0.91\"/>");
         assertEquals(200, channel.getStatus());
         assertEquals("text/xml", channel.getContentType());
         assertEquals("<rss version=\"0.91\"/>", channel.getText());
@@ -54,37 +54,37 @@ public class ReplyTest extends TestCase {
     public void testAnObjectLiteral() {
         Map work = new HashMap();
         work.put("handle", "1999.1/0042");
-        Reply reply = Reply.literal(work);
-        assertEquals(200, reply.getStatus());
-        assertEquals("text/x-object-literal", reply.getContentType());
-        assertEquals("{ handle: \"1999.1/0042\" }", reply.getText());
+        Response response = Response.literal(work);
+        assertEquals(200, response.getStatus());
+        assertEquals("text/x-object-literal", response.getContentType());
+        assertEquals("{ handle: \"1999.1/0042\" }", response.getText());
     }
 
     /** 4.2 */
     public void testNotFound() {
-        Reply reply = Reply.notFound();
-        assertEquals(404, reply.getStatus());
-        assertEquals("text/html", reply.getContentType());
-        assert(reply.getText().indexOf("Not Found") >= 0);
+        Response response = Response.notFound();
+        assertEquals(404, response.getStatus());
+        assertEquals("text/html", response.getContentType());
+        assert(response.getText().indexOf("Not Found") >= 0);
     }
 
     /** 4.2 */
-    public void testAnyOtherReplyFromItsParts() {
-        Reply reply = new Reply(403, "text/plain", "No.");
-        assertEquals(403, reply.getStatus());
-        assertEquals("text/plain", reply.getContentType());
-        assertEquals("No.", reply.getText());
+    public void testAnyOtherResponseFromItsParts() {
+        Response response = new Response(403, "text/plain", "No.");
+        assertEquals(403, response.getStatus());
+        assertEquals("text/plain", response.getContentType());
+        assertEquals("No.", response.getText());
     }
 
-    /** 4.1: a reply without a type or a text is no reply. */
-    public void testAReplyNeedsATypeAndAText() {
+    /** 4.1: a response without a type or a text is no response. */
+    public void testAResponseNeedsATypeAndAText() {
         try {
-            new Reply(200, null, "text");
+            new Response(200, null, "text");
             fail("made without a content type");
         } catch (IllegalArgumentException expected) {
         }
         try {
-            new Reply(200, "text/plain", null);
+            new Response(200, "text/plain", null);
             fail("made without a text");
         } catch (IllegalArgumentException expected) {
         }

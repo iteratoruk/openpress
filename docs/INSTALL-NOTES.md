@@ -553,3 +553,31 @@ servlet's `destroy` is called all the same.
 
 The scratch database `openpress_test` was given the schema and one work by
 `psql` for the trial and emptied again.
+
+## 3 December 2026: Tomcat's RequestMapper mended (step 98)
+
+The source bundle of Tomcat 3.0 (`jakarta-tomcat.tar.gz` beside the binary
+on Apache's archive, MD5 `7f469f0f753771d125188e8cdcf2eca6`) has 1216 files
+dated 15 December 1999 and 240 directory entries of 16 March 2000, the
+same pattern as the binary. `scripts/fetch-tomcat.sh` now fetches both.
+
+`RequestMapper.getPrefixMatch` reaches the pattern `/*` with `s` equal to
+`/`, takes the servlet path to be what precedes that stroke, stores the
+empty string as null, and sets the path info to the last character matched.
+The patch keeps the empty string, takes the path info from the whole path,
+and guards the `equals` in `getMapPath`. For a pattern with a first part
+the values are unchanged. The check was seen to fail on the released jar
+(no answer for two minutes) and to pass on the mended one; the examples
+still answer through Apache.
+
+The step installs potato's `patch` 2.5-2.2, extracts the one file from the
+source bundle, patches it, compiles it with the guest's `javac` against
+the released jar, and adds the class to a copy of the jar with `jar uf`.
+The message to `tomcat-dev` in `provision/patches/` is part of the fiction
+and was not sent to anyone.
+
+Noticed on the way and not changed: the files of `/usr/local/tomcat` kept
+the mode they have in the tarball, `-rw-rw-rw-`, because step 97's
+`chmod -R a+rX` adds permissions and removes none. Any user of the guest
+can therefore rewrite Tomcat's jars.
+

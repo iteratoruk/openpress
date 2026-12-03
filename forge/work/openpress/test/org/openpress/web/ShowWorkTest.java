@@ -25,7 +25,7 @@ import junit.framework.TestCase;
 import com.iterator.bind.Binder;
 import com.iterator.sql.PostgresConverters;
 import com.iterator.template.Templates;
-import com.iterator.web.Reply;
+import com.iterator.web.Response;
 import com.iterator.web.Request;
 
 import org.openpress.files.FileStore;
@@ -82,7 +82,7 @@ public class ShowWorkTest extends TestCase {
         return manuscript;
     }
 
-    private Reply asked(String prefix, String number) throws Exception {
+    private Response asked(String prefix, String number) throws Exception {
         java.util.Map named = new java.util.HashMap();
         named.put("prefix", prefix);
         named.put("number", number);
@@ -90,47 +90,47 @@ public class ShowWorkTest extends TestCase {
                 "/works/" + prefix + "/" + number, named));
     }
 
-    private void assertShows(Reply reply, String text) {
-        assert("no \"" + text + "\" in:\n" + reply.getText(),
-               reply.getText().indexOf(text) >= 0);
+    private void assertShows(Response response, String text) {
+        assert("no \"" + text + "\" in:\n" + response.getText(),
+               response.getText().indexOf(text) >= 0);
     }
 
     /** 2.1, 2.2, 2.4 */
     public void testTheLatestRevisionOfTheWork() throws Exception {
         works.submit(manuscript("On Small Particles & Waves"));
-        Reply reply = asked("1999.1", "0001");
-        assertEquals(200, reply.getStatus());
-        assertEquals("text/html", reply.getContentType());
-        assertShows(reply, "<title>On Small Particles &amp; Waves</title>");
-        assertShows(reply, "<h1>On Small Particles &amp; Waves</h1>");
-        assertShows(reply, "1999.1/0001");
-        assertShows(reply, "submitted");
-        assertShows(reply, "A. N. Fenwick");
-        assertShows(reply, "University of Oxford");
-        assertShows(reply, "Siobhan O&#39;Brien");
-        assertShows(reply, "We find that they are &lt;small&gt;.");
-        assert(reply.getText(),
-               reply.getText().indexOf("Fenwick")
-               < reply.getText().indexOf("Siobhan"));
+        Response response = asked("1999.1", "0001");
+        assertEquals(200, response.getStatus());
+        assertEquals("text/html", response.getContentType());
+        assertShows(response, "<title>On Small Particles &amp; Waves</title>");
+        assertShows(response, "<h1>On Small Particles &amp; Waves</h1>");
+        assertShows(response, "1999.1/0001");
+        assertShows(response, "submitted");
+        assertShows(response, "A. N. Fenwick");
+        assertShows(response, "University of Oxford");
+        assertShows(response, "Siobhan O&#39;Brien");
+        assertShows(response, "We find that they are &lt;small&gt;.");
+        assert(response.getText(),
+               response.getText().indexOf("Fenwick")
+               < response.getText().indexOf("Siobhan"));
     }
 
     /** 2.3 */
     public void testEveryRevisionAndTheHistory() throws Exception {
         works.submit(manuscript("On Small Particles"));
         works.revise("1999.1/0001", manuscript("On Very Small Particles"));
-        Reply reply = asked("1999.1", "0001");
-        assertShows(reply, "<h1>On Very Small Particles</h1>");
-        assertShows(reply, "Revision 2");
-        assertShows(reply, "Revision 1");
-        assert(reply.getText(),
-               reply.getText().indexOf("Revision 2")
-               < reply.getText().indexOf("Revision 1"));
-        assertShows(reply, "paper.tex");
-        assertShows(reply, "figures/one.eps");
-        assertShows(reply, "revised");
-        assert(reply.getText(),
-               reply.getText().lastIndexOf("submitted")
-               < reply.getText().lastIndexOf("revised"));
+        Response response = asked("1999.1", "0001");
+        assertShows(response, "<h1>On Very Small Particles</h1>");
+        assertShows(response, "Revision 2");
+        assertShows(response, "Revision 1");
+        assert(response.getText(),
+               response.getText().indexOf("Revision 2")
+               < response.getText().indexOf("Revision 1"));
+        assertShows(response, "paper.tex");
+        assertShows(response, "figures/one.eps");
+        assertShows(response, "revised");
+        assert(response.getText(),
+               response.getText().lastIndexOf("submitted")
+               < response.getText().lastIndexOf("revised"));
     }
 
     /** 2.5 */
