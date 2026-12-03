@@ -746,3 +746,21 @@ so the table has a named sequence instead. A thousand rounds of SHA-1 took
 about a second until the code stopped asking `MessageDigest.getInstance`
 for a new digest each round; with one digest object it takes 12 to 14 ms.
 
+## 3 December 2026: one failed replay of the provisioning test, unexplained
+
+After the accounts work `tests/provision.test.sh` was run twice from the
+base image with the same files. The first run reported 17 passed and 6
+failed. Of the failures only two are known by name, the Open Press check
+and "a second run finds nothing left to do"; the other four were among the
+first eighteen lines of output, which were not kept. The disk it left
+showed no error in Tomcat's log, Open Press's log or `daemon.log` (inetd
+had not turned telnet off), and a further `scripts/provision.sh` on that
+disk found every step in place. That fits a first provisioning pass that
+failed at or before step 99 and a second pass, made by the test itself,
+that completed it; it does not say why the first failed. The second run of
+the whole test passed, 23 of 23. Suspect, without evidence: a timeout.
+Step 99 now builds every module with its tests and then starts a JVM three
+times to migrate, each constructing the whole wiring and seeding the random
+generator, inside limits of 1800 and 600 seconds. If it happens again, keep
+the whole output.
+
