@@ -126,13 +126,18 @@ assumption that the technical lead's patch was taken upstream.
 Open Press answers at the root of the site: `/works/1999.1/0042`, with no
 prefix naming the software, because an address that is cited must outlive
 the program behind it. Apache keeps serving files itself and hands the rest
-to Tomcat. Whether it does so by one `ApJServMount` per top-level path or
-by a `mod_rewrite` rule is still open; both work in the guest (potato's
-Apache 1.3.9 ships `mod_rewrite.so` and loads it by default). A rule that
-rewrites every address that is not a file under the document root onto a
-mounted prefix with the `PT` flag reaches Tomcat, and `mod_jserv` sends
-Tomcat the address as the browser gave it, not the rewritten one, provided
-`mod_rewrite` is loaded after `mod_jserv`.
+to Tomcat by a `mod_rewrite` rule, not by one `ApJServMount` per top-level
+path: the engineers insisted, over the recommendation for explicit mounts.
+Potato's Apache 1.3.9 ships `mod_rewrite.so` and loads it by default. The
+rule rewrites every address that is not a file under the document root (and
+not one of Apache's own aliases) onto the mounted prefix `/openpress` with
+the `PT` flag; `mod_jserv` then sends Tomcat the address as the browser
+gave it, not the rewritten one. This works only when `mod_rewrite` has its
+turn before `mod_jserv`, which in Apache 1.3 means `mod_jserv` is loaded
+first. Neither the load-order dependence nor `mod_jserv`'s use of the
+original address was found documented; both were established by trial in
+the guest. Anything Apache is later to serve through an `Alias`, such as
+typeset articles from the file store, needs its own exclusion in the rule.
 
 The tables are made and altered by numbered change files applied by
 `com.iterator.sql.DatabaseMigrator`, which records each in the table

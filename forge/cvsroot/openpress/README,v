@@ -1,10 +1,15 @@
-head	1.3;
+head	1.4;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.03.15.13.09;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.03.14.03.37;	author miles;	state Exp;
@@ -32,9 +37,13 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@One mapping, /*, now that Tomcat can take it.
+@The tables are made by the migrator of iterator-sql: schema.sql is
+now change 1, 001-works.sql, and Works.changes() lists the changes.
+The wiring as installed (etc/web), which checks the tables when the
+application starts, and the script that installs Open Press on a
+server (install).
 @
 text
 @Open Press
@@ -69,8 +78,10 @@ works/NUMBER/REVISION/ in the file store, and the database holds the
 length and SHA-1 digest of each.  Whatever happens to a work is added
 to its history.
 
-The tables are made by the statements of schema.sql, beside the
-classes, and the statements used are in works.sql.  What all this is
+The tables are made, and will be altered, by numbered changes kept
+beside the classes (001-works.sql is the first), which the migrator
+of iterator-sql applies to a database once each; Works.changes()
+lists them.  The statements used are in works.sql.  What all this is
 required to do is set out in doc/works.txt.
 
 On the web it is one web application, in the directory web: web.xml
@@ -90,6 +101,18 @@ modules checked out side by side:
 Copyright (C) 2000 The Open Press Project.  This is free software,
 distributed under the GNU General Public License, version 2 or later;
 see the file COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.3
+log
+@One mapping, /*, now that Tomcat can take it.
+@
+text
+@d33 4
+a36 2
+The tables are made by the statements of schema.sql, beside the
+classes, and the statements used are in works.sql.  What all this is
 @
 
 

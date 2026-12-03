@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Build Open Press in the guest from the working copy and install it there.
+#
+#   scripts/forge-install
+#
+# Three things in a row: forge-push makes the guest's build tree the same
+# as forge/work; the build compiles openpress and all it depends on and
+# runs their tests, leaving the web application in ~miles/build; and the
+# module's own install script, run as root, puts the application in
+# /usr/local/openpress, brings the database's tables up to date and starts
+# Tomcat again. Nothing is installed if the build fails. The machine must
+# have been made ready by provisioning step 99-openpress.
+set -euo pipefail
+source "$(dirname "$0")/common.sh"
+cd "$ROOT"
+
+scripts/forge-push
+scripts/guest-run --via telnet --timeout 1800 '
+  cd $HOME/work && python iterator-build/build openpress > /tmp/forge-install.log 2>&1
+  status=$?
+  tail -8 /tmp/forge-install.log
+  rm -f /tmp/forge-install.log
+  exit $status'
+scripts/guest-run --root --timeout 600 \
+  'sh /home/miles/work/openpress/install /home/miles/build/openpress/webapp'

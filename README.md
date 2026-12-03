@@ -173,6 +173,7 @@ steps are:
 | `96-apache` | Apache 1.3.9 from potato, answering on host port 8080; `mod_jserv.so` taken from potato's `jserv` package into `/usr/local/lib/apache` |
 | `97-tomcat` | Tomcat 3.0 of December 1999 in `/usr/local/tomcat`, run by the user `tomcat` from `/etc/init.d/tomcat`, reached through Apache and `mod_jserv` |
 | `98-tomcat-mapping` | Tomcat 3.0's `RequestMapper` rebuilt from the release's source with `provision/patches/tomcat-3.0-requestmapper.diff`, so that a servlet can be mapped to `/*`; the released `webserver.jar` is kept as `webserver.jar.orig` |
+| `99-openpress` | The machine made ready for Open Press (Tomcat's root context, the JDBC driver on Tomcat's class path, Apache passing every address that is not a file to Tomcat by `mod_rewrite`), and Open Press built from `forge/work` and installed in `/usr/local/openpress` with `scripts/forge-install` |
 
 The JDK's installer shows Sun's binary code licence of the time and asks for
 agreement. `JDK_LICENCE=accept` is how you give it; without it the script
@@ -244,6 +245,7 @@ scripts/forge-push      # make the guest's build tree, ~miles/work, match forge/
 scripts/guest-run ...   # build and test there
 scripts/forge-cvs ...   # cvs against the guest's repository, e.g. commit
 scripts/forge-mirror    # after a commit: copy the repository into forge/cvsroot
+scripts/forge-install   # push, build openpress in the guest and install it in the guest's Tomcat
 scripts/forge-attach    # after a git clone: make forge/work a CVS working copy again
 ```
 

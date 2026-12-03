@@ -1,6 +1,11 @@
--- The tables of works and revisions (note WORK-1).  Table names
--- begin op_ because the database has one space of names.  Columns
--- cannot be removed once made: add with care.
+-- Change 1 of Open Press: the tables of works and revisions (note
+-- WORK-1).  Table names begin op_ because the database has one
+-- space of names.  In PostgreSQL 6.5 a column cannot be removed
+-- once made: add with care.
+--
+-- This file is applied to a database once and is never edited
+-- afterwards; what it should have said goes in a later change (note
+-- SQL-6 of iterator-sql).
 
 -- name: refusal
 -- Nothing is ever put in this table.  A rule on a table that must

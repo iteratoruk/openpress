@@ -1,0 +1,87 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.03.15.13.09;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The tables are made by the migrator of iterator-sql: schema.sql is
+now change 1, 001-works.sql, and Works.changes() lists the changes.
+The wiring as installed (etc/web), which checks the tables when the
+application starts, and the script that installs Open Press on a
+server (install).
+@
+text
+@// Open Press on the web: the parts of the web application and how
+// they are joined.  This is the file as it is installed in
+// /etc/openpress/web the first time; after that the copy there is the
+// machine's own and the installation leaves it alone.
+{
+  // The database.  Eight connections are plenty for one web server.
+  driver: { class: "postgresql.Driver" },
+  pool: { class: "com.iterator.sql.ConnectionPool",
+          args: ["jdbc:postgresql://127.0.0.1/openpress",
+                 "openpress", "password", 8],
+          stop: "close" },
+  binder: { class: "com.iterator.bind.Binder",
+            args: [{ class: "com.iterator.sql.PostgresConverters",
+                     method: "registry" }] },
+  mapper: { class: "com.iterator.sql.Mapper",
+            args: [[{ class: "org.openpress.work.Works",
+                      method: "statements" }],
+                   { ref: "binder" }] },
+  database: { class: "com.iterator.sql.Database",
+              args: [{ ref: "pool" }, { ref: "mapper" }] },
+
+  // The tables.  The web application will not start on tables that
+  // are not the ones it was written for; "install" brings them up
+  // to date before it starts Tomcat.
+  migrator: { class: "com.iterator.sql.DatabaseMigrator",
+              args: [{ ref: "pool" }, "openpress",
+                     { class: "org.openpress.work.Works",
+                       method: "changes" }],
+              start: "check" },
+
+  store: { class: "org.openpress.files.FileStore",
+           args: [{ class: "java.io.File",
+                    args: ["/var/lib/openpress/store"] }] },
+  works: { class: "org.openpress.work.Works",
+           args: [{ ref: "database" }, { ref: "store" }, "1999.1"] },
+
+  templates: { class: "com.iterator.template.Templates",
+               args: [{ class: "java.io.File",
+                        args: ["/usr/local/openpress/webapp/WEB-INF/templates"] },
+                      { ref: "binder" }] },
+  log: { class: "com.iterator.commons.log.Log",
+         args: ["web",
+                { class: "com.iterator.commons.log.Level",
+                  method: "named", args: ["info"] },
+                [{ class: "com.iterator.commons.log.DailyFile",
+                   args: [{ class: "java.io.File",
+                            args: ["/var/log/openpress"] },
+                          "web"] }]] },
+
+  // The pages.
+  showWork: { class: "org.openpress.web.ShowWork",
+              args: [{ ref: "works" }, { ref: "templates" }] },
+
+  // Which page answers which address.
+  dispatcher: { class: "com.iterator.web.Dispatcher",
+                args: [[{ class: "com.iterator.web.Route",
+                          args: ["GET", "/works/:prefix/:number",
+                                 { ref: "showWork" }] }],
+                       { ref: "log" }] }
+}
+@

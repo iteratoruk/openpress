@@ -581,3 +581,36 @@ the mode they have in the tarball, `-rw-rw-rw-`, because step 97's
 `chmod -R a+rX` adds permissions and removes none. Any user of the guest
 can therefore rewrite Tomcat's jars.
 
+## 3 December 2026: Open Press installed (step 99)
+
+Tried first in a private Apache run as `miles` on port 8090 with its own
+configuration: `RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} !-f` and
+`RewriteRule ^/(.*)$ /examples/$1 [PT]` beside `ApJServMount /examples
+/root`. With `mod_rewrite` loaded after `mod_jserv`, `/index.html` (no such
+file under that document root) came back as Tomcat's own welcome page from
+its root context, which showed that `mod_jserv` forwards the address the
+browser sent. With the modules in the other order Apache logged "File does
+not exist" for the rewritten path and answered 404 itself.
+
+The step then edits three things as root. `/etc/init.d/tomcat` gets
+`CLASSPATH=/usr/local/lib/postgresql.jar`. Tomcat's `server.xml` (original
+kept) gets `/usr/local/openpress/webapp` as the root context in place of
+`webpages`; the `/examples` context stays, because the checks of steps 97
+and 98 use it. In `/etc/apache/httpd.conf` the line that includes
+`tomcat.conf` moves from the end to just before `LoadModule
+rewrite_module`, and `/etc/apache/openpress.conf` is included at the end.
+It then runs `scripts/forge-install`.
+
+Seen from the host on port 8080 afterwards: `/works/1999.1/0001`,
+`/journals` and `/` are 404 pages from Open Press with an `X-Request`
+header and a line each in `/var/log/openpress`; `/index.html`, `/icons/`
+and `/examples/servlet/HelloWorldExample` are answered as before. The
+table `schema_change` in the database `openpress` holds `openpress, 1,
+works`. There is no work in that database and no way yet to submit one
+through the web, so no page of a work can be shown from the installed
+system; the page itself was shown in the private Tomcat earlier today.
+
+PostgreSQL printed "pq_recvbuf: unexpected EOF on client connection" on the
+console when the migration command ended: the command exits without closing
+the connection pool it made.
+

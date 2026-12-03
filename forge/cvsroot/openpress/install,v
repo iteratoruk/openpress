@@ -1,0 +1,96 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.03.15.13.09;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The tables are made by the migrator of iterator-sql: schema.sql is
+now change 1, 001-works.sql, and Works.changes() lists the changes.
+The wiring as installed (etc/web), which checks the tables when the
+application starts, and the script that installs Open Press on a
+server (install).
+@
+text
+@#!/bin/sh
+# Install Open Press on this machine, or install it again after a build.
+#
+#     sh install WEBAPP
+#
+# WEBAPP is the web application as the build leaves it, for instance
+# /home/miles/build/openpress/webapp.  Run it as root.  It
+#
+#   puts the application in /usr/local/openpress/webapp;
+#   makes /var/lib/openpress/store and /var/log/openpress, which the
+#     user tomcat may write in, the first time;
+#   puts the wiring in /etc/openpress/web the first time, and leaves
+#     alone one that is there;
+#   brings the tables of the database up to date;
+#   starts Tomcat again.
+#
+# It expects the machine to be ready for it: Tomcat run by the user
+# tomcat from /etc/init.d/tomcat, with the JDBC driver on its class
+# path and /usr/local/openpress/webapp as its root context, and the
+# database of the wiring there to be connected to.
+#
+# Copyright (C) 2000 The Open Press Project.  This program is free
+# software; you can redistribute it and/or modify it under the terms of
+# the GNU General Public License, version 2 or (at your option) any
+# later version.  It comes with NO WARRANTY.  See the file COPYING.
+
+set -e
+
+WEBAPP=$1
+HERE=`dirname $0`
+PLACE=/usr/local/openpress
+WIRING=/etc/openpress/web
+JAVA=/usr/local/jdk1.2.2/bin/java
+DRIVER=/usr/local/lib/postgresql.jar
+
+if [ -z "$WEBAPP" ] || [ ! -f "$WEBAPP/WEB-INF/web.xml" ]; then
+    echo "usage: sh install WEBAPP    (a built web application)" >&2
+    exit 1
+fi
+
+mkdir -p $PLACE /etc/openpress /var/lib/openpress/store /var/log/openpress
+chown tomcat.tomcat /var/lib/openpress/store /var/log/openpress
+
+if [ ! -f $WIRING ]; then
+    cp $HERE/etc/web $WIRING
+    # It holds the password of the database.
+    chown root.tomcat $WIRING
+    chmod 640 $WIRING
+fi
+
+/etc/init.d/tomcat stop >/dev/null 2>&1 || true
+
+# The new application beside the old, then one in place of the other.
+rm -rf $PLACE/webapp.new $PLACE/webapp.old
+cp -R $WEBAPP $PLACE/webapp.new
+chown -R root.staff $PLACE/webapp.new
+chmod -R go-w,a+rX $PLACE/webapp.new
+if [ -d $PLACE/webapp ]; then
+    mv $PLACE/webapp $PLACE/webapp.old
+fi
+mv $PLACE/webapp.new $PLACE/webapp
+rm -rf $PLACE/webapp.old
+
+# The tables, with the classes just installed.  If this fails Tomcat is
+# left stopped: the application would refuse to start on them anyway.
+su tomcat -s /bin/sh -c "$JAVA -classpath $PLACE/webapp/WEB-INF/classes:$DRIVER com.iterator.container.Command $WIRING migrator migrate"
+
+/etc/init.d/tomcat start >/dev/null
+echo "Open Press is installed in $PLACE/webapp"
+@

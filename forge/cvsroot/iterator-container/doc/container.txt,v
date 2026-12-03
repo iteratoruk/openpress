@@ -1,10 +1,15 @@
-head	1.3;
+head	1.4;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.03.15.13.06;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.03.13.01.01;	author miles;	state Exp;
@@ -32,10 +37,10 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@Container.read makes the components of a wiring file, for programs
-that are not run by Program (CONTAINER-1, 6.4).  Program uses it.
+@Command: one method of one component of a wiring called from the
+shell, with nothing started (CONTAINER-1, 6.5).
 @
 text
 @Iterator Ltd.                                                   Miles
@@ -197,12 +202,34 @@ Status of this Note
          Container.read(file), not yet started.  Its complaints are
          those of 6.3, with the name of the file.
 
+   6.5.  One thing can be done with the components of a wiring
+         from the shell:
+
+            java com.iterator.container.Command WIRING-FILE \
+                    COMPONENT METHOD
+
+         The components are made and none of them is started (4.1);
+         the method, which takes no arguments, is called on the
+         component named; the program ends.  The exit status is 0
+         if the method returned and 1 otherwise, with the reason on
+         the standard error, beginning with the name of the file.
+
 7.  Not Yet Covered
 
    7.1.  Values kept apart from the wiring (a password that should
          not be in a file many can read).
 
    7.2.  More than one of a component, or one for each request.
+@
+
+
+1.3
+log
+@Container.read makes the components of a wiring file, for programs
+that are not run by Program (CONTAINER-1, 6.4).  Program uses it.
+@
+text
+@d160 12
 @
 
 

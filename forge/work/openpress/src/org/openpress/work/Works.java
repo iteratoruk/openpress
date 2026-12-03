@@ -26,6 +26,7 @@ import java.util.List;
 
 import com.iterator.sql.Database;
 import com.iterator.sql.DatabaseSession;
+import com.iterator.sql.SchemaChange;
 import com.iterator.sql.StatementFile;
 
 import org.openpress.files.FileStore;
@@ -70,9 +71,15 @@ public class Works {
         return file("works.sql");
     }
 
-    /** The statements that make its tables. */
-    public static StatementFile schema() {
-        return file("schema.sql");
+    /**
+     * The changes that make and alter the tables of Open Press, for
+     * the migrator of its database.  A new change is added at the
+     * end, here and as a file beside this class.
+     */
+    public static SchemaChange[] changes() {
+        return new SchemaChange[] {
+            SchemaChange.beside(Works.class, "001-works.sql"),
+        };
     }
 
     private static StatementFile file(String name) {

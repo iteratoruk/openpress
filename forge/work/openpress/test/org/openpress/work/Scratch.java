@@ -30,6 +30,7 @@ import java.sql.Statement;
 import com.iterator.bind.Binder;
 import com.iterator.sql.ConnectionPool;
 import com.iterator.sql.Database;
+import com.iterator.sql.DatabaseMigrator;
 import com.iterator.sql.Mapper;
 import com.iterator.sql.PostgresConverters;
 import com.iterator.sql.StatementFile;
@@ -46,7 +47,7 @@ public class Scratch {
 
     private static final String[] TABLES = {
         "op_work", "op_revision", "op_byline", "op_file", "op_work_event",
-        "op_refusal"
+        "op_refusal", "schema_change"
     };
 
     private static final String[] SEQUENCES = {
@@ -62,12 +63,8 @@ public class Scratch {
         Class.forName("postgresql.Driver");
         onlooker = DriverManager.getConnection(URL, "openpress", "password");
         drop();
-        StatementFile schema = Works.schema();
-        String[] names = schema.getNames();
-        for (int i = 0; i < names.length; i++) {
-            run(schema.get(names[i]).getJdbcText());
-        }
         pool = new ConnectionPool(URL, "openpress", "password", 2);
+        new DatabaseMigrator(pool, "openpress", Works.changes()).migrate();
         long now = System.currentTimeMillis();
         root = new File("/tmp/works-test-" + now + "-store");
         desk = new File("/tmp/works-test-" + now + "-desk");

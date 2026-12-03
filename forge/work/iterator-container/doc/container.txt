@@ -157,6 +157,18 @@ Status of this Note
          Container.read(file), not yet started.  Its complaints are
          those of 6.3, with the name of the file.
 
+   6.5.  One thing can be done with the components of a wiring
+         from the shell:
+
+            java com.iterator.container.Command WIRING-FILE \
+                    COMPONENT METHOD
+
+         The components are made and none of them is started (4.1);
+         the method, which takes no arguments, is called on the
+         component named; the program ends.  The exit status is 0
+         if the method returned and 1 otherwise, with the reason on
+         the standard error, beginning with the name of the file.
+
 7.  Not Yet Covered
 
    7.1.  Values kept apart from the wiring (a password that should

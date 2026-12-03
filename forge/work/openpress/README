@@ -30,8 +30,10 @@ works/NUMBER/REVISION/ in the file store, and the database holds the
 length and SHA-1 digest of each.  Whatever happens to a work is added
 to its history.
 
-The tables are made by the statements of schema.sql, beside the
-classes, and the statements used are in works.sql.  What all this is
+The tables are made, and will be altered, by numbered changes kept
+beside the classes (001-works.sql is the first), which the migrator
+of iterator-sql applies to a database once each; Works.changes()
+lists them.  The statements used are in works.sql.  What all this is
 required to do is set out in doc/works.txt.
 
 On the web it is one web application, in the directory web: web.xml

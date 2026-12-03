@@ -126,6 +126,12 @@ The cycle, which is test-first like everything else:
    changes, period wording, no failing intermediate states.
 5. `scripts/forge-mirror`, then commit `forge/` to git.
 
+`scripts/forge-install` puts the working copy's Open Press into the guest's
+Tomcat: it pushes, builds `openpress` with its tests, and runs the module's
+`install` script as root (application to `/usr/local/openpress/webapp`,
+tables migrated, Tomcat restarted). After it, the pages are at
+`http://127.0.0.1:8080/` on the host.
+
 A new module starts as a directory in `forge/work`; `scripts/forge-cvs import`
 from inside it puts it in the repository, and `scripts/forge-attach` then
 makes the directory a working copy. `forge-attach` is also what turns a fresh
@@ -536,16 +542,33 @@ Update this section as the project moves. Last updated 3 December 2026.
   another name, is refused. Changes are numbered from 1 without a gap;
   `SchemaChange.beside(Class, "001-works.sql")` reads one from beside the
   classes. PostgreSQL 6.5 rolls back `create table` with a failed
-  transaction (tried). Not done yet: a shell command for it, and moving
-  `openpress` and `iterator-queue` from `schema.sql` to change files.
-- Decided on 3 December 2026 (`docs/OPEN-PRESS.md` section 5,
-  "Installation"): Open Press is installed by a provisioning step into
-  `/usr/local/openpress` with `/etc/openpress/web`, a Debian package later
-  (then on Tomcat 3.1, as a recorded departure); it answers at the site
-  root; tables are made by the migrator. Open: Apache hands requests to
-  Tomcat by per-path `ApJServMount` or by a `mod_rewrite` rule (both tried
-  and working; `mod_rewrite` must be loaded after `mod_jserv`, and Tomcat
-  is sent the original address). None of this is built yet.
+  transaction (tried).
+- **Open Press is installed in the guest** (step `99-openpress`, decided
+  3 December 2026; `docs/OPEN-PRESS.md` section 5, "Installation"). The
+  application is `/usr/local/openpress/webapp`, Tomcat's root context
+  (`server.xml.orig` kept); the wiring is `/etc/openpress/web` (root.tomcat,
+  640, written once from the module's `etc/web` and then the machine's
+  own); the file store `/var/lib/openpress/store` and the log
+  `/var/log/openpress/web.DATE.log` belong to `tomcat`; the database is
+  `openpress`, its tables made by the migrator (`openpress`'s
+  `schema.sql` is now `001-works.sql`, listed by `Works.changes()`; the
+  wiring's `migrator` component checks them at start, and `install` runs
+  `java com.iterator.container.Command /etc/openpress/web migrator
+  migrate`, the one-shot command added to `iterator-container`).
+  `/etc/init.d/tomcat` exports `CLASSPATH=/usr/local/lib/postgresql.jar`.
+- Apache hands Tomcat every address that is not a file under `/var/www`
+  (`/etc/apache/openpress.conf`): `mod_rewrite` rewrites it under
+  `/openpress` with `[PT]`, `ApJServMount /openpress /root` takes it, and
+  `mod_jserv` sends Tomcat the original address. `/examples/`, `/icons/`,
+  `/cgi-bin/`, `/doc/` and `/~user` are left to Apache. This needs
+  `mod_jserv` loaded before `mod_rewrite`, so the step moved `Include
+  /etc/apache/tomcat.conf` up to just before `LoadModule rewrite_module`
+  in `httpd.conf`. The site root `/` is a 404 from Open Press until it has
+  a home page; `/index.html` is still Debian's. A Debian package is to
+  follow later, and with it Tomcat 3.1 as a recorded departure.
+- `iterator-queue` still makes its table from `schema.sql`, not a change
+  file. `Command` does not stop the components it made, so PostgreSQL
+  logs "unexpected EOF on client connection" after a migration.
 - Not installed: TeX, any mail system.
   With no mail system the guest cannot send mail at all; when Postfix goes
   in, configure it for local delivery before anything else.
