@@ -13,12 +13,16 @@
 #     alone one that is there;
 #   brings the tables of the database up to date;
 #   puts cron's instructions in /etc/cron.d/openpress;
-#   starts Tomcat again.
+#   puts the wiring of the program that sends the letters in
+#     /etc/openpress/mail the first time, and its script in
+#     /etc/init.d/openpress-mail, to be started with the machine;
+#   starts Tomcat and the sending of letters again.
 #
 # It expects the machine to be ready for it: Tomcat run by the user
 # tomcat from /etc/init.d/tomcat, with the JDBC driver on its class
 # path and /usr/local/openpress/webapp as its root context, and the
-# database of the wiring there to be connected to.
+# database of the wiring there to be connected to; and a mail system
+# that takes mail by SMTP where /etc/openpress/mail says.
 #
 # Copyright (C) 2000 The Open Press Project.  This program is free
 # software; you can redistribute it and/or modify it under the terms of
@@ -42,17 +46,23 @@ fi
 mkdir -p $PLACE /etc/openpress /var/lib/openpress/store /var/log/openpress
 chown tomcat.tomcat /var/lib/openpress/store /var/log/openpress
 
-if [ ! -f $WIRING ]; then
-    cp $HERE/etc/web $WIRING
-    # It holds the password of the database.
-    chown root.tomcat $WIRING
-    chmod 640 $WIRING
-elif ! cmp -s $HERE/etc/web $WIRING; then
-    echo "$WIRING is not the wiring this Open Press comes with."
-    echo "It is left as it is; compare it with $HERE/etc/web."
-fi
+# The wirings: of the web application, and of the sending of letters.
+for part in web mail; do
+    if [ ! -f /etc/openpress/$part ]; then
+        cp $HERE/etc/$part /etc/openpress/$part
+        # It holds the password of the database.
+        chown root.tomcat /etc/openpress/$part
+        chmod 640 /etc/openpress/$part
+    elif ! cmp -s $HERE/etc/$part /etc/openpress/$part; then
+        echo "/etc/openpress/$part is not the wiring this Open Press comes with."
+        echo "It is left as it is; compare it with $HERE/etc/$part."
+    fi
+done
 
 /etc/init.d/tomcat stop >/dev/null 2>&1 || true
+if [ -x /etc/init.d/openpress-mail ]; then
+    /etc/init.d/openpress-mail stop >/dev/null
+fi
 
 # The new application beside the old, then one in place of the other.
 rm -rf $PLACE/webapp.new $PLACE/webapp.old
@@ -79,5 +89,13 @@ if [ -d /etc/cron.d ]; then
     chmod 644 /etc/cron.d/openpress
 fi
 
+# The sending of letters: started with the machine, after the database
+# and the mail system, and stopped before them.
+cp $HERE/etc/mail.init /etc/init.d/openpress-mail
+chown root.root /etc/init.d/openpress-mail
+chmod 755 /etc/init.d/openpress-mail
+update-rc.d openpress-mail start 91 2 3 4 5 . stop 09 0 1 6 . >/dev/null
+
 /etc/init.d/tomcat start >/dev/null
+/etc/init.d/openpress-mail start >/dev/null
 echo "Open Press is installed in $PLACE/webapp"

@@ -1,0 +1,68 @@
+// Open Press's letters: the worker of the queue "mail" and how its
+// parts are joined (note LETTER-1).  This is the file as it is
+// installed in /etc/openpress/mail the first time; after that the
+// copy there is the machine's own and the installation leaves it
+// alone.  It is run by /etc/init.d/openpress-mail.
+{
+  // The database.  A worker does one thing at a time.
+  driver: { class: "postgresql.Driver" },
+  pool: { class: "com.iterator.sql.ConnectionPool",
+          args: ["jdbc:postgresql://127.0.0.1/openpress",
+                 "openpress", "password", 2],
+          stop: "close" },
+  binder: { class: "com.iterator.bind.Binder",
+            args: [{ class: "com.iterator.sql.PostgresConverters",
+                     method: "registry" }] },
+  mapper: { class: "com.iterator.sql.Mapper",
+            args: [[{ class: "com.iterator.queue.JobQueue",
+                      method: "statements" }],
+                   { ref: "binder" }] },
+  database: { class: "com.iterator.sql.Database",
+              args: [{ ref: "pool" }, { ref: "mapper" }] },
+
+  // The worker will not start on a work table that is not the one it
+  // was written for.
+  queueMigrator: { class: "com.iterator.sql.DatabaseMigrator",
+                   args: [{ ref: "pool" }, "queue",
+                          { class: "com.iterator.queue.JobQueue",
+                            method: "changes" }],
+                   start: "check" },
+
+  log: { class: "com.iterator.commons.log.Log",
+         args: ["mail",
+                { class: "com.iterator.commons.log.Level",
+                  method: "named", args: ["info"] },
+                [{ class: "com.iterator.commons.log.DailyFile",
+                   args: [{ class: "java.io.File",
+                            args: ["/var/log/openpress"] },
+                          "mail"] }]] },
+
+  // The words of the letters are mail/KIND.txt among the templates.
+  templates: { class: "com.iterator.template.Templates",
+               args: [{ class: "java.io.File",
+                        args: ["/usr/local/openpress/webapp/WEB-INF/templates"] },
+                      { ref: "binder" }] },
+
+  // The mail system that takes the letters: its host and port, the
+  // name this machine greets it by, and the seconds to wait for any
+  // one answer.
+  mailer: { class: "com.iterator.mail.SmtpMailer",
+            args: ["127.0.0.1", 25, "openpress.example.org", 60] },
+
+  // Whom the letters are from, and the address of the site as a
+  // reader's browser must be given it, for the links.  CHANGE THE
+  // LAST to the address the site is known by.
+  letters: { class: "org.openpress.mail.Letters",
+             args: [{ ref: "templates" }, { ref: "mailer" },
+                    "Open Press", "press@openpress.example.org",
+                    "http://127.0.0.1:8080"] },
+
+  // Five attempts at a letter, ten minutes apart; the queue is looked
+  // at every five seconds.
+  claimer: { class: "com.iterator.queue.Claimer",
+             args: [{ ref: "database" }, "mail", 5, 600] },
+  worker: { class: "com.iterator.queue.QueueWorker",
+            args: [{ ref: "claimer" }, { ref: "letters" },
+                   5000, { ref: "log" }],
+            start: "start", stop: "stop" }
+}

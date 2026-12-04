@@ -1,3 +1,4 @@
+From: Martin McCarthy <martin@iterator.example>
 To: tomcat-dev@jakarta.apache.org
 Subject: [PATCH] 3.0: no request headers at all behind mod_jserv 1.1
 Date: Mon, 31 Jan 2000 20:31:08 +0000
@@ -58,7 +59,7 @@ JDK 1.2.2 on Linux, as before.
 
 Regards,
 
-[the technical lead], Iterator Ltd., London
+Martin McCarthy, Iterator Ltd., London
 
 --- a/src/share/org/apache/tomcat/service/connector/Ajp12ConnectionHandler.java	1999-12-15 22:49:00.000000000 +0000
 +++ b/src/share/org/apache/tomcat/service/connector/Ajp12ConnectionHandler.java	2000-01-31 20:05:00.000000000 +0000

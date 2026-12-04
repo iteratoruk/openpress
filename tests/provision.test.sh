@@ -22,7 +22,8 @@ cp images/potato-base.qcow2 "$DISK" || exit 2
 
 out="$(scripts/provision.sh 2>&1)"; status=$?
 if [ "$status" = 0 ]; then ok "provisioning the golden image succeeds"
-else bad "provisioning the golden image succeeds" "status $status: $(echo "$out" | tail -5)"; fi
+else bad "provisioning the golden image succeeds" "status $status: $(echo "$out" | tail -25)"; fi
+echo "$out" | grep -E "^(built|installed) in " | sed "s/^/      /"
 
 if (exec 3<>/dev/tcp/127.0.0.1/2301) 2>/dev/null; then
   bad "the guest is stopped again afterwards, since provisioning started it" "QEMU still running"
@@ -54,7 +55,7 @@ check "Tomcat gives a servlet mapped to /* its requests" --via telnet --timeout 
 check "headers, cookies and posted forms reach Tomcat through Apache" --via telnet --timeout 300 "$(cat provision/checks/tomcat-ajp.sh)"
 check "cron is running" --via telnet 'test -x /usr/sbin/cron && ps ax | grep "[/]usr/sbin/cron" >/dev/null'
 check "Postfix keeps mail for outside addresses and can send nothing" --root --via telnet --timeout 120 "$(cat provision/checks/postfix.sh)"
-check "Open Press answers through Apache, with sessions and its registration form" --via telnet --timeout 300 "$(cat provision/checks/openpress.sh)"
+check "Open Press answers through Apache, with sessions and its registration form, and sends its letters" --root --via telnet --timeout 300 "$(cat provision/checks/openpress.sh)"
 want="$(md5sum < forge/cvsroot/CVSROOT/modules,v | cut -c1-32)"
 check "the CVS repository is restored from the mirror" "test \"\`md5sum < /var/lib/cvs/CVSROOT/modules,v | cut -c1-32\`\" = $want"
 check "the restored repository can be read"     'cvs -d /var/lib/cvs checkout -p CVSROOT/modules >/dev/null 2>&1'

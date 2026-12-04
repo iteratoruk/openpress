@@ -1,7 +1,7 @@
-describe="Make the machine ready for Open Press (Tomcat's root context, the JDBC driver on its class path, Apache handing it every address that is not a file) and install it from the working copy"
+describe="Make the machine ready for Open Press (Tomcat's root context, the JDBC driver on its class path, Apache handing it every address that is not a file, an alias for the address its letters are from) and install it from the working copy: the web application and the program that sends its letters"
 
 verify() {
-  guest --via telnet --timeout 300 "$(cat provision/checks/openpress.sh)"
+  guest_root --via telnet --timeout 300 "$(cat provision/checks/openpress.sh)"
 }
 
 apply() {
@@ -63,7 +63,10 @@ SCRIPT
   # This machine has made no changes of its own to the wiring, so it takes
   # whatever wiring the working copy comes with. On a machine that had, the
   # install script leaves the file alone and says that it differs.
-  guest_root 'rm -f /etc/openpress/web'
+  # Mail that comes back to the address the letters are from goes to
+  # whoever looks after the machine.
+  guest_root 'rm -f /etc/openpress/web /etc/openpress/mail
+    grep "^press:" /etc/aliases >/dev/null || { printf "press:\t\troot\n" >> /etc/aliases; /usr/bin/newaliases; }'
   scripts/forge-install
   guest_root --timeout 120 '/etc/init.d/apache restart >/dev/null 2>&1; sleep 2'
 }

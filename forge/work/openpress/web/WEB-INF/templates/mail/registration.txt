@@ -1,0 +1,18 @@
+Subject: Your account with Open Press
+
+Dear ${letter.name},
+
+Somebody, we hope you, has asked for an account with Open Press in
+this name and at this address.  To open the account, follow this
+link within three days:
+
+${site}/confirm/${letter.token}
+
+If your mail program will not follow it for you, copy the whole of
+that line into your browser.  It works once.
+
+If it was not you who asked, do nothing.  Without the link no
+account is opened, and we shall not write to you again.
+
+Open Press
+${site}

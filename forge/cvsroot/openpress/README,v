@@ -1,10 +1,15 @@
-head	1.5;
+head	1.6;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.6
+date	2026.12.04.11.18.17;	author miles;	state Exp;
+branches;
+next	1.5;
 
 1.5
 date	2026.12.03.20.00.29;	author miles;	state Exp;
@@ -42,12 +47,9 @@ desc
 @@
 
 
-1.5
+1.6
 log
-@Installed with accounts and sessions: the wiring has the sessions,
-the accounts, the pages of registration and a migrator for each
-series of changes; install runs the three and gives cron its
-instructions (etc/cron: ended sessions are removed each night).
+@Letters: the messages waiting on the queue "mail" are written from the forms mail/KIND.txt and handed to the mail system by a worker of their own, /etc/init.d/openpress-mail (note LETTER-1).  The letters of registration are the first.  Plain text that reads properly in Pine.
 @
 text
 @Open Press
@@ -92,8 +94,8 @@ to its history.
 
 A person is not an account.  Somebody asks for an account at
 /register with a name, a mail address and a password; a message with
-a link is queued for the address (queue "mail" of iterator-queue;
-nothing sends it yet); following the link makes the person and
+a link is queued for the address (queue "mail" of iterator-queue)
+and sent as a letter; following the link makes the person and
 their account.  A password is never kept, only a digest made slowly
 with a salt.  Set out in doc/accounts.txt.
 
@@ -104,9 +106,16 @@ org.openpress.Tables.changes() lists them.  The statements used are
 in works.sql and accounts.sql.  What works are required to do is set
 out in doc/works.txt.
 
+Letters are written from forms that anybody can edit, the templates
+mail/KIND.txt, and sent by a program of their own, the worker of the
+queue "mail" (org.openpress.mail.Letters with iterator-mail), which
+hands them to the mail system by SMTP.  They are plain text that
+reads properly in Pine.  Set out in doc/letters.txt.
+
 The script "install" puts a built web application on a server:
-etc/web is the wiring it starts with and etc/cron what cron is given
-to do.
+etc/web is the wiring it starts with, etc/cron what cron is given
+to do, etc/mail the wiring of the sending of letters and
+etc/mail.init the script that starts and stops it.
 
 On the web it is one web application, in the directory web: web.xml
 gives every address to the servlet of iterator-web, the
@@ -115,8 +124,8 @@ under web/WEB-INF/templates.  The build leaves the application ready
 for a servlet engine in ~/build/openpress/webapp.  What the page of a
 work shows is set out in doc/pages.txt.
 
-It needs iterator-web, iterator-template and iterator-queue,
-iterator-sql and what that needs, a PostgreSQL database and its JDBC driver.  The tests use
+It needs iterator-web, iterator-template, iterator-queue and
+iterator-mail, iterator-sql and what that needs, a PostgreSQL database and its JDBC driver.  The tests use
 the database openpress_test, and make and drop their own tables.  To build it and run its tests, with the
 modules checked out side by side:
 
@@ -125,6 +134,30 @@ modules checked out side by side:
 Copyright (C) 2000 The Open Press Project.  This is free software,
 distributed under the GNU General Public License, version 2 or later;
 see the file COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.5
+log
+@Installed with accounts and sessions: the wiring has the sessions,
+the accounts, the pages of registration and a migrator for each
+series of changes; install runs the three and gives cron its
+instructions (etc/cron: ended sessions are removed each night).
+@
+text
+@d43 2
+a44 2
+a link is queued for the address (queue "mail" of iterator-queue;
+nothing sends it yet); following the link makes the person and
+d55 6
+d62 3
+a64 2
+etc/web is the wiring it starts with and etc/cron what cron is given
+to do.
+d73 2
+a74 2
+It needs iterator-web, iterator-template and iterator-queue,
+iterator-sql and what that needs, a PostgreSQL database and its JDBC driver.  The tests use
 @
 
 

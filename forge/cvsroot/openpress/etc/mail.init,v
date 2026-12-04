@@ -1,0 +1,102 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.04.11.18.17;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Letters: the messages waiting on the queue "mail" are written from the forms mail/KIND.txt and handed to the mail system by a worker of their own, /etc/init.d/openpress-mail (note LETTER-1).  The letters of registration are the first.  Plain text that reads properly in Pine.
+@
+text
+@#!/bin/sh
+# /etc/init.d/openpress-mail: start and stop the program that sends
+# Open Press's letters, the worker of the queue "mail" (note LETTER-1).
+# It runs as the user tomcat from the wiring /etc/openpress/mail.
+# Installed by the "install" script of Open Press, which replaces it
+# each time.
+#
+# It is stopped by its stop file and finishes the letter in hand
+# first.  If it has not gone in a minute it is killed; the letter it
+# was writing is then written again when it next starts, and may
+# arrive twice.
+
+JAVA=/usr/local/jdk1.2.2/bin/java
+CLASSES=/usr/local/openpress/webapp/WEB-INF/classes:/usr/local/lib/postgresql.jar
+WIRING=/etc/openpress/mail
+RUN=/var/run/openpress
+STOP=$RUN/mail.stop
+OUT=/var/log/openpress/mail.out
+
+test -f $WIRING || exit 0
+
+processes() {
+    ps axww | grep "[c]ontainer.Program $WIRING " | awk '{ print $1 }'
+}
+
+running() {
+    test -n "`processes`"
+}
+
+start() {
+    if running; then
+        echo "Open Press's letters are being sent already."
+        return 0
+    fi
+    echo -n "Starting the sending of Open Press's letters: openpress-mail"
+    mkdir -p $RUN
+    chown tomcat.tomcat $RUN
+    rm -f $STOP
+    su tomcat -s /bin/sh -c "$JAVA -classpath $CLASSES com.iterator.container.Program $WIRING $STOP >> $OUT 2>&1 < /dev/null &"
+    echo "."
+}
+
+stop() {
+    if ! running; then
+        return 0
+    fi
+    echo -n "Stopping the sending of Open Press's letters: openpress-mail"
+    su tomcat -s /bin/sh -c "touch $STOP"
+    n=0
+    while running && test $n -lt 60; do
+        sleep 1
+        n=`expr $n + 1`
+    done
+    if running; then
+        echo -n " (it would not stop and is killed)"
+        kill `processes` 2>/dev/null
+        sleep 2
+    fi
+    rm -f $STOP
+    echo "."
+}
+
+case "$1" in
+  start)
+    start
+    ;;
+  stop)
+    stop
+    ;;
+  restart|force-reload)
+    stop
+    start
+    ;;
+  *)
+    echo "Usage: /etc/init.d/openpress-mail {start|stop|restart|force-reload}"
+    exit 1
+    ;;
+esac
+exit 0
+@

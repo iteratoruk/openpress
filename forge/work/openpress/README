@@ -40,8 +40,8 @@ to its history.
 
 A person is not an account.  Somebody asks for an account at
 /register with a name, a mail address and a password; a message with
-a link is queued for the address (queue "mail" of iterator-queue;
-nothing sends it yet); following the link makes the person and
+a link is queued for the address (queue "mail" of iterator-queue)
+and sent as a letter; following the link makes the person and
 their account.  A password is never kept, only a digest made slowly
 with a salt.  Set out in doc/accounts.txt.
 
@@ -52,9 +52,16 @@ org.openpress.Tables.changes() lists them.  The statements used are
 in works.sql and accounts.sql.  What works are required to do is set
 out in doc/works.txt.
 
+Letters are written from forms that anybody can edit, the templates
+mail/KIND.txt, and sent by a program of their own, the worker of the
+queue "mail" (org.openpress.mail.Letters with iterator-mail), which
+hands them to the mail system by SMTP.  They are plain text that
+reads properly in Pine.  Set out in doc/letters.txt.
+
 The script "install" puts a built web application on a server:
-etc/web is the wiring it starts with and etc/cron what cron is given
-to do.
+etc/web is the wiring it starts with, etc/cron what cron is given
+to do, etc/mail the wiring of the sending of letters and
+etc/mail.init the script that starts and stops it.
 
 On the web it is one web application, in the directory web: web.xml
 gives every address to the servlet of iterator-web, the
@@ -63,8 +70,8 @@ under web/WEB-INF/templates.  The build leaves the application ready
 for a servlet engine in ~/build/openpress/webapp.  What the page of a
 work shows is set out in doc/pages.txt.
 
-It needs iterator-web, iterator-template and iterator-queue,
-iterator-sql and what that needs, a PostgreSQL database and its JDBC driver.  The tests use
+It needs iterator-web, iterator-template, iterator-queue and
+iterator-mail, iterator-sql and what that needs, a PostgreSQL database and its JDBC driver.  The tests use
 the database openpress_test, and make and drop their own tables.  To build it and run its tests, with the
 modules checked out side by side:
 

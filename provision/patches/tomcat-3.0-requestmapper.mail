@@ -1,3 +1,4 @@
+From: Martin McCarthy <martin@iterator.example>
 To: tomcat-dev@jakarta.apache.org
 Subject: [PATCH] 3.0: NullPointerException for a servlet mapped to /*
 Date: Sun, 30 Jan 2000 11:42:17 +0000
@@ -55,7 +56,7 @@ known?
 
 Regards,
 
-[the technical lead], Iterator Ltd., London
+Martin McCarthy, Iterator Ltd., London
 
 --- a/src/share/org/apache/tomcat/core/RequestMapper.java	1999-12-15 22:49:00.000000000 +0000
 +++ b/src/share/org/apache/tomcat/core/RequestMapper.java	2000-01-30 11:20:00.000000000 +0000

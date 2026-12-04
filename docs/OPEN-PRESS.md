@@ -297,6 +297,14 @@ each message for an outside address to `/var/mail/kept` in mailbox format,
 with its addresses as written. That file is where a confirmation link is
 read in a trial. The machine calls itself `openpress.example.org`.
 
+A letter is written by `org.openpress.mail.Letters` from a template
+`mail/KIND.txt` and handed to Postfix by `iterator-mail`'s own small SMTP
+client (decided 4 December 2026, over running `sendmail`, JavaMail, and the
+JDK's undocumented `sun.net.smtp`). The worker of the queue `mail` is a
+process of its own, `/etc/init.d/openpress-mail`. Each part of a message is
+sent in the smallest of US-ASCII, ISO-8859-1 and UTF-8 that holds it
+(decided the same day), which is what Pine on a Latin-1 terminal needs.
+
 ## 9. The work queue
 
 There is no message broker. In January 2000 the JMS specification was weeks

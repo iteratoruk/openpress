@@ -12,10 +12,34 @@
 #
 #   the nightly removal of ended sessions is in cron's hands.
 #
-# Nothing is registered: an empty form stores nothing but its session.
+#   the program that sends the letters is running, and a job put on the
+#   queue "mail" becomes a letter that Postfix keeps (/var/mail/kept).
+#
+# Nothing is registered: an empty form stores nothing but its session, and
+# the letter is the one for an address that has an account already, sent
+# to a name under .invalid. Run as root, to read the kept mail.
 # Tomcat takes half a minute to start, so the first request is tried for
 # three minutes.
 test -f /etc/cron.d/openpress || { echo "no /etc/cron.d/openpress"; exit 1; }
+grep "^press:" /etc/aliases >/dev/null || { echo "no alias for press"; exit 1; }
+
+n=0
+until ps axww | grep "[c]ontainer.Program /etc/openpress/mail " >/dev/null; do
+  n=`expr $n + 1`
+  if test $n -gt 12; then echo "the letters are not being sent: no worker"; exit 1; fi
+  sleep 5
+done
+mark=check-$$-`date +%s`
+PGUSER=openpress PGHOST=127.0.0.1 psql -q -d openpress -c "insert into job (queue, content_type, body, state, attempts) values ('mail', 'text/x-object-literal', '{ message: \"already-registered\", to: \"$mark@example.invalid\" }', 'waiting', 0)" >/dev/null || { echo "no job could be put on the queue"; exit 1; }
+n=0
+until grep "^To: $mark@example.invalid\$" /var/mail/kept >/dev/null 2>&1; do
+  n=`expr $n + 1`
+  if test $n -gt 90; then
+    echo "no letter to $mark@example.invalid in /var/mail/kept"
+    tail -3 /var/log/openpress/mail.out; exit 1
+  fi
+  sleep 1
+done
 python -c '
 import httplib, urllib, sys, time, string, re
 

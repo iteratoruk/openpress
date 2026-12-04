@@ -14,12 +14,25 @@ set -euo pipefail
 source "$(dirname "$0")/common.sh"
 cd "$ROOT"
 
+# Twice (3 and 4 December 2026) the provisioning step that runs this was cut
+# off by a time limit (status 124) on a freshly provisioned disk, before the
+# build had reported, and passed when run again; a run that passes builds in
+# about 330 seconds and installs in about 50. What hung is not known. So
+# the limits are generous, and each part says when it begins and how long it
+# took: the next time, the output will say where it stopped.
+echo "pushing the working copy"
 scripts/forge-push
-scripts/guest-run --via telnet --timeout 1800 '
+echo "building"
+began=$SECONDS
+scripts/guest-run --via telnet --timeout 3600 '
   cd $HOME/work && python iterator-build/build openpress > /tmp/forge-install.log 2>&1
   status=$?
   tail -8 /tmp/forge-install.log
   rm -f /tmp/forge-install.log
   exit $status'
-scripts/guest-run --root --timeout 600 \
+echo "built in $((SECONDS - began)) seconds"
+echo "installing"
+began=$SECONDS
+scripts/guest-run --root --timeout 1200 \
   'sh /home/miles/work/openpress/install /home/miles/build/openpress/webapp'
+echo "installed in $((SECONDS - began)) seconds"

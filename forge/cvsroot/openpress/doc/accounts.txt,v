@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.04.11.18.17;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.03.19.31.28;	author miles;	state Exp;
@@ -15,16 +20,9 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Persons, accounts and registration (note ACCOUNT-1): somebody asks
-for an account with a name, an address and a password; the
-registration is stored with a token of its own and a message for the
-address is put on the queue "mail" in the same transaction;
-confirming the token makes the person and their account.  Passwords
-are kept as salted SHA-1 digests of a thousand rounds that say how
-they were made.  The tables are change 2; the changes are now listed
-by org.openpress.Tables.
+@Letters: the messages waiting on the queue "mail" are written from the forms mail/KIND.txt and handed to the mail system by a worker of their own, /etc/init.d/openpress-mail (note LETTER-1).  The letters of registration are the first.  Plain text that reads properly in Pine.
 @
 text
 @Open Press                                                      Miles
@@ -178,7 +176,7 @@ Status of this Note
               to: "a.lovelace@@example.ac.uk" }
 
          What is written to the person, and the sending of it, are
-         the business of whatever consumes the queue.
+         the business of whatever consumes the queue: note LETTER-1.
 
    6.2.  The token is in the message because it has to be: it is
          what is sent.  The work table is therefore to be guarded as
@@ -254,9 +252,31 @@ Status of this Note
 
    Signing in and out.  A forgotten password.  Changing a name, an
    address or a password.  Closing an account.  What an account may
-   do: roles.  The writing and sending of the messages.  Removing
+   do: roles.  Removing
    registrations that were never confirmed, and jobs that are done.
    A person without an account (a co-author).  Two registrations of
    one address confirmed in the same instant: the second fails on
    the index and its reader sees our apology, not theirs.
 @
+
+
+1.1
+log
+@Persons, accounts and registration (note ACCOUNT-1): somebody asks
+for an account with a name, an address and a password; the
+registration is stored with a token of its own and a message for the
+address is put on the queue "mail" in the same transaction;
+confirming the token makes the person and their account.  Passwords
+are kept as salted SHA-1 digests of a thousand rounds that say how
+they were made.  The tables are change 2; the changes are now listed
+by org.openpress.Tables.
+@
+text
+@d152 1
+a152 1
+         the business of whatever consumes the queue.
+d228 1
+a228 1
+   do: roles.  The writing and sending of the messages.  Removing
+@
+

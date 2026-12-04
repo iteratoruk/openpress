@@ -1,0 +1,41 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.04.11.18.17;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Letters: the messages waiting on the queue "mail" are written from the forms mail/KIND.txt and handed to the mail system by a worker of their own, /etc/init.d/openpress-mail (note LETTER-1).  The letters of registration are the first.  Plain text that reads properly in Pine.
+@
+text
+@Subject: Your account with Open Press
+
+Dear ${letter.name},
+
+Somebody, we hope you, has asked for an account with Open Press in
+this name and at this address.  To open the account, follow this
+link within three days:
+
+${site}/confirm/${letter.token}
+
+If your mail program will not follow it for you, copy the whole of
+that line into your browser.  It works once.
+
+If it was not you who asked, do nothing.  Without the link no
+account is opened, and we shall not write to you again.
+
+Open Press
+${site}
+@

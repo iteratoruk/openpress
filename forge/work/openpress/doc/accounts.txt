@@ -149,7 +149,7 @@ Status of this Note
               to: "a.lovelace@example.ac.uk" }
 
          What is written to the person, and the sending of it, are
-         the business of whatever consumes the queue.
+         the business of whatever consumes the queue: note LETTER-1.
 
    6.2.  The token is in the message because it has to be: it is
          what is sent.  The work table is therefore to be guarded as
@@ -225,7 +225,7 @@ Status of this Note
 
    Signing in and out.  A forgotten password.  Changing a name, an
    address or a password.  Closing an account.  What an account may
-   do: roles.  The writing and sending of the messages.  Removing
+   do: roles.  Removing
    registrations that were never confirmed, and jobs that are done.
    A person without an account (a co-author).  Two registrations of
    one address confirmed in the same instant: the second fails on

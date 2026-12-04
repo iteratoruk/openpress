@@ -642,7 +642,7 @@ Update this section as the project moves. Last updated 4 December 2026.
   changes (`Works.changes()` is gone). Pages: `Register` at `/register`
   (GET and POST), `ShowPage` at `/register/sent`, `Confirm` at
   `/confirm/:token` (a GET that changes state, once; 404 when unusable).
-  **Nothing sends the mail yet**: the token is read from the `job` table.
+  The letter is sent by the mail worker (below).
 - PostgreSQL 6.5 cuts the implicit sequence name of a `serial` column at
   31 characters (`op_registrati_registration__seq`); long table names get
   an explicit sequence instead.
@@ -671,6 +671,50 @@ Update this section as the project moves. Last updated 4 December 2026.
   under `.invalid` or `example.*`. Never install the package any other way
   than the step does: its postinst configures SMTP delivery and starts it.
   `su tomcat -c` runs nothing (shell `/bin/false`); use `-s /bin/sh`.
+- **Readers' requirements** (decided 4 December 2026; guide section 10):
+  every letter must read properly in **Pine** (Oxford's standard mail
+  program: plain text, lines to 72, a link alone on a line of at most 76,
+  the plainest character set that fits); every page on which something is
+  read must be readable in **Lynx** (registration and submission may demand
+  Netscape or IE); pages conform to **WCAG 1.0 Double-A** (priority 1 and 2
+  checkpoints); the house style is a white minimalism after Google. The
+  existing pages have not been checked against these, and the guide's
+  "HTML 4.01 Transitional, layout by tables" has not been reconciled with
+  Double-A.
+- `iterator-mail` is the tenth module (imported 4 December 2026; note
+  `doc/mail.txt`, MAIL-1); it depends on nothing. `Mailbox(name, address)`,
+  `Message(from, to, subject, text)` with `written()` (the RFC 822 and MIME
+  form: headers From, To, Subject, MIME-Version, Content-Type,
+  Content-Transfer-Encoding; Date and Message-Id left to the relay), the
+  interface `Mailer.send(Message)` (unchecked `MailException`) and
+  `SmtpMailer(host, port, greeting, secondsToWait)`, a small SMTP client of
+  our own, one connection a message. The text, each name and the subject
+  are each written in the smallest of US-ASCII, ISO-8859-1 and UTF-8 that
+  holds them (128 to 159 count as outside Latin-1); ASCII with lines to 76
+  goes as `7bit`, anything else quoted-printable; names and subjects as
+  RFC 2047 Q-encoded words. A control character in a name or subject
+  becomes a space, so a line break cannot begin a header. Tests use
+  `FakeRelay` (test tree), a scripted SMTP server on a port of its own.
+- **Open Press sends its letters** (note `openpress/doc/letters.txt`,
+  LETTER-1). `org.openpress.mail.Letters(templates, mailer, fromName,
+  fromAddress, site)` is the `Consumer` of queue `mail`: the job's
+  `message` names the kind (small letters, digits, hyphens), the template
+  `mail/KIND.txt` under `web/WEB-INF/templates` holds the words (first
+  line `Subject: ...`, an empty line, the text; given `letter`, the job,
+  and `site`), and the result goes to the mailer. Anything wrong throws and
+  the job fails. The worker is a process of its own:
+  `/etc/init.d/openpress-mail` (from the module's `etc/mail.init`; start
+  91, stop 09) runs `Program /etc/openpress/mail
+  /var/run/openpress/mail.stop` as `tomcat`, logging to
+  `/var/log/openpress/mail.DATE.log` and `mail.out`; five attempts ten
+  minutes apart. Letters are from `press@openpress.example.org` (alias to
+  root, so to `miles`) and their links begin `http://127.0.0.1:8080`, set
+  in the wiring. Step `99-openpress` removes both wirings before
+  installing; its check (run as root) puts an `already-registered` job on
+  the queue and finds the letter in `/var/mail/kept`. Tokens appear in
+  `/var/mail/kept` and in done rows of `job`; nothing removes either.
+  The database `openpress` holds a second trial account (Grace Hopper,
+  `Grace.Hopper@example.invalid`, password `nanosecond wire`).
 - Not installed: TeX.
 - The CVS repository exists in `/var/lib/cvs`, owned by `miles`, served by
   pserver through inetd (provisioning step `60-cvs`). `forge-push`, `forge-mirror`, `forge-attach` and `forge-cvs` work and are tested

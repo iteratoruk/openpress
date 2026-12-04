@@ -1,10 +1,15 @@
-head	1.3;
+head	1.4;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.04.11.18.17;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.03.19.31.28;	author miles;	state Exp;
@@ -32,6 +37,17 @@ desc
 @@
 
 
+1.4
+log
+@Letters: the messages waiting on the queue "mail" are written from the forms mail/KIND.txt and handed to the mail system by a worker of their own, /etc/init.d/openpress-mail (note LETTER-1).  The letters of registration are the first.  Plain text that reads properly in Pine.
+@
+text
+@depends = ['iterator-sql', 'iterator-web', 'iterator-template',
+           'iterator-queue', 'iterator-mail']
+webapp = 'web'
+@
+
+
 1.3
 log
 @Persons, accounts and registration (note ACCOUNT-1): somebody asks
@@ -44,9 +60,9 @@ they were made.  The tables are change 2; the changes are now listed
 by org.openpress.Tables.
 @
 text
-@depends = ['iterator-sql', 'iterator-web', 'iterator-template',
+@d2 1
+a2 1
            'iterator-queue']
-webapp = 'web'
 @
 
 

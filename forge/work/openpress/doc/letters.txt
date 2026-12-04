@@ -1,0 +1,129 @@
+Open Press                                                      Miles
+Note: LETTER-1                                           January 2000
+
+
+                    The Letters Open Press Writes
+
+
+Status of this Note
+
+   This note says how a message waiting on the queue "mail" becomes
+   a letter in somebody's mailbox: who writes its words, what they
+   may rely on, and the program that sends it.  The letters of
+   registration (ACCOUNT-1) are the first.  Comments to the author.
+
+1.  Purpose
+
+   Open Press writes to people, and never while they wait at a web
+   page: what is to be said is put on a queue with the change that
+   occasions it (ACCOUNT-1, 3.6) and said afterwards.  The job on
+   the queue says which letter and what is particular to this copy
+   of it; the words are in a file that an editor of the press can
+   read and change without a programmer.
+
+   The letters are read where our readers read their mail.  At
+   Oxford that is Pine, on a terminal of eighty columns.  A letter
+   is therefore plain text, short in the line, and an address to
+   be followed stands on a line by itself.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   letter       What is sent to one person on one occasion.
+
+   kind         Which letter: "registration", "already-registered".
+                The job gives it as "message".
+
+   form         The file that holds the words of every letter of a
+                kind, a template (TEMPLATE-1).
+
+   the site     The address of Open Press on the web, as a reader's
+                browser must be given it, without a stroke at its
+                end: "http://www.openpress.org".
+
+3.  The Job
+
+   3.1.  A job on the queue "mail" is an object literal with at
+         least
+
+            message   the kind
+            to        the address the letter goes to
+
+         and may have "name", the name of the person at that
+         address.  Whatever else it has is for the form of its kind.
+
+   3.2.  A kind is made of small letters, digits and hyphens.  A job
+         whose kind is anything else, or has no form, fails; so does
+         one without an address, and one whose body is not an
+         object literal.  Such a job is a mistake in the program
+         that put it there and trying again will not mend it, but it
+         is tried as often as any other (QUEUE-1) and then waits as
+         "failed" for a person to look at.
+
+4.  The Form
+
+   4.1.  The form of a kind is mail/KIND.txt among the templates.
+         Being no HTML, nothing in it is escaped.
+
+   4.2.  Its first line is "Subject: " and the subject.  The second
+         is empty.  The rest is the text of the letter.
+
+   4.3.  It is given "letter", the job, so that ${letter.name} is
+         the name the job gave; and "site" (2).
+
+   4.4.  The words of a form SHOULD be ASCII.  A letter whose form
+         and whose particulars are ASCII goes out as plain ASCII
+         (MAIL-1, 4.3), and there is no mail program that cannot
+         show that.  A reader's own name may be anything, and the
+         letter is then written as MAIL-1 says.
+
+   4.5.  No line of a form SHOULD be longer than 72 characters, and
+         a line that holds an address to be followed MUST hold
+         nothing else.  Such a line MUST NOT be longer than 76, or
+         it is sent broken in two (MAIL-1, 4.3) and a mail program
+         that does not mend it shows half an address.  The link of a
+         registration is the site and 41 characters more: a site
+         whose address is longer than 35 characters will not do.
+
+   4.6.  A letter MUST be such that a second copy of it does no
+         harm (MAIL-1, 5.2; QUEUE-1, 7.3).
+
+5.  Sending
+
+   5.1.  The letter is from one mailbox, given when the program is
+         wired: the name of the press and an address at which
+         somebody reads what comes back.
+
+   5.2.  It is handed to a mailer (MAIL-1).  If the mailer cannot
+         take it the job fails and is tried again later.
+
+   5.3.  Nothing of a letter is written to the program's log.  The
+         token of a registration is in the letter and nowhere else
+         but the work table (ACCOUNT-1, 6.2) and, once sent, the
+         mail system's spool and the reader's mailbox.
+
+6.  The Program
+
+   6.1.  The letters are sent by a worker of the queue "mail", a
+         process of its own (QUEUE-1, 7), wired by the file
+         /etc/openpress/mail and started and stopped by
+         /etc/init.d/openpress-mail.  It runs as the user the web
+         application runs as, since it needs the same database and
+         reads the same templates.
+
+   6.2.  It needs no part of the web application to be running, and
+         the web application needs none of it: registrations made
+         while it is stopped are answered when it starts.
+
+   6.3.  A job is tried five times, ten minutes apart.  The mail
+         system has a queue of its own for what it cannot deliver;
+         these attempts are only for when it cannot be handed the
+         letter at all.
+
+7.  Not Yet Covered
+
+   Letters in other languages than English.  A letter to several
+   people.  Removing jobs that are done, which hold tokens
+   (ACCOUNT-1, 10).  Telling somebody that jobs have failed.

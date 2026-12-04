@@ -804,3 +804,45 @@ configuring; the second replay passed, 24 of 24. One thing that run showed
 in passing: when provisioning fails and leaves the guest up, the test's
 Java checks fail too, because `miles` is still logged in on the serial line
 from before `/etc/profile` gained the JDK.
+
+## 4 December 2026: letters sent (iterator-mail, the mail worker)
+
+`iterator-mail` was tried against the guest's Postfix before anything used
+it: two messages by SMTP to 127.0.0.1, one with a Latin-1 name and one
+with a name and body needing UTF-8, both found in `/var/mail/kept` written
+as MAIL-1 says. The first attempt at that trial showed a trap in the
+helper, not the library: a `\u00e9` typed in a script passed to
+`guest-run` reaches the guest as the character itself in UTF-8, which the
+guest's `javac` then reads as two Latin-1 characters. Build such
+characters with `(char) 233` in anything sent through `guest-run`.
+
+The worker was installed by re-applying step 99. On starting it sent the
+letter that had waited in the `job` table since the registration trial of
+3 December (to `Ada.Lovelace@example.ac.uk`, kept, not sent). Then, from
+the host: a registration for Grace Hopper at `example.invalid` through
+port 8080 was redirected to `/register/sent`; the letter was in
+`/var/mail/kept` within seconds, plain ASCII, `7bit`, its link on a line
+of its own; the link answered 200 and, followed again, 404. The init
+script stopped the worker by its stop file ("mail stopped" in the log, no
+process left) and started it again. Neither the worker's log nor its
+output holds a token.
+
+Boot order: `S20postgresql`, `S20postfix`, `S90tomcat`, `S91openpress-mail`;
+at shutdown `K09openpress-mail` comes before the database. Tomcat is still
+`K90`, after PostgreSQL has gone, which nobody has complained of.
+
+## 4 December 2026: the failed replay seen again, and still not explained
+
+The replay of the whole provisioning failed again as it had on 3 December,
+this time with its output kept: 18 passed, 6 failed, step `99-openpress` cut
+off with status 124, a time limit, after printing nothing; the test's own
+second pass then completed the step. I took the build to have overrun its
+1800 seconds and raised the limits in `scripts/forge-install` (build 3600,
+install 1200). The next replay passed, 24 of 24, and reported "built in 331
+seconds, installed in 51": so the build does not normally come near its
+limit, and the explanation was wrong. Something before the end of the build
+hung for long enough to meet a limit: the step's first two scripts go
+through the serial console (600 and 300 seconds), then `forge-push`, then
+the build with every test. Which, is not known. `forge-install` now says
+when each part begins and how long it took, and `tests/provision.test.sh`
+prints those lines and the last 25 lines of a failed provisioning.
