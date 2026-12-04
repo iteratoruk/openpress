@@ -12,6 +12,8 @@
 #   puts the wiring in /etc/openpress/web the first time, and leaves
 #     alone one that is there;
 #   brings the tables of the database up to date;
+#   puts the files Apache serves as they are (the style sheet) under
+#     its document root, /var/www;
 #   puts cron's instructions in /etc/cron.d/openpress;
 #   puts the wiring of the program that sends the letters in
 #     /etc/openpress/mail the first time, and its script in
@@ -81,6 +83,13 @@ rm -rf $PLACE/webapp.old
 for migrator in migrator webMigrator queueMigrator; do
     su tomcat -s /bin/sh -c "$JAVA -classpath $PLACE/webapp/WEB-INF/classes:$DRIVER com.iterator.container.Command $WIRING $migrator migrate"
 done
+
+# What Apache serves as files: the style sheet (note STYLE-1).
+if [ -d /var/www ]; then
+    cp -R $HERE/static/. /var/www/
+    find /var/www -name CVS -type d -prune -exec rm -rf {} \;
+    chmod -R a+rX /var/www/style
+fi
 
 # What cron is to do for us.
 if [ -d /etc/cron.d ]; then

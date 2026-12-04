@@ -1,0 +1,28 @@
+/* Open Press: the one style sheet (note STYLE-1, section 7).
+   CSS level 1, and of that only what Netscape 4 does correctly.
+   Type, colour and margin; nothing a page needs to be understood. */
+
+BODY { background: #ffffff; color: #000000;
+       font-family: Arial, Helvetica, sans-serif;
+       margin-left: 10%; margin-right: 10%; }
+
+A:link { color: #0000cc; }
+A:visited { color: #551a8b; }
+A:active { color: #cc0000; }
+
+H1 { font-size: 160%; font-weight: normal; margin-top: 1.5em; }
+H2 { font-size: 125%; font-weight: normal; margin-top: 1.5em; }
+H3 { font-size: 100%; font-weight: bold; }
+
+P, LI, TD, TH, ADDRESS, LABEL { line-height: 1.4; }
+
+.banner { margin-top: 1em; }
+.banner .name { font-size: 125%; font-weight: bold; margin-bottom: 0; }
+.banner UL { margin-top: 0.3em; margin-left: 0; padding-left: 1.2em; }
+
+STRONG.refusal { color: #cc0000; font-weight: bold; }
+
+TH { text-align: left; font-weight: bold; }
+TD, TH { padding-right: 2em; }
+
+ADDRESS { font-style: normal; font-size: 85%; color: #555555; }

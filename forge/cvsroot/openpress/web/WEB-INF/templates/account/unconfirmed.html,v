@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.04.14.59.09;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.03.19.47.57;	author miles;	state Exp;
@@ -15,6 +20,34 @@ desc
 @@
 
 
+1.2
+log
+@The house style (note STYLE-1): every page is valid HTML 4.01 Strict, readable in Lynx, and meets the priority 1 and 2 checkpoints of the W3C's accessibility guidelines.  One style sheet, served by Apache; a banner and foot shared by every page; a home page at /.  HouseStyleTest holds each page to the note with nsgmls and lynx.
+@
+text
+@<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>This link cannot be used - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>This link cannot be used</h1>
+
+<p>It may have been followed already, in which case your account is
+open; it may be more than three days old; or a part of it may have
+been lost on the way from the message to your browser.</p>
+
+<p>If you have no account yet, please <a href="/register">ask for an
+account again</a>.</p>
+#include site/foot.html
+</body>
+</html>
+@
+
+
 1.1
 log
 @The pages of registration (ACCOUNT-1, section 8): the form at
@@ -22,20 +55,22 @@ log
 /confirm/TOKEN that opens the account.
 @
 text
-@<html>
-<head>
+@d1 3
+a3 1
+<html>
+d5 2
+a6 1
 <title>Open Press: this link cannot be used</title>
-</head>
-<body>
-<h1>This link cannot be used</h1>
-
+d9 1
+d12 3
+a14 4
 <p>This link cannot be used.  It may have been followed already, in
 which case your account is open; it may be more than three days old;
 or a part of it may have been lost on the way from the message to
 your browser.</p>
-
+d16 3
+a18 2
 <p>If you have no account yet, please <a href="/register">ask
 again</a>.</p>
-</body>
-</html>
 @
+

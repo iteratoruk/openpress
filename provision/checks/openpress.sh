@@ -10,6 +10,9 @@
 #   field by field, not as a form sent twice: so cookies and posted forms
 #   make the whole journey, and sessions are kept in the database;
 #
+#   the home page is there in the house style, and Apache serves the
+#   style sheet as a file;
+#
 #   the form for signing in is shown, and the page of an account sends
 #   whoever is not signed in to it;
 #
@@ -98,6 +101,14 @@ if status != 200 or not has(page, "Please give the name") or not has(page, "valu
     fail("an empty form sent to /register was not refused field by field: %s" % status)
 if has(page, "sent already"):
     fail("the form was taken for one sent twice: its session was not found")
+
+status, headers, page = ask("GET", "/", None, None)
+if status != 200 or not has(page, "<h1>Open Press</h1>") \
+        or not has(page, "DTD HTML 4.01//EN"):
+    fail("no home page in the house style at /: %s" % status)
+status, headers, sheet = ask("GET", "/style/openpress.css", None, None)
+if status != 200 or headers.getheader("Content-Type", "")[:8] != "text/css":
+    fail("Apache does not serve the style sheet: %s" % status)
 
 status, headers, page = ask("GET", "/sign-in", None, None)
 if status != 200 or not has(page, "<label for=\"password\">"):

@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.04.14.59.09;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.03.19.47.57;	author miles;	state Exp;
@@ -15,18 +20,20 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The pages of registration (ACCOUNT-1, section 8): the form at
-/register, the page it sends the browser on to, and the link
-/confirm/TOKEN that opens the account.
+@The house style (note STYLE-1): every page is valid HTML 4.01 Strict, readable in Lynx, and meets the priority 1 and 2 checkpoints of the W3C's accessibility guidelines.  One style sheet, served by Apache; a banner and foot shared by every page; a home page at /.  HouseStyleTest holds each page to the note with nsgmls and lynx.
 @
 text
-@<html>
+@<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
 <head>
-<title>Open Press: ask for an account</title>
+<title>Ask for an account - Open Press</title>
+#include site/head.html
 </head>
 <body>
+#include site/banner.html
 <h1>Ask for an account</h1>
 
 <p>An account lets you submit papers to the journals here and follow
@@ -35,38 +42,38 @@ give, with a link in it; the account is yours when you have followed
 the link.</p>
 
 <form method="post" action="/register">
-<input type="hidden" name="token" value="${form.token}">
+<div><input type="hidden" name="token" value="${form.token}"></div>
 #if form.refusals.form
-<p class="refusal">${form.refusals.form}</p>
+<p><strong class="refusal">${form.refusals.form}</strong></p>
 #end
 
-<p>Your name, as you wish it to appear<br>
-<input type="text" name="name" size="40" maxlength="200"
+<p><label for="name">Your name, as you wish it to appear</label><br>
+<input type="text" name="name" id="name" size="40" maxlength="200"
        value="${form.texts.name}">
 #if form.refusals.name
-<br><span class="refusal">${form.refusals.name}</span>
+<br><strong class="refusal">${form.refusals.name}</strong>
 #end
 </p>
 
-<p>Your mail address<br>
-<input type="text" name="address" size="40" maxlength="200"
+<p><label for="address">Your mail address</label><br>
+<input type="text" name="address" id="address" size="40" maxlength="200"
        value="${form.texts.address}">
 #if form.refusals.address
-<br><span class="refusal">${form.refusals.address}</span>
+<br><strong class="refusal">${form.refusals.address}</strong>
 #end
 </p>
 
-<p>A password, of at least 8 characters<br>
-<input type="password" name="password" size="20">
+<p><label for="password">A password, of at least 8 characters</label><br>
+<input type="password" name="password" id="password" size="20">
 #if form.refusals.password
-<br><span class="refusal">${form.refusals.password}</span>
+<br><strong class="refusal">${form.refusals.password}</strong>
 #end
 </p>
 
-<p>The password again<br>
-<input type="password" name="passwordAgain" size="20">
+<p><label for="passwordAgain">The password again</label><br>
+<input type="password" name="passwordAgain" id="passwordAgain" size="20">
 #if form.refusals.passwordAgain
-<br><span class="refusal">${form.refusals.passwordAgain}</span>
+<br><strong class="refusal">${form.refusals.passwordAgain}</strong>
 #end
 </p>
 
@@ -74,6 +81,60 @@ the link.</p>
 </form>
 
 <p>Your browser must accept a cookie from us for this form to work.</p>
+#include site/foot.html
 </body>
 </html>
 @
+
+
+1.1
+log
+@The pages of registration (ACCOUNT-1, section 8): the form at
+/register, the page it sends the browser on to, and the link
+/confirm/TOKEN that opens the account.
+@
+text
+@d1 3
+a3 1
+<html>
+d5 2
+a6 1
+<title>Open Press: ask for an account</title>
+d9 1
+d18 1
+a18 1
+<input type="hidden" name="token" value="${form.token}">
+d20 1
+a20 1
+<p class="refusal">${form.refusals.form}</p>
+d23 2
+a24 2
+<p>Your name, as you wish it to appear<br>
+<input type="text" name="name" size="40" maxlength="200"
+d27 1
+a27 1
+<br><span class="refusal">${form.refusals.name}</span>
+d31 2
+a32 2
+<p>Your mail address<br>
+<input type="text" name="address" size="40" maxlength="200"
+d35 1
+a35 1
+<br><span class="refusal">${form.refusals.address}</span>
+d39 2
+a40 2
+<p>A password, of at least 8 characters<br>
+<input type="password" name="password" size="20">
+d42 1
+a42 1
+<br><span class="refusal">${form.refusals.password}</span>
+d46 2
+a47 2
+<p>The password again<br>
+<input type="password" name="passwordAgain" size="20">
+d49 1
+a49 1
+<br><span class="refusal">${form.refusals.passwordAgain}</span>
+d57 1
+@
+

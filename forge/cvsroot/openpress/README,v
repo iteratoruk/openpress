@@ -1,10 +1,15 @@
-head	1.7;
+head	1.8;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.8
+date	2026.12.04.14.59.09;	author miles;	state Exp;
+branches;
+next	1.7;
 
 1.7
 date	2026.12.04.13.37.02;	author miles;	state Exp;
@@ -52,9 +57,9 @@ desc
 @@
 
 
-1.7
+1.8
 log
-@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@The house style (note STYLE-1): every page is valid HTML 4.01 Strict, readable in Lynx, and meets the priority 1 and 2 checkpoints of the W3C's accessibility guidelines.  One style sheet, served by Apache; a banner and foot shared by every page; a home page at /.  HouseStyleTest holds each page to the note with nsgmls and lynx.
 @
 text
 @Open Press
@@ -133,7 +138,11 @@ gives every address to the servlet of iterator-web, the
 wiring says which page answers which, and the pages are the templates
 under web/WEB-INF/templates.  The build leaves the application ready
 for a servlet engine in ~/build/openpress/webapp.  What the page of a
-work shows is set out in doc/pages.txt.
+work shows is set out in doc/pages.txt, and how every page is written
+(HTML 4.01 Strict, readable in Lynx, the W3C's accessibility
+guidelines to Double-A, one plain style sheet in static/style) in
+doc/style.txt.  The test HouseStyleTest holds every page to it and
+needs nsgmls and lynx installed.
 
 It needs iterator-web, iterator-template, iterator-queue and
 iterator-mail, iterator-sql and what that needs, a PostgreSQL database and its JDBC driver.  The tests use
@@ -145,6 +154,17 @@ modules checked out side by side:
 Copyright (C) 2000 The Open Press Project.  This is free software,
 distributed under the GNU General Public License, version 2 or later;
 see the file COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.7
+log
+@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@
+text
+@d77 5
+a81 1
+work shows is set out in doc/pages.txt.
 @
 
 

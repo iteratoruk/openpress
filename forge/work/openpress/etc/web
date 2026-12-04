@@ -82,6 +82,8 @@
                           "web"] }]] },
 
   // The pages.
+  home: { class: "org.openpress.web.ShowPage",
+          args: [{ ref: "templates" }, "home.html"] },
   showWork: { class: "org.openpress.web.ShowWork",
               args: [{ ref: "works" }, { ref: "templates" }] },
   register: { class: "org.openpress.web.Register",
@@ -100,6 +102,8 @@
   // Which page answers which address.
   dispatcher: { class: "com.iterator.web.Dispatcher",
                 args: [[{ class: "com.iterator.web.Route",
+                          args: ["GET", "/", { ref: "home" }] },
+                        { class: "com.iterator.web.Route",
                           args: ["GET", "/works/:prefix/:number",
                                  { ref: "showWork" }] },
                         { class: "com.iterator.web.Route",

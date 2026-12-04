@@ -375,9 +375,16 @@ This notation has no name at this date. Do not call it JSON.
 
 ## 10. Presentation
 
-Pages are HTML 4.01 Transitional. Layout uses tables; CSS level 1 is used only
-for type and colour. Pages must work in Netscape 4 and Internet Explorer 5 and
-must not depend on script. Every journal has the same plain appearance.
+Pages are HTML 4.01 Strict, valid by `nsgmls` (the parser the W3C's
+validation service ran). No table lays a page out; a page is one column. CSS
+level 1 is used only for type, colour and margin, in one style sheet that
+Apache serves as a file, and only as far as Netscape 4 does it correctly.
+Pages must work in Netscape 4 and Internet Explorer 5 and must not depend on
+script or on the style sheet. Every journal has the same plain appearance.
+The rules are the note `openpress/doc/style.txt` (STYLE-1), and
+`HouseStyleTest` renders every page and holds it to them, with `nsgmls` and
+Lynx. (Until 4 December 2026 this paragraph said "Transitional, layout by
+tables"; Double-A's checkpoints 3.2, 3.3, 5.3 and 11.2 decided it.)
 
 ### Readers as they are (decided 4 December 2026)
 
@@ -409,14 +416,12 @@ constraints. What they have made of them is a white minimalism after Google:
 a white page, black text, blue links, almost no images, nothing that needs
 a layout to be understood.
 
-Double-A sits awkwardly with the first paragraph of this section.
-Checkpoints 3.3 (style sheets for layout and presentation), 5.3 (no tables
-for layout unless they make sense read in a line) and 11.2 (no deprecated
-features) pull towards strict markup and away from layout tables, and
-Netscape 4's style sheets are too poor to lay a page out. The house style is
-the way through, since a page with almost no layout needs neither; but the
-paragraph above has not been rewritten and the pages written before this
-date have not been checked against the checkpoints (section 16).
+Netscape 4's style sheets are too poor to lay a page out, and Double-A
+forbids laying it out with tables; the house style is the way through, since
+a page with almost no layout needs neither. What the tests cannot judge is
+left to a person: whether the words are plain, whether a link's text makes
+sense alone, and how the pages look in a real Netscape 4 or Internet
+Explorer 5, in which they have never been seen.
 
 ## 11. Period constraints
 
@@ -694,11 +699,13 @@ For orientation only. None of this is to be built now.
 - Which threading mode and JIT setting of the Blackdown JDK is stable under
   a long-running, many-threaded load such as Tomcat. It runs under emulation,
   and short trials pass in every mode (section 6).
-- Whether the pages written before 4 December 2026 (the work's record,
-  registration and its three companions) meet every priority 1 and 2
-  checkpoint of WCAG 1.0 and read properly in Lynx (section 10). Potato has
-  `lynx`; it is not installed. Whether a Pine of the period can be had for
-  the guest to read `/var/mail/kept` with has not been looked into.
+- How the pages look in Netscape 4 and Internet Explorer 5: the style
+  sheet was written to what those browsers are known to do, and has been
+  seen in neither. The pages the dispatcher of `iterator-web` makes itself
+  (404, 500, the body of a redirect) are not in the house style. Potato's
+  archive has no Pine package (only `pine-docs`); whether a Pine of the
+  period can be had for the guest has not been looked into, and mutt reads
+  `/var/mail/kept` meanwhile.
 - Whether the JDK's AWT is needed at all. Its README says it requires the X
   printing library `libXp`, and no X libraries are installed.
 - Whether dvips and pdfTeX embed the Type 1 Computer Modern outlines as

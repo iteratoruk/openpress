@@ -1,0 +1,393 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.04.14.59.09;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The house style (note STYLE-1): every page is valid HTML 4.01 Strict, readable in Lynx, and meets the priority 1 and 2 checkpoints of the W3C's accessibility guidelines.  One style sheet, served by Apache; a banner and foot shared by every page; a home page at /.  HouseStyleTest holds each page to the note with nsgmls and lynx.
+@
+text
+@/*
+ * Open Press: scholarly journals published on the web.
+ * Copyright (C) 2000 The Open Press Project
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+package org.openpress.web;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import junit.framework.TestCase;
+
+import com.iterator.bind.Binder;
+import com.iterator.commons.literal.ObjectLiteral;
+import com.iterator.sql.PostgresConverters;
+import com.iterator.template.Templates;
+import com.iterator.web.Request;
+import com.iterator.web.Response;
+
+import org.openpress.account.Accounts;
+import org.openpress.account.Registration;
+import org.openpress.account.SignIns;
+import org.openpress.files.FileStore;
+import org.openpress.work.Manuscript;
+import org.openpress.work.Scratch;
+import org.openpress.work.Works;
+
+/**
+ * Every page Open Press has, held against the house style (note
+ * doc/style.txt, whose section numbers these are).  The pages are
+ * made as a reader would meet them, then read by the programs our
+ * readers and the W3C use: nsgmls and Lynx, which must be installed.
+ */
+public class HouseStyleTest extends TestCase {
+
+    private static final String DOCTYPE =
+        "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\"\n"
+        + "        \"http://www.w3.org/TR/html4/strict.dtd\">\n";
+
+    private Scratch scratch;
+
+    /** The pages by a name for each, in the order they were made. */
+    private List names = new ArrayList();
+    private Map pages = new HashMap();
+
+    public HouseStyleTest(String name) {
+        super(name);
+    }
+
+    protected void setUp() {
+        try {
+            scratch = new Scratch();
+            makePages();
+        } catch (Exception e) {
+            throw new RuntimeException(e.toString());
+        }
+    }
+
+    protected void tearDown() {
+        try {
+            scratch.close();
+        } catch (Exception e) {
+            throw new RuntimeException(e.toString());
+        }
+    }
+
+    private void page(String name, Response response) {
+        names.add(name);
+        pages.put(name, response.getText());
+    }
+
+    private static String token(Response page) {
+        String mark = "name=\"token\" value=\"";
+        int at = page.getText().indexOf(mark);
+        return page.getText().substring(at + mark.length(),
+                                        at + mark.length() + 32);
+    }
+
+    private static Map fields(String[] pairs) {
+        Map fields = new HashMap();
+        for (int i = 0; i < pairs.length; i += 2) {
+            fields.put(pairs[i], pairs[i + 1]);
+        }
+        return fields;
+    }
+
+    private void makePages() throws Exception {
+        Binder binder = new Binder(PostgresConverters.registry());
+        Templates templates = new Templates(new File(
+                System.getProperty("module.directory"),
+                "web/WEB-INF/templates"), binder);
+        Accounts accounts = new Accounts(scratch.database(), 259200);
+        Works works = new Works(scratch.database(),
+                                new FileStore(scratch.root()), "1999.1");
+        Register register = new Register(accounts, templates, binder);
+        SignIn signIn = new SignIn(new SignIns(scratch.database(), 5, 900),
+                                   templates);
+
+        page("home", new ShowPage(templates, "home.html").answer(
+                new Request("r", "GET", "/", null)));
+
+        Request browser = new Request("r", "POST", "/", null);
+        Response shown = register.answer(
+                new Request("r", "GET", "/register", null));
+        page("register", shown);
+        page("register, refused", register.answer(browser.with(fields(
+                new String[] { "token", token(register.answer(browser)),
+                               "name", "", "address", "not one",
+                               "password", "short", "passwordAgain", "" }))));
+        page("register, sent", new ShowPage(templates,
+                "account/sent.html").answer(browser));
+
+        Registration asked = new Registration();
+        asked.setName("Ada <Lovelace> & Co");
+        asked.setAddress("ada@@example.ac.uk");
+        asked.setPassword("analytical engine");
+        accounts.register(asked);
+        Map sent = fields(new String[] { "token",
+                (String) ObjectLiteral.read(scratch.found(
+                        "select body from job where sequence ="
+                        + " (select max(sequence) from job)")).get("token") });
+        Confirm confirm = new Confirm(accounts, templates);
+        page("confirmed", confirm.answer(
+                new Request("r", "GET", "/confirm", sent)));
+        page("unconfirmed", confirm.answer(
+                new Request("r", "GET", "/confirm", sent)));
+
+        page("sign in", signIn.answer(
+                new Request("r", "GET", "/sign-in", null)));
+        page("sign in, refused", signIn.answer(browser.with(fields(
+                new String[] { "token", token(signIn.answer(browser)),
+                               "address", "ada@@example.ac.uk",
+                               "password", "difference engine" }))));
+        signIn.answer(browser.with(fields(
+                new String[] { "token", token(signIn.answer(browser)),
+                               "address", "ada@@example.ac.uk",
+                               "password", "analytical engine" })));
+        page("account", new ShowAccount(accounts, templates).answer(browser));
+
+        Manuscript manuscript = new Manuscript();
+        manuscript.setTitle("On the <Motion> of Particles & Waves");
+        manuscript.setAbstract("We find that they are <small>.");
+        manuscript.addAuthor("A. N. Fenwick", "University of Oxford");
+        manuscript.addAuthor("Siobhan O'Brien", null);
+        manuscript.addFile("paper.tex",
+                           scratch.written("upload1", "\\title{Particles}\n"));
+        String handle = works.submit(manuscript).getHandle();
+        Map named = fields(new String[] {
+            "prefix", handle.substring(0, handle.indexOf('/')),
+            "number", handle.substring(handle.indexOf('/') + 1) });
+        page("work", new ShowWork(works, templates).answer(
+                new Request("r", "GET", "/works/" + handle, named)));
+    }
+
+    private String text(String name) {
+        return (String) pages.get(name);
+    }
+
+    private static int count(String text, String part) {
+        int count = 0;
+        for (int at = text.indexOf(part); at >= 0;
+                at = text.indexOf(part, at + 1)) {
+            count++;
+        }
+        return count;
+    }
+
+    /** Runs a command of the shell; gives what it printed and its status. */
+    private static String[] run(String command) throws Exception {
+        Process process = Runtime.getRuntime().exec(
+                new String[] { "/bin/sh", "-c", command + " 2>&1" });
+        BufferedReader printed = new BufferedReader(
+                new InputStreamReader(process.getInputStream()));
+        StringBuffer all = new StringBuffer();
+        for (String line = printed.readLine(); line != null;
+                line = printed.readLine()) {
+            all.append(line).append('\n');
+        }
+        return new String[] { all.toString(),
+                              String.valueOf(process.waitFor()) };
+    }
+
+    private File written(String name) throws Exception {
+        File file = new File(scratch.root(), "page.html");
+        FileWriter writer = new FileWriter(file);
+        writer.write(text(name));
+        writer.close();
+        return file;
+    }
+
+    public void testThereAreAllThePages() {
+        assertEquals(10, names.size());
+    }
+
+    /** 3.1 */
+    public void testEveryPageSaysItIsHtml401StrictAndInEnglish() {
+        for (int i = 0; i < names.size(); i++) {
+            String name = (String) names.get(i);
+            assert(name + " begins:\n" + text(name).substring(0,
+                           Math.min(160, text(name).length())),
+                   text(name).startsWith(DOCTYPE + "<html lang=\"en\">\n"));
+        }
+    }
+
+    /** 3.1: WCAG 3.2.  The parser the W3C's own service uses agrees. */
+    public void testEveryPageIsValidHtml() throws Exception {
+        for (int i = 0; i < names.size(); i++) {
+            String name = (String) names.get(i);
+            String[] said = run("nsgmls -s " + written(name).getPath());
+            assert(name + ": nsgmls says:\n" + said[0],
+                   said[1].equals("0") && said[0].length() == 0);
+        }
+    }
+
+    /** 3.2: WCAG 11.2, 3.3, 5.3, 6.3 */
+    public void testNoPageHasMarkupForAppearance() {
+        String[] unwanted = {
+            "<font", "<center", "<b>", "<i>", "<u>", "<basefont", " align=",
+            " bgcolor=", " color=", " border=", " width=", "<script",
+            " style=", "<frame", "<blink", "<marquee", "http-equiv=\"refresh\""
+        };
+        for (int i = 0; i < names.size(); i++) {
+            String name = (String) names.get(i);
+            String lower = text(name).toLowerCase();
+            for (int u = 0; u < unwanted.length; u++) {
+                assert(name + " has " + unwanted[u],
+                       lower.indexOf(unwanted[u]) < 0);
+            }
+        }
+    }
+
+    /** 3.3, 3.4: WCAG 13.2, 3.5 */
+    public void testEveryPageHasItsOwnTitleAndOneHeadingOfTheSameWords() {
+        Map titles = new HashMap();
+        for (int i = 0; i < names.size(); i++) {
+            String name = (String) names.get(i);
+            String text = text(name);
+            int at = text.indexOf("<title>");
+            int end = text.indexOf("</title>");
+            assert(name + " has no title", at >= 0 && end > at);
+            String title = text.substring(at + 7, end);
+            assert(name + " is titled " + title,
+                   title.endsWith(" - Open Press") || title.equals("Open Press"));
+            assertEquals(name + ": h1", 1, count(text, "<h1>"));
+            String heading = text.substring(text.indexOf("<h1>") + 4,
+                                            text.indexOf("</h1>"));
+            if (!title.equals("Open Press")) {
+                assertEquals(name, heading + " - Open Press", title);
+            }
+            if (name.indexOf(',') < 0) {
+                assert(name + " has the title of " + titles.get(title),
+                       !titles.containsKey(title));
+                titles.put(title, name);
+            }
+        }
+    }
+
+    /** 3.5, 4: WCAG 13.4 */
+    public void testEveryPageHasTheStyleSheetAndTheSameWayAbout() {
+        for (int i = 0; i < names.size(); i++) {
+            String name = (String) names.get(i);
+            String text = text(name);
+            assert(name + " has no style sheet", text.indexOf("<link"
+                    + " rel=\"stylesheet\" type=\"text/css\""
+                    + " href=\"/style/openpress.css\">") > 0);
+            assert(name + " has no way home",
+                   text.indexOf("<a href=\"/\">Open Press</a>") > 0);
+            assert(name + " has no way to the account",
+                   text.indexOf("<a href=\"/account\">") > 0);
+        }
+    }
+
+    /** 5.1: WCAG 12.4, 10.2 */
+    public void testEveryFieldAReaderFillsInHasItsLabel() {
+        for (int i = 0; i < names.size(); i++) {
+            String name = (String) names.get(i);
+            String text = text(name);
+            int fields = 0;
+            for (int at = text.indexOf("<input"); at >= 0;
+                    at = text.indexOf("<input", at + 1)) {
+                String input = text.substring(at, text.indexOf('>', at));
+                if (input.indexOf("type=\"text\"") < 0
+                        && input.indexOf("type=\"password\"") < 0) {
+                    continue;
+                }
+                fields++;
+                int id = input.indexOf(" id=\"");
+                assert(name + ": no id in " + input, id > 0);
+                String field = input.substring(id + 5,
+                                               input.indexOf('"', id + 5));
+                int label = text.indexOf("<label for=\"" + field + "\">");
+                assert(name + ": no label for " + field,
+                       label > 0 && label < at);
+            }
+            assertEquals(name + ": labels", fields, count(text, "<label for="));
+        }
+    }
+
+    /** 5.3: WCAG 2.1.  A refusal is marked by more than its colour. */
+    public void testARefusalIsStrongAndNotOnlyColoured() {
+        String[] refused = { "register, refused", "sign in, refused" };
+        for (int i = 0; i < refused.length; i++) {
+            String text = text(refused[i]);
+            assert(refused[i] + " shows no refusal",
+                   text.indexOf("<strong class=\"refusal\">") > 0);
+            assertEquals(refused[i], count(text, "class=\"refusal\""),
+                         count(text, "<strong class=\"refusal\">"));
+        }
+    }
+
+    /** 6.2: WCAG 5.1 */
+    public void testATableOfFactsNamesItsColumns() {
+        String text = text("work");
+        assert(text.indexOf("<table summary=\"") > 0);
+        assert(text.indexOf("<th scope=\"col\">") > 0);
+        for (int i = 0; i < names.size(); i++) {
+            String name = (String) names.get(i);
+            if (!name.equals("work")) {
+                assert(name + " has a table", text(name).indexOf("<table") < 0);
+            }
+        }
+    }
+
+    /** 2.2: what Lynx makes of each page says what the page says. */
+    public void testEveryPageReadsInLynx() throws Exception {
+        for (int i = 0; i < names.size(); i++) {
+            String name = (String) names.get(i);
+            String text = text(name);
+            String[] said = run("TERM=vt100 lynx -dump -force_html "
+                                + written(name).getPath());
+            assertEquals(name + ": lynx says:\n" + said[0], "0", said[1]);
+            String read = said[0];
+            String heading = text.substring(text.indexOf("<h1>") + 4,
+                                            text.indexOf("</h1>"));
+            if (heading.indexOf('&') < 0) {
+                assert(name + ": no \"" + heading + "\" in:\n" + read,
+                       read.indexOf(heading) >= 0);
+            }
+            assert(name + ": no way about in:\n" + read,
+                   read.indexOf("Open Press") >= 0
+                   && read.indexOf("Your account") >= 0);
+            for (int at = text.indexOf("<label for="); at >= 0;
+                    at = text.indexOf("<label for=", at + 1)) {
+                String label = text.substring(text.indexOf('>', at) + 1,
+                                              text.indexOf("</label>", at));
+                assert(name + ": no \"" + label + "\" in:\n" + read,
+                       read.indexOf(label) >= 0);
+            }
+        }
+    }
+}
+@

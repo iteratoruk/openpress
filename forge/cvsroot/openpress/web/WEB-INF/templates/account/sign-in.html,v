@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.04.14.59.09;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.04.13.37.03;	author miles;	state Exp;
@@ -15,36 +20,40 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@The house style (note STYLE-1): every page is valid HTML 4.01 Strict, readable in Lynx, and meets the priority 1 and 2 checkpoints of the W3C's accessibility guidelines.  One style sheet, served by Apache; a banner and foot shared by every page; a home page at /.  HouseStyleTest holds each page to the note with nsgmls and lynx.
 @
 text
-@<html>
+@<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
 <head>
-<title>Open Press: sign in</title>
+<title>Sign in - Open Press</title>
+#include site/head.html
 </head>
 <body>
+#include site/banner.html
 <h1>Sign in</h1>
 
 <form method="post" action="/sign-in">
-<input type="hidden" name="token" value="${form.token}">
+<div><input type="hidden" name="token" value="${form.token}"></div>
 #if form.refusals.form
-<p class="refusal">${form.refusals.form}</p>
+<p><strong class="refusal">${form.refusals.form}</strong></p>
 #end
 
 <p><label for="address">Your mail address</label><br>
 <input type="text" name="address" id="address" size="40" maxlength="200"
        value="${form.texts.address}">
 #if form.refusals.address
-<br><span class="refusal">${form.refusals.address}</span>
+<br><strong class="refusal">${form.refusals.address}</strong>
 #end
 </p>
 
 <p><label for="password">Your password</label><br>
 <input type="password" name="password" id="password" size="20">
 #if form.refusals.password
-<br><span class="refusal">${form.refusals.password}</span>
+<br><strong class="refusal">${form.refusals.password}</strong>
 #end
 </p>
 
@@ -55,6 +64,36 @@ text
 one</a>.</p>
 
 <p>Your browser must accept a cookie from us for this form to work.</p>
+#include site/foot.html
 </body>
 </html>
 @
+
+
+1.1
+log
+@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@
+text
+@d1 3
+a3 1
+<html>
+d5 2
+a6 1
+<title>Open Press: sign in</title>
+d9 1
+d13 1
+a13 1
+<input type="hidden" name="token" value="${form.token}">
+d15 1
+a15 1
+<p class="refusal">${form.refusals.form}</p>
+d22 1
+a22 1
+<br><span class="refusal">${form.refusals.address}</span>
+d29 1
+a29 1
+<br><span class="refusal">${form.refusals.password}</span>
+d40 1
+@
+

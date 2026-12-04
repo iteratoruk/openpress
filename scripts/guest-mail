@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Show the mail the guest has kept.
+
+    scripts/guest-mail          # list: number, date, recipient, subject
+    scripts/guest-mail last     # the newest message, decoded
+    scripts/guest-mail 7        # message 7 of the list
+
+The guest's Postfix can send nothing to another machine: every message for
+an outside address is appended to /var/mail/kept (provisioning step
+86-postfix). That file is what Open Press has "sent": registration links
+are in it. This fetches the file as root and reads it on the host, so
+quoted-printable text and encoded names come out as written. It changes
+nothing in the guest. In the guest itself, as root: mutt -f /var/mail/kept.
+"""
+import base64
+import email
+import email.header
+import email.policy
+import mailbox
+import os
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FETCH = ("python -c \"import base64, sys; "
+         "base64.encode(open('/var/mail/kept'), sys.stdout)\"")
+
+
+def kept():
+    """The kept messages, oldest first."""
+    run = subprocess.run(
+        [os.path.join(HERE, "guest-run"), "--root", "--via", "telnet", FETCH],
+        stdout=subprocess.PIPE)
+    if run.returncode != 0:
+        sys.exit("guest-mail: could not read /var/mail/kept in the guest "
+                 "(guest-run exited %d)" % run.returncode)
+    with tempfile.NamedTemporaryFile() as file:
+        file.write(base64.b64decode(run.stdout))
+        file.flush()
+        box = mailbox.mbox(
+            file.name, create=False,
+            factory=lambda f: email.message_from_binary_file(
+                f, policy=email.policy.default))
+        return list(box)
+
+
+def listed(messages):
+    for number, message in enumerate(messages, 1):
+        print("%3d  %-25.25s  %-32.32s  %s" % (
+            number, message["Date"] or "", message["To"].addresses[0].addr_spec
+            if message["To"] and message["To"].addresses else "",
+            message["Subject"] or ""))
+
+
+def shown(message):
+    for name in ("Date", "From", "To", "Subject"):
+        if message[name]:
+            print("%s: %s" % (name, message[name]))
+    print()
+    body = message.get_body(preferencelist=("plain",))
+    sys.stdout.write(body.get_content() if body else "")
+
+
+def main(arguments):
+    if len(arguments) > 1 or arguments[:1] in (["-h"], ["--help"]):
+        sys.exit(__doc__.strip())
+    messages = kept()
+    if not arguments:
+        listed(messages)
+        return
+    which = arguments[0]
+    if which == "last":
+        index = len(messages) - 1
+    elif which.isdigit():
+        index = int(which) - 1
+    else:
+        sys.exit(__doc__.strip())
+    if not 0 <= index < len(messages):
+        print("guest-mail: no message %s; there are %d"
+              % (which, len(messages)), file=sys.stderr)
+        sys.exit(1)
+    shown(messages[index])
+
+
+main(sys.argv[1:])

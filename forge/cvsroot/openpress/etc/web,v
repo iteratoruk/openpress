@@ -1,9 +1,14 @@
-head	1.4;
+head	1.5;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.04.14.59.09;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.04.13.37.02;	author miles;	state Exp;
@@ -30,9 +35,9 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@The house style (note STYLE-1): every page is valid HTML 4.01 Strict, readable in Lynx, and meets the priority 1 and 2 checkpoints of the W3C's accessibility guidelines.  One style sheet, served by Apache; a banner and foot shared by every page; a home page at /.  HouseStyleTest holds each page to the note with nsgmls and lynx.
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -119,6 +124,8 @@ text
                           "web"] }]] },
 
   // The pages.
+  home: { class: "org.openpress.web.ShowPage",
+          args: [{ ref: "templates" }, "home.html"] },
   showWork: { class: "org.openpress.web.ShowWork",
               args: [{ ref: "works" }, { ref: "templates" }] },
   register: { class: "org.openpress.web.Register",
@@ -137,6 +144,8 @@ text
   // Which page answers which address.
   dispatcher: { class: "com.iterator.web.Dispatcher",
                 args: [[{ class: "com.iterator.web.Route",
+                          args: ["GET", "/", { ref: "home" }] },
+                        { class: "com.iterator.web.Route",
                           args: ["GET", "/works/:prefix/:number",
                                  { ref: "showWork" }] },
                         { class: "com.iterator.web.Route",
@@ -159,6 +168,16 @@ text
                           args: ["GET", "/account", { ref: "account" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }
+@
+
+
+1.4
+log
+@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@
+text
+@d85 2
+d105 2
 @
 
 

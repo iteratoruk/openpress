@@ -1,17 +1,22 @@
-<html>
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
 <head>
-<title>Open Press: your account</title>
+<title>Your account - Open Press</title>
+#include site/head.html
 </head>
 <body>
+#include site/banner.html
 <h1>Your account</h1>
 
 <p>You are signed in as ${person.name}, with the mail address
 ${account.address}.</p>
 
 <form method="post" action="/sign-out">
-<input type="hidden" name="token" value="${form.token}">
+<div><input type="hidden" name="token" value="${form.token}"></div>
 <p>If this is not your own computer, sign out before you leave it.<br>
 <input type="submit" value="Sign out"></p>
 </form>
+#include site/foot.html
 </body>
 </html>

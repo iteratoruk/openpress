@@ -66,7 +66,7 @@ Use the helpers in `scripts/` instead of driving telnet by hand.
   as text. Its cursor blinks, so two pictures of an idle screen differ.
 - `tests/guest-run.test.sh [telnet]`, `tests/guest-run-boot.test.py`,
   `tests/guest-run-upload.test.py`,
-  `tests/monitor.test.sh`,
+  `tests/monitor.test.sh`, `tests/guest-mail.test.sh`,
   `tests/provision.test.sh`, `tests/forge.test.sh` and `tests/stop.test.sh`
   check the helpers against a running guest. Run them
   after changing a helper. The last one stops the guest.
@@ -609,8 +609,7 @@ Update this section as the project moves. Last updated 4 December 2026.
   `/cgi-bin/`, `/doc/` and `/~user` are left to Apache. This needs
   `mod_jserv` loaded before `mod_rewrite`, so the step moved `Include
   /etc/apache/tomcat.conf` up to just before `LoadModule rewrite_module`
-  in `httpd.conf`. The site root `/` is a 404 from Open Press until it has
-  a home page; `/index.html` is still Debian's. A Debian package is to
+  in `httpd.conf`. The site root `/` is Open Press's home page; `/index.html` is still Debian's. A Debian package is to
   follow later, and with it Tomcat 3.1 as a recorded departure.
 - `Command` does not stop the components it made, so PostgreSQL logs
   "unexpected EOF on client connection" after each use of it.
@@ -682,10 +681,27 @@ Update this section as the project moves. Last updated 4 December 2026.
   the plainest character set that fits); every page on which something is
   read must be readable in **Lynx** (registration and submission may demand
   Netscape or IE); pages conform to **WCAG 1.0 Double-A** (priority 1 and 2
-  checkpoints); the house style is a white minimalism after Google. The
-  existing pages have not been checked against these, and the guide's
-  "HTML 4.01 Transitional, layout by tables" has not been reconciled with
-  Double-A.
+  checkpoints); the house style is a white minimalism after Google.
+- **The house style** (note `openpress/doc/style.txt`, STYLE-1, 4 December
+  2026): every page is valid HTML 4.01 Strict with `lang="en"`, no markup
+  for appearance, no layout tables, one `h1` whose words are the title
+  (`... - Open Press`), labels by `for`/`id` before their fields, refusals
+  as `<strong class="refusal">`, and includes `site/head.html`,
+  `site/banner.html` and `site/foot.html`. The one style sheet is
+  `openpress/static/style/openpress.css` (CSS 1, Netscape-4-safe);
+  `install` copies `static/` under `/var/www`, where Apache serves it
+  (`AddType text/css .css` in `openpress.conf`: potato's `mime.types` has
+  no css). `HouseStyleTest` renders all ten pages and runs `nsgmls -s` and
+  `lynx -dump` on each: **a new page must be added to it**. Step
+  `88-readers` installs `lynx` 2.8.3, `sp` (nsgmls), `sgml-data` and `mutt`
+  from potato; potato has no Pine. Over telnet `TERM` is `network`; set
+  `TERM=vt100` for Lynx or mutt. `/` is now the home page (`home.html`).
+  Not in the style: the 404, 500 and redirect pages `iterator-web` makes.
+  Never seen in a real Netscape 4 or IE 5.
+- **Reading the guest's mail from the host**: `scripts/guest-mail` lists
+  `/var/mail/kept`, `scripts/guest-mail last` (or a number) prints a
+  message decoded (`tests/guest-mail.test.sh`). Open Press in a host
+  browser is `http://127.0.0.1:8080/`, the forward that was always there.
 - `iterator-mail` is the tenth module (imported 4 December 2026; note
   `doc/mail.txt`, MAIL-1); it depends on nothing. `Mailbox(name, address)`,
   `Message(from, to, subject, text)` with `written()` (the RFC 822 and MIME

@@ -1,28 +1,32 @@
-<html>
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
 <head>
-<title>Open Press: sign in</title>
+<title>Sign in - Open Press</title>
+#include site/head.html
 </head>
 <body>
+#include site/banner.html
 <h1>Sign in</h1>
 
 <form method="post" action="/sign-in">
-<input type="hidden" name="token" value="${form.token}">
+<div><input type="hidden" name="token" value="${form.token}"></div>
 #if form.refusals.form
-<p class="refusal">${form.refusals.form}</p>
+<p><strong class="refusal">${form.refusals.form}</strong></p>
 #end
 
 <p><label for="address">Your mail address</label><br>
 <input type="text" name="address" id="address" size="40" maxlength="200"
        value="${form.texts.address}">
 #if form.refusals.address
-<br><span class="refusal">${form.refusals.address}</span>
+<br><strong class="refusal">${form.refusals.address}</strong>
 #end
 </p>
 
 <p><label for="password">Your password</label><br>
 <input type="password" name="password" id="password" size="20">
 #if form.refusals.password
-<br><span class="refusal">${form.refusals.password}</span>
+<br><strong class="refusal">${form.refusals.password}</strong>
 #end
 </p>
 
@@ -33,5 +37,6 @@
 one</a>.</p>
 
 <p>Your browser must accept a cookie from us for this form to work.</p>
+#include site/foot.html
 </body>
 </html>

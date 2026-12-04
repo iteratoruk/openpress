@@ -876,3 +876,28 @@ password is redirected to `/account` with a new session cookie; the page
 shows the name and address; `/sign-out` without the form's token signs
 nobody out, and with it does. `op_sign_in_attempt` held the three attempts,
 two failed and one accepted. No log holds either password.
+
+## 4 December 2026: readers' programs, the house style, and reading the mail
+
+Step `88-readers` installs `lynx` 2.8.3-1, `sp` 1.3.4 (James Clark's
+`nsgmls`), `sgml-data` 1.2.1 (whose catalogue maps the HTML 4.01 public
+identifiers to DTDs on the disk, so nothing is fetched) and `mutt` 1.2.5-5,
+all from potato. Potato's archive has `pine-docs` and `pgp4pine` but no Pine.
+`tidy` 20000113 and `weblint` 1.93 are also in potato and were not taken:
+the validating parser says more than either. Over telnet `TERM` is
+`network`, which neither Lynx nor mutt knows; the check sets `vt100`.
+
+The ten pages were rewritten to the note STYLE-1 against a test written
+first, which failed on eight of its ten counts before and passed after in
+one build. Installed, the live pages at `/`, `/register`, `/sign-in`,
+`/register/sent` and a refused `/confirm/...` were fetched with `lynx
+-source` and passed `nsgmls -s`; the home page was read with `lynx -dump`.
+
+The provisioning check then caught Apache serving the style sheet as
+`text/plain`: potato's `/etc/mime.types` has no entry for `css`, and
+`DefaultType` is plain text. `AddType text/css .css` went into
+`/etc/apache/openpress.conf`.
+
+`scripts/guest-mail` reads `/var/mail/kept` on the host. The forward of host
+port 8080 to the guest's Apache was already what a browser on the host
+needs; nothing about the guest's reachability was changed.

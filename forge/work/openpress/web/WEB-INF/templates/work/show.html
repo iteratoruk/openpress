@@ -1,8 +1,12 @@
-<html>
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
 <head>
-<title>${current.title}</title>
+<title>${current.title} - Open Press</title>
+#include site/head.html
 </head>
 <body>
+#include site/banner.html
 <h1>${current.title}</h1>
 
 <ul>
@@ -33,11 +37,13 @@ State: ${work.state}</p>
 #end
 
 <h2>History</h2>
-<table>
+<table summary="What has happened to this work, the earliest first.">
+<tr><th scope="col">When</th><th scope="col">What happened</th></tr>
 #each event in work.history
 <tr><td>${event.happenedAt}</td><td>${event.event}</td></tr>
 #end
 </table>
 
+#include site/foot.html
 </body>
 </html>

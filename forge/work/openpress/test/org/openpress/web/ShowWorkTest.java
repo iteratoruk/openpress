@@ -101,7 +101,7 @@ public class ShowWorkTest extends TestCase {
         Response response = asked("1999.1", "0001");
         assertEquals(200, response.getStatus());
         assertEquals("text/html", response.getContentType());
-        assertShows(response, "<title>On Small Particles &amp; Waves</title>");
+        assertShows(response, "<title>On Small Particles &amp; Waves - Open Press</title>");
         assertShows(response, "<h1>On Small Particles &amp; Waves</h1>");
         assertShows(response, "1999.1/0001");
         assertShows(response, "submitted");

@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.04.14.59.09;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.03.13.54.29;	author miles;	state Exp;
@@ -20,9 +25,9 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Reply of iterator-web is now Response.
+@The house style (note STYLE-1): every page is valid HTML 4.01 Strict, readable in Lynx, and meets the priority 1 and 2 checkpoints of the W3C's accessibility guidelines.  One style sheet, served by Apache; a banner and foot shared by every page; a home page at /.  HouseStyleTest holds each page to the note with nsgmls and lynx.
 @
 text
 @/*
@@ -128,7 +133,7 @@ public class ShowWorkTest extends TestCase {
         Response response = asked("1999.1", "0001");
         assertEquals(200, response.getStatus());
         assertEquals("text/html", response.getContentType());
-        assertShows(response, "<title>On Small Particles &amp; Waves</title>");
+        assertShows(response, "<title>On Small Particles &amp; Waves - Open Press</title>");
         assertShows(response, "<h1>On Small Particles &amp; Waves</h1>");
         assertShows(response, "1999.1/0001");
         assertShows(response, "submitted");
@@ -169,6 +174,17 @@ public class ShowWorkTest extends TestCase {
         assertEquals(404, asked("1999.1", "o'brien").getStatus());
     }
 }
+@
+
+
+1.2
+log
+@Reply of iterator-web is now Response.
+@
+text
+@d104 1
+a104 1
+        assertShows(response, "<title>On Small Particles &amp; Waves</title>");
 @
 
 

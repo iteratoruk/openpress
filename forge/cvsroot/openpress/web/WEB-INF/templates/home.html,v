@@ -1,0 +1,49 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.04.14.59.09;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The house style (note STYLE-1): every page is valid HTML 4.01 Strict, readable in Lynx, and meets the priority 1 and 2 checkpoints of the W3C's accessibility guidelines.  One style sheet, served by Apache; a banner and foot shared by every page; a home page at /.  HouseStyleTest holds each page to the note with nsgmls and lynx.
+@
+text
+@<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Open Press</h1>
+
+<p>Open Press publishes scholarly journals on the web.  Everything in
+them is free to read, by anybody, with any browser.</p>
+
+<h2>What is here</h2>
+
+<ul>
+<li>To submit a paper to a journal you need an account:
+<a href="/register">ask for an account</a>.</li>
+<li>If you have one, <a href="/sign-in">sign in</a>.</li>
+</ul>
+
+<p>The journals themselves are not yet open.</p>
+#include site/foot.html
+</body>
+</html>
+@

@@ -1,9 +1,14 @@
-head	1.3;
+head	1.4;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.04.14.59.09;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.04.11.18.17;	author miles;	state Exp;
@@ -25,9 +30,9 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@Letters: the messages waiting on the queue "mail" are written from the forms mail/KIND.txt and handed to the mail system by a worker of their own, /etc/init.d/openpress-mail (note LETTER-1).  The letters of registration are the first.  Plain text that reads properly in Pine.
+@The house style (note STYLE-1): every page is valid HTML 4.01 Strict, readable in Lynx, and meets the priority 1 and 2 checkpoints of the W3C's accessibility guidelines.  One style sheet, served by Apache; a banner and foot shared by every page; a home page at /.  HouseStyleTest holds each page to the note with nsgmls and lynx.
 @
 text
 @#!/bin/sh
@@ -44,6 +49,8 @@ text
 #   puts the wiring in /etc/openpress/web the first time, and leaves
 #     alone one that is there;
 #   brings the tables of the database up to date;
+#   puts the files Apache serves as they are (the style sheet) under
+#     its document root, /var/www;
 #   puts cron's instructions in /etc/cron.d/openpress;
 #   puts the wiring of the program that sends the letters in
 #     /etc/openpress/mail the first time, and its script in
@@ -114,6 +121,13 @@ for migrator in migrator webMigrator queueMigrator; do
     su tomcat -s /bin/sh -c "$JAVA -classpath $PLACE/webapp/WEB-INF/classes:$DRIVER com.iterator.container.Command $WIRING $migrator migrate"
 done
 
+# What Apache serves as files: the style sheet (note STYLE-1).
+if [ -d /var/www ]; then
+    cp -R $HERE/static/. /var/www/
+    find /var/www -name CVS -type d -prune -exec rm -rf {} \;
+    chmod -R a+rX /var/www/style
+fi
+
 # What cron is to do for us.
 if [ -d /etc/cron.d ]; then
     cp $HERE/etc/cron /etc/cron.d/openpress
@@ -131,6 +145,16 @@ update-rc.d openpress-mail start 91 2 3 4 5 . stop 09 0 1 6 . >/dev/null
 /etc/init.d/tomcat start >/dev/null
 /etc/init.d/openpress-mail start >/dev/null
 echo "Open Press is installed in $PLACE/webapp"
+@
+
+
+1.3
+log
+@Letters: the messages waiting on the queue "mail" are written from the forms mail/KIND.txt and handed to the mail system by a worker of their own, /etc/init.d/openpress-mail (note LETTER-1).  The letters of registration are the first.  Plain text that reads properly in Pine.
+@
+text
+@d15 2
+d86 7
 @
 
 

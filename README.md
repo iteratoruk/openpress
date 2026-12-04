@@ -170,6 +170,7 @@ steps are:
 | `80-postgresql` | PostgreSQL 6.5.3, accepting TCP from the guest itself; user `openpress`, databases `openpress` and `openpress_test` |
 | `85-cron` | `cron` from potato, which the base installation leaves out |
 | `86-postfix` | Postfix from potato (the snapshot of 31 December 1999), unable to send to another machine: `master.cf` offers no SMTP client, mail for any outside address is appended to `/var/mail/kept`, the SMTP server listens on 127.0.0.1 only, and root's mail goes to `miles` |
+| `88-readers` | Lynx 2.8.3, James Clark's `nsgmls` with the HTML 4.01 DTDs, and mutt, from potato: what the pages and letters are read and checked with |
 | `90-pgjdbc` | The JDBC 2 driver, built from the PostgreSQL 6.5.3 source with the JDK, as `/usr/local/lib/postgresql.jar` |
 | `95-syslog` | `syslogd` accepts messages over UDP (`-r`) and keeps facility `local0` in `/var/log/openpress.log` |
 | `96-apache` | Apache 1.3.9 from potato, answering on host port 8080; `mod_jserv.so` taken from potato's `jserv` package into `/usr/local/lib/apache` |
@@ -206,7 +207,7 @@ lets QEMU exit, and refuses to stop QEMU on any other evidence.
 | 2301 | The QEMU monitor |
 | 2323 | `telnetd` in the guest |
 | 2401 | The CVS pserver in the guest |
-| 8080 | Reserved for a web server in the guest |
+| 8080 | Apache in the guest: Open Press is at `http://127.0.0.1:8080/` in any browser on the host |
 
 There is no SSH. The guest speaks only SSH protocol 1, which modern clients
 have dropped. `telnet 127.0.0.1 2323` gives a login; so does port 2300, even
@@ -220,6 +221,8 @@ scripts/guest-run --via telnet 'java -version'           # through telnetd
 scripts/guest-run --root 'apt-get -y install less'       # as root
 scripts/qemu-monitor 'info status'                       # a QEMU monitor command
 scripts/guest-screen /tmp/screen.png                     # a picture of the screen
+scripts/guest-mail                                       # list the mail the guest has kept
+scripts/guest-mail last                                  # read the newest message
 ```
 
 `guest-run` runs a piece of shell script in the guest, prints its output and
@@ -287,6 +290,7 @@ tests/guest-run.test.sh telnet    # and through telnetd
 tests/guest-run-boot.test.py      # guest-run and a booting guest; needs no guest
 tests/guest-run-upload.test.py    # long commands through the serial console
 tests/monitor.test.sh             # qemu-monitor and guest-screen
+tests/guest-mail.test.sh          # guest-mail (leaves one message in the guest)
 tests/stop.test.sh                # stop.sh (stops the machine)
 tests/forge.test.sh               # the CVS server and the forge-* scripts
 tests/provision.test.sh           # potato-base.qcow2 to a finished machine, on a scratch copy

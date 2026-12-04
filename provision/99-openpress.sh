@@ -52,6 +52,8 @@ LoadModule rewrite_module |' > httpd.conf.new
 <IfModule mod_jserv.c>
 ApJServMount /openpress /root
 </IfModule>
+# Potato's /etc/mime.types does not know style sheets.
+AddType text/css .css
 RewriteEngine on
 RewriteCond %{REQUEST_URI} !^/(examples|icons|cgi-bin|doc)/
 RewriteCond %{REQUEST_URI} !^/~
