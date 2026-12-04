@@ -10,7 +10,7 @@ Status of this Note
    This note continues ACCOUNT-1.  It says how the holder of an
    account shows that it is they, what the program then remembers,
    and what is done about somebody who guesses.  A forgotten
-   password is for the note that follows.  Comments to the author.
+   password is ACCOUNT-3.  Comments to the author.
 
 1.  Purpose
 
@@ -153,7 +153,7 @@ Status of this Note
 
 8.  Not Yet Covered
 
-   A forgotten password.  Telling the holder, by mail, that their
+   Telling the holder, by mail, that their
    address is being tried.  Removing old attempts.  Sending the
    password over HTTPS (we have no certificate).  Pages that only
    somebody signed in may see, and sending them back where they

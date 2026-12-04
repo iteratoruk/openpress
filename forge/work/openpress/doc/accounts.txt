@@ -223,8 +223,7 @@ Status of this Note
 
 10. Not Yet Covered
 
-   Signing in and out.  A forgotten password.  Changing a name, an
-   address or a password.  Closing an account.  What an account may
+   Changing a name, an address or a password one knows.  Closing an account.  What an account may
    do: roles.  Removing
    registrations that were never confirmed, and jobs that are done.
    A person without an account (a co-author).  Two registrations of

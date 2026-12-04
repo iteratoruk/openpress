@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.04.18.27.18;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.03.19.31.28;	author miles;	state Exp;
@@ -15,16 +20,9 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Persons, accounts and registration (note ACCOUNT-1): somebody asks
-for an account with a name, an address and a password; the
-registration is stored with a token of its own and a message for the
-address is put on the queue "mail" in the same transaction;
-confirming the token makes the person and their account.  Passwords
-are kept as salted SHA-1 digests of a thousand rounds that say how
-they were made.  The tables are change 2; the changes are now listed
-by org.openpress.Tables.
+@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
 @
 text
 @/*
@@ -59,6 +57,9 @@ public class AccountEvent {
     /** The account was opened, its address having been confirmed. */
     public static final String OPENED = "opened";
 
+    /** Its password was set anew. */
+    public static final String PASSWORD_CHANGED = "password-changed";
+
     public int getAccountNo() {
         return accountNo;
     }
@@ -85,3 +86,20 @@ public class AccountEvent {
     }
 }
 @
+
+
+1.1
+log
+@Persons, accounts and registration (note ACCOUNT-1): somebody asks
+for an account with a name, an address and a password; the
+registration is stored with a token of its own and a message for the
+address is put on the queue "mail" in the same transaction;
+confirming the token makes the person and their account.  Passwords
+are kept as salted SHA-1 digests of a thousand rounds that say how
+they were made.  The tables are change 2; the changes are now listed
+by org.openpress.Tables.
+@
+text
+@d33 3
+@
+

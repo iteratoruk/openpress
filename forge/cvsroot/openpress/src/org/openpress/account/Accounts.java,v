@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.04.18.27.18;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.04.13.37.03;	author miles;	state Exp;
@@ -20,9 +25,9 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
 @
 text
 @/*
@@ -123,12 +128,22 @@ public class Accounts {
                     + " know them: we expect something like"
                     + " name@@university.ac.uk.");
         }
-        String password = asked.getPassword();
+        objections.putAll(passwordObjections(asked.getPassword(),
+                                             asked.getPasswordAgain()));
+        return objections;
+    }
+
+    /**
+     * What is wrong with a password somebody chose, under "password"
+     * and "passwordAgain".  The second typing is not looked at when
+     * it is null.
+     */
+    public static Map passwordObjections(String password, String again) {
+        Map objections = new HashMap();
         if (password == null || password.length() < SHORTEST_PASSWORD) {
             objections.put("password", "A password needs at least "
                     + SHORTEST_PASSWORD + " characters.");
-        } else if (asked.getPasswordAgain() != null
-                   && !password.equals(asked.getPasswordAgain())) {
+        } else if (again != null && !password.equals(again)) {
             objections.put("passwordAgain", "The two passwords are not"
                     + " the same.  Please type both again.");
         }
@@ -275,7 +290,7 @@ public class Accounts {
 
     // What follows is done within a transaction.
 
-    private static Account byAddress(DatabaseSession session, String key) {
+    static Account byAddress(DatabaseSession session, String key) {
         Account asked = new Account();
         asked.setAddressKey(key);
         return (Account) session.queryOne("account.byAddress", asked,
@@ -322,6 +337,16 @@ public class Accounts {
         session.update("account.setState", account);
     }
 
+    /**
+     * Gives an account the password whose digest it now carries, and
+     * says so in its history (note ACCOUNT-3, 4.2).
+     */
+    static void passwordChanged(DatabaseSession session, Account account) {
+        session.update("account.setPassword", account);
+        happened(session, account, AccountEvent.PASSWORD_CHANGED,
+                 account.getState());
+    }
+
     // And this needs none.
 
     private static String trimmed(String text) {
@@ -329,10 +354,32 @@ public class Accounts {
     }
 
     /** An address as it is looked for: in small letters. */
-    private static String key(String address) {
+    static String key(String address) {
         return trimmed(address).toLowerCase();
     }
 }
+@
+
+
+1.2
+log
+@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@
+text
+@d99 12
+a110 1
+        String password = asked.getPassword();
+d114 1
+a114 2
+        } else if (asked.getPasswordAgain() != null
+                   && !password.equals(asked.getPasswordAgain())) {
+d261 1
+a261 1
+    private static Account byAddress(DatabaseSession session, String key) {
+d308 10
+d325 1
+a325 1
+    private static String key(String address) {
 @
 
 

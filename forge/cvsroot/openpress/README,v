@@ -1,10 +1,15 @@
-head	1.8;
+head	1.9;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.9
+date	2026.12.04.18.27.18;	author miles;	state Exp;
+branches;
+next	1.8;
 
 1.8
 date	2026.12.04.14.59.09;	author miles;	state Exp;
@@ -57,9 +62,9 @@ desc
 @@
 
 
-1.8
+1.9
 log
-@The house style (note STYLE-1): every page is valid HTML 4.01 Strict, readable in Lynx, and meets the priority 1 and 2 checkpoints of the W3C's accessibility guidelines.  One style sheet, served by Apache; a banner and foot shared by every page; a home page at /.  HouseStyleTest holds each page to the note with nsgmls and lynx.
+@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
 @
 text
 @Open Press
@@ -114,9 +119,13 @@ The holder of an account signs in at /sign-in and out again from
 and an address tried too often is refused for a quarter of an hour.
 Set out in doc/sign-in.txt.
 
+Whoever has forgotten a password asks at /forgotten for a letter
+with a link, good for a day and once, at which a new one is chosen;
+that signs out whoever was signed in.  Set out in doc/forgotten.txt.
+
 The tables are made, and will be altered, by numbered changes kept
 beside the classes (001-works.sql, 002-accounts.sql,
-003-sign-in.sql), which the
+003-sign-in.sql, 004-password-reset.sql), which the
 migrator of iterator-sql applies to a database once each;
 org.openpress.Tables.changes() lists them.  The statements used are
 in works.sql and accounts.sql.  What works are required to do is set
@@ -154,6 +163,18 @@ modules checked out side by side:
 Copyright (C) 2000 The Open Press Project.  This is free software,
 distributed under the GNU General Public License, version 2 or later;
 see the file COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.8
+log
+@The house style (note STYLE-1): every page is valid HTML 4.01 Strict, readable in Lynx, and meets the priority 1 and 2 checkpoints of the W3C's accessibility guidelines.  One style sheet, served by Apache; a banner and foot shared by every page; a home page at /.  HouseStyleTest holds each page to the note with nsgmls and lynx.
+@
+text
+@d53 4
+d59 1
+a59 1
+003-sign-in.sql), which the
 @
 
 

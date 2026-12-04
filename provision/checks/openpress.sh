@@ -13,6 +13,9 @@
 #   the home page is there in the house style, and Apache serves the
 #   style sheet as a file;
 #
+#   the form for a forgotten password is shown, and a link that was
+#   never sent is refused;
+#
 #   the form for signing in is shown, and the page of an account sends
 #   whoever is not signed in to it;
 #
@@ -113,6 +116,12 @@ if status != 200 or headers.getheader("Content-Type", "")[:8] != "text/css":
 status, headers, page = ask("GET", "/sign-in", None, None)
 if status != 200 or not has(page, "<label for=\"password\">"):
     fail("no form at /sign-in: %s" % status)
+status, headers, page = ask("GET", "/forgotten", None, None)
+if status != 200 or not has(page, "<label for=\"address\">"):
+    fail("no form at /forgotten: %s" % status)
+status, headers, page = ask("GET", "/reset/0123456789abcdef", None, None)
+if status != 404 or not has(page, "This link cannot be used"):
+    fail("a reset link that is none was not refused: %s" % status)
 status, headers, page = ask("GET", "/account", None, None)
 if status != 302 or not has(headers.getheader("Location") or "", "/sign-in"):
     fail("/account did not send a stranger to /sign-in: %s" % status)

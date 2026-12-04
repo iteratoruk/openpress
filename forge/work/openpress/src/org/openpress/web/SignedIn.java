@@ -18,6 +18,7 @@
  */
 package org.openpress.web;
 
+import com.iterator.commons.secret.Secret;
 import com.iterator.web.Request;
 import com.iterator.web.Session;
 
@@ -31,6 +32,12 @@ final class SignedIn {
 
     /** The name under which a session carries its account's number. */
     static final String ACCOUNT = "account";
+
+    /**
+     * The name under which it carries the mark of the password it
+     * was signed in with (note ACCOUNT-3, 4.5).
+     */
+    static final String PASSWORD = "password";
 
     private SignedIn() {
     }
@@ -55,6 +62,25 @@ final class SignedIn {
         if (account == null || !Account.ACTIVE.equals(account.getState())) {
             return null;
         }
+        // The password has been changed since: this session is not
+        // believed any longer.
+        if (!mark(account).equals(session.get(PASSWORD))) {
+            return null;
+        }
         return account;
+    }
+
+    /** Makes the session one that is signed in to the account. */
+    static void signIn(Session session, Account account) {
+        session.put(ACCOUNT, String.valueOf(account.getAccountNo()));
+        session.put(PASSWORD, mark(account));
+    }
+
+    /**
+     * The SHA-1 of what we store for the password: it changes when
+     * the password does and tells nobody anything.
+     */
+    private static String mark(Account account) {
+        return Secret.sha1(account.getPassword());
     }
 }

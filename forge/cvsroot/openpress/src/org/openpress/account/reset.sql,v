@@ -1,0 +1,59 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.04.18.27.18;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
+@
+text
+@-- The statements of a forgotten password (note ACCOUNT-3).  Times are
+-- the database's own.
+
+-- name: reset.lettersSince
+select count(*) as letters
+  from op_password_reset
+ where address_key = :addressKey
+   and asked_at > 'now'::datetime - :counted::timespan;
+
+-- name: reset.insert
+insert into op_password_reset (reset_no, account_no, address_key,
+                               token_digest, asked_at, expires_at)
+values (nextval('op_password_reset_number'), :accountNo, :addressKey,
+        :tokenDigest, 'now'::datetime, 'now'::datetime + :lifetime::timespan);
+
+-- name: reset.byToken
+-- One that can still be used.  Whoever shows the same token at the
+-- same moment waits here.
+select reset_no, account_no
+  from op_password_reset
+ where token_digest = :tokenDigest
+   and used_at is null
+   and expires_at > 'now'::datetime
+   for update;
+
+-- name: reset.usable
+select count(*) as letters
+  from op_password_reset
+ where token_digest = :tokenDigest
+   and used_at is null
+   and expires_at > 'now'::datetime;
+
+-- name: reset.spent
+-- Every reset of the account that was still to be used.
+update op_password_reset set used_at = 'now'::datetime
+ where account_no = :accountNo and used_at is null;
+@

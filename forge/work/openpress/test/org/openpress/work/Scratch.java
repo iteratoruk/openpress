@@ -52,7 +52,7 @@ public class Scratch {
     private static final String[] TABLES = {
         "op_work", "op_revision", "op_byline", "op_file", "op_work_event",
         "op_person", "op_account", "op_account_event", "op_registration",
-        "op_sign_in_attempt",
+        "op_sign_in_attempt", "op_password_reset",
         "op_refusal", "job", "schema_change"
     };
 
@@ -61,6 +61,7 @@ public class Scratch {
         "op_person_number", "op_account_number",
         "op_account_event_sequence_seq",
         "op_registration_number", "op_sign_in_number",
+        "op_password_reset_number",
         "job_sequence_seq"
     };
 
@@ -87,6 +88,7 @@ public class Scratch {
                 new StatementFile[] {
                     Works.statements(), Accounts.statements(),
                     org.openpress.account.SignIns.statements(),
+                    org.openpress.account.Resets.statements(),
                     JobQueue.statements(),
                 },
                 new Binder(PostgresConverters.registry())));

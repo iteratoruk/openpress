@@ -30,6 +30,9 @@ public class AccountEvent {
     /** The account was opened, its address having been confirmed. */
     public static final String OPENED = "opened";
 
+    /** Its password was set anew. */
+    public static final String PASSWORD_CHANGED = "password-changed";
+
     public int getAccountNo() {
         return accountNo;
     }

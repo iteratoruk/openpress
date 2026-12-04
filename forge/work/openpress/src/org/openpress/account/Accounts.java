@@ -96,12 +96,22 @@ public class Accounts {
                     + " know them: we expect something like"
                     + " name@university.ac.uk.");
         }
-        String password = asked.getPassword();
+        objections.putAll(passwordObjections(asked.getPassword(),
+                                             asked.getPasswordAgain()));
+        return objections;
+    }
+
+    /**
+     * What is wrong with a password somebody chose, under "password"
+     * and "passwordAgain".  The second typing is not looked at when
+     * it is null.
+     */
+    public static Map passwordObjections(String password, String again) {
+        Map objections = new HashMap();
         if (password == null || password.length() < SHORTEST_PASSWORD) {
             objections.put("password", "A password needs at least "
                     + SHORTEST_PASSWORD + " characters.");
-        } else if (asked.getPasswordAgain() != null
-                   && !password.equals(asked.getPasswordAgain())) {
+        } else if (again != null && !password.equals(again)) {
             objections.put("passwordAgain", "The two passwords are not"
                     + " the same.  Please type both again.");
         }
@@ -248,7 +258,7 @@ public class Accounts {
 
     // What follows is done within a transaction.
 
-    private static Account byAddress(DatabaseSession session, String key) {
+    static Account byAddress(DatabaseSession session, String key) {
         Account asked = new Account();
         asked.setAddressKey(key);
         return (Account) session.queryOne("account.byAddress", asked,
@@ -295,6 +305,16 @@ public class Accounts {
         session.update("account.setState", account);
     }
 
+    /**
+     * Gives an account the password whose digest it now carries, and
+     * says so in its history (note ACCOUNT-3, 4.2).
+     */
+    static void passwordChanged(DatabaseSession session, Account account) {
+        session.update("account.setPassword", account);
+        happened(session, account, AccountEvent.PASSWORD_CHANGED,
+                 account.getState());
+    }
+
     // And this needs none.
 
     private static String trimmed(String text) {
@@ -302,7 +322,7 @@ public class Accounts {
     }
 
     /** An address as it is looked for: in small letters. */
-    private static String key(String address) {
+    static String key(String address) {
         return trimmed(address).toLowerCase();
     }
 }

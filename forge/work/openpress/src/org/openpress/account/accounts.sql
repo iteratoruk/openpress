@@ -48,6 +48,9 @@ select account_no, person_no, address, address_key, password, state
 -- name: person.byNumber
 select person_no, name from op_person where person_no = :personNo;
 
+-- name: account.setPassword
+update op_account set password = :password where account_no = :accountNo;
+
 -- name: account.setState
 update op_account set state = :state where account_no = :accountNo;
 

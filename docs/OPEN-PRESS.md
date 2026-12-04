@@ -259,7 +259,13 @@ recorded by the address typed, and an address at which five fail within a
 quarter of an hour is refused for now (decided 4 December 2026, over no
 limit, a lock undone by mail, and a limit by IP address, which Oxford's
 shared proxy rules out). The session is renewed on signing in, lasts eight
-hours unused, and every page that knows its reader offers signing out. In the story the
+hours unused, and every page that knows its reader offers signing out. A forgotten password
+(decided 4 December 2026, note ACCOUNT-3): the link lasts twenty-four hours,
+because readers collect Pine mail once a day and mail is slow; an address
+without an account is sent nothing and answered the same; no address is
+sent more than three letters in a day; and setting the password signs out
+every browser signed in to the account, by a mark of the password carried
+in each session. In the story the
 sign-in form is posted over HTTPS and the session then continues over HTTP,
 which was normal practice and is a known weakness. This reconstruction has no
 certificate and uses HTTP only.

@@ -61,8 +61,7 @@ public class SignIn implements Action {
                     // Whatever this browser showed us until now is
                     // worth nothing from here on (4.1).
                     Session session = request.renewSession();
-                    session.put(SignedIn.ACCOUNT, String.valueOf(
-                            attempt.getAccount().getAccountNo()));
+                    SignedIn.signIn(session, attempt.getAccount());
                     return Response.redirect("/account");
                 }
                 // One answer for everything that is wrong (3.2); and

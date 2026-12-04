@@ -1,0 +1,41 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Choose a new password - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Choose a new password</h1>
+
+<form method="post" action="/reset/${reset}">
+<div><input type="hidden" name="token" value="${form.token}"></div>
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+
+<p><label for="password">A new password, of at least 8 characters</label><br>
+<input type="password" name="password" id="password" size="20">
+#if form.refusals.password
+<br><strong class="refusal">${form.refusals.password}</strong>
+#end
+</p>
+
+<p><label for="passwordAgain">The new password again</label><br>
+<input type="password" name="passwordAgain" id="passwordAgain" size="20">
+#if form.refusals.passwordAgain
+<br><strong class="refusal">${form.refusals.passwordAgain}</strong>
+#end
+</p>
+
+<p><input type="submit" value="Set the password"></p>
+</form>
+
+<p>Whoever is signed in to your account anywhere will be signed out
+when the password is set.</p>
+
+<p>Your browser must accept a cookie from us for this form to work.</p>
+#include site/foot.html
+</body>
+</html>

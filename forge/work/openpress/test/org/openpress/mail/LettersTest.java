@@ -158,6 +158,19 @@ public class LettersTest extends TestCase {
         assert(letter.getText(), letter.getText().startsWith("Dear Ada <the Countess> & Co,\n"));
     }
 
+    /** 3.1; ACCOUNT-3, 3.1 */
+    public void testAForgottenPasswordIsAnsweredWithALink() throws Exception {
+        Message letter = letter(job("password-reset", "ada@example.ac.uk", "Ada Lovelace", TOKEN));
+        assertEquals("Ada Lovelace", letter.getTo()[0].getName());
+        assertEquals("ada@example.ac.uk", letter.getTo()[0].getAddress());
+        assertEquals("A new password for Open Press", letter.getSubject());
+        assert(letter.getText(), letter.getText().startsWith("Dear Ada Lovelace,\n"));
+        assert(letter.getText(), hasLine(letter.getText(),
+               "http://www.openpress.example.org/reset/" + TOKEN));
+        assert(letter.getText(), letter.getText().indexOf("twenty-four hours") >= 0);
+        assertReadsWellInPine(letter);
+    }
+
     /** 3.1; ACCOUNT-1, 5.2 */
     public void testAnAddressThatHasAnAccountIsToldSo() throws Exception {
         Message letter = letter(job("already-registered", "ada@example.ac.uk", null, null));

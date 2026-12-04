@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.04.18.27.18;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.04.11.18.17;	author miles;	state Exp;
@@ -20,9 +25,9 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Letters: the messages waiting on the queue "mail" are written from the forms mail/KIND.txt and handed to the mail system by a worker of their own, /etc/init.d/openpress-mail (note LETTER-1).  The letters of registration are the first.  Plain text that reads properly in Pine.
+@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
 @
 text
 @Open Press                                                      Miles
@@ -250,13 +255,24 @@ Status of this Note
 
 10. Not Yet Covered
 
-   Signing in and out.  A forgotten password.  Changing a name, an
-   address or a password.  Closing an account.  What an account may
+   Changing a name, an address or a password one knows.  Closing an account.  What an account may
    do: roles.  Removing
    registrations that were never confirmed, and jobs that are done.
    A person without an account (a co-author).  Two registrations of
    one address confirmed in the same instant: the second fails on
    the index and its reader sees our apology, not theirs.
+@
+
+
+1.2
+log
+@Letters: the messages waiting on the queue "mail" are written from the forms mail/KIND.txt and handed to the mail system by a worker of their own, /etc/init.d/openpress-mail (note LETTER-1).  The letters of registration are the first.  Plain text that reads properly in Pine.
+@
+text
+@d226 1
+a226 2
+   Signing in and out.  A forgotten password.  Changing a name, an
+   address or a password.  Closing an account.  What an account may
 @
 
 

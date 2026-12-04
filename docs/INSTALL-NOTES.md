@@ -901,3 +901,21 @@ The provisioning check then caught Apache serving the style sheet as
 `scripts/guest-mail` reads `/var/mail/kept` on the host. The forward of host
 port 8080 to the guest's Apache was already what a browser on the host
 needs; nothing about the guest's reachability was changed.
+
+## 4 December 2026: a forgotten password, tried from the host
+
+With the reset pages installed, the whole path was walked from the host on
+port 8080 with the trial account of this morning. A second browser signed in
+first. Asking at `/forgotten` for an unknown address and for the account's
+both redirected to `/forgotten/sent`; `scripts/guest-mail last` showed one
+letter, to the account, with its link on a line of its own. The second
+browser was still signed in after the asking. The link showed the form; a
+password of five characters was refused and the link stayed good; a proper
+one was set and the link then answered 404. The second browser was sent to
+`/sign-in`; the old password no longer opened the account and the new one
+did. `op_password_reset` held one used row and the account's history
+`password-changed`. The new password is in no log; the link is in Apache's
+access log, as the note says.
+
+The first run of that trial failed in the trial itself: it sent one form
+token twice, which the application rightly refuses.

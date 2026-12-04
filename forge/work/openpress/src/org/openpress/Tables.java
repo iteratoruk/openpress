@@ -44,6 +44,7 @@ public final class Tables {
             SchemaChange.beside(Works.class, "001-works.sql"),
             SchemaChange.beside(Accounts.class, "002-accounts.sql"),
             SchemaChange.beside(Accounts.class, "003-sign-in.sql"),
+            SchemaChange.beside(Accounts.class, "004-password-reset.sql"),
         };
     }
 

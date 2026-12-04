@@ -50,9 +50,13 @@ The holder of an account signs in at /sign-in and out again from
 and an address tried too often is refused for a quarter of an hour.
 Set out in doc/sign-in.txt.
 
+Whoever has forgotten a password asks at /forgotten for a letter
+with a link, good for a day and once, at which a new one is chosen;
+that signs out whoever was signed in.  Set out in doc/forgotten.txt.
+
 The tables are made, and will be altered, by numbered changes kept
 beside the classes (001-works.sql, 002-accounts.sql,
-003-sign-in.sql), which the
+003-sign-in.sql, 004-password-reset.sql), which the
 migrator of iterator-sql applies to a database once each;
 org.openpress.Tables.changes() lists them.  The statements used are
 in works.sql and accounts.sql.  What works are required to do is set

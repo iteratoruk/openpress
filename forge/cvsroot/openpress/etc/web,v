@@ -1,9 +1,14 @@
-head	1.5;
+head	1.6;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.6
+date	2026.12.04.18.27.18;	author miles;	state Exp;
+branches;
+next	1.5;
 
 1.5
 date	2026.12.04.14.59.09;	author miles;	state Exp;
@@ -35,9 +40,9 @@ desc
 @@
 
 
-1.5
+1.6
 log
-@The house style (note STYLE-1): every page is valid HTML 4.01 Strict, readable in Lynx, and meets the priority 1 and 2 checkpoints of the W3C's accessibility guidelines.  One style sheet, served by Apache; a banner and foot shared by every page; a home page at /.  HouseStyleTest holds each page to the note with nsgmls and lynx.
+@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -60,6 +65,8 @@ text
                     { class: "org.openpress.account.Accounts",
                       method: "statements" },
                     { class: "org.openpress.account.SignIns",
+                      method: "statements" },
+                    { class: "org.openpress.account.Resets",
                       method: "statements" },
                     { class: "com.iterator.web.DatabaseSessions",
                       method: "statements" },
@@ -110,6 +117,11 @@ text
   signIns: { class: "org.openpress.account.SignIns",
              args: [{ ref: "database" }, 5, 900] },
 
+  // A link for a forgotten password can be used for a day, and no
+  // address is sent more than three of them in a day.
+  resets: { class: "org.openpress.account.Resets",
+            args: [{ ref: "database" }, 86400, 3, 86400] },
+
   templates: { class: "com.iterator.template.Templates",
                args: [{ class: "java.io.File",
                         args: ["/usr/local/openpress/webapp/WEB-INF/templates"] },
@@ -137,6 +149,15 @@ text
              args: [{ ref: "accounts" }, { ref: "templates" }] },
   signIn: { class: "org.openpress.web.SignIn",
             args: [{ ref: "signIns" }, { ref: "templates" }] },
+  forgotten: { class: "org.openpress.web.Forgotten",
+               args: [{ ref: "resets" }, { ref: "templates" }] },
+  forgottenSent: { class: "org.openpress.web.ShowPage",
+                   args: [{ ref: "templates" },
+                          "account/forgotten-sent.html"] },
+  reset: { class: "org.openpress.web.Reset",
+           args: [{ ref: "resets" }, { ref: "templates" }] },
+  resetDone: { class: "org.openpress.web.ShowPage",
+               args: [{ ref: "templates" }, "account/reset-done.html"] },
   signOut: { class: "org.openpress.web.SignOut" },
   account: { class: "org.openpress.web.ShowAccount",
              args: [{ ref: "accounts" }, { ref: "templates" }] },
@@ -165,9 +186,38 @@ text
                         { class: "com.iterator.web.Route",
                           args: ["POST", "/sign-out", { ref: "signOut" }] },
                         { class: "com.iterator.web.Route",
-                          args: ["GET", "/account", { ref: "account" }] }],
+                          args: ["GET", "/account", { ref: "account" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/forgotten", { ref: "forgotten" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/forgotten", { ref: "forgotten" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/forgotten/sent",
+                                 { ref: "forgottenSent" }] },
+                        // Before the next, which would take "done"
+                        // for a link.
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/reset/done", { ref: "resetDone" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/reset/:reset", { ref: "reset" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/reset/:reset", { ref: "reset" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }
+@
+
+
+1.5
+log
+@The house style (note STYLE-1): every page is valid HTML 4.01 Strict, readable in Lynx, and meets the priority 1 and 2 checkpoints of the W3C's accessibility guidelines.  One style sheet, served by Apache; a banner and foot shared by every page; a home page at /.  HouseStyleTest holds each page to the note with nsgmls and lynx.
+@
+text
+@d22 2
+d73 5
+d105 9
+d142 16
+a157 1
+                          args: ["GET", "/account", { ref: "account" }] }],
 @
 
 

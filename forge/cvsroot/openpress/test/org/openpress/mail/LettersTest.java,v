@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.04.18.27.18;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.04.11.18.17;	author miles;	state Exp;
@@ -15,9 +20,9 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Letters: the messages waiting on the queue "mail" are written from the forms mail/KIND.txt and handed to the mail system by a worker of their own, /etc/init.d/openpress-mail (note LETTER-1).  The letters of registration are the first.  Plain text that reads properly in Pine.
+@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
 @
 text
 @/*
@@ -180,6 +185,19 @@ public class LettersTest extends TestCase {
         assert(letter.getText(), letter.getText().startsWith("Dear Ada <the Countess> & Co,\n"));
     }
 
+    /** 3.1; ACCOUNT-3, 3.1 */
+    public void testAForgottenPasswordIsAnsweredWithALink() throws Exception {
+        Message letter = letter(job("password-reset", "ada@@example.ac.uk", "Ada Lovelace", TOKEN));
+        assertEquals("Ada Lovelace", letter.getTo()[0].getName());
+        assertEquals("ada@@example.ac.uk", letter.getTo()[0].getAddress());
+        assertEquals("A new password for Open Press", letter.getSubject());
+        assert(letter.getText(), letter.getText().startsWith("Dear Ada Lovelace,\n"));
+        assert(letter.getText(), hasLine(letter.getText(),
+               "http://www.openpress.example.org/reset/" + TOKEN));
+        assert(letter.getText(), letter.getText().indexOf("twenty-four hours") >= 0);
+        assertReadsWellInPine(letter);
+    }
+
     /** 3.1; ACCOUNT-1, 5.2 */
     public void testAnAddressThatHasAnAccountIsToldSo() throws Exception {
         Message letter = letter(job("already-registered", "ada@@example.ac.uk", null, null));
@@ -235,3 +253,13 @@ public class LettersTest extends TestCase {
     }
 }
 @
+
+
+1.1
+log
+@Letters: the messages waiting on the queue "mail" are written from the forms mail/KIND.txt and handed to the mail system by a worker of their own, /etc/init.d/openpress-mail (note LETTER-1).  The letters of registration are the first.  Plain text that reads properly in Pine.
+@
+text
+@d161 13
+@
+

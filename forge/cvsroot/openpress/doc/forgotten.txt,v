@@ -1,0 +1,152 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.04.18.27.18;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
+@
+text
+@Open Press                                                      Miles
+Note: ACCOUNT-3                                          January 2000
+
+
+                       A Forgotten Password
+
+
+Status of this Note
+
+   This note continues ACCOUNT-1 and ACCOUNT-2.  It says what the
+   holder of an account does who no longer knows its password, and
+   what is done so that nobody else can do the same in their name.
+   Comments to the author.
+
+1.  Purpose
+
+   People forget passwords.  We cannot tell anybody theirs, for we
+   do not keep it (ACCOUNT-1, section 6), and should not if we
+   could: a password in a letter is a password in every mailbox the
+   letter passes through.  What we can do is what was done when the
+   account was opened: write to the address, and take whoever can
+   read mail sent there for its holder.
+
+   So an account is exactly as safe as its holder's mailbox, and
+   was already.  What this note adds is care that the asking gives
+   nothing away, cannot be used to pester anybody, and puts out
+   whoever else was in.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.  Person, account, address and token are as in
+   ACCOUNT-1.
+
+   reset     One asking for the password of an account to be set
+             anew: the account, when it was asked, and the token
+             that was sent to the account's address.
+
+   to use    To show a reset's token again, by following the link,
+             and give a new password.
+
+3.  Asking
+
+   3.1.  Anybody may ask, giving an address.  If the address,
+         whatever its capitals, is that of an active account, a
+         reset is stored and a letter carrying its token is put on
+         the queue "mail", in the same transaction: message
+         "password-reset", to the address as the account has it,
+         with the person's name.  Only the SHA-1 of the token is
+         stored.
+
+   3.2.  If the address has no account nothing is stored and
+         nothing is sent.  We do not write to strangers because
+         somebody typed their address.
+
+   3.3.  Whoever asks is answered in one way, whatever was done:
+         the answer MUST NOT say whether the address has an
+         account.
+
+   3.4.  No more than three letters are sent to one address in
+         twenty-four hours.  An asking beyond that is answered like
+         any other, stores nothing and sends nothing.  Our machine
+         is not to be the means of filling somebody's mailbox.
+
+   3.5.  Asking changes nothing else.  The password still opens the
+         account, and whoever is signed in stays so: otherwise
+         anybody could inconvenience anybody.
+
+4.  Using
+
+   4.1.  A reset can be used for twenty-four hours from its asking,
+         and once.  Our readers collect their mail once a day at
+         best, and mail is sometimes hours on the way.
+
+   4.2.  To use it is to give its token and a new password, which
+         must satisfy what ACCOUNT-1 asks of any password.  The
+         account's password becomes the new one, and its history
+         records "password-changed".
+
+   4.3.  At that moment every other reset of the account can no
+         longer be used.
+
+   4.4.  A token that is unknown, used or too old is answered in
+         one way.  A new password that will not do leaves the
+         reset as it was, to be used with a better one.
+
+   4.5.  Whoever was signed in to the account when its password
+         changed is so no longer, in whatever browser: a session
+         carries a mark of the password it was signed in with, the
+         SHA-1 of what we store for it, and is not believed once
+         that differs.  The commonest reason to set a password
+         anew is the fear that somebody else has the old one.
+
+   4.6.  Using a reset does not sign anybody in.  The holder signs
+         in with the new password, and so shows that they have it.
+
+5.  The Pages
+
+   5.1.  /forgotten shows a form with one field, the address.  Sent
+         with an address it does 3.1 to 3.4 and sends the browser to /forgotten/sent, which says that
+         if the address has an account a letter is on its way.
+
+   5.2.  /reset/TOKEN shows a form for the new password, typed
+         twice; or, for a token that cannot be used, a page that
+         says so (404) and where to ask again.
+
+   5.3.  The form sent with a password that will do changes it and
+         sends the browser to /reset/done, which leads to
+         /sign-in.  One that will not do is shown again with what
+         is wrong.
+
+   5.4.  /sign-in leads to /forgotten.
+
+   5.5.  The pages are in the house style (STYLE-1).
+
+6.  The Table
+
+   op_password_reset: the reset's number, the account's, the
+   address in small letters, the SHA-1 of the token, when it was
+   asked, until when it can be used, and when it was used.
+
+7.  Not Yet Covered
+
+   An address refused for now at /sign-in (ACCOUNT-2, section 5)
+   stays refused for its quarter of an hour though the password
+   has just been set anew.  Telling the holder by a second letter
+   that the password was changed.  Changing a password one knows.
+   Removing old resets.  The link is sent to the browser in a GET
+   and is in Apache's log: it works once, and for a day.
+@

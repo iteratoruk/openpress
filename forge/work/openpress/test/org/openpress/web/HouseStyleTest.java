@@ -38,6 +38,7 @@ import com.iterator.web.Response;
 
 import org.openpress.account.Accounts;
 import org.openpress.account.Registration;
+import org.openpress.account.Resets;
 import org.openpress.account.SignIns;
 import org.openpress.files.FileStore;
 import org.openpress.work.Manuscript;
@@ -156,6 +157,33 @@ public class HouseStyleTest extends TestCase {
                                "password", "analytical engine" })));
         page("account", new ShowAccount(accounts, templates).answer(browser));
 
+        Resets resets = new Resets(scratch.database(), 86400, 3, 86400);
+        Forgotten forgotten = new Forgotten(resets, templates);
+        Reset reset = new Reset(resets, templates);
+        Request stranger = new Request("r", "POST", "/", null);
+        page("forgotten", forgotten.answer(
+                new Request("r", "GET", "/forgotten", null)));
+        page("forgotten, refused", forgotten.answer(stranger.with(fields(
+                new String[] { "token", token(forgotten.answer(stranger)),
+                               "address", "" }))));
+        page("forgotten, sent", new ShowPage(templates,
+                "account/forgotten-sent.html").answer(stranger));
+        resets.ask("ada@example.ac.uk");
+        String link = (String) ObjectLiteral.read(scratch.found(
+                "select body from job where sequence ="
+                + " (select max(sequence) from job)")).get("token");
+        page("reset", reset.answer(new Request("r", "GET", "/reset/" + link,
+                fields(new String[] { "reset", link }))));
+        page("reset, refused", reset.answer(stranger.with(fields(
+                new String[] { "reset", link, "token",
+                               token(forgotten.answer(stranger)),
+                               "password", "short",
+                               "passwordAgain", "short" }))));
+        page("reset, unusable", reset.answer(new Request("r", "GET",
+                "/reset/none", fields(new String[] { "reset", "none" }))));
+        page("reset, done", new ShowPage(templates,
+                "account/reset-done.html").answer(stranger));
+
         Manuscript manuscript = new Manuscript();
         manuscript.setTitle("On the <Motion> of Particles & Waves");
         manuscript.setAbstract("We find that they are <small>.");
@@ -208,7 +236,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(10, names.size());
+        assertEquals(17, names.size());
     }
 
     /** 3.1 */
@@ -317,7 +345,8 @@ public class HouseStyleTest extends TestCase {
 
     /** 5.3: WCAG 2.1.  A refusal is marked by more than its colour. */
     public void testARefusalIsStrongAndNotOnlyColoured() {
-        String[] refused = { "register, refused", "sign in, refused" };
+        String[] refused = { "register, refused", "sign in, refused",
+                             "forgotten, refused", "reset, refused" };
         for (int i = 0; i < refused.length; i++) {
             String text = text(refused[i]);
             assert(refused[i] + " shows no refusal",

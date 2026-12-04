@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.04.18.27.18;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.04.13.37.03;	author miles;	state Exp;
@@ -15,9 +20,9 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
 @
 text
 @/*
@@ -40,6 +45,7 @@ text
  */
 package org.openpress.web;
 
+import com.iterator.commons.secret.Secret;
 import com.iterator.web.Request;
 import com.iterator.web.Session;
 
@@ -53,6 +59,12 @@ final class SignedIn {
 
     /** The name under which a session carries its account's number. */
     static final String ACCOUNT = "account";
+
+    /**
+     * The name under which it carries the mark of the password it
+     * was signed in with (note ACCOUNT-3, 4.5).
+     */
+    static final String PASSWORD = "password";
 
     private SignedIn() {
     }
@@ -77,7 +89,39 @@ final class SignedIn {
         if (account == null || !Account.ACTIVE.equals(account.getState())) {
             return null;
         }
+        // The password has been changed since: this session is not
+        // believed any longer.
+        if (!mark(account).equals(session.get(PASSWORD))) {
+            return null;
+        }
         return account;
+    }
+
+    /** Makes the session one that is signed in to the account. */
+    static void signIn(Session session, Account account) {
+        session.put(ACCOUNT, String.valueOf(account.getAccountNo()));
+        session.put(PASSWORD, mark(account));
+    }
+
+    /**
+     * The SHA-1 of what we store for the password: it changes when
+     * the password does and tells nobody anything.
+     */
+    private static String mark(Account account) {
+        return Secret.sha1(account.getPassword());
     }
 }
 @
+
+
+1.1
+log
+@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@
+text
+@d21 1
+d36 6
+d65 5
+d71 14
+@
+

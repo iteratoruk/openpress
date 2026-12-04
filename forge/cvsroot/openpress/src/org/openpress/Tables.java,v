@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.04.18.27.18;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.04.13.37.02;	author miles;	state Exp;
@@ -20,9 +25,9 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
 @
 text
 @/*
@@ -71,6 +76,7 @@ public final class Tables {
             SchemaChange.beside(Works.class, "001-works.sql"),
             SchemaChange.beside(Accounts.class, "002-accounts.sql"),
             SchemaChange.beside(Accounts.class, "003-sign-in.sql"),
+            SchemaChange.beside(Accounts.class, "004-password-reset.sql"),
         };
     }
 
@@ -92,6 +98,15 @@ public final class Tables {
         }
     }
 }
+@
+
+
+1.2
+log
+@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@
+text
+@d47 1
 @
 
 

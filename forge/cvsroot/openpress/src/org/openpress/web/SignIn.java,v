@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.04.18.27.18;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.04.13.37.03;	author miles;	state Exp;
@@ -15,9 +20,9 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
 @
 text
 @/*
@@ -83,8 +88,7 @@ public class SignIn implements Action {
                     // Whatever this browser showed us until now is
                     // worth nothing from here on (4.1).
                     Session session = request.renewSession();
-                    session.put(SignedIn.ACCOUNT, String.valueOf(
-                            attempt.getAccount().getAccountNo()));
+                    SignedIn.signIn(session, attempt.getAccount());
                     return Response.redirect("/account");
                 }
                 // One answer for everything that is wrong (3.2); and
@@ -105,3 +109,16 @@ public class SignIn implements Action {
     }
 }
 @
+
+
+1.1
+log
+@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@
+text
+@d64 1
+a64 2
+                    session.put(SignedIn.ACCOUNT, String.valueOf(
+                            attempt.getAccount().getAccountNo()));
+@
+

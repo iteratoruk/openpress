@@ -1,0 +1,36 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>A forgotten password - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>A forgotten password</h1>
+
+<p>We cannot tell you your password, for we do not keep it.  Give the
+mail address of your account and we shall send a letter there with a
+link in it; follow the link and you may choose a new password.</p>
+
+<form method="post" action="/forgotten">
+<div><input type="hidden" name="token" value="${form.token}"></div>
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+
+<p><label for="address">The mail address of your account</label><br>
+<input type="text" name="address" id="address" size="40" maxlength="200"
+       value="${form.texts.address}">
+#if form.refusals.address
+<br><strong class="refusal">${form.refusals.address}</strong>
+#end
+</p>
+
+<p><input type="submit" value="Send me the letter"></p>
+</form>
+
+<p>Your browser must accept a cookie from us for this form to work.</p>
+#include site/foot.html
+</body>
+</html>

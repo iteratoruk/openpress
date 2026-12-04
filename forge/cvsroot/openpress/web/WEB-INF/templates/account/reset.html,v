@@ -1,0 +1,64 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.04.18.27.18;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
+@
+text
+@<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Choose a new password - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Choose a new password</h1>
+
+<form method="post" action="/reset/${reset}">
+<div><input type="hidden" name="token" value="${form.token}"></div>
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+
+<p><label for="password">A new password, of at least 8 characters</label><br>
+<input type="password" name="password" id="password" size="20">
+#if form.refusals.password
+<br><strong class="refusal">${form.refusals.password}</strong>
+#end
+</p>
+
+<p><label for="passwordAgain">The new password again</label><br>
+<input type="password" name="passwordAgain" id="passwordAgain" size="20">
+#if form.refusals.passwordAgain
+<br><strong class="refusal">${form.refusals.passwordAgain}</strong>
+#end
+</p>
+
+<p><input type="submit" value="Set the password"></p>
+</form>
+
+<p>Whoever is signed in to your account anywhere will be signed out
+when the password is set.</p>
+
+<p>Your browser must accept a cookie from us for this form to work.</p>
+#include site/foot.html
+</body>
+</html>
+@

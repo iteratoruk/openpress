@@ -19,6 +19,8 @@
                       method: "statements" },
                     { class: "org.openpress.account.SignIns",
                       method: "statements" },
+                    { class: "org.openpress.account.Resets",
+                      method: "statements" },
                     { class: "com.iterator.web.DatabaseSessions",
                       method: "statements" },
                     { class: "com.iterator.queue.JobQueue",
@@ -68,6 +70,11 @@
   signIns: { class: "org.openpress.account.SignIns",
              args: [{ ref: "database" }, 5, 900] },
 
+  // A link for a forgotten password can be used for a day, and no
+  // address is sent more than three of them in a day.
+  resets: { class: "org.openpress.account.Resets",
+            args: [{ ref: "database" }, 86400, 3, 86400] },
+
   templates: { class: "com.iterator.template.Templates",
                args: [{ class: "java.io.File",
                         args: ["/usr/local/openpress/webapp/WEB-INF/templates"] },
@@ -95,6 +102,15 @@
              args: [{ ref: "accounts" }, { ref: "templates" }] },
   signIn: { class: "org.openpress.web.SignIn",
             args: [{ ref: "signIns" }, { ref: "templates" }] },
+  forgotten: { class: "org.openpress.web.Forgotten",
+               args: [{ ref: "resets" }, { ref: "templates" }] },
+  forgottenSent: { class: "org.openpress.web.ShowPage",
+                   args: [{ ref: "templates" },
+                          "account/forgotten-sent.html"] },
+  reset: { class: "org.openpress.web.Reset",
+           args: [{ ref: "resets" }, { ref: "templates" }] },
+  resetDone: { class: "org.openpress.web.ShowPage",
+               args: [{ ref: "templates" }, "account/reset-done.html"] },
   signOut: { class: "org.openpress.web.SignOut" },
   account: { class: "org.openpress.web.ShowAccount",
              args: [{ ref: "accounts" }, { ref: "templates" }] },
@@ -123,6 +139,21 @@
                         { class: "com.iterator.web.Route",
                           args: ["POST", "/sign-out", { ref: "signOut" }] },
                         { class: "com.iterator.web.Route",
-                          args: ["GET", "/account", { ref: "account" }] }],
+                          args: ["GET", "/account", { ref: "account" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/forgotten", { ref: "forgotten" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/forgotten", { ref: "forgotten" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/forgotten/sent",
+                                 { ref: "forgottenSent" }] },
+                        // Before the next, which would take "done"
+                        // for a link.
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/reset/done", { ref: "resetDone" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/reset/:reset", { ref: "reset" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/reset/:reset", { ref: "reset" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }

@@ -735,7 +735,8 @@ Update this section as the project moves. Last updated 4 December 2026.
   the queue and finds the letter in `/var/mail/kept`. Tokens appear in
   `/var/mail/kept` and in done rows of `job`; nothing removes either.
   The database `openpress` holds a second trial account (Grace Hopper,
-  `Grace.Hopper@example.invalid`, password `nanosecond wire`).
+  `Grace.Hopper@example.invalid`, password `eleven point eight inches`
+  since the reset trial of 4 December 2026).
 - **Signing in** (note `openpress/doc/sign-in.txt`, ACCOUNT-2, 4 December
   2026). `SignIns(database, failuresAllowed, secondsCounted).attempt(
   address, password)` gives an `Attempt` (`isAccepted`, `getAccount`,
@@ -752,6 +753,31 @@ Update this section as the project moves. Last updated 4 December 2026.
   (POST with the form token). `SignedIn.account(request, accounts)` reads
   the account afresh each request. `Accounts.numbered(n)` and
   `person(account)` were added. No page yet requires being signed in.
+- **A forgotten password** (note `openpress/doc/forgotten.txt`, ACCOUNT-3,
+  4 December 2026). `Resets(database, secondsToUse, lettersAllowed,
+  secondsCounted)`: `ask(address)` stores a row of `op_password_reset`
+  (change `004-password-reset.sql`; only the token's SHA-1) and queues
+  the letter `password-reset` (`to`, `name`, `token`), or does nothing
+  for an address without an active account or already sent three
+  letters in a day; `isUsable(token)`; `objections(password, again)`
+  (`Accounts.passwordObjections`, where the password rule now lives);
+  `use(token, password)` sets the password, records `password-changed`
+  in the account's history and spends every other reset of the account
+  (null for an unusable token, `IllegalArgumentException` for a bad
+  password, which leaves the reset usable). A link lasts 24 hours.
+  Pages: `Forgotten` at `/forgotten`, `/forgotten/sent`, `Reset` at
+  `/reset/:reset` (the route part is not called `token`, which is the
+  form's own field; 404 page when unusable), `/reset/done` (its route
+  must stand before `/reset/:reset`). **A session carries a mark of the
+  password it signed in with** (`SignedIn.signIn`, session text
+  `password` = SHA-1 of the stored digest), and `SignedIn.account`
+  believes no session whose mark differs: a changed password signs
+  everybody out. Using a reset signs nobody in. A form token cannot be
+  sent twice: fetch the form again before each POST when scripting.
+  The build stops at the first failing test class, so later classes'
+  failures are not seen in that run. Not done: the sign-in refusal is
+  not lifted by a reset; no letter says the password was changed; the
+  link is in Apache's access log.
 - Not installed: TeX.
 - The CVS repository exists in `/var/lib/cvs`, owned by `miles`, served by
   pserver through inetd (provisioning step `60-cvs`). `forge-push`, `forge-mirror`, `forge-attach` and `forge-cvs` work and are tested
