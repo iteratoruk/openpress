@@ -764,3 +764,43 @@ times to migrate, each constructing the whole wiring and seeding the random
 generator, inside limits of 1800 and 600 seconds. If it happens again, keep
 the whole output.
 
+
+## 4 December 2026: Postfix, sending nowhere (step 86)
+
+Potato's Postfix is the snapshot 0.0.19991231pl11-2. Its `postinst` writes a
+`main.cf` whose default transport is SMTP and offers to start the daemons at
+once, and it reads its answers with `read` under `sh -e`, so with standard
+input at `/dev/null` it would stop half-way. The step therefore downloads
+the package, runs `dpkg --unpack`, writes `main.cf` and `master.cf` itself,
+and only then runs `dpkg --force-confold --configure` with the two answers
+(no world-writable mail drop; do not start) on standard input. The postinst
+leaves alone a `main.cf` that names `daemon_directory`. At no moment did a
+Postfix with an SMTP client run on this disk.
+
+What keeps mail in: `master.cf` has no `smtp unix ... smtp` line (the
+package's file is `master.cf.dpkg-dist`); `default_transport = kept`, a
+`pipe` service limited to one process that runs `/usr/local/sbin/keep-mail`
+as the user `mail`, appending to `/var/mail/kept` (600); `inet_interfaces =
+localhost`; `disable_dns_lookups = yes`. `/etc/aliases` sends root's mail to
+`miles`, so cron now has somewhere to report. `provision/checks/postfix.sh`
+sends to `nobody@example.invalid`, a name that resolves nowhere even if the
+check is one day run against a Postfix that could send, and finds the
+message in the file; the mail log showed `relay=kept, status=sent`.
+
+Found on the way: the user `tomcat` has `/bin/false` for a shell, so `su
+tomcat -c` silently runs nothing (the init script uses `su tomcat -s
+/bin/sh`). `postdrop` is set-group-id `postdrop`, so any user may hand a
+message to `/usr/sbin/sendmail`. The JDK's `rt.jar` has
+`sun.net.smtp.SmtpClient`. This Postfix has `regexp` and `pcre` tables. Not
+done: no packet filter rule against outgoing port 25 (`ipchains` is there);
+the absence of the client was judged enough.
+
+The first replay from the base image failed at this step (11 passed, 13
+failed, the rest following from it): a fresh potato has no `/etc/aliases`,
+and the postinst, which makes one only when it writes `main.cf` itself, ran
+`newaliases` and stopped. The working disk had the file already, which is
+why the step passed there first. The step now makes `/etc/aliases` before
+configuring; the second replay passed, 24 of 24. One thing that run showed
+in passing: when provisioning fails and leaves the guest up, the test's
+Java checks fail too, because `miles` is still logged in on the serial line
+from before `/etc/profile` gained the JDK.

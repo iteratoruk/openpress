@@ -71,7 +71,6 @@ everything else for later.
 | CrossRef and DOIs | Refused on principle at this date |
 | Video | Never |
 | Full Unicode support | A known failing of 1.0.0, fixed later |
-| Accessibility work | A known failing of 1.0.0 |
 
 ## 4. The domain
 
@@ -186,7 +185,7 @@ the guest and run there at least once.
 | PostScript | GNU Ghostscript, not Aladdin | `gs` 5.10-10.1 (GNU); `gs-aladdin` 5.50-8 in non-free | Not installed |
 | Images | ImageMagick | `imagemagick` 4.2.8-9 | Not installed |
 | Search | ht://Dig 3.1 | `htdig` 3.1.5-2.0potato.1 | Not installed |
-| Mail | Postfix | `postfix` 0.0.19991231pl11-2, the snapshot of 31 December 1999. Potato's usual mail system, `exim` 3.12, is not installed either | Not installed; the guest has no mail system |
+| Mail | Postfix | `postfix` 0.0.19991231pl11-2, the snapshot of 31 December 1999. Potato's usual mail system, `exim` 3.12, is not installed either | Installed (step `86-postfix`), unable to send to another machine: mail for an outside address is kept in `/var/mail/kept` |
 | Version control | CVS 1.10 | `cvs` 1.10.7-9 | Installed; no repository yet |
 | C compiler and make | not stated | `gcc` 2.95.2-13.1, `binutils` 2.9.5.0.37-1, `make` 3.79.1-1.potato.1, `libc6-dev` 2.1.3-20 | Installed |
 | SGML parser | `nsgmls` (proposed) | `sp` 1.3.4-1.2.1-16, which contains `nsgmls`; `sgml-data` 1.2.1 | Not installed |
@@ -235,6 +234,7 @@ equivalent existed.
 | `iterator-text` | A plain-text markup in the setext and wiki tradition, for editorial text. Never used for manuscripts |
 | `iterator-web` | Request dispatch, database-backed sessions, form handling, the base servlet |
 | `iterator-queue` | The work table, claimer and worker |
+| `iterator-mail` | A mail message and the sending of it by SMTP. Not in the guide's first list; added 4 December 2026 |
 | `iterator-test` | Test harness, fixtures and database test support |
 | `iterator-build` | Build and release scripts in Python |
 
@@ -291,6 +291,11 @@ as BibTeX.
 
 **Mail.** All outgoing mail is queued and sent by Postfix. In this
 reconstruction mail is delivered locally only and never leaves the machine.
+Postfix's `master.cf` has no SMTP client, so no program on the machine can
+carry mail to another; the default transport, `kept`, is a pipe that appends
+each message for an outside address to `/var/mail/kept` in mailbox format,
+with its addresses as written. That file is where a confirmation link is
+read in a trial. The machine calls itself `openpress.example.org`.
 
 ## 9. The work queue
 
@@ -359,6 +364,45 @@ This notation has no name at this date. Do not call it JSON.
 Pages are HTML 4.01 Transitional. Layout uses tables; CSS level 1 is used only
 for type and colour. Pages must work in Netscape 4 and Internet Explorer 5 and
 must not depend on script. Every journal has the same plain appearance.
+
+### Readers as they are (decided 4 December 2026)
+
+Miles insists on three requirements, each from what the press's readers
+actually have on their desks in January 2000.
+
+**Pine.** Oxford University Computing Services gives every student Pine as
+the standard mail program, so every message Open Press sends must read
+properly there: plain text only, lines short enough for an 80-column
+terminal, a link on a line of its own and short enough never to be broken,
+and a character set Pine on a Latin-1 terminal can show whenever the text
+allows it. This is why a message is sent in the smallest of US-ASCII,
+ISO-8859-1 and UTF-8 that holds it (note MAIL-1).
+
+**Lynx.** College networks have Windows and Word, but many library
+terminals have no windows at all. Every page on which something is read (an
+article, a journal's contents, a work's record) must be readable in Lynx.
+Registration and the submission of manuscripts may demand Netscape or
+Internet Explorer.
+
+**WCAG 1.0.** The Web Content Accessibility Guidelines became a W3C
+Recommendation on 5 May 1999. Open Press conforms at least at Double-A:
+every priority 1 and priority 2 checkpoint. This replaces the earlier entry
+in section 3 that listed accessibility as a known failing of 1.0.0.
+
+**House style.** The designer works on a Macintosh with Dreamweaver and
+Fireworks, writes markup as well as drawing it, and dislikes all three
+constraints. What they have made of them is a white minimalism after Google:
+a white page, black text, blue links, almost no images, nothing that needs
+a layout to be understood.
+
+Double-A sits awkwardly with the first paragraph of this section.
+Checkpoints 3.3 (style sheets for layout and presentation), 5.3 (no tables
+for layout unless they make sense read in a line) and 11.2 (no deprecated
+features) pull towards strict markup and away from layout tables, and
+Netscape 4's style sheets are too poor to lay a page out. The house style is
+the way through, since a page with almost no layout needs neither; but the
+paragraph above has not been rewritten and the pages written before this
+date have not been checked against the checkpoints (section 16).
 
 ## 11. Period constraints
 
@@ -636,6 +680,11 @@ For orientation only. None of this is to be built now.
 - Which threading mode and JIT setting of the Blackdown JDK is stable under
   a long-running, many-threaded load such as Tomcat. It runs under emulation,
   and short trials pass in every mode (section 6).
+- Whether the pages written before 4 December 2026 (the work's record,
+  registration and its three companions) meet every priority 1 and 2
+  checkpoint of WCAG 1.0 and read properly in Lynx (section 10). Potato has
+  `lynx`; it is not installed. Whether a Pine of the period can be had for
+  the guest to read `/var/mail/kept` with has not been looked into.
 - Whether the JDK's AWT is needed at all. Its README says it requires the X
   printing library `libXp`, and no X libraries are installed.
 - Whether dvips and pdfTeX embed the Type 1 Computer Modern outlines as

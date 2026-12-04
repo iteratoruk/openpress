@@ -169,6 +169,7 @@ steps are:
 | `70-junit` | JUnit 2 of January 1999, in `/usr/local/junit2` |
 | `80-postgresql` | PostgreSQL 6.5.3, accepting TCP from the guest itself; user `openpress`, databases `openpress` and `openpress_test` |
 | `85-cron` | `cron` from potato, which the base installation leaves out |
+| `86-postfix` | Postfix from potato (the snapshot of 31 December 1999), unable to send to another machine: `master.cf` offers no SMTP client, mail for any outside address is appended to `/var/mail/kept`, the SMTP server listens on 127.0.0.1 only, and root's mail goes to `miles` |
 | `90-pgjdbc` | The JDBC 2 driver, built from the PostgreSQL 6.5.3 source with the JDK, as `/usr/local/lib/postgresql.jar` |
 | `95-syslog` | `syslogd` accepts messages over UDP (`-r`) and keeps facility `local0` in `/var/log/openpress.log` |
 | `96-apache` | Apache 1.3.9 from potato, answering on host port 8080; `mod_jserv.so` taken from potato's `jserv` package into `/usr/local/lib/apache` |

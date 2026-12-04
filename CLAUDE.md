@@ -253,7 +253,7 @@ downloads) instead of leaving them for later.
 
 ## Current state
 
-Update this section as the project moves. Last updated 3 December 2026.
+Update this section as the project moves. Last updated 4 December 2026.
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
@@ -655,12 +655,23 @@ Update this section as the project moves. Last updated 3 December 2026.
   `cron` is installed (step `85-cron`; the base install had none) and
   `/etc/cron.d/openpress`, from the module's `etc/cron`, sweeps ended
   sessions at 04:23 as `tomcat`, logging to `/var/log/openpress/cron.log`.
-  Cron has no mail system to report through. The database `openpress`
+  Cron's reports go to root, whose mail is `miles`'s. The database `openpress`
   holds one account made in the trial of 3 December 2026 (Ada Lovelace,
   `Ada.Lovelace@example.ac.uk`, password `analytical engine`).
-- Not installed: TeX, any mail system.
-  With no mail system the guest cannot send mail at all; when Postfix goes
-  in, configure it for local delivery before anything else.
+- **Postfix is installed and can send nothing** (step `86-postfix`,
+  4 December 2026; potato's snapshot 0.0.19991231pl11-2). `master.cf` has
+  no SMTP client line and it MUST NOT be put back; `default_transport =
+  kept` pipes every message for an outside address to
+  `/usr/local/sbin/keep-mail`, which appends it to `/var/mail/kept` (600,
+  user `mail`; read it as root); the SMTP server listens on 127.0.0.1:25
+  only; root's mail goes to `/var/mail/miles`. The machine's mail name is
+  `openpress.example.org`. Hand a message over with `/usr/sbin/sendmail -f
+  SENDER RECIPIENT` (any user may) or by SMTP to 127.0.0.1.
+  `provision/checks/postfix.sh` is the check; address test mail to names
+  under `.invalid` or `example.*`. Never install the package any other way
+  than the step does: its postinst configures SMTP delivery and starts it.
+  `su tomcat -c` runs nothing (shell `/bin/false`); use `-s /bin/sh`.
+- Not installed: TeX.
 - The CVS repository exists in `/var/lib/cvs`, owned by `miles`, served by
   pserver through inetd (provisioning step `60-cvs`). `forge-push`, `forge-mirror`, `forge-attach` and `forge-cvs` work and are tested
   (`tests/forge.test.sh`).
