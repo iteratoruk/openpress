@@ -1,0 +1,78 @@
+head     1.1;
+branch   1.1.1;
+access   ;
+symbols  start:1.1.1.1 iterator:1.1.1;
+locks    ; strict;
+comment  @# @;
+
+
+1.1
+date     2026.12.04.10.40.33;  author miles;  state Exp;
+branches 1.1.1.1;
+next     ;
+
+1.1.1.1
+date     2026.12.04.10.40.33;  author miles;  state Exp;
+branches ;
+next     ;
+
+
+desc
+@@
+
+
+
+1.1
+log
+@Initial revision
+@
+text
+@iterator-mail
+=============
+
+A message, and the sending of it by mail.  A program says who a
+letter is from, whom it is to, its subject and its text; this writes
+it as RFC 822 and MIME want it and hands it to a mail system by SMTP.
+
+    com.iterator.mail.Mailbox      an address and a name
+    com.iterator.mail.Message      what is to be sent
+    com.iterator.mail.Mailer       what sends it
+    com.iterator.mail.SmtpMailer   a Mailer that speaks SMTP to a relay
+
+    Mailer mailer = new SmtpMailer("mx", 25, "work.openpress.org", 60);
+    mailer.send(new Message(
+        new Mailbox("Open Press", "press@@openpress.org"),
+        new Mailbox("Ada Lovelace", "ada@@example.ac.uk"),
+        "Your account",
+        "Dear Ada,\n\nWelcome.\n"));
+
+A message goes out in the plainest form that holds it: US-ASCII as it
+stands, otherwise ISO-8859-1, and UTF-8 only for what neither can
+spell, so that Pine on an ordinary terminal shows all it can be shown.
+Names and subjects are encoded each for itself.  A line break in
+somebody's name cannot make a header.
+
+The library does not queue and does not try again: when send returns
+the message is the mail system's, and when it throws MailException
+nothing was sent, or once in a long while everything was.  Send from
+a queue (iterator-queue) and let the exception pass.
+
+What it is required to do is set out in doc/mail.txt.
+
+It needs no other module.  To build it and run its tests, with
+iterator-build checked out beside it:
+
+    python iterator-build/build iterator-mail
+
+Copyright (C) 2000 Iterator Ltd.  This is free software, distributed
+under the GNU General Public License, version 2 or later; see the file
+COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.1.1.1
+log
+@A message and the sending of it by SMTP: Mailbox, Message, Mailer, SmtpMailer.  A message is written in the plainest of US-ASCII, ISO-8859-1 and UTF-8 that holds it, so that Pine shows all it can.  Note MAIL-1.
+@
+text
+@@

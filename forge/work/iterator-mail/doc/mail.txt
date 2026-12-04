@@ -1,0 +1,148 @@
+Iterator Ltd.                                                   Miles
+Internal Note: MAIL-1                                    January 2000
+
+
+                     Sending a Message by Mail
+
+
+Status of this Note
+
+   This note says what a program gives the library when it wants a
+   letter sent, what the library makes of it, and how it is handed
+   to the mail system.  Receiving mail is not covered.  Comments to
+   the author.
+
+1.  Purpose
+
+   Our programs write to people: to say that an account is waiting
+   to be confirmed, that a paper has come back from its reviewers.
+   They write a few plain lines and want them to arrive readable.
+
+   Readable where?  At Oxford every student is given Pine, on a
+   terminal that shows Latin-1 and eighty columns.  A reviewer in
+   Warsaw has a name that Latin-1 cannot spell.  One message
+   cannot be written for both unless it is written for each: so a
+   message is sent in the plainest form that holds what it says,
+   and only a message that needs more than Pine's terminal can
+   show is sent in more.
+
+   The library does not deliver mail.  It hands each message to a
+   mail system (ours is Postfix) by SMTP and is done; the queue,
+   the trying again tomorrow and the returning to sender are that
+   system's trade and it is good at it.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   message      What is to be sent: who it is from, whom it is to,
+                its subject and its text.
+
+   mailbox      One correspondent: a mail address and, usually,
+                the name of the person or office (RFC 822 calls
+                the pair a mailbox).
+
+   mailer       What a message is given to, to be sent.
+
+   relay        The mail system that the mailer hands messages to.
+
+   written form The message as RFC 822 and MIME (RFC 2045, 2047)
+                have it written: headers, an empty line, the text.
+
+3.  The Message
+
+   3.1.  A message has one mailbox it is from, one or more it is
+         to, a subject and a text.  It is never changed once made.
+
+   3.2.  An address is ASCII without spaces, control characters or
+         angle brackets, and has an "@" in it.  Anything else is a
+         mistake in the program that offered it
+         (IllegalArgumentException): whether an address has a
+         proper shape is for whoever took it from a person to have
+         settled already.
+
+   3.3.  A name or a subject is any text.  A control character in
+         one, a line break above all, is made a space: what a
+         stranger typed as their name MUST NOT be able to begin a
+         header of its own.
+
+   3.4.  The text is any text.  Its lines may end in LF, CR or
+         both.  Whoever writes it SHOULD keep its lines to 72
+         characters and put an address that is to be followed on a
+         line of its own.
+
+4.  The Written Form
+
+   4.1.  The headers are From, To, Subject, MIME-Version,
+         Content-Type and Content-Transfer-Encoding, in that order.
+         Date and Message-Id are left for the relay to add, which
+         knows the time and its own name better than we do.
+
+   4.2.  A character set is chosen for the text, and separately
+         for each name and for the subject: US-ASCII if every
+         character is in it; if not, ISO-8859-1 if every character
+         is in that (the characters 128 to 159 are not); if not,
+         UTF-8.
+
+   4.3.  A text in US-ASCII with no line longer than 76 characters
+         is sent as it is ("7bit").  Any other is sent
+         quoted-printable (RFC 2045, 6.7): no line of it longer
+         than 76 characters, a space or tab at the end of a line
+         encoded, and "=" itself encoded.  A character of several
+         bytes is never divided between two lines.
+
+   4.4.  A name or subject that is not US-ASCII is written as
+         encoded words (RFC 2047) in the "Q" encoding, none longer
+         than 75 characters, a character of several bytes never
+         divided between two.  A subject in US-ASCII is written as
+         it is.  A name in US-ASCII is written as it is if it is
+         all letters, digits, spaces and the few marks RFC 822
+         allows in a word, and otherwise in quotation marks with
+         "\" before a quotation mark or a backslash.
+
+   4.5.  Every line of the written form ends in CR LF, whatever
+         the lines of the text ended in.
+
+5.  The Mailer
+
+   5.1.  A mailer is given a message and sends it.  When it
+         returns, the message is the relay's.  When it cannot hand
+         the message over it throws MailException, which says what
+         was tried and what was answered.  A program that sends
+         from a queue (QUEUE-1) lets the exception pass: the job
+         is tried again later.
+
+   5.2.  A message may reach the relay and the mailer still fail,
+         if the line is lost before the relay's last answer is
+         read.  Tried again, the message is sent twice.  A letter
+         MUST therefore be such that a second copy does no harm.
+
+6.  Handing Over by SMTP
+
+   6.1.  SmtpMailer is made with the relay's host name and port,
+         the name by which this machine greets it, and the number
+         of seconds it will wait for any one answer.
+
+   6.2.  For each message it opens a connection and says HELO,
+         MAIL FROM with the address the message is from, RCPT TO
+         for each address it is to, DATA, the written form, and
+         QUIT (RFC 821).  A line of the written form that begins
+         with a full stop is sent with another before it.
+
+   6.3.  An answer other than the one RFC 821 gives for success
+         (220 on connecting, 250, 354 after DATA) fails the
+         message, as does a connection refused or lost and an
+         answer waited for too long.  If any address is refused the
+         message is sent to none.  An answer of several lines is
+         read to its end.
+
+   6.4.  The connection is closed whatever happened.
+
+7.  Not Yet Covered
+
+   Copies (Cc, Bcc) and Reply-To.  Attachments.  A long subject in
+   US-ASCII is not folded.  Several messages over one connection.
+   An envelope sender other than the From address, for returned
+   mail to go somewhere of its own.  Authentication to the relay:
+   ours takes mail from our own machines by their addresses.

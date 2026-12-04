@@ -614,3 +614,14 @@ M6b11ca5d|miles|<remote>|openpress|1.5|README
 M6b11ca5d|miles|<remote>|openpress|1.2|install
 A6b11ca5d|miles|<remote>|openpress/etc|1.1|cron
 M6b11ca5d|miles|<remote>|openpress/etc|1.3|web
+O6b1298a1|miles|<remote>/*0|iterator-bind||iterator-bind
+O6b1298a3|miles|<remote>/*0|iterator-build||iterator-build
+O6b1298a4|miles|<remote>/*0|iterator-commons||iterator-commons
+O6b1298a5|miles|<remote>/*0|iterator-container||iterator-container
+O6b1298a6|miles|<remote>/*0|iterator-mail||iterator-mail
+O6b1298a7|miles|<remote>/*0|iterator-queue||iterator-queue
+O6b1298a8|miles|<remote>/*0|iterator-sql||iterator-sql
+O6b1298a9|miles|<remote>/*0|iterator-template||iterator-template
+O6b1298aa|miles|<remote>/*0|iterator-text||iterator-text
+O6b1298ab|miles|<remote>/*0|iterator-web||iterator-web
+O6b1298ad|miles|<remote>/*0|openpress||openpress
