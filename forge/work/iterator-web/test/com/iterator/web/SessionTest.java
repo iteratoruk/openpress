@@ -304,4 +304,61 @@ public class SessionTest extends TestCase {
         }, "abc", null);
         assertEquals(200, response.getStatus());
     }
+
+    /** 4.13 */
+    public void testRenewingEndsTheSessionAndBeginsAnother() {
+        sessions.keep("abc", "notice", "Saved.");
+        Doing doing = new Doing() {
+            void does(Request request) {
+                Session renewed = request.renewSession();
+                saw = renewed.getIdentifier() + " " + renewed.get("notice")
+                        + " " + (request.getSession() == renewed);
+                renewed.put("account", "42");
+            }
+        };
+        Response response = asked(doing, "abc");
+        assertEquals("new1 null true", doing.saw);
+        assert("the old session is still kept", !sessions.kept.containsKey("abc"));
+        assertEquals("42", sessions.text("new1", "account"));
+        assertEquals("new1", response.getCookies().get("session"));
+    }
+
+    /** 4.13 */
+    public void testRenewingWhereThereIsNoSessionBeginsOne() {
+        Response response = asked(new Doing() {
+            void does(Request request) {
+                request.renewSession().put("account", "42");
+            }
+        }, null);
+        assertEquals(1, sessions.stores);
+        assertEquals("42", sessions.text("new1", "account"));
+        assertEquals("new1", response.getCookies().get("session"));
+    }
+
+    /** 4.13, 4.7 */
+    public void testWhenTheActionFailsAfterRenewingTheOldSessionStays() {
+        sessions.keep("abc", "notice", "Saved.");
+        Response response = asked(new Doing() {
+            void does(Request request) {
+                request.renewSession().put("account", "42");
+                throw new IllegalStateException("for the test");
+            }
+        }, "abc");
+        assertEquals(500, response.getStatus());
+        assertEquals("Saved.", sessions.text("abc", "notice"));
+        assert(!sessions.kept.containsKey("new1"));
+        assert(response.getCookies().isEmpty());
+    }
+
+    /** 4.13, 4.12 */
+    public void testARequestMadeByHandCanRenewItsSession() {
+        Request request = new Request("r1", "GET", "/page", null);
+        Session first = request.beginSession();
+        first.put("token", "abc");
+        Session renewed = request.renewSession();
+        assert(renewed != first);
+        assert(first.isEnded());
+        assert(renewed.get("token") == null);
+        assert(request.getSession() == renewed);
+    }
 }

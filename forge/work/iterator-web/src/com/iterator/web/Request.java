@@ -159,6 +159,16 @@ public class Request {
         return session;
     }
 
+    /**
+     * Ends the session this request belongs to, if there is one,
+     * and begins another, which holds nothing.  For the moment at
+     * which a browser becomes somebody: what it showed before is
+     * then worth nothing to anyone who saw it.
+     */
+    public Session renewSession() {
+        return place.renew(getCookie(SESSION_COOKIE));
+    }
+
     /** For the dispatcher: where this request's session is. */
     SessionPlace place() {
         return place;

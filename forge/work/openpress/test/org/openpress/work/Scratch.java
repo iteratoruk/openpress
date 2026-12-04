@@ -52,6 +52,7 @@ public class Scratch {
     private static final String[] TABLES = {
         "op_work", "op_revision", "op_byline", "op_file", "op_work_event",
         "op_person", "op_account", "op_account_event", "op_registration",
+        "op_sign_in_attempt",
         "op_refusal", "job", "schema_change"
     };
 
@@ -59,7 +60,8 @@ public class Scratch {
         "op_work_number", "op_work_event_sequence_seq",
         "op_person_number", "op_account_number",
         "op_account_event_sequence_seq",
-        "op_registration_number", "job_sequence_seq"
+        "op_registration_number", "op_sign_in_number",
+        "job_sequence_seq"
     };
 
     private Connection onlooker;
@@ -84,6 +86,7 @@ public class Scratch {
         return new Database(pool, new Mapper(
                 new StatementFile[] {
                     Works.statements(), Accounts.statements(),
+                    org.openpress.account.SignIns.statements(),
                     JobQueue.statements(),
                 },
                 new Binder(PostgresConverters.registry())));

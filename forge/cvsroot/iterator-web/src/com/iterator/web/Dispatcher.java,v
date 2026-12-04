@@ -1,10 +1,15 @@
-head	1.3;
+head	1.4;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.04.13.37.01;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.03.17.20.55;	author miles;	state Exp;
@@ -32,13 +37,9 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@Sessions: a request has one when its browser sent the cookie of one,
-looked for when first asked for; an action may begin one, change it
-and end it, and the dispatcher keeps what was done when the action
-has returned (WEB-2, 4.1 to 4.7 and 4.12).  Where they are kept is
-behind the interface Sessions; the database follows.
+@Request.renewSession: the session a browser had is ended and another begun, for the moment a reader signs in (note WEB-2, 4.13).
 @
 text
 @/*
@@ -142,6 +143,13 @@ public class Dispatcher {
                 throw new IllegalStateException(
                         action.getClass().getName() + " returned no response");
             }
+            for (int i = 0; i < request.place().left().size(); i++) {
+                Session left = (Session) request.place().left().get(i);
+                // One begun in this very request was never stored.
+                if (!left.isNew()) {
+                    sessions.store(left);
+                }
+            }
             return settled(request.place().used(), response);
         } catch (Throwable thrown) {
             if (thrown instanceof ThreadDeath) {
@@ -194,6 +202,19 @@ public class Dispatcher {
                 + request.getPath();
     }
 }
+@
+
+
+1.3
+log
+@Sessions: a request has one when its browser sent the cookie of one,
+looked for when first asked for; an action may begin one, change it
+and end it, and the dispatcher keeps what was done when the action
+has returned (WEB-2, 4.1 to 4.7 and 4.12).  Where they are kept is
+behind the interface Sessions; the database follows.
+@
+text
+@d102 7
 @
 
 

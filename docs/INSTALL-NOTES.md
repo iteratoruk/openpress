@@ -846,3 +846,33 @@ through the serial console (600 and 300 seconds), then `forge-push`, then
 the build with every test. Which, is not known. `forge-install` now says
 when each part begins and how long it took, and `tests/provision.test.sh`
 prints those lines and the last 25 lines of a failed provisioning.
+
+## 4 December 2026: the hang found: the JDK seeding its random numbers
+
+While building for sign-in the build stopped in `iterator-web`'s
+`DatabaseSessionsTest`: the JVM had been idle for over eight minutes with two
+seconds of CPU used, load average 0.00, no socket and no device open, and
+five of its threads defunct. The only thing that class does before it
+connects to the database is `Secret.ready()`, which then meant `new
+SecureRandom()` seeding itself. Sun's seed generator in JDK 1.2 starts
+threads and times them; the reading is that with Blackdown's native threads
+a wake-up is sometimes lost and the caller waits for ever. A `kill -QUIT`
+(for a thread dump, which was lost in a pipe) appears to have woken it: the
+test then finished and passed. No dump was obtained, so this is inference
+from what the process was and was not doing.
+
+It accounts for both replays cut off at step 99: the build runs that test,
+and the install then starts three JVMs that each seed a generator.
+
+`Secret` now reads 40 bytes from `/dev/urandom` and gives them to `new
+SecureRandom(seed)`, which then never runs the seed generator. A first
+secret in a fresh JVM: 97, 87 and 82 ms, against about twelve seconds. The
+install of Open Press fell from 51 seconds to 12.
+
+Sign-in was then tried from the host on port 8080 with the trial account
+of this morning: a stranger asking for `/account` is sent to `/sign-in`; a
+wrong password and an unknown address both get the one answer; the right
+password is redirected to `/account` with a new session cookie; the page
+shows the name and address; `/sign-out` without the form's token signs
+nobody out, and with it does. `op_sign_in_attempt` held the three attempts,
+two failed and one accepted. No log holds either password.

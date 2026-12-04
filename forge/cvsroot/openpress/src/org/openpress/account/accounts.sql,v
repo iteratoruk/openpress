@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.04.13.37.03;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.03.19.31.28;	author miles;	state Exp;
@@ -15,16 +20,9 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Persons, accounts and registration (note ACCOUNT-1): somebody asks
-for an account with a name, an address and a password; the
-registration is stored with a token of its own and a message for the
-address is put on the queue "mail" in the same transaction;
-confirming the token makes the person and their account.  Passwords
-are kept as salted SHA-1 digests of a thousand rounds that say how
-they were made.  The tables are change 2; the changes are now listed
-by org.openpress.Tables.
+@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
 @
 text
 @-- The statements of persons, accounts and registrations (note
@@ -70,6 +68,13 @@ values (:accountNo, :personNo, :address, :addressKey, :password, :state);
 select account_no, person_no, address, address_key, password, state
   from op_account where address_key = :addressKey;
 
+-- name: account.byNumber
+select account_no, person_no, address, address_key, password, state
+  from op_account where account_no = :accountNo;
+
+-- name: person.byNumber
+select person_no, name from op_person where person_no = :personNo;
+
 -- name: account.setState
 update op_account set state = :state where account_no = :accountNo;
 
@@ -77,3 +82,20 @@ update op_account set state = :state where account_no = :accountNo;
 insert into op_account_event (account_no, event, state, happened_at)
 values (:accountNo, :event, :state, 'now'::datetime);
 @
+
+
+1.1
+log
+@Persons, accounts and registration (note ACCOUNT-1): somebody asks
+for an account with a name, an address and a password; the
+registration is stored with a token of its own and a message for the
+address is put on the queue "mail" in the same transaction;
+confirming the token makes the person and their account.  Passwords
+are kept as salted SHA-1 digests of a thousand rounds that say how
+they were made.  The tables are change 2; the changes are now listed
+by org.openpress.Tables.
+@
+text
+@d44 7
+@
+

@@ -37,9 +37,42 @@ import java.security.SecureRandom;
  */
 public final class Secret {
 
+    /** Where Linux and the BSDs keep random bits for the asking. */
+    private static final String SOURCE = "/dev/urandom";
+
+    /** Bytes of seed: twice the 160 bits the generator keeps. */
+    private static final int SEED = 40;
+
     private static SecureRandom generator;
 
     private Secret() {
+    }
+
+    /**
+     * A generator seeded from a file of random bits; null if the
+     * file cannot be read.
+     */
+    static SecureRandom seeded(java.io.File source) {
+        byte[] seed = new byte[SEED];
+        try {
+            java.io.FileInputStream in = new java.io.FileInputStream(source);
+            try {
+                int have = 0;
+                while (have < seed.length) {
+                    int read = in.read(seed, have, seed.length - have);
+                    if (read < 0) {
+                        return null;
+                    }
+                    have += read;
+                }
+            } finally {
+                in.close();
+            }
+        } catch (java.io.IOException e) {
+            return null;
+        }
+        // Given its seed, the generator does not go looking for one.
+        return new SecureRandom(seed);
     }
 
     /** Has the generator find its seed, if it has not yet. */
@@ -50,7 +83,12 @@ public final class Secret {
     /** A new secret. */
     public static synchronized String next() {
         if (generator == null) {
-            generator = new SecureRandom();
+            generator = seeded(new java.io.File(SOURCE));
+            if (generator == null) {
+                // No such file on this system: Java finds a seed
+                // by itself, slowly (SECRET-1, 2.3).
+                generator = new SecureRandom();
+            }
         }
         byte[] bits = new byte[16];
         generator.nextBytes(bits);

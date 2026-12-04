@@ -17,9 +17,11 @@ cd "$ROOT"
 # Twice (3 and 4 December 2026) the provisioning step that runs this was cut
 # off by a time limit (status 124) on a freshly provisioned disk, before the
 # build had reported, and passed when run again; a run that passes builds in
-# about 330 seconds and installs in about 50. What hung is not known. So
-# the limits are generous, and each part says when it begins and how long it
-# took: the next time, the output will say where it stopped.
+# about 330 seconds and installs in about 50. The cause found later that
+# day was the JDK seeding its random number generator, which sometimes never
+# finishes; the libraries no longer ask it to (iterator-commons, Secret).
+# The limits stay generous, and each part says when it begins and how long
+# it took, so that another hang would be seen for what it is.
 echo "pushing the working copy"
 scripts/forge-push
 echo "building"

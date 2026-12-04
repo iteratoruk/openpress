@@ -17,6 +17,8 @@
                       method: "statements" },
                     { class: "org.openpress.account.Accounts",
                       method: "statements" },
+                    { class: "org.openpress.account.SignIns",
+                      method: "statements" },
                     { class: "com.iterator.web.DatabaseSessions",
                       method: "statements" },
                     { class: "com.iterator.queue.JobQueue",
@@ -61,6 +63,11 @@
   accounts: { class: "org.openpress.account.Accounts",
               args: [{ ref: "database" }, 259200] },
 
+  // An address at which five attempts to sign in have failed within
+  // a quarter of an hour is refused for now.
+  signIns: { class: "org.openpress.account.SignIns",
+             args: [{ ref: "database" }, 5, 900] },
+
   templates: { class: "com.iterator.template.Templates",
                args: [{ class: "java.io.File",
                         args: ["/usr/local/openpress/webapp/WEB-INF/templates"] },
@@ -84,6 +91,11 @@
                   args: [{ ref: "templates" }, "account/sent.html"] },
   confirm: { class: "org.openpress.web.Confirm",
              args: [{ ref: "accounts" }, { ref: "templates" }] },
+  signIn: { class: "org.openpress.web.SignIn",
+            args: [{ ref: "signIns" }, { ref: "templates" }] },
+  signOut: { class: "org.openpress.web.SignOut" },
+  account: { class: "org.openpress.web.ShowAccount",
+             args: [{ ref: "accounts" }, { ref: "templates" }] },
 
   // Which page answers which address.
   dispatcher: { class: "com.iterator.web.Dispatcher",
@@ -99,6 +111,14 @@
                                  { ref: "registerSent" }] },
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/confirm/:token",
-                                 { ref: "confirm" }] }],
+                                 { ref: "confirm" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/sign-in", { ref: "signIn" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/sign-in", { ref: "signIn" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/sign-out", { ref: "signOut" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/account", { ref: "account" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }

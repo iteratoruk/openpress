@@ -105,4 +105,23 @@ public class PasswordTest extends TestCase {
         assert(!Password.matches("sha1$0$0a0b$00", "x"));
         assert(!Password.matches(null, "x"));
     }
+
+    /** ACCOUNT-2, 3.3 */
+    public void testTryingAPasswordAgainstNothingTakesAsLong() {
+        String stored = Password.digest("analytical engine");
+        Password.matches(stored, "warming up");
+        Password.matchesNone("warming up");
+        long began = System.currentTimeMillis();
+        for (int i = 0; i < 20; i++) {
+            assert(!Password.matches(stored, "not the password"));
+        }
+        long real = System.currentTimeMillis() - began;
+        began = System.currentTimeMillis();
+        for (int i = 0; i < 20; i++) {
+            assert(!Password.matchesNone("not the password"));
+        }
+        long none = System.currentTimeMillis() - began;
+        assert("against a digest " + real + " ms, against nothing " + none + " ms",
+               none * 2 >= real && none <= real * 2);
+    }
 }

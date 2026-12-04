@@ -45,8 +45,14 @@ and sent as a letter; following the link makes the person and
 their account.  A password is never kept, only a digest made slowly
 with a salt.  Set out in doc/accounts.txt.
 
+The holder of an account signs in at /sign-in and out again from
+/account.  A wrong address and a wrong password are answered alike,
+and an address tried too often is refused for a quarter of an hour.
+Set out in doc/sign-in.txt.
+
 The tables are made, and will be altered, by numbered changes kept
-beside the classes (001-works.sql, 002-accounts.sql), which the
+beside the classes (001-works.sql, 002-accounts.sql,
+003-sign-in.sql), which the
 migrator of iterator-sql applies to a database once each;
 org.openpress.Tables.changes() lists them.  The statements used are
 in works.sql and accounts.sql.  What works are required to do is set

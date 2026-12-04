@@ -10,6 +10,9 @@
 #   field by field, not as a form sent twice: so cookies and posted forms
 #   make the whole journey, and sessions are kept in the database;
 #
+#   the form for signing in is shown, and the page of an account sends
+#   whoever is not signed in to it;
+#
 #   the nightly removal of ended sessions is in cron's hands.
 #
 #   the program that sends the letters is running, and a job put on the
@@ -95,4 +98,11 @@ if status != 200 or not has(page, "Please give the name") or not has(page, "valu
     fail("an empty form sent to /register was not refused field by field: %s" % status)
 if has(page, "sent already"):
     fail("the form was taken for one sent twice: its session was not found")
+
+status, headers, page = ask("GET", "/sign-in", None, None)
+if status != 200 or not has(page, "<label for=\"password\">"):
+    fail("no form at /sign-in: %s" % status)
+status, headers, page = ask("GET", "/account", None, None)
+if status != 302 or not has(headers.getheader("Location") or "", "/sign-in"):
+    fail("/account did not send a stranger to /sign-in: %s" % status)
 sys.exit(0)'

@@ -18,7 +18,9 @@
  */
 package com.iterator.web;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 /**
  * Where the session of a request is, shared by the request and the
@@ -33,6 +35,9 @@ class SessionPlace {
 
     private boolean looked = false;
     private Session session;
+
+    /** Sessions ended by renewing, for the dispatcher to remove. */
+    private List left = new ArrayList();
 
     /** Told by the dispatcher where sessions are kept. */
     void keptIn(Sessions sessions) {
@@ -63,7 +68,22 @@ class SessionPlace {
     }
 
     /** The session the action had, ended or not; null for none. */
+    /** Ends the session there is, if any, and begins another. */
+    Session renew(String identifier) {
+        Session old = find(identifier);
+        if (old != null && !old.isEnded()) {
+            old.end();
+            left.add(old);
+        }
+        return begin();
+    }
+
     Session used() {
         return session;
+    }
+
+    /** The sessions that renewing has ended. */
+    List left() {
+        return left;
     }
 }

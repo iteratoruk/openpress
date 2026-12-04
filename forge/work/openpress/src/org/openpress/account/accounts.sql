@@ -41,6 +41,13 @@ values (:accountNo, :personNo, :address, :addressKey, :password, :state);
 select account_no, person_no, address, address_key, password, state
   from op_account where address_key = :addressKey;
 
+-- name: account.byNumber
+select account_no, person_no, address, address_key, password, state
+  from op_account where account_no = :accountNo;
+
+-- name: person.byNumber
+select person_no, name from op_person where person_no = :personNo;
+
 -- name: account.setState
 update op_account set state = :state where account_no = :accountNo;
 

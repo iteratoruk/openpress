@@ -1,10 +1,15 @@
-head	1.4;
+head	1.5;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.04.13.37.03;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.03.19.31.28;	author miles;	state Exp;
@@ -37,16 +42,9 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@Persons, accounts and registration (note ACCOUNT-1): somebody asks
-for an account with a name, an address and a password; the
-registration is stored with a token of its own and a message for the
-address is put on the queue "mail" in the same transaction;
-confirming the token makes the person and their account.  Passwords
-are kept as salted SHA-1 digests of a thousand rounds that say how
-they were made.  The tables are change 2; the changes are now listed
-by org.openpress.Tables.
+@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
 @
 text
 @/*
@@ -103,6 +101,7 @@ public class Scratch {
     private static final String[] TABLES = {
         "op_work", "op_revision", "op_byline", "op_file", "op_work_event",
         "op_person", "op_account", "op_account_event", "op_registration",
+        "op_sign_in_attempt",
         "op_refusal", "job", "schema_change"
     };
 
@@ -110,7 +109,8 @@ public class Scratch {
         "op_work_number", "op_work_event_sequence_seq",
         "op_person_number", "op_account_number",
         "op_account_event_sequence_seq",
-        "op_registration_number", "job_sequence_seq"
+        "op_registration_number", "op_sign_in_number",
+        "job_sequence_seq"
     };
 
     private Connection onlooker;
@@ -135,6 +135,7 @@ public class Scratch {
         return new Database(pool, new Mapper(
                 new StatementFile[] {
                     Works.statements(), Accounts.statements(),
+                    org.openpress.account.SignIns.statements(),
                     JobQueue.statements(),
                 },
                 new Binder(PostgresConverters.registry())));
@@ -228,6 +229,26 @@ public class Scratch {
         }
     }
 }
+@
+
+
+1.4
+log
+@Persons, accounts and registration (note ACCOUNT-1): somebody asks
+for an account with a name, an address and a password; the
+registration is stored with a token of its own and a message for the
+address is put on the queue "mail" in the same transaction;
+confirming the token makes the person and their account.  Passwords
+are kept as salted SHA-1 digests of a thousand rounds that say how
+they were made.  The tables are change 2; the changes are now listed
+by org.openpress.Tables.
+@
+text
+@d55 1
+d63 2
+a64 1
+        "op_registration_number", "job_sequence_seq"
+d89 1
 @
 
 

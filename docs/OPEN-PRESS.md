@@ -253,7 +253,13 @@ their function to slow guessing. An account is signed in to by its mail
 address. A request to register an address that already has an account is
 answered exactly as any other, and the holder is told by mail, because
 reviewers have accounts and their identities are confidential. A forgotten
-password is reset through a one-time token sent by mail. In the story the
+password is reset through a one-time token sent by mail. A wrong address
+and a wrong password are answered alike and in the same time; attempts are
+recorded by the address typed, and an address at which five fail within a
+quarter of an hour is refused for now (decided 4 December 2026, over no
+limit, a lock undone by mail, and a limit by IP address, which Oxford's
+shared proxy rules out). The session is renewed on signing in, lasts eight
+hours unused, and every page that knows its reader offers signing out. In the story the
 sign-in form is posted over HTTPS and the session then continues over HTTP,
 which was normal practice and is a known weakness. This reconstruction has no
 certificate and uses HTTP only.

@@ -148,6 +148,16 @@ Status of this Note
          too.  It is kept in memory and nowhere else, which is what
          the test of an action wants.
 
+   4.13. An action may renew the session: the one the browser had,
+         if it had one, is ended, and another is begun that holds
+         nothing.  This is for the moment at which a browser becomes
+         somebody, as when a reader signs in.  The identifier it
+         showed until then may have been seen (the reader before
+         them at a library's terminal could have noted it), and
+         after renewing it opens nothing.  The old row is removed
+         and the new one stored when the action has returned, as in
+         4.4 and 4.6, and neither when it fails (4.7).
+
 5.  Forms
 
    5.1.  A form is made from a request.  It gives each text as it

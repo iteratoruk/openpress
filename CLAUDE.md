@@ -511,8 +511,8 @@ Update this section as the project moves. Last updated 4 December 2026.
   `DatabaseSessions.changes()`; statements `DatabaseSessions.statements()`
   for the mapper; texts as one object literal; last use written at most
   once a minute; `sweep()` for cron). Identifiers and tokens are 128 bits
-  from `SecureRandom`, which takes about 12 seconds to seed on this JDK,
-  paid when `DatabaseSessions` is constructed. `Form(request, fields)`:
+  from `SecureRandom` (see `Secret` below for its seeding), asked for
+  when `DatabaseSessions` is constructed. `Form(request, fields)`:
   `bind(binder, bean)` binds only the named fields, `require`, `refuse`,
   `isAcceptable`, `getTexts`/`getRefusals` (Maps, for
   `${form.texts.title}`), `getToken` (hidden field `token`, one per
@@ -616,7 +616,12 @@ Update this section as the project moves. Last updated 4 December 2026.
   "unexpected EOF on client connection" after each use of it.
 - `com.iterator.commons.secret.Secret` (note `doc/secret.txt`, SECRET-1):
   `next()` is 128 random bits as 32 hex digits, `ready()` seeds the
-  generator, `sha1(text)` is the digest by which a secret is kept; moved
+  generator **from `/dev/urandom`** (4 December 2026; 40 bytes handed to
+  `new SecureRandom(seed)`, about 90 ms). **Never let this JDK seed a
+  `SecureRandom` itself** (`new SecureRandom()` with no seed): Sun's seed
+  generator takes 12 seconds and, with native threads, sometimes never
+  returns; that hang, in a test and probably in the installer's JVMs, was
+  what cut off two provisioning replays, `sha1(text)` is the digest by which a secret is kept; moved
   from `iterator-web` on 3 December 2026. `iterator-queue`'s table is now
   change 1 of series `queue` (`JobQueue.changes()`; `schema.sql` is gone).
 - **Accounts and registration** (note `openpress/doc/accounts.txt`,
@@ -715,6 +720,22 @@ Update this section as the project moves. Last updated 4 December 2026.
   `/var/mail/kept` and in done rows of `job`; nothing removes either.
   The database `openpress` holds a second trial account (Grace Hopper,
   `Grace.Hopper@example.invalid`, password `nanosecond wire`).
+- **Signing in** (note `openpress/doc/sign-in.txt`, ACCOUNT-2, 4 December
+  2026). `SignIns(database, failuresAllowed, secondsCounted).attempt(
+  address, password)` gives an `Attempt` (`isAccepted`, `getAccount`,
+  `isRefusedForNow`). Every attempt is a row of `op_sign_in_attempt`
+  (change `003-sign-in.sql`), **by the address typed, not by account**, so
+  that "too many attempts" says nothing of whether an account exists:
+  five failures in fifteen minutes with none accepted since refuse the
+  address for now, and attempts made meanwhile are neither tried nor
+  recorded. An address without an account still costs a digest
+  (`Password.matchesNone`). Pages: `SignIn` at `/sign-in` (on success
+  `request.renewSession()`, added to `iterator-web` as WEB-2 4.13, and
+  the session text `account` = the account number), `ShowAccount` at
+  `/account` (302 to `/sign-in` for a stranger), `SignOut` at `/sign-out`
+  (POST with the form token). `SignedIn.account(request, accounts)` reads
+  the account afresh each request. `Accounts.numbered(n)` and
+  `person(account)` were added. No page yet requires being signed in.
 - Not installed: TeX.
 - The CVS repository exists in `/var/lib/cvs`, owned by `miles`, served by
   pserver through inetd (provisioning step `60-cvs`). `forge-push`, `forge-mirror`, `forge-attach` and `forge-cvs` work and are tested

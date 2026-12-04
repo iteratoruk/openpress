@@ -1,0 +1,37 @@
+<html>
+<head>
+<title>Open Press: sign in</title>
+</head>
+<body>
+<h1>Sign in</h1>
+
+<form method="post" action="/sign-in">
+<input type="hidden" name="token" value="${form.token}">
+#if form.refusals.form
+<p class="refusal">${form.refusals.form}</p>
+#end
+
+<p><label for="address">Your mail address</label><br>
+<input type="text" name="address" id="address" size="40" maxlength="200"
+       value="${form.texts.address}">
+#if form.refusals.address
+<br><span class="refusal">${form.refusals.address}</span>
+#end
+</p>
+
+<p><label for="password">Your password</label><br>
+<input type="password" name="password" id="password" size="20">
+#if form.refusals.password
+<br><span class="refusal">${form.refusals.password}</span>
+#end
+</p>
+
+<p><input type="submit" value="Sign in"></p>
+</form>
+
+<p>If you have no account, you may <a href="/register">ask for
+one</a>.</p>
+
+<p>Your browser must accept a cookie from us for this form to work.</p>
+</body>
+</html>

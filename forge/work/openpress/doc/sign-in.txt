@@ -1,0 +1,160 @@
+Open Press                                                      Miles
+Note: ACCOUNT-2                                          January 2000
+
+
+                       Signing In and Out
+
+
+Status of this Note
+
+   This note continues ACCOUNT-1.  It says how the holder of an
+   account shows that it is they, what the program then remembers,
+   and what is done about somebody who guesses.  A forgotten
+   password is for the note that follows.  Comments to the author.
+
+1.  Purpose
+
+   An account is a mail address and a password (ACCOUNT-1).  To sign
+   in is to give both; from then until signing out, or until the
+   session ends, the requests of that browser are that person's.
+
+   Three things press on the design.  Reviewers have accounts and
+   who they are is nobody's business, so the program must not say,
+   by its words or by how long it takes to find them, whether an
+   address has an account.  Passwords are guessed by programs, so a
+   program must not be let try without limit.  And our readers sit
+   at terminals in libraries that the reader before them has just
+   left, so what a browser held before somebody signed in must be
+   worth nothing after.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   to sign in   To give the address and the password of an account.
+
+   attempt      One giving of an address and a password, right or
+                wrong.
+
+   accepted     Said of an attempt that gave the address of an
+                active account and its password.
+
+   refused for now
+                Said of an address for which too many attempts have
+                lately failed (5).
+
+   signed in    Said of a session that carries an account.
+
+3.  An Attempt
+
+   3.1.  An attempt is accepted if the address, whatever its
+         capitals, is that of an account whose state is "active" and
+         the password is that account's (ACCOUNT-1, 7.4).
+
+   3.2.  An attempt that is not accepted is answered in one way,
+         whatever was wrong with it: that the address and the
+         password do not open an account.  Nothing in the answer
+         MAY tell an address that has an account from one that has
+         none.
+
+   3.3.  Nor may the time it takes.  When the address has no
+         account a password is tried all the same, against a digest
+         kept for the purpose, so that the thousand rounds are done
+         in either case.
+
+   3.4.  Every attempt is recorded: the address in small letters,
+         whether it was accepted, and when (op_sign_in_attempt).
+         The password is never recorded, right or wrong.  The record
+         is of addresses as they were typed, not of accounts, since
+         most wrong attempts are at no account at all.
+
+4.  Signed In
+
+   4.1.  When an attempt is accepted the session the browser had is
+         ended and another is begun (WEB-2, 4.13), which carries
+         the number of the account under the name "account".  The
+         identifier the browser showed before signing in is then of
+         no use to whoever else may have seen it.
+
+   4.2.  Who is signed in is asked of the session at each request,
+         and the account is read again each time: a session that
+         carries the number of an account no longer active is not
+         signed in.
+
+   4.3.  A session lasts as WEB-2 says, eight hours unused as we
+         are wired, and its cookie until the browser is closed.
+         There is no means of staying signed in longer.  A referee
+         writing a long report must not be put out in the middle of
+         it; a reader at a shared terminal MUST therefore be able to
+         sign out from every page that knows who they are.
+
+   4.4.  To sign out is to send the form that every such page
+         carries (by POST, with its token: a link somebody else
+         wrote MUST NOT be able to sign anyone out).  The session is
+         ended.
+
+5.  Guessing
+
+   5.1.  An address for which five attempts have failed within
+         fifteen minutes, with none accepted among or after them, is
+         refused for now.  Both numbers are given when the program
+         is wired.
+
+   5.2.  An attempt at an address refused for now is not tried: the
+         password is not looked at, right or wrong, and the attempt
+         is not recorded, so that somebody who goes on guessing does
+         not keep the holder out for ever.  As the old failures
+         pass out of the fifteen minutes, attempts are let in again
+         one by one.
+
+   5.3.  Whoever makes such an attempt is told that there have been
+         too many for that address and to wait a quarter of an hour.
+         That says nothing of whether the address has an account
+         (3.2), because attempts are counted by address and not by
+         account: an address nobody holds is refused in the same
+         way.
+
+   5.4.  This slows a guesser to some five hundred passwords a day
+         for an address.  It does not stop one who is content to
+         keep a colleague waiting, which a lock that had to be
+         undone by mail would make worse and not better.  Attempts
+         are not counted by the machine they come from: half the
+         University reaches us through one proxy.
+
+6.  The Pages
+
+   6.1.  /sign-in shows the form: address and password.  A form
+         that is not accepted is shown again with the address as
+         typed and the password empty, and what was wrong said once
+         for the whole form (3.2, 5.3).
+
+   6.2.  An accepted form sends the browser to /account, which
+         shows the person's name and the address of the account,
+         and carries the form to sign out with.  Asked for by
+         somebody not signed in, it sends them to /sign-in.
+
+   6.3.  /sign-out, by POST, ends the session and sends the browser
+         to /sign-in.
+
+   6.4.  The page that says an account is open (ACCOUNT-1, 8.4)
+         points to /sign-in.  Following the link in the letter does
+         not itself sign anyone in: a letter may be read by more
+         than its addressee.
+
+   6.5.  These pages are written so that Lynx can use them: each
+         field has its label, nothing depends on a picture or a
+         script.
+
+7.  The Table
+
+   Change 3 of the series "openpress" makes op_sign_in_attempt.
+   Rows of it are never altered.
+
+8.  Not Yet Covered
+
+   A forgotten password.  Telling the holder, by mail, that their
+   address is being tried.  Removing old attempts.  Sending the
+   password over HTTPS (we have no certificate).  Pages that only
+   somebody signed in may see, and sending them back where they
+   were going once they have signed in.

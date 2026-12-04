@@ -1,0 +1,17 @@
+<html>
+<head>
+<title>Open Press: your account</title>
+</head>
+<body>
+<h1>Your account</h1>
+
+<p>You are signed in as ${person.name}, with the mail address
+${account.address}.</p>
+
+<form method="post" action="/sign-out">
+<input type="hidden" name="token" value="${form.token}">
+<p>If this is not your own computer, sign out before you leave it.<br>
+<input type="submit" value="Sign out"></p>
+</form>
+</body>
+</html>

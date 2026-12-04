@@ -1,9 +1,14 @@
-head	1.3;
+head	1.4;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.04.13.37.02;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.03.20.00.29;	author miles;	state Exp;
@@ -25,12 +30,9 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@Installed with accounts and sessions: the wiring has the sessions,
-the accounts, the pages of registration and a migrator for each
-series of changes; install runs the three and gives cron its
-instructions (etc/cron: ended sessions are removed each night).
+@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -51,6 +53,8 @@ text
             args: [[{ class: "org.openpress.work.Works",
                       method: "statements" },
                     { class: "org.openpress.account.Accounts",
+                      method: "statements" },
+                    { class: "org.openpress.account.SignIns",
                       method: "statements" },
                     { class: "com.iterator.web.DatabaseSessions",
                       method: "statements" },
@@ -96,6 +100,11 @@ text
   accounts: { class: "org.openpress.account.Accounts",
               args: [{ ref: "database" }, 259200] },
 
+  // An address at which five attempts to sign in have failed within
+  // a quarter of an hour is refused for now.
+  signIns: { class: "org.openpress.account.SignIns",
+             args: [{ ref: "database" }, 5, 900] },
+
   templates: { class: "com.iterator.template.Templates",
                args: [{ class: "java.io.File",
                         args: ["/usr/local/openpress/webapp/WEB-INF/templates"] },
@@ -119,6 +128,11 @@ text
                   args: [{ ref: "templates" }, "account/sent.html"] },
   confirm: { class: "org.openpress.web.Confirm",
              args: [{ ref: "accounts" }, { ref: "templates" }] },
+  signIn: { class: "org.openpress.web.SignIn",
+            args: [{ ref: "signIns" }, { ref: "templates" }] },
+  signOut: { class: "org.openpress.web.SignOut" },
+  account: { class: "org.openpress.web.ShowAccount",
+             args: [{ ref: "accounts" }, { ref: "templates" }] },
 
   // Which page answers which address.
   dispatcher: { class: "com.iterator.web.Dispatcher",
@@ -134,9 +148,34 @@ text
                                  { ref: "registerSent" }] },
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/confirm/:token",
-                                 { ref: "confirm" }] }],
+                                 { ref: "confirm" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/sign-in", { ref: "signIn" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/sign-in", { ref: "signIn" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/sign-out", { ref: "signOut" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/account", { ref: "account" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }
+@
+
+
+1.3
+log
+@Installed with accounts and sessions: the wiring has the sessions,
+the accounts, the pages of registration and a migrator for each
+series of changes; install runs the three and gives cron its
+instructions (etc/cron: ended sessions are removed each night).
+@
+text
+@d20 2
+d66 5
+d94 5
+d114 9
+a122 1
+                                 { ref: "confirm" }] }],
 @
 
 

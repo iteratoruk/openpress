@@ -219,6 +219,33 @@ public class Accounts {
         });
     }
 
+    /**
+     * The account of that number; null if there is none.  It may be
+     * in any state.
+     */
+    public Account numbered(int accountNo) {
+        final Account asked = new Account();
+        asked.setAccountNo(accountNo);
+        return (Account) database.transact(new Work() {
+            public Object run(DatabaseSession session) {
+                return session.queryOne("account.byNumber", asked,
+                                        Account.class);
+            }
+        });
+    }
+
+    /** The person whose account it is. */
+    public Person person(Account account) {
+        final Person asked = new Person();
+        asked.setPersonNo(account.getPersonNo());
+        return (Person) database.transact(new Work() {
+            public Object run(DatabaseSession session) {
+                return session.queryOne("person.byNumber", asked,
+                                        Person.class);
+            }
+        });
+    }
+
     // What follows is done within a transaction.
 
     private static Account byAddress(DatabaseSession session, String key) {

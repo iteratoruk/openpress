@@ -44,6 +44,9 @@ public final class Password {
     /** For new passwords.  Old ones keep the number they say. */
     private static final int ROUNDS = 1000;
 
+    /** The salt of the digest that nobody's password has. */
+    private static final String NO_SALT = "00000000000000000000000000000000";
+
     private Password() {
     }
 
@@ -82,6 +85,16 @@ public final class Password {
             return false;
         }
         return rounds(parts[2], password, rounds).equals(parts[3]);
+    }
+
+    /**
+     * Tries a password where there is nothing to try it against, as
+     * when an address has no account: it matches nothing, and takes
+     * as long over it as matches() does (note ACCOUNT-2, 3.3).
+     */
+    public static boolean matchesNone(String password) {
+        rounds(NO_SALT, password == null ? "" : password, ROUNDS);
+        return false;
     }
 
     /**

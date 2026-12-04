@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.04.13.37.03;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.03.19.31.28;	author miles;	state Exp;
@@ -15,16 +20,9 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Persons, accounts and registration (note ACCOUNT-1): somebody asks
-for an account with a name, an address and a password; the
-registration is stored with a token of its own and a message for the
-address is put on the queue "mail" in the same transaction;
-confirming the token makes the person and their account.  Passwords
-are kept as salted SHA-1 digests of a thousand rounds that say how
-they were made.  The tables are change 2; the changes are now listed
-by org.openpress.Tables.
+@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
 @
 text
 @/*
@@ -248,6 +246,33 @@ public class Accounts {
         });
     }
 
+    /**
+     * The account of that number; null if there is none.  It may be
+     * in any state.
+     */
+    public Account numbered(int accountNo) {
+        final Account asked = new Account();
+        asked.setAccountNo(accountNo);
+        return (Account) database.transact(new Work() {
+            public Object run(DatabaseSession session) {
+                return session.queryOne("account.byNumber", asked,
+                                        Account.class);
+            }
+        });
+    }
+
+    /** The person whose account it is. */
+    public Person person(Account account) {
+        final Person asked = new Person();
+        asked.setPersonNo(account.getPersonNo());
+        return (Person) database.transact(new Work() {
+            public Object run(DatabaseSession session) {
+                return session.queryOne("person.byNumber", asked,
+                                        Person.class);
+            }
+        });
+    }
+
     // What follows is done within a transaction.
 
     private static Account byAddress(DatabaseSession session, String key) {
@@ -309,3 +334,20 @@ public class Accounts {
     }
 }
 @
+
+
+1.1
+log
+@Persons, accounts and registration (note ACCOUNT-1): somebody asks
+for an account with a name, an address and a password; the
+registration is stored with a token of its own and a message for the
+address is put on the queue "mail" in the same transaction;
+confirming the token makes the person and their account.  Passwords
+are kept as salted SHA-1 digests of a thousand rounds that say how
+they were made.  The tables are change 2; the changes are now listed
+by org.openpress.Tables.
+@
+text
+@d222 27
+@
+

@@ -1,0 +1,61 @@
+/*
+ * Open Press: scholarly journals published on the web.
+ * Copyright (C) 2000 The Open Press Project
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+package org.openpress.web;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import com.iterator.template.Templates;
+import com.iterator.web.Action;
+import com.iterator.web.Form;
+import com.iterator.web.Request;
+import com.iterator.web.Response;
+
+import org.openpress.account.Account;
+import org.openpress.account.Accounts;
+
+/**
+ * The page of whoever is signed in: who they are to us, and the
+ * means of signing out (note ACCOUNT-2, 6.2).
+ */
+public class ShowAccount implements Action {
+
+    private static final String[] NO_FIELDS = {};
+
+    private Accounts accounts;
+    private Templates templates;
+
+    public ShowAccount(Accounts accounts, Templates templates) {
+        this.accounts = accounts;
+        this.templates = templates;
+    }
+
+    public Response answer(Request request) throws Exception {
+        Account account = SignedIn.account(request, accounts);
+        if (account == null) {
+            return Response.redirect("/sign-in");
+        }
+        Map values = new HashMap();
+        values.put("account", account);
+        values.put("person", accounts.person(account));
+        values.put("form", new Form(request, NO_FIELDS));
+        return Response.html(templates.render("account/account.html",
+                                              values));
+    }
+}

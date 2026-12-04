@@ -77,4 +77,32 @@ public class SecretTest extends TestCase {
         assertEquals(Secret.sha1(cafe), Secret.sha1("caf" + (char) 233));
         assertEquals(40, Secret.sha1(cafe).length());
     }
+
+    /** 2.2 */
+    public void testWhereTheSystemKeepsRandomBitsTheGeneratorIsReadyAtOnce()
+            throws Exception {
+        java.io.File source = new java.io.File("/dev/urandom");
+        assert("this machine has no /dev/urandom", source.exists());
+        long began = System.currentTimeMillis();
+        java.security.SecureRandom generator = Secret.seeded(source);
+        byte[] bits = new byte[16];
+        generator.nextBytes(bits);
+        long took = System.currentTimeMillis() - began;
+        assert("it took " + took + " ms", took < 3000);
+    }
+
+    /** 2.2 */
+    public void testTwoGeneratorsSeededSoDoNotAgree() throws Exception {
+        java.io.File source = new java.io.File("/dev/urandom");
+        byte[] one = new byte[16];
+        byte[] other = new byte[16];
+        Secret.seeded(source).nextBytes(one);
+        Secret.seeded(source).nextBytes(other);
+        assert(!Secret.hexadecimal(one).equals(Secret.hexadecimal(other)));
+    }
+
+    /** 2.2 */
+    public void testASourceThatCannotBeReadIsNoGenerator() {
+        assert(Secret.seeded(new java.io.File("/no/such/source")) == null);
+    }
 }

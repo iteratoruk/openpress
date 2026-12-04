@@ -99,6 +99,13 @@ public class Dispatcher {
                 throw new IllegalStateException(
                         action.getClass().getName() + " returned no response");
             }
+            for (int i = 0; i < request.place().left().size(); i++) {
+                Session left = (Session) request.place().left().get(i);
+                // One begun in this very request was never stored.
+                if (!left.isNew()) {
+                    sessions.store(left);
+                }
+            }
             return settled(request.place().used(), response);
         } catch (Throwable thrown) {
             if (thrown instanceof ThreadDeath) {

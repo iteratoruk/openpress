@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.04.13.37.03;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.03.19.47.57;	author miles;	state Exp;
@@ -15,11 +20,9 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The pages of registration (ACCOUNT-1, section 8): the form at
-/register, the page it sends the browser on to, and the link
-/confirm/TOKEN that opens the account.
+@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
 @
 text
 @<html>
@@ -31,6 +34,20 @@ text
 
 <p>Thank you.  Your account is open, under the address
 ${account.address} and the password you chose.</p>
+
+<p><a href="/sign-in">Sign in</a> with them when you are ready.</p>
 </body>
 </html>
 @
+
+
+1.1
+log
+@The pages of registration (ACCOUNT-1, section 8): the form at
+/register, the page it sends the browser on to, and the link
+/confirm/TOKEN that opens the account.
+@
+text
+@d10 2
+@
+

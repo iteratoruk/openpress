@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.04.13.37.01;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.03.17.20.55;	author miles;	state Exp;
@@ -15,13 +20,9 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Sessions: a request has one when its browser sent the cookie of one,
-looked for when first asked for; an action may begin one, change it
-and end it, and the dispatcher keeps what was done when the action
-has returned (WEB-2, 4.1 to 4.7 and 4.12).  Where they are kept is
-behind the interface Sessions; the database follows.
+@Request.renewSession: the session a browser had is ended and another begun, for the moment a reader signs in (note WEB-2, 4.13).
 @
 text
 @/*
@@ -44,7 +45,9 @@ text
  */
 package com.iterator.web;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 /**
  * Where the session of a request is, shared by the request and the
@@ -59,6 +62,9 @@ class SessionPlace {
 
     private boolean looked = false;
     private Session session;
+
+    /** Sessions ended by renewing, for the dispatcher to remove. */
+    private List left = new ArrayList();
 
     /** Told by the dispatcher where sessions are kept. */
     void keptIn(Sessions sessions) {
@@ -89,8 +95,41 @@ class SessionPlace {
     }
 
     /** The session the action had, ended or not; null for none. */
+    /** Ends the session there is, if any, and begins another. */
+    Session renew(String identifier) {
+        Session old = find(identifier);
+        if (old != null && !old.isEnded()) {
+            old.end();
+            left.add(old);
+        }
+        return begin();
+    }
+
     Session used() {
         return session;
     }
+
+    /** The sessions that renewing has ended. */
+    List left() {
+        return left;
+    }
 }
 @
+
+
+1.1
+log
+@Sessions: a request has one when its browser sent the cookie of one,
+looked for when first asked for; an action may begin one, change it
+and end it, and the dispatcher keeps what was done when the action
+has returned (WEB-2, 4.1 to 4.7 and 4.12).  Where they are kept is
+behind the interface Sessions; the database follows.
+@
+text
+@d21 1
+d23 1
+d39 3
+d71 10
+d83 5
+@
+
