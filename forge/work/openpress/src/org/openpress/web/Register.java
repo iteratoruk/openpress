@@ -56,7 +56,7 @@ public class Register implements Action {
 
     public Response answer(Request request) throws Exception {
         Form form = new Form(request, FIELDS);
-        if (request.getMethod().equals("POST")) {
+        if ("POST".equals(request.getMethod())) {
             Registration asked = new Registration();
             form.bind(binder, asked);
             // The passwords are taken as they were typed, spaces

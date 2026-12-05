@@ -255,7 +255,7 @@ public class HouseStyleTest extends TestCase {
             String name = (String) names.get(i);
             String[] said = run("nsgmls -s " + written(name).getPath());
             assert(name + ": nsgmls says:\n" + said[0],
-                   said[1].equals("0") && said[0].length() == 0);
+                   "0".equals(said[1]) && said[0].length() == 0);
         }
     }
 
@@ -287,11 +287,11 @@ public class HouseStyleTest extends TestCase {
             assert(name + " has no title", at >= 0 && end > at);
             String title = text.substring(at + 7, end);
             assert(name + " is titled " + title,
-                   title.endsWith(" - Open Press") || title.equals("Open Press"));
+                   title.endsWith(" - Open Press") || "Open Press".equals(title));
             assertEquals(name + ": h1", 1, count(text, "<h1>"));
             String heading = text.substring(text.indexOf("<h1>") + 4,
                                             text.indexOf("</h1>"));
-            if (!title.equals("Open Press")) {
+            if (!"Open Press".equals(title)) {
                 assertEquals(name, heading + " - Open Press", title);
             }
             if (name.indexOf(',') < 0) {
@@ -363,7 +363,7 @@ public class HouseStyleTest extends TestCase {
         assert(text.indexOf("<th scope=\"col\">") > 0);
         for (int i = 0; i < names.size(); i++) {
             String name = (String) names.get(i);
-            if (!name.equals("work")) {
+            if (!"work".equals(name)) {
                 assert(name + " has a table", text(name).indexOf("<table") < 0);
             }
         }

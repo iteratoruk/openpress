@@ -34,7 +34,7 @@ public class SignOut implements Action {
 
     public Response answer(Request request) throws Exception {
         Form form = new Form(request, NO_FIELDS);
-        if (!request.getMethod().equals("POST") || !form.isAcceptable()) {
+        if (!"POST".equals(request.getMethod()) || !form.isAcceptable()) {
             // Not the form we showed: nobody is signed out by it.
             return Response.redirect("/account");
         }

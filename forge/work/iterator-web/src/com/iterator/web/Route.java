@@ -53,7 +53,7 @@ public class Route {
         this.pattern = pattern;
         this.parts = StringUtil.split(pattern, '/');
         for (int i = 0; i < parts.length; i++) {
-            if (parts[i].equals(":")) {
+            if (":".equals(parts[i])) {
                 throw new IllegalArgumentException("the pattern "
                         + pattern + " has a part with no name");
             }

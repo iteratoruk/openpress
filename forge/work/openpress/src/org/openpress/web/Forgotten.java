@@ -47,7 +47,7 @@ public class Forgotten implements Action {
 
     public Response answer(Request request) throws Exception {
         Form form = new Form(request, FIELDS);
-        if (request.getMethod().equals("POST")) {
+        if ("POST".equals(request.getMethod())) {
             form.require("address");
             if (form.isAcceptable()) {
                 form.accepted();

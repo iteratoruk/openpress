@@ -256,18 +256,18 @@ class Template {
 
         /** Takes a directive; false if the word is not one. */
         private boolean directive(String word, String rest) {
-            if (word.equals("if")) {
+            if ("if".equals(word)) {
                 Choice choice = new Choice();
                 choice.conditions.add(condition("#if", rest));
                 choice.branches.add(new ArrayList());
                 begin(choice, (List) choice.branches.get(0));
-            } else if (word.equals("elseif") || word.equals("else")) {
+            } else if ("elseif".equals(word) || "else".equals(word)) {
                 Choice choice = innermostChoice("#" + word);
                 if (choice.otherwise != null) {
-                    throw mistake(line, word.equals("else")
+                    throw mistake(line, "else".equals(word)
                             ? "a second #else" : "#elseif after #else");
                 }
-                if (word.equals("else")) {
+                if ("else".equals(word)) {
                     choice.otherwise = new ArrayList();
                     current = choice.otherwise;
                 } else {
@@ -275,13 +275,13 @@ class Template {
                     current = new ArrayList();
                     choice.branches.add(current);
                 }
-            } else if (word.equals("end")) {
+            } else if ("end".equals(word)) {
                 if (open.isEmpty()) {
                     throw mistake(line, "#end has nothing to end");
                 }
                 open.remove(open.size() - 1);
                 current = (List) outer.remove(outer.size() - 1);
-            } else if (word.equals("each")) {
+            } else if ("each".equals(word)) {
                 int in = rest.indexOf(" in ");
                 Repetition repetition = new Repetition();
                 if (in > 0) {
@@ -295,7 +295,7 @@ class Template {
                                   + " PATH\"");
                 }
                 begin(repetition, repetition.body);
-            } else if (word.equals("include")) {
+            } else if ("include".equals(word)) {
                 if (rest.length() == 0) {
                     throw mistake(line, "#include wants the name of a"
                                   + " template");

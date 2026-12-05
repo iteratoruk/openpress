@@ -87,9 +87,10 @@ class SessionTable {
 
     /** Whether a session was last used within the last 20 seconds. */
     boolean usedJustNow(String identifier) throws SQLException {
-        return found("select count(*) from web_session where identifier = '"
-                + identifier + "' and last_used > 'now'::datetime"
-                + " - '20 seconds'::timespan").equals("1");
+        return "1".equals(found("select count(*) from web_session where"
+                + " identifier = '" + identifier
+                + "' and last_used > 'now'::datetime"
+                + " - '20 seconds'::timespan"));
     }
 
     int run(String sql) throws SQLException {

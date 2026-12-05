@@ -146,7 +146,7 @@ public class DispatchServletTest extends TestCase {
     /** Says what came with the request, and answers with extras. */
     private static class Extras implements Action {
         public Response answer(Request request) {
-            if (request.getPath().equals("/go")) {
+            if ("/go".equals(request.getPath())) {
                 return Response.redirect(request.getParameter("to"));
             }
             return Response.text(request.getHeader("user-agent") + " "

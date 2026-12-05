@@ -27,10 +27,10 @@ import com.iterator.commons.convert.Converter;
 public class PostgresBooleanConverter implements Converter {
 
     public Object fromText(String text) throws ConversionException {
-        if (text.equals("t")) {
+        if ("t".equals(text)) {
             return Boolean.TRUE;
         }
-        if (text.equals("f")) {
+        if ("f".equals(text)) {
             return Boolean.FALSE;
         }
         throw new ConversionException(text, Boolean.class);

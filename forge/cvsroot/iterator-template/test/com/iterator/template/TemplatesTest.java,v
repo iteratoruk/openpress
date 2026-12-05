@@ -1,10 +1,15 @@
-head	1.2;
+head	1.3;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.05.17.23.59;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.02.19.01.31;	author miles;	state Exp;
@@ -27,10 +32,9 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Values are escaped by Html.escape of iterator-commons, and so lose
-their control characters (note TEMPLATE-1, 4.2).
+@Comparisons with a literal are written with the literal first ("true".equals(text)), so that none depends on its caller for not being handed null.
 @
 text
 @/*
@@ -284,8 +288,8 @@ public class TemplatesTest extends TestCase {
     /** One line of yes or no for a condition. */
     private boolean holds(String condition) {
         String rendered = text("#if " + condition + "\nyes\n#else\nno\n#end\n");
-        assert(rendered, rendered.equals("yes\n") || rendered.equals("no\n"));
-        return rendered.equals("yes\n");
+        assert(rendered, "yes\n".equals(rendered) || "no\n".equals(rendered));
+        return "yes\n".equals(rendered);
     }
 
     /** 5.3 */
@@ -572,6 +576,19 @@ public class TemplatesTest extends TestCase {
         assertEquals("a\r\nb\r\n", text("a\r\n#if paper.pages\r\nb\r\n#end\r\n"));
     }
 }
+@
+
+
+1.2
+log
+@Values are escaped by Html.escape of iterator-commons, and so lose
+their control characters (note TEMPLATE-1, 4.2).
+@
+text
+@d252 2
+a253 2
+        assert(rendered, rendered.equals("yes\n") || rendered.equals("no\n"));
+        return rendered.equals("yes\n");
 @
 
 

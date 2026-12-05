@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.05.17.23.59;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.04.13.37.03;	author miles;	state Exp;
@@ -15,9 +20,9 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@Comparisons with a literal are written with the literal first ("true".equals(text)), so that none depends on its caller for not being handed null.
 @
 text
 @/*
@@ -56,7 +61,7 @@ public class SignOut implements Action {
 
     public Response answer(Request request) throws Exception {
         Form form = new Form(request, NO_FIELDS);
-        if (!request.getMethod().equals("POST") || !form.isAcceptable()) {
+        if (!"POST".equals(request.getMethod()) || !form.isAcceptable()) {
             // Not the form we showed: nobody is signed out by it.
             return Response.redirect("/account");
         }
@@ -68,3 +73,15 @@ public class SignOut implements Action {
     }
 }
 @
+
+
+1.1
+log
+@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@
+text
+@d37 1
+a37 1
+        if (!request.getMethod().equals("POST") || !form.isAcceptable()) {
+@
+

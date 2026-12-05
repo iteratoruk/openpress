@@ -1,30 +1,35 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 iterator:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.05.17.23.59;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.02.17.47.51;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.02.17.47.51;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.02.17.47.51;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.02.17.47.51;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.2
 log
-@Initial revision
+@Comparisons with a literal are written with the literal first ("true".equals(text)), so that none depends on its caller for not being handed null.
 @
 text
 @/*
@@ -163,23 +168,23 @@ abstract class Condition {
         Object value(Scope scope) {
             Object a = left.value(scope);
             Object b = right.value(scope);
-            if (operator.equals("==")) {
+            if ("==".equals(operator)) {
                 return new Boolean(equal(a, b, scope));
             }
-            if (operator.equals("!=")) {
+            if ("!=".equals(operator)) {
                 return new Boolean(!equal(a, b, scope));
             }
             if (a == null || b == null) {
                 return Boolean.FALSE;
             }
             int order = order(a, b);
-            if (operator.equals("<")) {
+            if ("<".equals(operator)) {
                 return new Boolean(order < 0);
             }
-            if (operator.equals(">")) {
+            if (">".equals(operator)) {
                 return new Boolean(order > 0);
             }
-            if (operator.equals("<=")) {
+            if ("<=".equals(operator)) {
                 return new Boolean(order <= 0);
             }
             return new Boolean(order >= 0);
@@ -311,10 +316,10 @@ abstract class Condition {
             }
             Condition left = operand();
             String operator = peek();
-            if (operator != null && (operator.equals("==")
-                    || operator.equals("!=") || operator.equals("<")
-                    || operator.equals(">") || operator.equals("<=")
-                    || operator.equals(">="))) {
+            if (operator != null && ("==".equals(operator)
+                    || "!=".equals(operator) || "<".equals(operator)
+                    || ">".equals(operator) || "<=".equals(operator)
+                    || ">=".equals(operator))) {
                 next++;
                 return new Comparison(left, operator, operand());
             }
@@ -351,13 +356,13 @@ abstract class Condition {
                             + " is not a number");
                 }
             }
-            if (token.equals("true")) {
+            if ("true".equals(token)) {
                 return new Constant(Boolean.TRUE);
             }
-            if (token.equals("false")) {
+            if ("false".equals(token)) {
                 return new Constant(Boolean.FALSE);
             }
-            if (token.equals("null")) {
+            if ("null".equals(token)) {
                 return new Constant(null);
             }
             if (Character.isLetter(first) || first == '_') {
@@ -368,6 +373,44 @@ abstract class Condition {
         }
     }
 }
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d137 1
+a137 1
+            if (operator.equals("==")) {
+d140 1
+a140 1
+            if (operator.equals("!=")) {
+d147 1
+a147 1
+            if (operator.equals("<")) {
+d150 1
+a150 1
+            if (operator.equals(">")) {
+d153 1
+a153 1
+            if (operator.equals("<=")) {
+d285 4
+a288 4
+            if (operator != null && (operator.equals("==")
+                    || operator.equals("!=") || operator.equals("<")
+                    || operator.equals(">") || operator.equals("<=")
+                    || operator.equals(">="))) {
+d325 1
+a325 1
+            if (token.equals("true")) {
+d328 1
+a328 1
+            if (token.equals("false")) {
+d331 1
+a331 1
+            if (token.equals("null")) {
 @
 
 

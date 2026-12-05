@@ -27,7 +27,7 @@ public class Part {
     private List journal;
 
     public Part(String name, List journal) {
-        if (name.equals("unmakeable")) {
+        if ("unmakeable".equals(name)) {
             throw new IllegalArgumentException("no such part");
         }
         this.name = name;
@@ -47,7 +47,7 @@ public class Part {
     }
 
     public void start() {
-        if (name.equals("stuck")) {
+        if ("stuck".equals(name)) {
             throw new IllegalStateException("will not turn");
         }
         journal.add("start " + name);
@@ -55,7 +55,7 @@ public class Part {
 
     public void stop() {
         journal.add("stop " + name);
-        if (name.equals("jammed")) {
+        if ("jammed".equals(name)) {
             throw new IllegalStateException("will not let go");
         }
     }

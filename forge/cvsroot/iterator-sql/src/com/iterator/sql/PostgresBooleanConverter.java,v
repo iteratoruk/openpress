@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.05.17.23.59;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.02.11.42.33;	author miles;	state Exp;
@@ -15,13 +20,9 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The database has a registry of converters of its own,
-PostgresConverters.registry(): truth values are t and f, as PostgreSQL
-writes them, and a java.sql.Timestamp is a datetime column, read in
-PostgreSQL's notation with any difference from Greenwich and written
-at Greenwich.  Note SQL-4; SQL-3 amended.
+@Comparisons with a literal are written with the literal first ("true".equals(text)), so that none depends on its caller for not being handed null.
 @
 text
 @/*
@@ -53,10 +54,10 @@ import com.iterator.commons.convert.Converter;
 public class PostgresBooleanConverter implements Converter {
 
     public Object fromText(String text) throws ConversionException {
-        if (text.equals("t")) {
+        if ("t".equals(text)) {
             return Boolean.TRUE;
         }
-        if (text.equals("f")) {
+        if ("f".equals(text)) {
             return Boolean.FALSE;
         }
         throw new ConversionException(text, Boolean.class);
@@ -67,3 +68,22 @@ public class PostgresBooleanConverter implements Converter {
     }
 }
 @
+
+
+1.1
+log
+@The database has a registry of converters of its own,
+PostgresConverters.registry(): truth values are t and f, as PostgreSQL
+writes them, and a java.sql.Timestamp is a datetime column, read in
+PostgreSQL's notation with any difference from Greenwich and written
+at Greenwich.  Note SQL-4; SQL-3 amended.
+@
+text
+@d30 1
+a30 1
+        if (text.equals("t")) {
+d33 1
+a33 1
+        if (text.equals("f")) {
+@
+

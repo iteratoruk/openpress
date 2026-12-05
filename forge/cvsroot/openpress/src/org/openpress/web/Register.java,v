@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.05.17.23.59;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.03.19.47.57;	author miles;	state Exp;
@@ -15,11 +20,9 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The pages of registration (ACCOUNT-1, section 8): the form at
-/register, the page it sends the browser on to, and the link
-/confirm/TOKEN that opens the account.
+@Comparisons with a literal are written with the literal first ("true".equals(text)), so that none depends on its caller for not being handed null.
 @
 text
 @/*
@@ -80,7 +83,7 @@ public class Register implements Action {
 
     public Response answer(Request request) throws Exception {
         Form form = new Form(request, FIELDS);
-        if (request.getMethod().equals("POST")) {
+        if ("POST".equals(request.getMethod())) {
             Registration asked = new Registration();
             form.bind(binder, asked);
             // The passwords are taken as they were typed, spaces
@@ -109,3 +112,17 @@ public class Register implements Action {
     }
 }
 @
+
+
+1.1
+log
+@The pages of registration (ACCOUNT-1, section 8): the form at
+/register, the page it sends the browser on to, and the link
+/confirm/TOKEN that opens the account.
+@
+text
+@d59 1
+a59 1
+        if (request.getMethod().equals("POST")) {
+@
+

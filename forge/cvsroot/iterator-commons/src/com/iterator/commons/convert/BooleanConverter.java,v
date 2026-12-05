@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.05.17.23.59;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.02.01.27.24;	author miles;	state Exp;
@@ -15,13 +20,9 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Converters for Long, Boolean and BigDecimal.  A Boolean is written
-true or false and in no other way.  A BigDecimal keeps the digits it
-was written with.  The primitive types int, long and boolean convert
-as their wrappers do, except that they cannot be absent: blank or
-missing text for a primitive type is refused.
+@Comparisons with a literal are written with the literal first ("true".equals(text)), so that none depends on its caller for not being handed null.
 @
 text
 @/*
@@ -50,10 +51,10 @@ package com.iterator.commons.convert;
 public class BooleanConverter implements Converter {
 
     public Object fromText(String text) throws ConversionException {
-        if (text.equals("true")) {
+        if ("true".equals(text)) {
             return Boolean.TRUE;
         }
-        if (text.equals("false")) {
+        if ("false".equals(text)) {
             return Boolean.FALSE;
         }
         throw new ConversionException(text, Boolean.class);
@@ -64,3 +65,22 @@ public class BooleanConverter implements Converter {
     }
 }
 @
+
+
+1.1
+log
+@Converters for Long, Boolean and BigDecimal.  A Boolean is written
+true or false and in no other way.  A BigDecimal keeps the digits it
+was written with.  The primitive types int, long and boolean convert
+as their wrappers do, except that they cannot be absent: blank or
+missing text for a primitive type is refused.
+@
+text
+@d27 1
+a27 1
+        if (text.equals("true")) {
+d30 1
+a30 1
+        if (text.equals("false")) {
+@
+

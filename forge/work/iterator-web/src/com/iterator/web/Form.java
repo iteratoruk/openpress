@@ -37,7 +37,7 @@ import com.iterator.commons.secret.Secret;
  *
  * <pre>
  *     Form form = new Form(request, new String[] {"title", "pages"});
- *     if (request.getMethod().equals("POST")) {
+ *     if ("POST".equals(request.getMethod())) {
  *         Submission submission = new Submission();
  *         form.bind(binder, submission);
  *         form.require("title");
@@ -93,7 +93,7 @@ public class Form {
                 texts.put(fields[i], text);
             }
         }
-        if (request.getMethod().equals("POST")) {
+        if ("POST".equals(request.getMethod())) {
             Session session = request.getSession();
             String shown = session == null ? null : session.get(TOKEN);
             if (shown == null || !shown.equals(request.getParameter(TOKEN))) {

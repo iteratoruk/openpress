@@ -133,7 +133,7 @@ public class DispatchServlet extends HttpServlet {
     protected void service(HttpServletRequest asked,
                            HttpServletResponse sending)
             throws IOException {
-        boolean head = asked.getMethod().equals("HEAD");
+        boolean head = "HEAD".equals(asked.getMethod());
         Request request = new Request(identifier(),
                 head ? "GET" : asked.getMethod(), path(asked),
                 parameters(asked), headers(asked), cookies(asked));
@@ -148,7 +148,7 @@ public class DispatchServlet extends HttpServlet {
                 i.hasNext();) {
             Map.Entry header = (Map.Entry) i.next();
             String value = (String) header.getValue();
-            if (header.getKey().equals("Location")) {
+            if ("Location".equals(header.getKey())) {
                 value = wholeAddress(value, asked);
             }
             sending.setHeader((String) header.getKey(), value);

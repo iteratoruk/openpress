@@ -244,9 +244,9 @@ final class Written {
         String[] pieces = pieces(line, set, false);
         if (pieces.length > 0) {
             String last = pieces[pieces.length - 1];
-            if (last.equals(" ")) {
+            if (" ".equals(last)) {
                 pieces[pieces.length - 1] = "=20";
-            } else if (last.equals("\t")) {
+            } else if ("\t".equals(last)) {
                 pieces[pieces.length - 1] = "=09";
             }
         }

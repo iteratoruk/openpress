@@ -135,7 +135,7 @@ public class FakeRelay implements Runnable {
                 continue;
             }
             if (data) {
-                if (line.equals(".")) {
+                if (".".equals(line)) {
                     data = false;
                     say(out, answerTo(".", "250 taken"));
                 }

@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.05.17.23.59;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.04.18.27.18;	author miles;	state Exp;
@@ -20,9 +25,9 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
+@Comparisons with a literal are written with the literal first ("true".equals(text)), so that none depends on its caller for not being handed null.
 @
 text
 @/*
@@ -76,7 +81,7 @@ public class SignIn implements Action {
 
     public Response answer(Request request) throws Exception {
         Form form = new Form(request, FIELDS);
-        if (request.getMethod().equals("POST")) {
+        if ("POST".equals(request.getMethod())) {
             form.require("address");
             form.require("password");
             if (form.isAcceptable()) {
@@ -108,6 +113,17 @@ public class SignIn implements Action {
                                               values));
     }
 }
+@
+
+
+1.2
+log
+@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
+@
+text
+@d52 1
+a52 1
+        if (request.getMethod().equals("POST")) {
 @
 
 

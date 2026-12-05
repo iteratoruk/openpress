@@ -54,7 +54,7 @@ public class Reset implements Action {
             return unusable();
         }
         Form form = new Form(request, FIELDS);
-        if (request.getMethod().equals("POST")) {
+        if ("POST".equals(request.getMethod())) {
             // The passwords as they were typed, spaces and all.
             Map objections = resets.objections(form.getText("password"),
                     form.getText("passwordAgain"));

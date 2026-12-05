@@ -134,23 +134,23 @@ abstract class Condition {
         Object value(Scope scope) {
             Object a = left.value(scope);
             Object b = right.value(scope);
-            if (operator.equals("==")) {
+            if ("==".equals(operator)) {
                 return new Boolean(equal(a, b, scope));
             }
-            if (operator.equals("!=")) {
+            if ("!=".equals(operator)) {
                 return new Boolean(!equal(a, b, scope));
             }
             if (a == null || b == null) {
                 return Boolean.FALSE;
             }
             int order = order(a, b);
-            if (operator.equals("<")) {
+            if ("<".equals(operator)) {
                 return new Boolean(order < 0);
             }
-            if (operator.equals(">")) {
+            if (">".equals(operator)) {
                 return new Boolean(order > 0);
             }
-            if (operator.equals("<=")) {
+            if ("<=".equals(operator)) {
                 return new Boolean(order <= 0);
             }
             return new Boolean(order >= 0);
@@ -282,10 +282,10 @@ abstract class Condition {
             }
             Condition left = operand();
             String operator = peek();
-            if (operator != null && (operator.equals("==")
-                    || operator.equals("!=") || operator.equals("<")
-                    || operator.equals(">") || operator.equals("<=")
-                    || operator.equals(">="))) {
+            if (operator != null && ("==".equals(operator)
+                    || "!=".equals(operator) || "<".equals(operator)
+                    || ">".equals(operator) || "<=".equals(operator)
+                    || ">=".equals(operator))) {
                 next++;
                 return new Comparison(left, operator, operand());
             }
@@ -322,13 +322,13 @@ abstract class Condition {
                             + " is not a number");
                 }
             }
-            if (token.equals("true")) {
+            if ("true".equals(token)) {
                 return new Constant(Boolean.TRUE);
             }
-            if (token.equals("false")) {
+            if ("false".equals(token)) {
                 return new Constant(Boolean.FALSE);
             }
-            if (token.equals("null")) {
+            if ("null".equals(token)) {
                 return new Constant(null);
             }
             if (Character.isLetter(first) || first == '_') {

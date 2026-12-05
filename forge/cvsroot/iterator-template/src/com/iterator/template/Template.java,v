@@ -1,10 +1,15 @@
-head	1.2;
+head	1.3;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.05.17.23.59;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.02.19.01.31;	author miles;	state Exp;
@@ -27,10 +32,9 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Values are escaped by Html.escape of iterator-commons, and so lose
-their control characters (note TEMPLATE-1, 4.2).
+@Comparisons with a literal are written with the literal first ("true".equals(text)), so that none depends on its caller for not being handed null.
 @
 text
 @/*
@@ -291,18 +295,18 @@ class Template {
 
         /** Takes a directive; false if the word is not one. */
         private boolean directive(String word, String rest) {
-            if (word.equals("if")) {
+            if ("if".equals(word)) {
                 Choice choice = new Choice();
                 choice.conditions.add(condition("#if", rest));
                 choice.branches.add(new ArrayList());
                 begin(choice, (List) choice.branches.get(0));
-            } else if (word.equals("elseif") || word.equals("else")) {
+            } else if ("elseif".equals(word) || "else".equals(word)) {
                 Choice choice = innermostChoice("#" + word);
                 if (choice.otherwise != null) {
-                    throw mistake(line, word.equals("else")
+                    throw mistake(line, "else".equals(word)
                             ? "a second #else" : "#elseif after #else");
                 }
-                if (word.equals("else")) {
+                if ("else".equals(word)) {
                     choice.otherwise = new ArrayList();
                     current = choice.otherwise;
                 } else {
@@ -310,13 +314,13 @@ class Template {
                     current = new ArrayList();
                     choice.branches.add(current);
                 }
-            } else if (word.equals("end")) {
+            } else if ("end".equals(word)) {
                 if (open.isEmpty()) {
                     throw mistake(line, "#end has nothing to end");
                 }
                 open.remove(open.size() - 1);
                 current = (List) outer.remove(outer.size() - 1);
-            } else if (word.equals("each")) {
+            } else if ("each".equals(word)) {
                 int in = rest.indexOf(" in ");
                 Repetition repetition = new Repetition();
                 if (in > 0) {
@@ -330,7 +334,7 @@ class Template {
                                   + " PATH\"");
                 }
                 begin(repetition, repetition.body);
-            } else if (word.equals("include")) {
+            } else if ("include".equals(word)) {
                 if (rest.length() == 0) {
                     throw mistake(line, "#include wants the name of a"
                                   + " template");
@@ -419,6 +423,36 @@ class Template {
         }
     }
 }
+@
+
+
+1.2
+log
+@Values are escaped by Html.escape of iterator-commons, and so lose
+their control characters (note TEMPLATE-1, 4.2).
+@
+text
+@d259 1
+a259 1
+            if (word.equals("if")) {
+d264 1
+a264 1
+            } else if (word.equals("elseif") || word.equals("else")) {
+d267 1
+a267 1
+                    throw mistake(line, word.equals("else")
+d270 1
+a270 1
+                if (word.equals("else")) {
+d278 1
+a278 1
+            } else if (word.equals("end")) {
+d284 1
+a284 1
+            } else if (word.equals("each")) {
+d298 1
+a298 1
+            } else if (word.equals("include")) {
 @
 
 

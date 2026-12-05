@@ -115,8 +115,8 @@ public class Templates {
         String[] parts = StringUtil.split(name, '/');
         boolean good = name.length() > 0;
         for (int i = 0; i < parts.length; i++) {
-            if (parts[i].length() == 0 || parts[i].equals("..")
-                    || parts[i].equals(".")) {
+            if (parts[i].length() == 0 || "..".equals(parts[i])
+                    || ".".equals(parts[i])) {
                 good = false;
             }
         }

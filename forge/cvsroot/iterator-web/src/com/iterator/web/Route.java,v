@@ -1,30 +1,35 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 iterator:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 iterator:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.05.17.23.59;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.03.13.01.03;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.03.13.01.03;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.03.13.01.03;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.03.13.01.03;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.2
 log
-@Initial revision
+@Comparisons with a literal are written with the literal first ("true".equals(text)), so that none depends on its caller for not being handed null.
 @
 text
 @/*
@@ -82,7 +87,7 @@ public class Route {
         this.pattern = pattern;
         this.parts = StringUtil.split(pattern, '/');
         for (int i = 0; i < parts.length; i++) {
-            if (parts[i].equals(":")) {
+            if (":".equals(parts[i])) {
                 throw new IllegalArgumentException("the pattern "
                         + pattern + " has a part with no name");
             }
@@ -125,6 +130,17 @@ public class Route {
         return action;
     }
 }
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d56 1
+a56 1
+            if (parts[i].equals(":")) {
 @
 
 

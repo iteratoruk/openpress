@@ -24,10 +24,10 @@ package com.iterator.commons.convert;
 public class BooleanConverter implements Converter {
 
     public Object fromText(String text) throws ConversionException {
-        if (text.equals("true")) {
+        if ("true".equals(text)) {
             return Boolean.TRUE;
         }
-        if (text.equals("false")) {
+        if ("false".equals(text)) {
             return Boolean.FALSE;
         }
         throw new ConversionException(text, Boolean.class);

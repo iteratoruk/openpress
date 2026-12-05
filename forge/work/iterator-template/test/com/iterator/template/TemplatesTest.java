@@ -249,8 +249,8 @@ public class TemplatesTest extends TestCase {
     /** One line of yes or no for a condition. */
     private boolean holds(String condition) {
         String rendered = text("#if " + condition + "\nyes\n#else\nno\n#end\n");
-        assert(rendered, rendered.equals("yes\n") || rendered.equals("no\n"));
-        return rendered.equals("yes\n");
+        assert(rendered, "yes\n".equals(rendered) || "no\n".equals(rendered));
+        return "yes\n".equals(rendered);
     }
 
     /** 5.3 */
