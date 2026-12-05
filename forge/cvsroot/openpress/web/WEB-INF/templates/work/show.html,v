@@ -1,9 +1,14 @@
-head	1.3;
+head	1.4;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.05.23.41.39;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.05.22.56.35;	author miles;	state Exp;
@@ -25,16 +30,11 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
-sends the LaTeX source, bibliography and figures of a paper to a
-journal; a reader who is not signed in is sent to sign in and back
-again.  The page of a work is shown only to its submitter and its
-journal's editors, and the page of an account lists its submissions.
-The letters submission-received and submission-arrived.  Uploads are
-kept in /var/lib/openpress/uploads, ten million bytes at most.  The
-first paper of the Stubbs Review is the test of it.
+@The page of a work shows the proof of its latest revision, why it could
+not be typeset, or that it waits (TYPESET-1, 6.3); ShowTypeset sends the
+proof and the log as files to the submitter and the editors (6.4).
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -69,6 +69,23 @@ State: ${work.state}</p>
 <h2>Abstract</h2>
 <p>${current.abstract}</p>
 
+<h2>The paper</h2>
+#if typesetting
+#if typesetting.outcome == "typeset"
+<p><a href="/works/${work.handle}/typeset/${typesetting.typesettingNo}/${typesetting.proof}">Read the paper as PDF, ${typesetting.pages} pages</a>,
+typeset from revision ${typesetting.revisionNo} on ${typesetting.typesetAt}.
+<a href="/works/${work.handle}/typeset/${typesetting.typesettingNo}/typeset.log">TeX's log</a>
+says how it went.</p>
+#else
+<p>TeX could not typeset revision ${typesetting.revisionNo}:
+<strong class="refusal">${typesetting.reason}</strong></p>
+<p><a href="/works/${work.handle}/typeset/${typesetting.typesettingNo}/typeset.log">TeX's log</a>
+says more.</p>
+#end
+#else
+<p>Revision ${current.revisionNo} is waiting to be typeset.</p>
+#end
+
 <h2>Revisions</h2>
 #each revision in revisions
 <h3>Revision ${revision.revisionNo}</h3>
@@ -91,6 +108,22 @@ State: ${work.state}</p>
 #include site/foot.html
 </body>
 </html>
+@
+
+
+1.3
+log
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
+@
+text
+@d33 17
 @
 
 

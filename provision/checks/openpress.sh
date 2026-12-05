@@ -30,6 +30,11 @@
 #   the program that sends the letters is running, and a job put on the
 #   queue "mail" becomes a letter that Postfix keeps (/var/mail/kept).
 #
+#   the program that typesets is running; tomcat may run TeX as the user
+#   typeset through sudo and typeset-as, and nothing else as typeset;
+#   typeset can read neither the file store nor the wiring (note
+#   TYPESET-1, 5).
+#
 # Nothing is registered: an empty form stores nothing but its session, and
 # the letter is the one for an address that has an account already, sent
 # to a name under .invalid. Run as root, to read the kept mail.
@@ -37,6 +42,29 @@
 # three minutes.
 test -f /etc/cron.d/openpress || { echo "no /etc/cron.d/openpress"; exit 1; }
 grep "^press:" /etc/aliases >/dev/null || { echo "no alias for press"; exit 1; }
+
+n=0
+until ps axww | grep "[c]ontainer.Program /etc/openpress/typeset " >/dev/null; do
+  n=`expr $n + 1`
+  if test $n -gt 12; then echo "nothing is typeset: no worker"; exit 1; fi
+  sleep 5
+done
+AS="/usr/bin/sudo -u typeset /usr/local/lib/openpress/typeset-as /tmp 30"
+su tomcat -s /bin/sh -c "$AS pdflatex -version" </dev/null 2>&1 | grep pdfTeX >/dev/null || { echo "tomcat cannot run pdfTeX as typeset"; exit 1; }
+if su tomcat -s /bin/sh -c "$AS cat /etc/hostname" </dev/null >/dev/null 2>&1; then
+  echo "typeset-as runs what is not a program of typesetting"; exit 1
+fi
+if su tomcat -s /bin/sh -c "/usr/bin/sudo -S -u typeset /bin/cat /etc/hostname" </dev/null >/dev/null 2>&1; then
+  echo "tomcat may run anything as typeset"; exit 1
+fi
+if su typeset -s /bin/sh -c "ls /var/lib/openpress/store" </dev/null >/dev/null 2>&1; then
+  echo "typeset can look in the file store"; exit 1
+fi
+for private in /etc/openpress/web /etc/openpress/typeset; do
+  if su typeset -s /bin/sh -c "cat $private" </dev/null >/dev/null 2>&1; then
+    echo "typeset can read $private"; exit 1
+  fi
+done
 
 n=0
 until ps axww | grep "[c]ontainer.Program /etc/openpress/mail " >/dev/null; do

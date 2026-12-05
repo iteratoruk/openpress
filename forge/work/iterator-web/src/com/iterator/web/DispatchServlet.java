@@ -19,6 +19,8 @@
 package com.iterator.web;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.Enumeration;
@@ -198,11 +200,19 @@ public class DispatchServlet extends HttpServlet {
             }
         }
 
-        byte[] text = response.getText().getBytes("UTF8");
+        File file = response.getFile();
+        byte[] text = null;
         sending.setStatus(response.getStatus());
-        sending.setContentType(response.getContentType()
-                               + "; charset=UTF-8");
-        sending.setContentLength(text.length);
+        if (file == null) {
+            text = response.getText().getBytes("UTF8");
+            sending.setContentType(response.getContentType()
+                                   + "; charset=UTF-8");
+            sending.setContentLength(text.length);
+        } else {
+            // Bytes as they are, in no character set (WEB-4, 3.2).
+            sending.setContentType(response.getContentType());
+            sending.setContentLength((int) file.length());
+        }
         for (Iterator i = response.getHeaders().entrySet().iterator();
                 i.hasNext();) {
             Map.Entry header = (Map.Entry) i.next();
@@ -227,8 +237,26 @@ public class DispatchServlet extends HttpServlet {
         sending.setHeader("X-Request", request.getIdentifier());
         if (!head) {
             OutputStream out = sending.getOutputStream();
-            out.write(text);
+            if (file == null) {
+                out.write(text);
+            } else {
+                send(file, out);
+            }
             out.flush();
+        }
+    }
+
+    /** A file, a piece at a time (WEB-4, 3.2). */
+    private static void send(File file, OutputStream out)
+            throws IOException {
+        InputStream in = new FileInputStream(file);
+        try {
+            byte[] piece = new byte[8192];
+            for (int n = in.read(piece); n >= 0; n = in.read(piece)) {
+                out.write(piece, 0, n);
+            }
+        } finally {
+            in.close();
         }
     }
 

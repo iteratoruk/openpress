@@ -1,9 +1,14 @@
-head	1.4;
+head	1.5;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.05.23.41.39;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.05.22.56.35;	author miles;	state Exp;
@@ -30,16 +35,11 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
-sends the LaTeX source, bibliography and figures of a paper to a
-journal; a reader who is not signed in is sent to sign in and back
-again.  The page of a work is shown only to its submitter and its
-journal's editors, and the page of an account lists its submissions.
-The letters submission-received and submission-arrived.  Uploads are
-kept in /var/lib/openpress/uploads, ten million bytes at most.  The
-first paper of the Stubbs Review is the test of it.
+@The page of a work shows the proof of its latest revision, why it could
+not be typeset, or that it waits (TYPESET-1, 6.3); ShowTypeset sends the
+proof and the log as files to the submitter and the editors (6.4).
 @
 text
 @/*
@@ -78,6 +78,8 @@ import org.openpress.files.FileStore;
 import org.openpress.journal.Journals;
 import org.openpress.journal.JournalsTest;
 import org.openpress.journal.Submissions;
+import org.openpress.typeset.Typesetting;
+import org.openpress.typeset.Typesettings;
 import org.openpress.work.Manuscript;
 import org.openpress.work.Scratch;
 import org.openpress.work.Works;
@@ -92,6 +94,7 @@ public class ShowWorkTest extends TestCase {
     private Scratch scratch;
     private Works works;
     private Submissions submissions;
+    private Typesettings typesettings;
     private Account author;
     private ShowWork action;
 
@@ -109,9 +112,10 @@ public class ShowWorkTest extends TestCase {
                           "1999.1");
         Accounts accounts = new Accounts(scratch.database(), 259200);
         submissions = new Submissions(scratch.database(), works);
+        typesettings = new Typesettings(scratch.database(), works);
         File templates = new File(System.getProperty("module.directory"),
                                   "web/WEB-INF/templates");
-        action = new ShowWork(works, submissions, accounts,
+        action = new ShowWork(works, submissions, accounts, typesettings,
                               new Templates(templates,
                                   new Binder(PostgresConverters.registry())));
         try {
@@ -210,7 +214,80 @@ public class ShowWorkTest extends TestCase {
         assertEquals(404, asked("1999.1", "1").getStatus());
         assertEquals(404, asked("1999.1", "o'brien").getStatus());
     }
+
+    private Typesetting typeset(String outcome, String reason) {
+        Typesetting typesetting = new Typesetting();
+        typesetting.setTypesettingNo(typesettings.next());
+        typesetting.setWorkNo(1);
+        typesetting.setRevisionNo(1);
+        typesetting.setOutcome(outcome);
+        typesetting.setReason(reason);
+        if (Typesetting.TYPESET.equals(outcome)) {
+            typesetting.setProof("paper.pdf");
+            typesetting.setPages(new Integer(3));
+        }
+        typesettings.record(typesetting);
+        return typesetting;
+    }
+
+    /** TYPESET-1, 6.3 */
+    public void testARevisionWaitingToBeTypeset() throws Exception {
+        submitted(manuscript("On Small Particles"));
+        assertShows(asked("1999.1", "0001"),
+                    "Revision 1 is waiting to be typeset.");
+    }
+
+    /** TYPESET-1, 6.3, 6.4 */
+    public void testTheProofIsOffered() throws Exception {
+        submitted(manuscript("On Small Particles"));
+        Typesetting typesetting = typeset(Typesetting.TYPESET, null);
+        Response response = asked("1999.1", "0001");
+        String at = "/works/1999.1/0001/typeset/"
+                + typesetting.getTypesettingNo() + "/";
+        assertShows(response, "<a href=\"" + at + "paper.pdf\">");
+        assertShows(response, "3 pages");
+        assertShows(response, "<a href=\"" + at + "typeset.log\">");
+        assert(response.getText().indexOf("waiting") < 0);
+    }
+
+    /** TYPESET-1, 6.3: the latest is the one shown. */
+    public void testWhyTypesettingFailed() throws Exception {
+        submitted(manuscript("On Small Particles"));
+        typeset(Typesetting.TYPESET, null);
+        Typesetting failed = typeset(Typesetting.FAILED,
+                "TeX stopped at an error: ! Undefined control sequence."
+                + " (l.3 Some \\nosuch <words>)");
+        Response response = asked("1999.1", "0001");
+        assertShows(response, "<strong class=\"refusal\">TeX stopped at an"
+                    + " error: ! Undefined control sequence. (l.3 Some"
+                    + " \\nosuch &lt;words&gt;)</strong>");
+        assertShows(response, "<a href=\"/works/1999.1/0001/typeset/"
+                    + failed.getTypesettingNo() + "/typeset.log\">");
+        assert(response.getText().indexOf("paper.pdf") < 0);
+    }
 }
+@
+
+
+1.4
+log
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
+@
+text
+@d37 2
+d53 1
+d71 1
+d74 1
+a74 1
+        action = new ShowWork(works, submissions, accounts,
+d172 51
 @
 
 

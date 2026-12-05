@@ -382,4 +382,62 @@ public class DispatchServletTest extends TestCase {
         assertEquals(413, response.status);
         assert("the action was asked", !keeper.asked);
     }
+
+    /** Every byte there is, forty times over: more than one piece. */
+    private static File everyByte() throws Exception {
+        File file = File.createTempFile("every", ".pdf");
+        file.deleteOnExit();
+        java.io.FileOutputStream out = new java.io.FileOutputStream(file);
+        for (int n = 0; n < 40; n++) {
+            for (int b = 0; b < 256; b++) {
+                out.write(b);
+            }
+        }
+        out.close();
+        return file;
+    }
+
+    /** Answers with a file. */
+    private static class FileSender implements Action {
+        private File file;
+        FileSender(File file) {
+            this.file = file;
+        }
+        public Response answer(Request request) {
+            return Response.file("application/pdf", file)
+                    .withHeader("Last-Modified", "long ago");
+        }
+    }
+
+    private static DispatchServlet sending(File file) {
+        Log log = new Log("web", Level.INFO, new Destination[0]);
+        return new DispatchServlet(new Dispatcher(new Route[] {
+            new Route("GET", "/paper.pdf", new FileSender(file)),
+        }, log), 1);
+    }
+
+    /** WEB-4, 3.2, 3.4 */
+    public void testAFileIsSentAsItIs() throws Exception {
+        File file = everyByte();
+        FakeResponse response = asked(sending(file),
+                new FakeRequest("GET", "", "/paper.pdf"));
+        assertEquals(200, response.status);
+        assertEquals("application/pdf", response.contentType);
+        assertEquals(10240, response.contentLength);
+        assertEquals("long ago", response.header("Last-Modified"));
+        byte[] sent = response.bytes();
+        assertEquals(10240, sent.length);
+        for (int i = 0; i < sent.length; i++) {
+            assertEquals("byte " + i, i % 256, sent[i] & 255);
+        }
+    }
+
+    /** WEB-4, 3.3 */
+    public void testHeadOfAFileSendsNoBytes() throws Exception {
+        FakeResponse response = asked(sending(everyByte()),
+                new FakeRequest("HEAD", "", "/paper.pdf"));
+        assertEquals(200, response.status);
+        assertEquals(10240, response.contentLength);
+        assertEquals(0, response.bytes().length);
+    }
 }

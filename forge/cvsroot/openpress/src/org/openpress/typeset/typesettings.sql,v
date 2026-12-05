@@ -1,0 +1,48 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.05.23.33.56;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Typesetting (note TYPESET-1, 3 to 5): each submitted revision is put on
+the queue typeset, and the Typesetter makes a PDF of it with pdfLaTeX,
+its figures made PDF by epstopdf, BibTeX run as needed; keeps the PDF
+and the log in the file store and records how it went (change 6).  The
+programs run through etc/typeset-as, in a clean environment, under a
+time limit, as the user typeset when installed.
+@
+text
+@-- The statements of the record of typesettings (note TYPESET-1).
+
+-- name: typesetting.next
+select nextval('op_typesetting_number') as typesetting_no;
+
+-- name: typesetting.insert
+insert into op_typesetting (typesetting_no, work_no, revision_no, outcome,
+                            reason, proof, pages, typeset_at)
+values (:typesettingNo, :workNo, :revisionNo, :outcome,
+        :reason, :proof, :pages, 'now'::datetime);
+
+-- name: typesetting.numbered
+select * from op_typesetting where typesetting_no = :typesettingNo;
+
+-- name: typesetting.latest
+-- The latest typesetting of a revision.
+select * from op_typesetting
+ where work_no = :workNo and revision_no = :revisionNo
+ order by typesetting_no desc
+ limit 1;
+@

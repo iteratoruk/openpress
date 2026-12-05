@@ -1,0 +1,80 @@
+#!/bin/sh
+# /etc/init.d/openpress-typeset: start and stop the program that
+# typesets Open Press's papers, the worker of the queue "typeset" (note
+# TYPESET-1).  It runs as the user tomcat from the wiring
+# /etc/openpress/typeset, and what it makes may be written by the
+# group, which in /var/lib/openpress/typesetting is typeset's.
+# Installed by the "install" script of Open Press, which replaces it
+# each time.
+#
+# It is stopped by its stop file and finishes the typesetting in hand
+# first, which may take a few minutes.  If it has not gone in five it
+# is killed; the paper is then typeset again when it next starts.
+
+JAVA=/usr/local/jdk1.2.2/bin/java
+CLASSES=/usr/local/openpress/webapp/WEB-INF/classes:/usr/local/lib/postgresql.jar
+WIRING=/etc/openpress/typeset
+RUN=/var/run/openpress
+STOP=$RUN/typeset.stop
+OUT=/var/log/openpress/typeset.out
+
+test -f $WIRING || exit 0
+
+processes() {
+    ps axww | grep "[c]ontainer.Program $WIRING " | awk '{ print $1 }'
+}
+
+running() {
+    test -n "`processes`"
+}
+
+start() {
+    if running; then
+        echo "Open Press's papers are being typeset already."
+        return 0
+    fi
+    echo -n "Starting the typesetting of Open Press's papers: openpress-typeset"
+    mkdir -p $RUN
+    chown tomcat.tomcat $RUN
+    rm -f $STOP
+    su tomcat -s /bin/sh -c "umask 002; $JAVA -classpath $CLASSES com.iterator.container.Program $WIRING $STOP >> $OUT 2>&1 < /dev/null &"
+    echo "."
+}
+
+stop() {
+    if ! running; then
+        return 0
+    fi
+    echo -n "Stopping the typesetting of Open Press's papers: openpress-typeset"
+    su tomcat -s /bin/sh -c "touch $STOP"
+    n=0
+    while running && test $n -lt 300; do
+        sleep 1
+        n=`expr $n + 1`
+    done
+    if running; then
+        echo -n " (it would not stop and is killed)"
+        kill `processes` 2>/dev/null
+        sleep 2
+    fi
+    rm -f $STOP
+    echo "."
+}
+
+case "$1" in
+  start)
+    start
+    ;;
+  stop)
+    stop
+    ;;
+  restart|force-reload)
+    stop
+    start
+    ;;
+  *)
+    echo "Usage: /etc/init.d/openpress-typeset {start|stop|restart|force-reload}"
+    exit 1
+    ;;
+esac
+exit 0

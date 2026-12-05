@@ -1,0 +1,64 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.05.23.33.56;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Typesetting (note TYPESET-1, 3 to 5): each submitted revision is put on
+the queue typeset, and the Typesetter makes a PDF of it with pdfLaTeX,
+its figures made PDF by epstopdf, BibTeX run as needed; keeps the PDF
+and the log in the file store and records how it went (change 6).  The
+programs run through etc/typeset-as, in a clean environment, under a
+time limit, as the user typeset when installed.
+@
+text
+@-- Change 6 of Open Press: the record of typesettings (note TYPESET-1).
+-- Applied to a database once and never edited afterwards (note SQL-6
+-- of iterator-sql).
+
+-- name: typesetting_number
+create sequence op_typesetting_number;
+
+-- name: typesetting
+-- One attempt to make a PDF of one revision of a work.  The proof and
+-- the log are in the file store under typeset/NUMBER.
+create table op_typesetting (
+    typesetting_no int4 not null,
+    work_no        int4 not null,
+    revision_no    int4 not null,
+    outcome        text not null
+                   check (outcome = 'typeset' or outcome = 'failed'),
+    reason         text,
+    proof          text,
+    pages          int4,
+    typeset_at     datetime not null
+);
+
+-- name: typesetting_key
+create unique index op_typesetting_key on op_typesetting (typesetting_no);
+
+-- name: typesetting_revision
+create index op_typesetting_revision
+    on op_typesetting (work_no, revision_no);
+
+-- name: typesetting_no_update
+create rule op_typesetting_no_update as on update to op_typesetting
+    do instead insert into op_refusal values ('update of op_typesetting');
+
+-- name: typesetting_no_delete
+create rule op_typesetting_no_delete as on delete to op_typesetting
+    do instead insert into op_refusal values ('delete from op_typesetting');
+@

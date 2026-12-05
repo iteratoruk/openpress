@@ -1,0 +1,185 @@
+Open Press                                                      Miles
+Note: TYPESET-1                                          January 2000
+
+
+                     Typesetting a Paper with TeX
+
+
+Status of this Note
+
+   This note says how Open Press makes a PDF of a paper from the
+   LaTeX an author sends: when, with which programs, under what
+   limits, what is kept, and who may have it.  Comments to the
+   author.
+
+1.  Purpose
+
+   An editor deciding on a paper wants to read it as it will look,
+   not as LaTeX source; an author wants to know at once whether the
+   source we have works on our system, not months later at
+   acceptance.  So every revision of a work is typeset as soon as it
+   is submitted, as the Los Alamos e-print archive has done with
+   every paper sent to it since 1991.  What is made is a proof: the
+   version of record is typeset again when a paper is accepted,
+   which is for the note on publication.
+
+   TeX can take long and can fail, so it is never run while a
+   browser waits: submitting puts a job on the queue "typeset", and
+   a worker of its own does the typesetting (QUEUE-1, 5 and 7).
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   typesetting   One attempt to make a PDF of one revision of a work:
+                 its number, the work and revision, when, how it
+                 ended, and what it left.
+
+   proof         The PDF a typesetting makes.
+
+   log           What the programs of a typesetting said, kept with
+                 it whether it succeeded or not.
+
+   paper         The one file of the revision whose name ends in
+                 ".tex".
+
+   figure        A file of the revision whose name ends in ".eps"
+                 or ".ps".
+
+3.  When
+
+   3.1.  Submitting a paper (SUBMIT-1, 4.6) puts, in the same
+         transaction, a job on the queue "typeset":
+
+            { work: "1999.1/0001", revision: 1 }
+
+   3.2.  A revision MAY be typeset again by a job of the same form,
+         put on the queue from the shell:
+
+            java com.iterator.container.Command /etc/openpress/web \
+                    typesettings queue 1999.1/0001 1
+
+   3.3.  A job may be done more than once (QUEUE-1, 4.8: a job found
+         claimed is done again).  Each time is a typesetting of its own; the
+         latest is the one shown (6.1).
+
+4.  How
+
+   4.1.  The revision's files are copied from the file store into a
+         directory of the typesetting's own, where all that follows
+         is done.
+
+   4.2.  There MUST be exactly one paper.  Two figures MUST NOT have
+         the same name but for the ending ("mania.eps", "mania.ps").
+         The name of the paper or of a figure MUST NOT begin with a
+         hyphen, which the programs would take for an option.
+
+   4.3.  Each figure is made a PDF of the same name but for the
+         ending (mania.pdf) by epstopdf, which runs Ghostscript.
+         Ghostscript's errors do not show in epstopdf's status; any
+         line of its output that begins "Error" fails the
+         typesetting.
+
+   4.4.  The paper is run through pdfLaTeX in batch mode.  PDF is made
+         by pdfTeX directly, not by dvips and Ghostscript: GNU
+         Ghostscript 5.10, the one we have, turns every Type 1 font
+         it is given into a Type 3 font (tried 5 December 2026).
+
+   4.5.  pdfTeX cannot read PostScript, and a paper names its figures
+         as the author has them ("\includegraphics{mania.eps}").  So
+         pdfLaTeX is given, before the paper, a graphics rule that
+         reads a figure ending ".eps" or ".ps" from the PDF of 4.3.
+         The author's source is not changed.
+
+   4.6.  If the first run leaves a bibliography to be made (its
+         .aux file says "\bibdata"), BibTeX is run, and pdfLaTeX
+         again.  pdfLaTeX is run again while its log says to "Rerun",
+         five runs in all at most.
+
+   4.7.  The typesetting has succeeded when the last run of pdfLaTeX
+         ended without error and made a PDF in which no font is a
+         Type 3 font.  The guide requires fonts embedded as Type 1
+         outlines, never as bitmaps, which read badly on the screen;
+         pdfTeX makes a Type 3 font of any font it has no outline
+         for.
+
+   4.8.  Otherwise it has failed, and says why in one sentence: no
+         paper, or two; a figure Ghostscript could not draw; TeX's
+         first error, the line of the log beginning "!"; BibTeX's
+         error; no PDF; a bitmap font; a program stopped at its limit
+         (5.3).
+
+   4.9.  Failing is an answer, not a fault: the job is done, and is
+         not tried again, because the same source would fail the
+         same way.  Only what is wrong with Open Press itself (the
+         database, the file store, a program that is not there)
+         fails the job, which is then tried again (QUEUE-1, 4.5).
+
+5.  Safety
+
+   5.1.  A paper is a program, and so is a PostScript figure.  TeX
+         will read any file it is given the name of, and Ghostscript
+         any file a figure asks for, even with -dSAFER (tried
+         5 December 2026: a figure drew /etc/hostname into its PDF).
+         Run as the user Open Press runs as, a paper could print
+         another author's unpublished paper, or the wiring, into its
+         proof.
+
+   5.2.  So the programs MUST run as a user of their own, "typeset",
+         who can read nothing of Open Press's.  They are run through
+         sudo, by the script typeset-as (installed in
+         /usr/local/lib/openpress), which alone the worker may run
+         as that user, and which runs nothing but pdflatex, bibtex
+         and epstopdf.  The file store, the uploads and the wiring
+         are readable by their owner only.
+
+   5.3.  typeset-as gives each program a clean environment in which
+         TeX may neither read nor write a file by an absolute name or
+         in a parent directory (openin_any and openout_any "p") nor
+         run a command (shell_escape "f"); and a limit on its time,
+         120 seconds in the wiring as installed.  When the time is up
+         the script itself stops the program: the worker cannot, the
+         program being another user's.  A program so stopped fails
+         the typesetting (4.8).
+
+   5.4.  The directory of 4.1 belongs to the worker and is shared
+         with "typeset" through their group; it is removed when the
+         typesetting is recorded.
+
+6.  What Is Kept and Who Has It
+
+   6.1.  The log is kept in the file store whatever the outcome, as
+         typeset/N/typeset.log for typesetting number N, and the proof,
+         if one was made, beside it under the paper's name
+         (typeset/N/manias.pdf).  The log holds what epstopdf and
+         BibTeX said, and the log of pdfLaTeX's last run.
+
+   6.2.  The typesetting is recorded, never to be changed: its
+         number, the work and revision, when, the outcome ("typeset"
+         or "failed"), why it failed, the proof's name and its number
+         of pages.
+
+   6.3.  The page of a work shows, for its latest revision, the
+         latest typesetting: the proof, with its pages, and the log;
+         or why it failed, and the log; or that the revision waits to
+         be typeset.
+
+   6.4.  The proof and the log are at
+
+            /works/1999.1/0001/typeset/N/manias.pdf
+            /works/1999.1/0001/typeset/N/typeset.log
+
+         sent as files (WEB-4) to whoever may see the work
+         (SUBMIT-1, 6.1), and to anybody else the 404 of a missing
+         work.  Apache does not serve them from the disk, because it
+         cannot tell who asks.
+
+7.  Not Yet Covered
+
+   The Open Press article class, and typesetting the version of
+   record.  A letter to the author when typesetting fails (decided
+   against for now: the page says so).  Fonts that are not Computer
+   Modern.  Figures other than PostScript.  Papers in several .tex
+   files.  A limit on the size of what is made.  Showing the
+   typesettings of earlier revisions.

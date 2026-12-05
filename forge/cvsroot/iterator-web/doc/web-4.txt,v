@@ -1,0 +1,114 @@
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.12.05.23.55.36;	author miles;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.12.05.23.17.11;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@WEB-4: the engine adds a character set to every type (section 4).
+@
+text
+@Iterator Ltd.                                                   Miles
+Internal Note: WEB-4                                     January 2000
+
+
+                  Answering Requests from the Web
+                     Part 4: Answers That Are Files
+
+
+Status of this Note
+
+   This note continues WEB-1, WEB-2 and WEB-3.  It says how an
+   action answers with a file it keeps, rather than with a text it
+   has made.  Comments to the author.
+
+1.  Purpose
+
+   Open Press typesets each paper to PDF and keeps the PDF.  Until
+   the paper is published, only its author and the journal's editors
+   may have it, so Apache cannot serve it from the disk: the program
+   must decide who asks, and then send the file.
+
+   A response so far has been a text, sent in UTF-8 (WEB-1, 7.2).
+   A PDF is not a text, and must reach the browser byte for byte; it
+   may also be large, and a hundred readers may be fetching papers at
+   once, so it is never held in memory but sent from the disk as it
+   is read.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   file response   A response whose body is the bytes of a file.
+
+3.  Files
+
+   3.1.  Response.file(contentType, file) is a file response: status
+         200, the type as given, the file as getFile(), and no text
+         (getText() is null).  The file MUST be there and be a file
+         when the response is made; otherwise, or without a type, it
+         is an IllegalArgumentException, and the request fails as
+         when any action throws (WEB-1, 6.4).
+
+   3.2.  The servlet sends the file's bytes as they are, never
+         translated: the type is sent as given, with no character
+         set, and Content-Length is the file's length.  The file is
+         read and sent a piece at a time.
+
+   3.3.  To HEAD, the servlet sends what it would send to GET but
+         the bytes (WEB-1, 7.4).
+
+   3.4.  Headers and cookies are added to a file response as to any
+         other (WEB-2, 4), and it keeps its file.
+
+   3.5.  The type is the action's to choose: "application/pdf" for a
+         PDF.  A file of text, such as a log, MAY be sent as
+         "text/plain"; it goes without a character set, as it is on
+         the disk.
+
+4.  The Engine
+
+   4.1.  Tomcat 3.0 adds a character set to whatever type it is
+         given: a PDF sent through Apache arrives as
+         "application/pdf; charset=iso-8859-1", though the servlet
+         sends none (tried through Apache).  Browsers go by the type,
+         and the bytes arrive whole, so it is left so.
+
+5.  Not Yet Covered
+
+   Ranges (HTTP/1.1, 14.35), by which Acrobat 4 fetches a large PDF
+   a page at a time.  Last-Modified and conditional requests.  A
+   name for the browser to save the file under (Content-Disposition,
+   RFC 2183); the last part of the address serves meanwhile.
+@
+
+
+1.1
+log
+@Answers that are files (note WEB-4): Response.file sends a file's bytes as
+they are, a piece at a time, for a PDF that only some readers may have.
+@
+text
+@d60 9
+a68 1
+4.  Not Yet Covered
+@
+

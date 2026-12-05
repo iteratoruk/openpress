@@ -18,6 +18,7 @@
  */
 package com.iterator.web;
 
+import java.io.File;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -42,6 +43,10 @@ public class Response {
     private int status;
     private String contentType;
     private String text;
+
+    /** The bytes to send, for a file response (WEB-4); else null. */
+    private File file;
+
     private Map headers;
 
     /** Texts by name; a null text is a cookie to be forgotten. */
@@ -74,6 +79,7 @@ public class Response {
         this.status = like.status;
         this.contentType = like.contentType;
         this.text = like.text;
+        this.file = like.file;
         this.headers = Collections.unmodifiableMap(headers);
         this.cookies = Collections.unmodifiableMap(cookies);
     }
@@ -106,6 +112,33 @@ public class Response {
         Map all = new HashMap(cookies);
         all.put(name, null);
         return new Response(this, headers, all);
+    }
+
+    /** A file response (WEB-4, 3.1). */
+    private Response(String contentType, File file) {
+        this.status = 200;
+        this.contentType = contentType;
+        this.file = file;
+        this.headers = Collections.unmodifiableMap(new HashMap());
+        this.cookies = Collections.unmodifiableMap(new HashMap());
+    }
+
+    /**
+     * A file, sent as its bytes are (note WEB-4).
+     *
+     * @exception IllegalArgumentException if the type is missing, or
+     *            the file is not there or is not a file
+     */
+    public static Response file(String contentType, File file) {
+        if (contentType == null) {
+            throw new IllegalArgumentException(
+                    "a response needs a content type");
+        }
+        if (file == null || !file.isFile()) {
+            throw new IllegalArgumentException("there is no file " + file
+                                               + " to send");
+        }
+        return new Response(contentType, file);
     }
 
     /** A page of HTML. */
@@ -163,8 +196,14 @@ public class Response {
         return contentType;
     }
 
+    /** The text to send; null for a file response. */
     public String getText() {
         return text;
+    }
+
+    /** The file to send, for a file response; else null. */
+    public File getFile() {
+        return file;
     }
 
     /** The headers, text by name; they cannot be changed. */

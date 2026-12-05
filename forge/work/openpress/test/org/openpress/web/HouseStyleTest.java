@@ -44,6 +44,8 @@ import org.openpress.account.SignIns;
 import org.openpress.files.FileStore;
 import org.openpress.journal.Journals;
 import org.openpress.journal.Submissions;
+import org.openpress.typeset.Typesetting;
+import org.openpress.typeset.Typesettings;
 import org.openpress.work.Manuscript;
 import org.openpress.work.Scratch;
 import org.openpress.work.Works;
@@ -195,8 +197,28 @@ public class HouseStyleTest extends TestCase {
 
         Map named = fields(new String[] { "prefix", "1999.1",
                                           "number", "0001" });
-        page("work", new ShowWork(works, submissions, accounts, templates)
-                .answer(browser.with(named)));
+        Typesettings typesettings = new Typesettings(scratch.database(),
+                                                     works);
+        ShowWork showWork = new ShowWork(works, submissions, accounts,
+                                         typesettings, templates);
+        page("work", showWork.answer(browser.with(named)));
+        Typesetting typesetting = new Typesetting();
+        typesetting.setTypesettingNo(typesettings.next());
+        typesetting.setWorkNo(1);
+        typesetting.setRevisionNo(1);
+        typesetting.setOutcome(Typesetting.TYPESET);
+        typesetting.setProof("paper.pdf");
+        typesetting.setPages(new Integer(12));
+        typesettings.record(typesetting);
+        page("work, typeset", showWork.answer(browser.with(named)));
+        typesetting.setTypesettingNo(typesettings.next());
+        typesetting.setOutcome(Typesetting.FAILED);
+        typesetting.setReason("TeX stopped at an error: ! Undefined control"
+                              + " sequence. (l.3 \\foo <&>)");
+        typesetting.setProof(null);
+        typesetting.setPages(null);
+        typesettings.record(typesetting);
+        page("work, not typeset", showWork.answer(browser.with(named)));
 
         Submit submit = new Submit(submissions, journals, accounts,
                                    templates);
@@ -257,7 +279,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(19, names.size());
+        assertEquals(21, names.size());
     }
 
     /** 3.1 */
@@ -371,7 +393,8 @@ public class HouseStyleTest extends TestCase {
     /** 5.3: WCAG 2.1.  A refusal is marked by more than its colour. */
     public void testARefusalIsStrongAndNotOnlyColoured() {
         String[] refused = { "register, refused", "sign in, refused",
-                             "forgotten, refused", "reset, refused" };
+                             "forgotten, refused", "reset, refused",
+                             "work, not typeset" };
         for (int i = 0; i < refused.length; i++) {
             String text = text(refused[i]);
             assert(refused[i] + " shows no refusal",
@@ -388,7 +411,7 @@ public class HouseStyleTest extends TestCase {
         assert(text.indexOf("<th scope=\"col\">") > 0);
         for (int i = 0; i < names.size(); i++) {
             String name = (String) names.get(i);
-            if (!"work".equals(name)) {
+            if (!name.startsWith("work")) {
                 assert(name + " has a table", text(name).indexOf("<table") < 0);
             }
         }

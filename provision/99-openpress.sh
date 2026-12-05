@@ -67,7 +67,7 @@ SCRIPT
   # install script leaves the file alone and says that it differs.
   # Mail that comes back to the address the letters are from goes to
   # whoever looks after the machine.
-  guest_root 'rm -f /etc/openpress/web /etc/openpress/mail
+  guest_root 'rm -f /etc/openpress/web /etc/openpress/mail /etc/openpress/typeset
     grep "^press:" /etc/aliases >/dev/null || { printf "press:\t\troot\n" >> /etc/aliases; /usr/bin/newaliases; }'
   scripts/forge-install
   guest_root --timeout 120 '/etc/init.d/apache restart >/dev/null 2>&1; sleep 2'

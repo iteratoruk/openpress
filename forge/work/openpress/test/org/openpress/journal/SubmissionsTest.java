@@ -97,7 +97,8 @@ public class SubmissionsTest extends TestCase {
     }
 
     private List letters() throws Exception {
-        String bodies = scratch.found("select body from job order by sequence");
+        String bodies = scratch.found("select body from job"
+                + " where queue = 'mail' order by sequence");
         List letters = new ArrayList();
         if (bodies.length() == 0) {
             return letters;
@@ -209,5 +210,17 @@ public class SubmissionsTest extends TestCase {
                      ((Submission) hers.get(0)).getJournalTitle());
         assertEquals("Medieval People", ((Submission) hers.get(1)).getTitle());
         assertEquals(0, submissions.ofPerson(stranger.getPersonNo()).size());
+    }
+
+    /** TYPESET-1, 3.1 */
+    public void testTheRevisionIsQueuedForTypesetting() throws Exception {
+        Work work = submissions.submit(eileen, "stubbs",
+                                       paper("Medieval People"));
+        String bodies = scratch.found("select body from job"
+                                      + " where queue = 'typeset'");
+        Map job = ObjectLiteral.read(bodies);
+        assertEquals(work.getHandle(), job.get("work"));
+        assertEquals(new Long(1), job.get("revision"));
+        assertEquals(2, job.size());
     }
 }

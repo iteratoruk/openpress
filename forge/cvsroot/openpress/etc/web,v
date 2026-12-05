@@ -1,9 +1,14 @@
-head	1.7;
+head	1.8;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.8
+date	2026.12.05.23.55.38;	author miles;	state Exp;
+branches;
+next	1.7;
 
 1.7
 date	2026.12.05.22.56.35;	author miles;	state Exp;
@@ -45,16 +50,14 @@ desc
 @@
 
 
-1.7
+1.8
 log
-@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
-sends the LaTeX source, bibliography and figures of a paper to a
-journal; a reader who is not signed in is sent to sign in and back
-again.  The page of a work is shown only to its submitter and its
-journal's editors, and the page of an account lists its submissions.
-The letters submission-received and submission-arrived.  Uploads are
-kept in /var/lib/openpress/uploads, ten million bytes at most.  The
-first paper of the Stubbs Review is the test of it.
+@Typesetting installed: the wiring etc/typeset and the script
+/etc/init.d/openpress-typeset for its worker; the web wiring has the
+record of typesettings and the address of the proof and the log; the
+install script makes the user typeset, the shared place
+/var/lib/openpress/typesetting, typeset-as and the line in sudoers, and
+makes the file store readable by tomcat only (TYPESET-1, 5).
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -83,6 +86,8 @@ text
                     { class: "org.openpress.journal.Journals",
                       method: "statements" },
                     { class: "org.openpress.journal.Submissions",
+                      method: "statements" },
+                    { class: "org.openpress.typeset.Typesettings",
                       method: "statements" },
                     { class: "com.iterator.web.DatabaseSessions",
                       method: "statements" },
@@ -132,6 +137,14 @@ text
   submissions: { class: "org.openpress.journal.Submissions",
                  args: [{ ref: "database" }, { ref: "works" }] },
 
+  // The record of typesettings; the typesetting itself is done by the
+  // worker of /etc/openpress/typeset (note TYPESET-1).  A revision is
+  // typeset again from the shell:
+  //   java com.iterator.container.Command /etc/openpress/web \
+  //           typesettings queue 1999.1/0001 1
+  typesettings: { class: "org.openpress.typeset.Typesettings",
+                  args: [{ ref: "database" }, { ref: "works" }] },
+
   // Files sent with forms wait here while their request is answered;
   // a request may send ten million bytes in all (note WEB-3).  It is
   // beside the file store, so that keeping a file is cheap.
@@ -170,7 +183,12 @@ text
           args: [{ ref: "templates" }, "home.html"] },
   showWork: { class: "org.openpress.web.ShowWork",
               args: [{ ref: "works" }, { ref: "submissions" },
-                     { ref: "accounts" }, { ref: "templates" }] },
+                     { ref: "accounts" }, { ref: "typesettings" },
+                     { ref: "templates" }] },
+  showTypeset: { class: "org.openpress.web.ShowTypeset",
+                 args: [{ ref: "works" }, { ref: "submissions" },
+                        { ref: "accounts" }, { ref: "typesettings" },
+                        { ref: "store" }] },
   submit: { class: "org.openpress.web.Submit",
             args: [{ ref: "submissions" }, { ref: "journals" },
                    { ref: "accounts" }, { ref: "templates" }] },
@@ -204,6 +222,10 @@ text
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/works/:prefix/:number",
                                  { ref: "showWork" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET",
+                                 "/works/:prefix/:number/typeset/:typesetting/:name",
+                                 { ref: "showTypeset" }] },
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/submit", { ref: "submit" }] },
                         { class: "com.iterator.web.Route",
@@ -243,6 +265,27 @@ text
                           args: ["POST", "/reset/:reset", { ref: "reset" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }
+@
+
+
+1.7
+log
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
+@
+text
+@d28 2
+d78 8
+d124 6
+a129 1
+                     { ref: "accounts" }, { ref: "templates" }] },
+d163 4
 @
 
 

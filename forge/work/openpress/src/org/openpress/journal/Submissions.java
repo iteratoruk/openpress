@@ -30,6 +30,7 @@ import com.iterator.sql.StatementFile;
 
 import org.openpress.Tables;
 import org.openpress.account.Account;
+import org.openpress.typeset.Typesettings;
 import org.openpress.work.Manuscript;
 import org.openpress.work.Work;
 import org.openpress.work.Works;
@@ -75,6 +76,8 @@ public class Submissions {
                 }
                 Work work = works.submit(session, manuscript,
                                          new Integer(by.getPersonNo()));
+                // A proof for the author and the editors (TYPESET-1, 3.1).
+                Typesettings.queue(session, work.getHandle(), 1);
                 Submission submission = new Submission();
                 submission.setWorkNo(work.getWorkNo());
                 submission.setJournalNo(journal.getJournalNo());

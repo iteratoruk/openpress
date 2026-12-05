@@ -84,7 +84,10 @@ public class SubmitTest extends TestCase {
             submit = new Submit(submissions, journals, accounts, templates);
             signIn = new SignIn(new SignIns(scratch.database(), 5, 900),
                                 templates);
-            showWork = new ShowWork(works, submissions, accounts, templates);
+            showWork = new ShowWork(works, submissions, accounts,
+                    new org.openpress.typeset.Typesettings(scratch.database(),
+                                                           works),
+                    templates);
             showAccount = new ShowAccount(accounts, submissions, templates);
             journals.found("stubbs", "The Stubbs Review");
             journals.found("logic", "Oxford Logic Papers");

@@ -1053,3 +1053,54 @@ Review" and "A paper for The Stubbs Review", both to Miles as submitter and
 editor.
 
 `psql -c` with two statements prints only the result of the last.
+
+## 5 December 2026: TeX, and Miles's paper typeset
+
+Step `89-tex` installs potato's teTeX 1.0, GNU Ghostscript 5.10 with
+`gsfonts`, and `sudo`. It took 50 seconds, most of it `fmtutil` making the
+formats.
+
+Trials before the design:
+
+- dvips with its default configuration uses bitmap fonts. With `-Ppdf` it
+  embeds the Blue Sky Type 1 outlines. Ghostscript 5.10's `ps2pdf` then
+  writes every font as Type 3, so this route cannot meet the guide's rule.
+- pdfTeX embeds the outlines as installed. It refuses
+  `\includegraphics{x.eps}` ("Unknown graphics extension"). A rule that
+  maps `.eps` to `.pdf` with the read file `.pdf` measured the PDF but
+  inserted the `.eps`, giving a blank figure. pdfTeX 0.14 judges an image
+  by its ending ("unknown type of image") and has no `-jobname`. The rule
+  that works defines a graphics type `epspdf`, measured and inserted from
+  `\Gin@base.pdf`, guarded by `\@ifundefined` for papers without graphics.
+- Ghostscript without `gsfonts` fails on any figure with words
+  (`/invalidfont`), and `epstopdf` still exits 0.
+- teTeX's defaults: `shell_escape = f` and `openout_any = p`, but
+  `openin_any = a`. `\input{/etc/hostname}` worked; with `openin_any=p` in
+  the environment it is refused, and Miles's paper still typesets.
+- A figure using `(/etc/hostname) (r) file` drew the machine's name into its
+  PDF. Ghostscript 5.10's `-dSAFER` does not stop reading.
+- `logo10`, `wasy10`, `manfnt`, `rsfs10`, `cmfib8`, `lasy10`, `eurm10` and
+  `cmdunh10` all have outlines. `\usepackage[T1]{fontenc}` (`ecrm1000`) is
+  made by METAFONT and becomes Type 3.
+- The store was 755 with files 644, readable by every local user, before
+  this step's install made it 700.
+
+Step 99 was applied again. Its first check hung: `sudo` waited for a
+password on the terminal that `guest-run` gives it, not on standard input,
+so the check now uses `sudo -S`. After that the check passed. It shows the
+worker is running, `tomcat` can run pdfTeX as `typeset`, nothing else runs
+as `typeset`, and `typeset` can read neither the store nor the wirings.
+
+Miles's paper, submitted before typesetting existed, was queued with
+`Command ... typesettings queue 1999.1/0001 1`. The worker made typesetting
+1 in under a second: `manias.pdf`, 3 pages, 66,447 bytes, six Computer
+Modern fonts embedded as Type 1 subsets, and the figure's Times-Roman as an
+unembedded standard font. It was fetched from the host through Apache,
+signed in as Miles. A stranger gets 404. Tomcat sends the PDF as
+`application/pdf; charset=iso-8859-1`, adding a character set the servlet
+did not send.
+
+Once, a full build failed with an error (not a failure) in
+`AccountsTest.testARegistrationIsGoodForThreeDays`. The class then passed
+twice on its own, and the full build after it passed. The cause was not
+found.

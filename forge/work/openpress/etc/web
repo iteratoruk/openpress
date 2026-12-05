@@ -25,6 +25,8 @@
                       method: "statements" },
                     { class: "org.openpress.journal.Submissions",
                       method: "statements" },
+                    { class: "org.openpress.typeset.Typesettings",
+                      method: "statements" },
                     { class: "com.iterator.web.DatabaseSessions",
                       method: "statements" },
                     { class: "com.iterator.queue.JobQueue",
@@ -73,6 +75,14 @@
   submissions: { class: "org.openpress.journal.Submissions",
                  args: [{ ref: "database" }, { ref: "works" }] },
 
+  // The record of typesettings; the typesetting itself is done by the
+  // worker of /etc/openpress/typeset (note TYPESET-1).  A revision is
+  // typeset again from the shell:
+  //   java com.iterator.container.Command /etc/openpress/web \
+  //           typesettings queue 1999.1/0001 1
+  typesettings: { class: "org.openpress.typeset.Typesettings",
+                  args: [{ ref: "database" }, { ref: "works" }] },
+
   // Files sent with forms wait here while their request is answered;
   // a request may send ten million bytes in all (note WEB-3).  It is
   // beside the file store, so that keeping a file is cheap.
@@ -111,7 +121,12 @@
           args: [{ ref: "templates" }, "home.html"] },
   showWork: { class: "org.openpress.web.ShowWork",
               args: [{ ref: "works" }, { ref: "submissions" },
-                     { ref: "accounts" }, { ref: "templates" }] },
+                     { ref: "accounts" }, { ref: "typesettings" },
+                     { ref: "templates" }] },
+  showTypeset: { class: "org.openpress.web.ShowTypeset",
+                 args: [{ ref: "works" }, { ref: "submissions" },
+                        { ref: "accounts" }, { ref: "typesettings" },
+                        { ref: "store" }] },
   submit: { class: "org.openpress.web.Submit",
             args: [{ ref: "submissions" }, { ref: "journals" },
                    { ref: "accounts" }, { ref: "templates" }] },
@@ -145,6 +160,10 @@
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/works/:prefix/:number",
                                  { ref: "showWork" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET",
+                                 "/works/:prefix/:number/typeset/:typesetting/:name",
+                                 { ref: "showTypeset" }] },
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/submit", { ref: "submit" }] },
                         { class: "com.iterator.web.Route",

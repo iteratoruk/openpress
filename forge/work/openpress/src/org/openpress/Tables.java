@@ -27,6 +27,7 @@ import com.iterator.sql.StatementFile;
 
 import org.openpress.account.Accounts;
 import org.openpress.journal.Journals;
+import org.openpress.typeset.Typesettings;
 import org.openpress.work.Works;
 
 /**
@@ -47,6 +48,7 @@ public final class Tables {
             SchemaChange.beside(Accounts.class, "003-sign-in.sql"),
             SchemaChange.beside(Accounts.class, "004-password-reset.sql"),
             SchemaChange.beside(Journals.class, "005-journals.sql"),
+            SchemaChange.beside(Typesettings.class, "006-typesetting.sql"),
         };
     }
 

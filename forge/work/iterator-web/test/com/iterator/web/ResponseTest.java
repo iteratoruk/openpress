@@ -18,6 +18,8 @@
  */
 package com.iterator.web;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -139,5 +141,61 @@ public class ResponseTest extends TestCase {
         assertEquals("text/html", response.getContentType());
         assert(response.getText().indexOf(
                 "<a href=\"/works/1999.1/0042?a=1&amp;b=2\">") >= 0);
+    }
+
+    private File file(String bytes) throws Exception {
+        File file = File.createTempFile("response", ".pdf");
+        file.deleteOnExit();
+        FileOutputStream out = new FileOutputStream(file);
+        out.write(bytes.getBytes("8859_1"));
+        out.close();
+        return file;
+    }
+
+    /** WEB-4, 3.1 */
+    public void testAFile() throws Exception {
+        File pdf = file("%PDF-1.2");
+        Response response = Response.file("application/pdf", pdf);
+        assertEquals(200, response.getStatus());
+        assertEquals("application/pdf", response.getContentType());
+        assertEquals(pdf, response.getFile());
+        assert(response.getText() == null);
+    }
+
+    /** WEB-4, 3.1: a text is not a file. */
+    public void testATextHasNoFile() {
+        assert(Response.html("<p>Hello</p>").getFile() == null);
+    }
+
+    /** WEB-4, 3.1 */
+    public void testAFileMustBeThereAndBeAFile() throws Exception {
+        File pdf = file("%PDF-1.2");
+        File[] wrong = { new File(pdf.getPath() + ".gone"),
+                         new File(pdf.getParent()), null };
+        for (int i = 0; i < wrong.length; i++) {
+            try {
+                Response.file("application/pdf", wrong[i]);
+                fail("took " + wrong[i]);
+            } catch (IllegalArgumentException e) {
+            }
+        }
+        try {
+            Response.file(null, pdf);
+            fail("took no type");
+        } catch (IllegalArgumentException e) {
+        }
+    }
+
+    /** WEB-4, 3.4 */
+    public void testAFileKeepsItsFileThroughHeadersAndCookies()
+            throws Exception {
+        File pdf = file("%PDF-1.2");
+        Response response = Response.file("application/pdf", pdf)
+                .withHeader("Last-Modified", "long ago")
+                .withCookie("session", "1")
+                .withoutCookie("old");
+        assertEquals(pdf, response.getFile());
+        assert(response.getText() == null);
+        assertEquals("long ago", response.getHeaders().get("Last-Modified"));
     }
 }

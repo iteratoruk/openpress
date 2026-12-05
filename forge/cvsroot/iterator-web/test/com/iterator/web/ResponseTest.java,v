@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.05.23.17.11;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.03.17.18.34;	author miles;	state Exp;
@@ -20,11 +25,10 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Headers and cookies of a request; headers and cookies on a response;
-Response.redirect, sent as a whole address on the host the browser
-asked (note WEB-2, section 3).
+@Answers that are files (note WEB-4): Response.file sends a file's bytes as
+they are, a piece at a time, for a PDF that only some readers may have.
 @
 text
 @/*
@@ -47,6 +51,8 @@ text
  */
 package com.iterator.web;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -169,7 +175,75 @@ public class ResponseTest extends TestCase {
         assert(response.getText().indexOf(
                 "<a href=\"/works/1999.1/0042?a=1&amp;b=2\">") >= 0);
     }
+
+    private File file(String bytes) throws Exception {
+        File file = File.createTempFile("response", ".pdf");
+        file.deleteOnExit();
+        FileOutputStream out = new FileOutputStream(file);
+        out.write(bytes.getBytes("8859_1"));
+        out.close();
+        return file;
+    }
+
+    /** WEB-4, 3.1 */
+    public void testAFile() throws Exception {
+        File pdf = file("%PDF-1.2");
+        Response response = Response.file("application/pdf", pdf);
+        assertEquals(200, response.getStatus());
+        assertEquals("application/pdf", response.getContentType());
+        assertEquals(pdf, response.getFile());
+        assert(response.getText() == null);
+    }
+
+    /** WEB-4, 3.1: a text is not a file. */
+    public void testATextHasNoFile() {
+        assert(Response.html("<p>Hello</p>").getFile() == null);
+    }
+
+    /** WEB-4, 3.1 */
+    public void testAFileMustBeThereAndBeAFile() throws Exception {
+        File pdf = file("%PDF-1.2");
+        File[] wrong = { new File(pdf.getPath() + ".gone"),
+                         new File(pdf.getParent()), null };
+        for (int i = 0; i < wrong.length; i++) {
+            try {
+                Response.file("application/pdf", wrong[i]);
+                fail("took " + wrong[i]);
+            } catch (IllegalArgumentException e) {
+            }
+        }
+        try {
+            Response.file(null, pdf);
+            fail("took no type");
+        } catch (IllegalArgumentException e) {
+        }
+    }
+
+    /** WEB-4, 3.4 */
+    public void testAFileKeepsItsFileThroughHeadersAndCookies()
+            throws Exception {
+        File pdf = file("%PDF-1.2");
+        Response response = Response.file("application/pdf", pdf)
+                .withHeader("Last-Modified", "long ago")
+                .withCookie("session", "1")
+                .withoutCookie("old");
+        assertEquals(pdf, response.getFile());
+        assert(response.getText() == null);
+        assertEquals("long ago", response.getHeaders().get("Last-Modified"));
+    }
 }
+@
+
+
+1.2
+log
+@Headers and cookies of a request; headers and cookies on a response;
+Response.redirect, sent as a whole address on the host the browser
+asked (note WEB-2, section 3).
+@
+text
+@d21 2
+d144 56
 @
 
 

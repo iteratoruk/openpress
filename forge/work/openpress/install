@@ -9,17 +9,22 @@
 #   puts the application in /usr/local/openpress/webapp;
 #   makes /var/lib/openpress/store, /var/lib/openpress/uploads and
 #     /var/log/openpress, which the user tomcat may write in, the first
-#     time;
+#     time, and readable by tomcat only;
+#   makes the user typeset, who runs TeX and Ghostscript, the place
+#     /var/lib/openpress/typesetting tomcat shares with typeset, the
+#     script /usr/local/lib/openpress/typeset-as, and the line in
+#     /etc/sudoers by which tomcat may run it as typeset (TYPESET-1, 5);
 #   puts the wiring in /etc/openpress/web the first time, and leaves
 #     alone one that is there;
 #   brings the tables of the database up to date;
 #   puts the files Apache serves as they are (the style sheet) under
 #     its document root, /var/www;
 #   puts cron's instructions in /etc/cron.d/openpress;
-#   puts the wiring of the program that sends the letters in
-#     /etc/openpress/mail the first time, and its script in
-#     /etc/init.d/openpress-mail, to be started with the machine;
-#   starts Tomcat and the sending of letters again.
+#   puts the wirings of the programs that send the letters and that
+#     typeset the papers in /etc/openpress/mail and typeset the first
+#     time, and their scripts in /etc/init.d/openpress-mail and
+#     openpress-typeset, to be started with the machine;
+#   starts Tomcat, the sending of letters and the typesetting again.
 #
 # It expects the machine to be ready for it: Tomcat run by the user
 # tomcat from /etc/init.d/tomcat, with the JDBC driver on its class
@@ -50,11 +55,32 @@ mkdir -p $PLACE /etc/openpress /var/lib/openpress/store \
          /var/lib/openpress/uploads /var/log/openpress
 chown tomcat.tomcat /var/lib/openpress/store /var/lib/openpress/uploads \
                     /var/log/openpress
-# Files sent with forms are nobody else's business while they wait.
-chmod 700 /var/lib/openpress/uploads
+# Files sent with forms, and papers not yet published, are nobody
+# else's business; nor, above all, typeset's, who runs what authors
+# send (TYPESET-1, 5.2).
+chmod 700 /var/lib/openpress/uploads /var/lib/openpress/store
 
-# The wirings: of the web application, and of the sending of letters.
-for part in web mail; do
+# TeX and Ghostscript run as typeset, through sudo and typeset-as.
+if ! id typeset >/dev/null 2>&1; then
+    adduser --system --group --home /var/lib/openpress/typesetting \
+            --no-create-home typeset >/dev/null
+fi
+mkdir -p /var/lib/openpress/typesetting /usr/local/lib/openpress
+chown tomcat.typeset /var/lib/openpress/typesetting
+# What tomcat makes there is typeset's group's, and typeset may write.
+chmod 2770 /var/lib/openpress/typesetting
+cp $HERE/etc/typeset-as /usr/local/lib/openpress/typeset-as
+chown root.root /usr/local/lib/openpress/typeset-as
+chmod 755 /usr/local/lib/openpress/typeset-as
+RULE="tomcat ALL = (typeset) NOPASSWD: /usr/local/lib/openpress/typeset-as"
+if ! grep -F "$RULE" /etc/sudoers >/dev/null; then
+    echo "# Open Press's typesetting (TYPESET-1, 5.2)." >> /etc/sudoers
+    echo "$RULE" >> /etc/sudoers
+fi
+
+# The wirings: of the web application, of the sending of letters and
+# of the typesetting.
+for part in web mail typeset; do
     if [ ! -f /etc/openpress/$part ]; then
         cp $HERE/etc/$part /etc/openpress/$part
         # It holds the password of the database.
@@ -67,9 +93,11 @@ for part in web mail; do
 done
 
 /etc/init.d/tomcat stop >/dev/null 2>&1 || true
-if [ -x /etc/init.d/openpress-mail ]; then
-    /etc/init.d/openpress-mail stop >/dev/null
-fi
+for worker in mail typeset; do
+    if [ -x /etc/init.d/openpress-$worker ]; then
+        /etc/init.d/openpress-$worker stop >/dev/null
+    fi
+done
 
 # The new application beside the old, then one in place of the other.
 rm -rf $PLACE/webapp.new $PLACE/webapp.old
@@ -103,13 +131,16 @@ if [ -d /etc/cron.d ]; then
     chmod 644 /etc/cron.d/openpress
 fi
 
-# The sending of letters: started with the machine, after the database
-# and the mail system, and stopped before them.
-cp $HERE/etc/mail.init /etc/init.d/openpress-mail
-chown root.root /etc/init.d/openpress-mail
-chmod 755 /etc/init.d/openpress-mail
-update-rc.d openpress-mail start 91 2 3 4 5 . stop 09 0 1 6 . >/dev/null
+# The sending of letters and the typesetting: started with the machine,
+# after the database and the mail system, and stopped before them.
+for worker in mail typeset; do
+    cp $HERE/etc/$worker.init /etc/init.d/openpress-$worker
+    chown root.root /etc/init.d/openpress-$worker
+    chmod 755 /etc/init.d/openpress-$worker
+    update-rc.d openpress-$worker start 91 2 3 4 5 . stop 09 0 1 6 . >/dev/null
+done
 
 /etc/init.d/tomcat start >/dev/null
 /etc/init.d/openpress-mail start >/dev/null
+/etc/init.d/openpress-typeset start >/dev/null
 echo "Open Press is installed in $PLACE/webapp"

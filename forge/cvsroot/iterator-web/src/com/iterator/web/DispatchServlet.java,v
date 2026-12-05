@@ -1,10 +1,15 @@
-head	1.5;
+head	1.6;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.6
+date	2026.12.05.23.17.11;	author miles;	state Exp;
+branches;
+next	1.5;
 
 1.5
 date	2026.12.05.21.43.03;	author miles;	state Exp;
@@ -42,14 +47,10 @@ desc
 @@
 
 
-1.5
+1.6
 log
-@Forms that send files (note WEB-3): a body in multipart/form-data
-is read by the program, its files written to the directory of an
-Uploads component of the wiring and removed once the request has been
-answered.  Field texts are parameters.  A body longer than allowed is
-refused with 413, one that cannot be read with 400, and no action is
-asked.
+@Answers that are files (note WEB-4): Response.file sends a file's bytes as
+they are, a piece at a time, for a PDF that only some readers may have.
 @
 text
 @/*
@@ -73,6 +74,8 @@ text
 package com.iterator.web;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.Enumeration;
@@ -252,11 +255,19 @@ public class DispatchServlet extends HttpServlet {
             }
         }
 
-        byte[] text = response.getText().getBytes("UTF8");
+        File file = response.getFile();
+        byte[] text = null;
         sending.setStatus(response.getStatus());
-        sending.setContentType(response.getContentType()
-                               + "; charset=UTF-8");
-        sending.setContentLength(text.length);
+        if (file == null) {
+            text = response.getText().getBytes("UTF8");
+            sending.setContentType(response.getContentType()
+                                   + "; charset=UTF-8");
+            sending.setContentLength(text.length);
+        } else {
+            // Bytes as they are, in no character set (WEB-4, 3.2).
+            sending.setContentType(response.getContentType());
+            sending.setContentLength((int) file.length());
+        }
         for (Iterator i = response.getHeaders().entrySet().iterator();
                 i.hasNext();) {
             Map.Entry header = (Map.Entry) i.next();
@@ -281,8 +292,26 @@ public class DispatchServlet extends HttpServlet {
         sending.setHeader("X-Request", request.getIdentifier());
         if (!head) {
             OutputStream out = sending.getOutputStream();
-            out.write(text);
+            if (file == null) {
+                out.write(text);
+            } else {
+                send(file, out);
+            }
             out.flush();
+        }
+    }
+
+    /** A file, a piece at a time (WEB-4, 3.2). */
+    private static void send(File file, OutputStream out)
+            throws IOException {
+        InputStream in = new FileInputStream(file);
+        try {
+            byte[] piece = new byte[8192];
+            for (int n = in.read(piece); n >= 0; n = in.read(piece)) {
+                out.write(piece, 0, n);
+            }
+        } finally {
+            in.close();
         }
     }
 
@@ -346,6 +375,32 @@ public class DispatchServlet extends HttpServlet {
         return cookies;
     }
 }
+@
+
+
+1.5
+log
+@Forms that send files (note WEB-3): a body in multipart/form-data
+is read by the program, its files written to the directory of an
+Uploads component of the wiring and removed once the request has been
+answered.  Field texts are parameters.  A body longer than allowed is
+refused with 413, one that cannot be read with 400, and no action is
+asked.
+@
+text
+@d22 2
+d203 2
+a204 1
+        byte[] text = response.getText().getBytes("UTF8");
+d206 10
+a215 3
+        sending.setContentType(response.getContentType()
+                               + "; charset=UTF-8");
+        sending.setContentLength(text.length);
+d240 5
+a244 1
+            out.write(text);
+d246 14
 @
 
 

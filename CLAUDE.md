@@ -847,7 +847,49 @@ Update this section as the project moves. Last updated 4 December 2026.
   `openpress/test/org/openpress/web/stubbs` (`manias.tex`, `manias.bib`,
   `mania.eps`), which `SubmitTest` also sends; they are the case for the
   TeX slice.
-- Not installed: TeX.
+- **Typesetting** (note `openpress/doc/typesetting.txt`, TYPESET-1,
+  5 December 2026; package `org.openpress.typeset`). Step `89-tex`
+  installs potato's teTeX 1.0 (`tetex-bin`, `tetex-base`, `tetex-extra`),
+  GNU `gs` 5.10 with `gsfonts`, and `sudo` 1.6.2. Every submission queues
+  `{ work: "1999.1/0001", revision: 1 }` on queue `typeset` (in the
+  submission's transaction); `Typesettings.queue(handle, revision)` does it
+  from the shell through `Command` (`typesettings queue 1999.1/0001 1`
+  with the web wiring). `Typesetter` (the consumer) copies the revision
+  into `/var/lib/openpress/typesetting/N`, makes each `.eps`/`.ps` a PDF
+  with `epstopdf`, runs `pdflatex` in batch mode with a graphics rule
+  given before `\input PAPER` (`Typesetter.RULES`: a figure ending `.eps`
+  is read from `BASE.pdf`), `bibtex` when the `.aux` has `\bibdata`, and
+  pdfLaTeX again while the log says `Rerun` (five runs at most). Success
+  is the last run ending 0 with a PDF without `/Type3`; otherwise the
+  typesetting fails with a one-sentence reason and the job is still
+  done; only faults of ours throw. It keeps `typeset/N/typeset.log` (the
+  programs' words plus pdfLaTeX's last log) and `typeset/N/PAPER.pdf` in the
+  store, and a row of `op_typesetting` (change `006-typesetting.sql`, never
+  changed). **pdfTeX makes the PDF**, not dvips and Ghostscript: GNU gs
+  5.10 makes every Type 1 font a Type 3 font. pdfTeX 0.14 has no
+  `-jobname` and judges an image by its ending. Fonts in T1 encoding (EC)
+  are METAFONT-only and fail. `epstopdf` exits 0 even when Ghostscript
+  fails; look for `Error` in its output. **The programs run as the user
+  `typeset`** through `sudo -u typeset /usr/local/lib/openpress/typeset-as
+  DIR SECONDS PROGRAM ARGS` (from the module's `etc/typeset-as`; only
+  pdflatex, bibtex, epstopdf; `env -i` with `openin_any=p openout_any=p
+  shell_escape=f`; a watcher kills the program after SECONDS and the script
+  exits 124), because TeX and Ghostscript (even `-dSAFER`) read any file.
+  `/var/lib/openpress/typesetting` is `tomcat.typeset` 2770, the worker
+  runs with `umask 002`, and the store is 700. The worker is
+  `/etc/init.d/openpress-typeset` with wiring `/etc/openpress/typeset`
+  (120 seconds a program), logging `typeset.DATE.log`/`typeset.out`. Tests
+  run `etc/typeset-as` with `/bin/sh` as `miles`. `sudo` asks for a
+  password on the terminal, not standard input: use `-S` in a check of a
+  refusal. Pages: the work page shows the latest typesetting of its latest
+  revision (the proof, its pages, the log; or the reason; or "waiting"),
+  and `ShowTypeset` at `/works/PREFIX/NUMBER/typeset/N/NAME` sends
+  `PAPER.pdf` or `typeset.log` as files to the submitter and editors only.
+  Miles's paper is typesetting 1 in the installed database.
+- `iterator-web` sends files (note `doc/web-4.txt`, WEB-4):
+  `Response.file(type, file)` (no text; `getFile()`), sent a piece at a
+  time with no character set, though Tomcat 3.0 adds `charset=iso-8859-1`
+  on the way.
 - The CVS repository exists in `/var/lib/cvs`, owned by `miles`, served by
   pserver through inetd (provisioning step `60-cvs`). `forge-push`, `forge-mirror`, `forge-attach` and `forge-cvs` work and are tested
   (`tests/forge.test.sh`).

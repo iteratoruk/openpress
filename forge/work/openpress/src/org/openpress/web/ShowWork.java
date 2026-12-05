@@ -31,6 +31,8 @@ import com.iterator.web.Request;
 
 import org.openpress.account.Accounts;
 import org.openpress.journal.Submissions;
+import org.openpress.typeset.Typesettings;
+import org.openpress.work.Revision;
 import org.openpress.work.Work;
 import org.openpress.work.Works;
 
@@ -44,13 +46,15 @@ public class ShowWork implements Action {
     private Works works;
     private Submissions submissions;
     private Accounts accounts;
+    private Typesettings typesettings;
     private Templates templates;
 
     public ShowWork(Works works, Submissions submissions, Accounts accounts,
-                    Templates templates) {
+                    Typesettings typesettings, Templates templates) {
         this.works = works;
         this.submissions = submissions;
         this.accounts = accounts;
+        this.typesettings = typesettings;
         this.templates = templates;
     }
 
@@ -68,7 +72,12 @@ public class ShowWork implements Action {
         Collections.reverse(revisions);
         Map values = new HashMap();
         values.put("work", work);
-        values.put("current", revisions.get(0));
+        Revision current = (Revision) revisions.get(0);
+        values.put("current", current);
+        // The proof of the latest revision, or why there is none
+        // (TYPESET-1, 6.3).
+        values.put("typesetting", typesettings.latest(work.getWorkNo(),
+                current.getRevisionNo()));
         values.put("revisions", revisions);
         values.put("submission", submissions.ofWork(work.getWorkNo()));
         return Response.html(templates.render("work/show.html", values));

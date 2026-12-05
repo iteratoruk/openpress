@@ -30,6 +30,23 @@ State: ${work.state}</p>
 <h2>Abstract</h2>
 <p>${current.abstract}</p>
 
+<h2>The paper</h2>
+#if typesetting
+#if typesetting.outcome == "typeset"
+<p><a href="/works/${work.handle}/typeset/${typesetting.typesettingNo}/${typesetting.proof}">Read the paper as PDF, ${typesetting.pages} pages</a>,
+typeset from revision ${typesetting.revisionNo} on ${typesetting.typesetAt}.
+<a href="/works/${work.handle}/typeset/${typesetting.typesettingNo}/typeset.log">TeX's log</a>
+says how it went.</p>
+#else
+<p>TeX could not typeset revision ${typesetting.revisionNo}:
+<strong class="refusal">${typesetting.reason}</strong></p>
+<p><a href="/works/${work.handle}/typeset/${typesetting.typesettingNo}/typeset.log">TeX's log</a>
+says more.</p>
+#end
+#else
+<p>Revision ${current.revisionNo} is waiting to be typeset.</p>
+#end
+
 <h2>Revisions</h2>
 #each revision in revisions
 <h3>Revision ${revision.revisionNo}</h3>

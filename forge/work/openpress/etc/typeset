@@ -1,0 +1,77 @@
+// Open Press's typesetting: the worker of the queue "typeset" and how
+// its parts are joined (note TYPESET-1).  This is the file as it is
+// installed in /etc/openpress/typeset the first time; after that the
+// copy there is the machine's own and the installation leaves it
+// alone.  It is run by /etc/init.d/openpress-typeset.
+{
+  // The database.  A worker does one thing at a time.
+  driver: { class: "postgresql.Driver" },
+  pool: { class: "com.iterator.sql.ConnectionPool",
+          args: ["jdbc:postgresql://127.0.0.1/openpress",
+                 "openpress", "password", 2],
+          stop: "close" },
+  binder: { class: "com.iterator.bind.Binder",
+            args: [{ class: "com.iterator.sql.PostgresConverters",
+                     method: "registry" }] },
+  mapper: { class: "com.iterator.sql.Mapper",
+            args: [[{ class: "com.iterator.queue.JobQueue",
+                      method: "statements" },
+                    { class: "org.openpress.work.Works",
+                      method: "statements" },
+                    { class: "org.openpress.typeset.Typesettings",
+                      method: "statements" }],
+                   { ref: "binder" }] },
+  database: { class: "com.iterator.sql.Database",
+              args: [{ ref: "pool" }, { ref: "mapper" }] },
+
+  // The worker will not start on tables that are not the ones it was
+  // written for.
+  migrator: { class: "com.iterator.sql.DatabaseMigrator",
+              args: [{ ref: "pool" }, "openpress",
+                     { class: "org.openpress.Tables", method: "changes" }],
+              start: "check" },
+  queueMigrator: { class: "com.iterator.sql.DatabaseMigrator",
+                   args: [{ ref: "pool" }, "queue",
+                          { class: "com.iterator.queue.JobQueue",
+                            method: "changes" }],
+                   start: "check" },
+
+  log: { class: "com.iterator.commons.log.Log",
+         args: ["typeset",
+                { class: "com.iterator.commons.log.Level",
+                  method: "named", args: ["info"] },
+                [{ class: "com.iterator.commons.log.DailyFile",
+                   args: [{ class: "java.io.File",
+                            args: ["/var/log/openpress"] },
+                          "typeset"] }]] },
+
+  store: { class: "org.openpress.files.FileStore",
+           args: [{ class: "java.io.File",
+                    args: ["/var/lib/openpress/store"] }] },
+  works: { class: "org.openpress.work.Works",
+           args: [{ ref: "database" }, { ref: "store" }, "1999.1"] },
+  typesettings: { class: "org.openpress.typeset.Typesettings",
+                  args: [{ ref: "database" }, { ref: "works" }] },
+
+  // Each typesetting is done in a directory of its own under the
+  // first, shared with the user typeset through the group; TeX and
+  // Ghostscript are run as that user, through sudo and typeset-as,
+  // for at most 120 seconds each (TYPESET-1, 5).
+  typesetter: { class: "org.openpress.typeset.Typesetter",
+                args: [{ ref: "typesettings" }, { ref: "works" },
+                       { ref: "store" },
+                       { class: "java.io.File",
+                         args: ["/var/lib/openpress/typesetting"] },
+                       ["/usr/bin/sudo", "-u", "typeset",
+                        "/usr/local/lib/openpress/typeset-as"],
+                       120] },
+
+  // Five attempts at a typesetting that Open Press itself could not
+  // do, ten minutes apart; the queue is looked at every five seconds.
+  claimer: { class: "com.iterator.queue.Claimer",
+             args: [{ ref: "database" }, "typeset", 5, 600] },
+  worker: { class: "com.iterator.queue.QueueWorker",
+            args: [{ ref: "claimer" }, { ref: "typesetter" },
+                   5000, { ref: "log" }],
+            start: "start", stop: "stop" }
+}

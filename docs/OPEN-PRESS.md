@@ -181,8 +181,8 @@ the guest and run there at least once.
 | Database | PostgreSQL 6.5.3 | `postgresql` 6.5.3-27, `postgresql-client`, `postgresql-dev`; `libpgjava` 6.5.3-2 in contrib (a JDBC 1 driver, already built with JDK 1.1) | Installed: `postgresql` 6.5.3-27, accepting TCP; the JDBC 2 driver built from the 6.5.3 source as `/usr/local/lib/postgresql.jar` |
 | Scripting | Python 1.5.2 | `python-base` 1.5.2-10potato11. There is no package called `python` | Installed |
 | Scripting | Perl 5.005 | `perl-5.005` 5.005.03-7.1. The package called `perl` is an empty 5.004 placeholder | Installed |
-| Typesetting | teTeX with pdfTeX and dvips | `tetex-base` 1.0-10, `tetex-bin` 1.0.6-7 (has `pdftex`, `pdflatex`, `dvips`, `bibtex`), `tetex-extra` 1.0-10 | Not installed |
-| PostScript | GNU Ghostscript, not Aladdin | `gs` 5.10-10.1 (GNU); `gs-aladdin` 5.50-8 in non-free | Not installed |
+| Typesetting | teTeX with pdfTeX and dvips | `tetex-base` 1.0-10, `tetex-bin` 1.0.6-7 (has `pdftex`, `pdflatex`, `dvips`, `bibtex`), `tetex-extra` 1.0-10 | Installed (step `89-tex`) |
+| PostScript | GNU Ghostscript, not Aladdin | `gs` 5.10-10.1 (GNU); `gs-aladdin` 5.50-8 in non-free | `gs` and `gsfonts` installed (step `89-tex`) |
 | Images | ImageMagick | `imagemagick` 4.2.8-9 | Not installed |
 | Search | ht://Dig 3.1 | `htdig` 3.1.5-2.0potato.1 | Not installed |
 | Mail | Postfix | `postfix` 0.0.19991231pl11-2, the snapshot of 31 December 1999. Potato's usual mail system, `exim` 3.12, is not installed either | Installed (step `86-postfix`), unable to send to another machine: mail for an outside address is kept in `/var/mail/kept` |
@@ -298,6 +298,24 @@ assertions. Each step sends mail through the queue.
 stores the PDF and the log. A run can take minutes and can fail; it has a time
 limit and its log is kept. Fonts must be embedded as Type 1 outlines, never as
 bitmaps, which display badly. In 1.0.0 the typeface is Computer Modern.
+
+Decided 5 December 2026 (note TYPESET-1): every submitted revision is also
+typeset at once, as a proof for its author and editors, as the Los Alamos
+e-print archive did with every submission. The version of record is typeset
+again at acceptance. The PDF is made by pdfTeX directly. GNU Ghostscript 5.10
+turns every Type 1 font it is handed into a Type 3 font, so dvips and
+Ghostscript cannot meet the requirement above. Ghostscript only converts the
+EPS figures to PDF (`epstopdf`). A graphics rule given to pdfLaTeX on its
+command line lets a paper's `\includegraphics{mania.eps}` read that PDF
+without the author's source being changed. A proof with a Type 3 font fails,
+which in practice refuses papers set in the T1 encoding: the EC fonts have
+only METAFONT sources here. TeX can read any file it is given the name of,
+and Ghostscript reads any file a figure asks for, even with `-dSAFER`. So
+both run as the user `typeset`, through potato's `sudo` and a script,
+`typeset-as`, that runs only `pdflatex`, `bibtex` and `epstopdf`, in a clean
+environment (`openin_any=p`), with a time limit it enforces itself. The file
+store is readable by `tomcat` only. The proof and the log are served by Open
+Press to whoever may see the work, not by Apache.
 
 **Publication and delivery.** Publishing an article fixes a revision as the
 version of record and places it in an issue. Each article has a page giving its
@@ -630,8 +648,8 @@ For orientation only. None of this is to be built now.
    the obvious set). Deliberately left out of accounts as first built;
    to be settled with the editorial workflow.
 3. Whether replies to review mail are processed, or mail is outgoing only.
-4. Whether PDF is produced by pdfTeX directly or by dvips and Ghostscript, and
-   whether PostScript is also offered.
+4. Whether PostScript is also offered. (PDF is made by pdfTeX directly:
+   settled 5 December 2026, section 7.)
 5. The handle prefix to use as a placeholder.
 6. The copyright line in the licence notice. The Iterator libraries say
    "Copyright (C) 2000 Iterator Ltd."; the `openpress` module provisionally
@@ -648,8 +666,9 @@ For orientation only. None of this is to be built now.
   including `cmr10.pfb`, are in `tetex-extra` under
   `usr/share/texmf/fonts/type1/bluesky/cm`; the map files `bsr.map` and
   `pdftex.map` are in `tetex-base`. So `tetex-extra` is required, not
-  optional. Whether dvips and pdfTeX use the outlines without further
-  configuration is still to be seen once teTeX is installed.
+  optional. pdfTeX uses them as installed; dvips does only with `-Ppdf`,
+  and Ghostscript 5.10 then turns them into Type 3 fonts (tried 5 December
+  2026).
 - The ISO 12083 DTD is not in potato: no file in the archive's contents list
   has 12083 in its name, and `sgml-data` carries HTML and the ISO 8879 entity
   sets only. `nsgmls` is available, in `sp`.
@@ -728,7 +747,5 @@ For orientation only. None of this is to be built now.
   `/var/mail/kept` meanwhile.
 - Whether the JDK's AWT is needed at all. Its README says it requires the X
   printing library `libXp`, and no X libraries are installed.
-- Whether dvips and pdfTeX embed the Type 1 Computer Modern outlines as
-  installed.
 - Whether ISO 12083 was in real use for journal articles in 2000, and whether
   its DTD can be obtained.
