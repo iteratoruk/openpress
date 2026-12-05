@@ -53,6 +53,7 @@ sys.exit(urllib.urlopen(\"http://127.0.0.1/\").info().getheader(\"Server\", \"\"
 check "a servlet in Tomcat answers through Apache" --via telnet --timeout 300 "$(cat provision/checks/tomcat.sh)"
 check "Tomcat gives a servlet mapped to /* its requests" --via telnet --timeout 300 "$(cat provision/checks/tomcat-mapping.sh)"
 check "headers, cookies and posted forms reach Tomcat through Apache" --via telnet --timeout 300 "$(cat provision/checks/tomcat-ajp.sh)"
+check "the disk is driven by DMA, and will be after a boot" --root --via telnet --timeout 120 "$(cat provision/checks/disk-dma.sh)"
 check "cron is running" --via telnet 'test -x /usr/sbin/cron && ps ax | grep "[/]usr/sbin/cron" >/dev/null'
 check "Postfix keeps mail for outside addresses and can send nothing" --root --via telnet --timeout 120 "$(cat provision/checks/postfix.sh)"
 check "Lynx, nsgmls with the HTML 4.01 DTDs and mutt are installed" --via telnet --timeout 120 "$(cat provision/checks/readers.sh)"

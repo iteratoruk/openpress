@@ -150,6 +150,13 @@ checksummed like the JDK.
 
 This cycle was proven on 1 December 2026 with QEMU 10.2.1.
 
+- **Accelerator** (5 December 2026): QEMU uses KVM whenever `/dev/kvm`
+  can be opened (`ACCEL` in `scripts/common.sh`; `ACCEL=tcg` forces
+  software translation). Under KVM an `openpress` build takes about four
+  minutes against over ten, **but only with the disk in DMA mode**
+  (step `45-disk-dma`): in programmed I/O every word stops the virtual
+  machine and a build ran over forty minutes. `qemu-monitor 'info kvm'`
+  says which is in use.
 - **Start:** run `scripts/run.sh -display none` in the background. It does not
   return while the machine is running. The kernel's and the boot scripts' messages
   appear on port 2300, followed after about ten seconds by the `login:`
@@ -682,6 +689,13 @@ Update this section as the project moves. Last updated 4 December 2026.
   read must be readable in **Lynx** (registration and submission may demand
   Netscape or IE); pages conform to **WCAG 1.0 Double-A** (priority 1 and 2
   checkpoints); the house style is a white minimalism after Google.
+  Colours are the designer's palette brought to the 216 browser-safe
+  colours (decided 5 December 2026; STYLE-1 7.2): `#333333` words on
+  `#FFFFFF`, links `#0066CC`, visited `#663399`, the press's name
+  `#990000`, refusals `#CC0000`, small print `#666600`; `#3399FF` and
+  `#FFFF66` for ornament only. Words in Georgia (Times), headings bold
+  Verdana (Lucida Sans), 100% size, line height 1.5 (STYLE-1 7.5); the
+  logo, a tree in a circle, is still being drawn.
 - **The house style** (note `openpress/doc/style.txt`, STYLE-1, 4 December
   2026): every page is valid HTML 4.01 Strict with `lang="en"`, no markup
   for appearance, no layout tables, one `h1` whose words are the title

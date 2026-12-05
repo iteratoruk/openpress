@@ -19,6 +19,14 @@ BASE_URL="https://archive.debian.org/debian-archive/debian/dists/potato/main/dis
 
 QEMU="${QEMU:-qemu-system-i386}"
 MEM="${MEM:-512}"
+# How the guest's processor is run: kvm runs its instructions on the host's
+# processor, tcg translates every one in software. The guest sees the same
+# Pentium III either way. kvm is used whenever /dev/kvm can be opened; with
+# it a build takes about four minutes instead of over ten, provided the disk
+# is driven by DMA (provisioning step 45-disk-dma). ACCEL=tcg forces the other.
+if [ -z "${ACCEL:-}" ]; then
+  if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then ACCEL=kvm; else ACCEL=tcg; fi
+fi
 # The NIC the guest sees. Alternatives a 2.2 kernel can drive: pcnet, rtl8139.
 NIC="${NIC:-ne2k_pci}"
 

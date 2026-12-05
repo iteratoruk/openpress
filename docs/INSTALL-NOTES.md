@@ -919,3 +919,54 @@ access log, as the note says.
 
 The first run of that trial failed in the trial itself: it sent one form
 token twice, which the application rightly refuses.
+
+## 5 December 2026: KVM, and the disk in DMA mode
+
+Builds of `openpress` had grown to over ten minutes under QEMU's software
+translation (the house-style test alone took 190 seconds). The guest uses
+about 47 MB of its 512 and nothing swaps; it is a uniprocessor kernel, and
+it already believes it is a 3.6 GHz Pentium III. More imagined hardware
+would have changed nothing.
+
+The host has `/dev/kvm` and this user can open it. Under KVM the first build
+was far slower, not faster: the guest sat 85 per cent idle and the build was
+cut off after forty minutes. The kernel was driving the disk in programmed
+I/O (`BIOS settings: hda:pio`), and under KVM every word of it stops the
+virtual machine. With `hdparm -d1 /dev/hda` (potato's `hdparm` 3.6, which
+reads 237 MB/s afterwards) the same build took 248 and 254 seconds, all
+green, and the house-style test about 30. What remains is mostly the
+`openpress` database tests, about two seconds a test to drop and remake the
+scratch tables.
+
+Step `45-disk-dma` installs `hdparm` and `/etc/init.d/disk-dma` (rcS, S40),
+and `scripts/common.sh` chooses KVM whenever `/dev/kvm` can be opened.
+
+A trial of `PGFSYNC=no` in `/etc/postgresql/postmaster.init` was abandoned:
+the restart of PostgreSQL through the init script, run from `guest-run`,
+never returned and left no postmaster. The original file was put back and
+the postmaster started detached; the data was intact. Whether fsync is the
+cost of the database tests is not known.
+
+The palette of the house style was brought to the 216 browser-safe colours
+and the type set in Georgia and Verdana at the reader's own size (STYLE-1,
+7.2 and 7.5), against tests that failed first on two of their three counts;
+the third, that no size is in pixels, was already true of the old sheet.
+
+The step was first numbered 35, before the basic tools, and three replays
+then failed identically in step 40: `dpkg` died of a segmentation fault
+unpacking `python-base`, just after removing `debconf-tiny`. It happened
+under KVM twice and under software translation once, at the same package
+each time, so it is not the emulated processor; twelve installs and purges
+of `python-base` by hand under KVM with DMA never failed, and no installed
+file other than configuration files differed from its package's checksums.
+What step 35 added before step 40 was one more `apt-get` transaction (the
+install of `hdparm`). Renumbered `45-disk-dma`, after step 40, the replay
+passed: 26 checks, sixteen minutes from the golden image under KVM, the
+build of Open Press inside it 69 seconds. The fault in potato's `dpkg` was
+not looked into further.
+
+The working image's build takes about four minutes against the replay's 69
+seconds. A likely cause, not yet tested: PostgreSQL 6.5 never vacuums by
+itself, the tests make and drop tables thousands of times, and potato's
+nightly maintenance in `/etc/cron.d` never runs because the guest is shut
+down at night.

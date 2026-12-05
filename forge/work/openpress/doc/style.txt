@@ -118,10 +118,27 @@ Status of this Note
          by Apache as a file.  It says nothing a page needs: it is
          type, colour and margin.
 
-   7.2.  White ground, black words; links blue and visited links
-         purple, as browsers have taught everyone to expect, and
-         underlined; refusals red.  The contrast of each is far
-         above what is asked (WCAG 2.2).
+   7.2.  Every colour is one of the 216 that a browser keeps for
+         itself on a screen of 256 colours: each of red, green and
+         blue is 00, 33, 66, 99, CC or FF.  Many of our readers
+         have such screens.  Any other colour is made there out of
+         dots of two that the screen does have, or moved to a
+         neighbour, and words set in dots cannot be read.  The
+         designer's first palette was finer; this is the nearest
+         to it that every reader sees as it was meant.
+
+            #FFFFFF  white      the ground
+            #333333  charcoal   words
+            #0066CC  blue       a link
+            #663399  purple     a link already followed
+            #990000  crimson    the name of the press
+            #CC0000  red        a refusal
+            #666600  moss       the small print
+
+         Links are underlined.  Two more are the palette's but
+         carry no words, being too pale against white (WCAG 2.2):
+         dodger blue #3399FF and banana cream #FFFF66, for
+         ornament and for grounds.
 
    7.3.  Sizes and margins are in em and per cent, never in points
          or pixels (WCAG 3.4): the reader's own choice of type size
@@ -131,11 +148,21 @@ Status of this Note
          positioning, no margins on inline elements.  A page is one
          column, the width of the reader's window less a margin.
 
+   7.5.  Words are set in Georgia, or Times where there is none;
+         headings in bold Verdana, or Lucida Sans.  Both were made
+         to be read on a screen and come with Internet Explorer,
+         for Windows and for the Macintosh.  The size of ordinary
+         words is the reader's own, 100%, and never smaller, though
+         the fashion is for small type; lines are one and a half
+         times the size apart, and headings and the spaces about
+         them are sized to keep to that measure.
+
 8.  Not Yet Covered
 
    The pages the dispatcher makes for itself (not found, something
    went wrong, the few words under a redirect) are iterator-web's
    and are not in this style.  A statement of conformance on the
-   site.  Pictures, when there are some (WCAG 1.1).  Mathematics.
+   site.  Pictures, when there are some (WCAG 1.1).  Mathematics.  The press's device, a tree
+   within a circle, which is being drawn.
    Languages other than English within a page (WCAG 4.1).  Access
    keys and the order of tabbing (priority 3).  Printing.

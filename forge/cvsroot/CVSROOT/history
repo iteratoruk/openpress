@@ -734,3 +734,6 @@ M6b1448af|miles|<remote>|openpress/src/org/openpress/web|1.2|Reset.java
 M6b1448af|miles|<remote>|openpress/src/org/openpress/web|1.3|SignIn.java
 M6b1448af|miles|<remote>|openpress/src/org/openpress/web|1.2|SignOut.java
 M6b1448af|miles|<remote>|openpress/test/org/openpress/web|1.3|HouseStyleTest.java
+M6b14721f|miles|<remote>|openpress/doc|1.2|style.txt
+M6b14721f|miles|<remote>|openpress/static/style|1.2|openpress.css
+M6b14721f|miles|<remote>|openpress/test/org/openpress/web|1.4|HouseStyleTest.java

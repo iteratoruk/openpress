@@ -369,6 +369,67 @@ public class HouseStyleTest extends TestCase {
         }
     }
 
+    private String styleSheet() throws Exception {
+        BufferedReader in = new BufferedReader(new java.io.FileReader(
+                new File(System.getProperty("module.directory"),
+                         "static/style/openpress.css")));
+        StringBuffer all = new StringBuffer();
+        for (String line = in.readLine(); line != null;
+                line = in.readLine()) {
+            all.append(line).append('\n');
+        }
+        in.close();
+        return all.toString();
+    }
+
+    /** 7.2: every colour is one of the 216 that a 256-colour screen has. */
+    public void testTheStyleSheetKeepsToTheBrowserSafeColours()
+            throws Exception {
+        String sheet = styleSheet();
+        String safe = "0369CF";
+        int colours = 0;
+        for (int at = sheet.indexOf('#'); at >= 0;
+                at = sheet.indexOf('#', at + 1)) {
+            String colour = sheet.substring(at + 1, at + 7).toUpperCase();
+            colours++;
+            for (int i = 0; i < 6; i += 2) {
+                assert("#" + colour + " is not one of the 216",
+                       colour.charAt(i) == colour.charAt(i + 1)
+                       && safe.indexOf(colour.charAt(i)) >= 0);
+            }
+        }
+        assert("no colours at all", colours > 0);
+        String[] palette = { "#FFFFFF", "#333333", "#0066CC", "#663399",
+                             "#990000" };
+        for (int i = 0; i < palette.length; i++) {
+            assert("no " + palette[i], sheet.indexOf(palette[i]) >= 0);
+        }
+    }
+
+    /** 7.3: WCAG 3.4.  No size is in points or pixels. */
+    public void testTheStyleSheetFixesNoSize() throws Exception {
+        String sheet = styleSheet();
+        String[] units = { "px", "pt", "pc", "cm", "mm", "in;" };
+        for (int at = 0; at < sheet.length(); at++) {
+            if (!Character.isDigit(sheet.charAt(at))) {
+                continue;
+            }
+            for (int u = 0; u < units.length; u++) {
+                assert("a size in " + units[u] + " at character " + at,
+                       !sheet.startsWith(units[u], at + 1));
+            }
+        }
+    }
+
+    /** 7.5 */
+    public void testTheStyleSheetNamesItsType() throws Exception {
+        String sheet = styleSheet();
+        assert(sheet.indexOf("font-family: Georgia, Times, serif") >= 0);
+        assert(sheet.indexOf("font-family: Verdana, \"Lucida Sans\","
+                             + " sans-serif") >= 0);
+        assert(sheet.indexOf("line-height: 1.5") >= 0);
+    }
+
     /** 2.2: what Lynx makes of each page says what the page says. */
     public void testEveryPageReadsInLynx() throws Exception {
         for (int i = 0; i < names.size(); i++) {

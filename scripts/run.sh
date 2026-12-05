@@ -13,7 +13,7 @@
 set -euo pipefail
 source "$(dirname "$0")/common.sh"
 
-exec "$QEMU" -M pc -cpu pentium3 -m "$MEM" \
+exec "$QEMU" -M pc -accel "$ACCEL" -cpu pentium3 -m "$MEM" \
   -drive file="$DISK",format=qcow2,if=ide,index=0,media=disk \
   -drive file="$ISO",format=raw,if=ide,index=2,media=cdrom,readonly=on \
   -boot c \

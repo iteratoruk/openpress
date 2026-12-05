@@ -164,6 +164,7 @@ steps are:
 | `20-telnetd` | `telnetd`, a second way in |
 | `30-upgrade` | The last potato point release, 2.2r7 |
 | `40-basic-tools` | GCC 2.95.2, GNU make 3.79.1, CVS 1.10.7, Python 1.5.2 |
+| `45-disk-dma` | `hdparm` from potato, and a boot script that drives the disk by DMA |
 | `50-jdk` | The Blackdown Java 2 SDK 1.2.2 RC4 of 27 January 2000, in `/usr/local/jdk1.2.2` |
 | `60-cvs` | A CVS repository in `/var/lib/cvs`, served by pserver, with its history restored from `forge/cvsroot` |
 | `70-junit` | JUnit 2 of January 1999, in `/usr/local/junit2` |
@@ -197,6 +198,11 @@ scripts/run.sh                    # with a window
 scripts/run.sh -display none &    # without; reach it through the ports below
 scripts/stop.sh                   # shut down cleanly, then stop QEMU
 ```
+
+QEMU runs the guest under KVM whenever `/dev/kvm` can be opened, and
+otherwise translates every instruction in software; `ACCEL=tcg` forces the
+latter. The guest sees the same Pentium III either way. KVM is only fast with
+the disk in DMA mode, which step `45-disk-dma` sets at every boot.
 
 `stop.sh` waits for the guest's `Power down.` on the serial line before it
 lets QEMU exit, and refuses to stop QEMU on any other evidence.
