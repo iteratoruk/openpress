@@ -156,7 +156,14 @@ This cycle was proven on 1 December 2026 with QEMU 10.2.1.
   minutes against over ten, **but only with the disk in DMA mode**
   (step `45-disk-dma`): in programmed I/O every word stops the virtual
   machine and a build ran over forty minutes. `qemu-monitor 'info kvm'`
-  says which is in use.
+  says which is in use. **The test database must be vacuumed** (step
+  `87-vacuum`, hourly and at boot): the tests make and drop tables
+  constantly, 6.5 never vacuums by itself, and potato's 04:00 maintenance
+  never runs on a machine that is off at night. Bloated to 280 MB it made
+  a build take four minutes; vacuumed, 82 s; recreated, 67 s. 6.5's vacuum
+  does not shrink indexes and it has no `REINDEX`: if the build slows
+  again, drop and create `openpress_test` (as `openpress`, from
+  `template1`; `psql` takes the user only from `PGUSER`).
 - **Start:** run `scripts/run.sh -display none` in the background. It does not
   return while the machine is running. The kernel's and the boot scripts' messages
   appear on port 2300, followed after about ten seconds by the `login:`

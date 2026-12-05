@@ -970,3 +970,24 @@ seconds. A likely cause, not yet tested: PostgreSQL 6.5 never vacuums by
 itself, the tests make and drop tables thousands of times, and potato's
 nightly maintenance in `/etc/cron.d` never runs because the guest is shut
 down at night.
+
+## 5 December 2026: the test database vacuumed
+
+The guess above was right. `openpress_test` held 280 MB for 47 relations,
+`pg_attribute` alone 75 MB. A `vacuum` as `postgres` took 18 seconds and
+halved it, but left the system indexes at their size (6.5's vacuum does not
+shrink an index, and 6.5 has no `REINDEX`); the build fell from about 250
+seconds to 82. The database held no tables of its own, so it was dropped and
+created again as `openpress` from `template1` (153 MB to under 1 MB,
+encoding SQL_ASCII like the others); the build then took 67 seconds.
+
+Step `87-vacuum` writes `/etc/cron.d/openpress-vacuum` (an hourly vacuum of
+the test database as `postgres`) and `/etc/init.d/openpress-vacuum` (one
+vacuum after boot, S92, waiting in the background for the postmaster). The
+vacuum prints a `DEBUG` line for every table even with `-q`; the cron line
+drops them, so that only failures are mailed. That the vacuum at boot runs
+has not been observed.
+
+Two things that do not work in this PostgreSQL: `dropdb` and `createdb` are
+not on root's `PATH`, and `psql` has no `-U` option (the user comes from
+`PGUSER`).
