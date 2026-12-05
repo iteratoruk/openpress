@@ -7,8 +7,9 @@
 # /home/miles/build/openpress/webapp.  Run it as root.  It
 #
 #   puts the application in /usr/local/openpress/webapp;
-#   makes /var/lib/openpress/store and /var/log/openpress, which the
-#     user tomcat may write in, the first time;
+#   makes /var/lib/openpress/store, /var/lib/openpress/uploads and
+#     /var/log/openpress, which the user tomcat may write in, the first
+#     time;
 #   puts the wiring in /etc/openpress/web the first time, and leaves
 #     alone one that is there;
 #   brings the tables of the database up to date;
@@ -45,8 +46,12 @@ if [ -z "$WEBAPP" ] || [ ! -f "$WEBAPP/WEB-INF/web.xml" ]; then
     exit 1
 fi
 
-mkdir -p $PLACE /etc/openpress /var/lib/openpress/store /var/log/openpress
-chown tomcat.tomcat /var/lib/openpress/store /var/log/openpress
+mkdir -p $PLACE /etc/openpress /var/lib/openpress/store \
+         /var/lib/openpress/uploads /var/log/openpress
+chown tomcat.tomcat /var/lib/openpress/store /var/lib/openpress/uploads \
+                    /var/log/openpress
+# Files sent with forms are nobody else's business while they wait.
+chmod 700 /var/lib/openpress/uploads
 
 # The wirings: of the web application, and of the sending of letters.
 for part in web mail; do

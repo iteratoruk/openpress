@@ -1,0 +1,142 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.05.22.56.35;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
+@
+text
+@<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Submit a paper - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Submit a paper</h1>
+
+<p>Send the LaTeX source of your paper, with the figures it includes
+and its BibTeX file, to one of the journals.  The editors are told at
+once, and so are you, by mail.  Nobody else can see a paper until it
+is published.</p>
+
+<form method="post" action="/submit" enctype="multipart/form-data">
+<div><input type="hidden" name="token" value="${form.token}"></div>
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+
+<p><label for="journal">The journal</label><br>
+<select name="journal" id="journal">
+#each journal in journals
+#if journal.code == form.texts.journal
+<option value="${journal.code}" selected>${journal.title}</option>
+#else
+<option value="${journal.code}">${journal.title}</option>
+#end
+#end
+</select>
+#if form.refusals.journal
+<br><strong class="refusal">${form.refusals.journal}</strong>
+#end
+</p>
+
+<p><label for="title">The title of the paper</label><br>
+<input type="text" name="title" id="title" size="60" maxlength="500"
+       value="${form.texts.title}">
+#if form.refusals.title
+<br><strong class="refusal">${form.refusals.title}</strong>
+#end
+</p>
+
+<p><label for="abstract">The abstract</label><br>
+<textarea name="abstract" id="abstract" rows="8" cols="60">${form.texts.abstract}</textarea>
+#if form.refusals.abstract
+<br><strong class="refusal">${form.refusals.abstract}</strong>
+#end
+</p>
+
+<p><label for="byline">The authors, one to a line</label><br>
+<textarea name="byline" id="byline" rows="4" cols="60">${byline}</textarea>
+#if form.refusals.byline
+<br><strong class="refusal">${form.refusals.byline}</strong>
+#end
+</p>
+
+<h2>The files</h2>
+
+#if posted
+<p><strong class="refusal">If you were sending files, please choose the files again:
+a browser cannot be asked to keep them.</strong></p>
+#end
+<p>Each file keeps its name, which must be the one the LaTeX source
+uses for it.  Names may have letters, digits, full stops, hyphens and
+underlines.</p>
+
+<p><label for="paper">The LaTeX source (.tex)</label><br>
+<input type="file" name="paper" id="paper" size="40">
+#if form.refusals.paper
+<br><strong class="refusal">${form.refusals.paper}</strong>
+#end
+</p>
+
+<p><label for="bibliography">The bibliography (BibTeX, .bib)</label><br>
+<input type="file" name="bibliography" id="bibliography" size="40">
+#if form.refusals.bibliography
+<br><strong class="refusal">${form.refusals.bibliography}</strong>
+#end
+</p>
+
+<p><label for="figure1">A figure (PostScript, .eps or .ps)</label><br>
+<input type="file" name="figure1" id="figure1" size="40">
+#if form.refusals.figure1
+<br><strong class="refusal">${form.refusals.figure1}</strong>
+#end
+</p>
+
+<p><label for="figure2">Another figure</label><br>
+<input type="file" name="figure2" id="figure2" size="40">
+#if form.refusals.figure2
+<br><strong class="refusal">${form.refusals.figure2}</strong>
+#end
+</p>
+
+<p><label for="figure3">Another figure</label><br>
+<input type="file" name="figure3" id="figure3" size="40">
+#if form.refusals.figure3
+<br><strong class="refusal">${form.refusals.figure3}</strong>
+#end
+</p>
+
+<p><input type="submit" value="Submit the paper"></p>
+</form>
+
+<p>Sending files needs Netscape Navigator or Internet Explorer, version
+3 or later.  All of it together may be at most ten million bytes.</p>
+#include site/foot.html
+</body>
+</html>
+@

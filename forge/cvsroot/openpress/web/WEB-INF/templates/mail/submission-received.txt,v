@@ -1,0 +1,49 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.05.22.56.35;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
+@
+text
+@Subject: Your paper for ${letter.journal}
+
+Dear ${letter.name},
+
+Your paper has reached ${letter.journal}:
+
+    ${letter.title}
+
+It is known to us as ${letter.handle}; please quote that if you
+write about it.  The editors have been told of it, and will write to
+you when it has been read.  Until it is published, nobody but you
+and the editors can see it.  Its page, while you are signed in, is
+
+${site}/works/${letter.handle}
+
+Thank you for sending it.
+
+Open Press
+${site}
+@

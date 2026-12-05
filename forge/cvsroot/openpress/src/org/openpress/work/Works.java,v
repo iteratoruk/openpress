@@ -1,10 +1,15 @@
-head	1.3;
+head	1.4;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.05.22.35.34;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.03.19.31.28;	author miles;	state Exp;
@@ -32,16 +37,13 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@Persons, accounts and registration (note ACCOUNT-1): somebody asks
-for an account with a name, an address and a password; the
-registration is stored with a token of its own and a message for the
-address is put on the queue "mail" in the same transaction;
-confirming the token makes the person and their account.  Passwords
-are kept as salted SHA-1 digests of a thousand rounds that say how
-they were made.  The tables are change 2; the changes are now listed
-by org.openpress.Tables.
+@Submission of a paper to a journal (SUBMIT-1, 4.6 to 7): the work, the
+record of who sent it where, and the letters to the submitter and to
+each editor, in one transaction.  A work is seen by its submitter and
+its journal's editors only.  The history of a work names who made each
+thing happen.
 @
 text
 @/*
@@ -125,16 +127,32 @@ public class Works {
         check(manuscript);
         return (Work) database.transact(new com.iterator.sql.Work() {
             public Object run(DatabaseSession session) {
-                Work work = (Work) session.queryOne("work.nextNumber", null,
-                                                    Work.class);
-                work.setHandle(prefix + "/" + digits(work.getWorkNo()));
-                work.setState(Work.SUBMITTED);
-                session.update("work.insert", work);
-                store(session, work, manuscript);
-                happened(session, work, WorkEvent.SUBMITTED, Work.SUBMITTED);
-                return read(session, work.getHandle());
+                return submit(session, manuscript, null);
             }
         });
+    }
+
+    /**
+     * Stores a manuscript as revision 1 of a new work, in the
+     * caller's transaction (SUBMIT-1, 4.6).
+     *
+     * @@param personNo who submitted it; null for nobody known
+     * @@return the work, as find would give it
+     * @@exception IllegalArgumentException if the manuscript is not
+     *            fit to be stored; the message says why
+     */
+    public Work submit(DatabaseSession session, Manuscript manuscript,
+                       Integer personNo) {
+        check(manuscript);
+        Work work = (Work) session.queryOne("work.nextNumber", null,
+                                            Work.class);
+        work.setHandle(prefix + "/" + digits(work.getWorkNo()));
+        work.setState(Work.SUBMITTED);
+        session.update("work.insert", work);
+        store(session, work, manuscript);
+        happened(session, work, WorkEvent.SUBMITTED, Work.SUBMITTED,
+                 personNo);
+        return read(session, work.getHandle());
     }
 
     /**
@@ -157,7 +175,8 @@ public class Works {
                                                        + handle);
                 }
                 store(session, work, manuscript);
-                happened(session, work, WorkEvent.REVISED, work.getState());
+                happened(session, work, WorkEvent.REVISED, work.getState(),
+                         null);
                 return read(session, handle);
             }
         });
@@ -201,9 +220,11 @@ public class Works {
      * only place either is written.
      */
     private static void happened(DatabaseSession session, Work work,
-                                 String event, String state) {
+                                 String event, String state,
+                                 Integer personNo) {
         WorkEvent happened = new WorkEvent();
         happened.setWorkNo(work.getWorkNo());
+        happened.setPersonNo(personNo);
         happened.setEvent(event);
         happened.setState(state);
         session.update("event.insert", happened);
@@ -349,6 +370,39 @@ public class Works {
         return digits;
     }
 }
+@
+
+
+1.3
+log
+@Persons, accounts and registration (note ACCOUNT-1): somebody asks
+for an account with a name, an address and a password; the
+registration is stored with a token of its own and a message for the
+address is put on the queue "mail" in the same transaction;
+confirming the token makes the person and their account.  Passwords
+are kept as salted SHA-1 digests of a thousand rounds that say how
+they were made.  The tables are change 2; the changes are now listed
+by org.openpress.Tables.
+@
+text
+@d82 1
+a82 8
+                Work work = (Work) session.queryOne("work.nextNumber", null,
+                                                    Work.class);
+                work.setHandle(prefix + "/" + digits(work.getWorkNo()));
+                work.setState(Work.SUBMITTED);
+                session.update("work.insert", work);
+                store(session, work, manuscript);
+                happened(session, work, WorkEvent.SUBMITTED, Work.SUBMITTED);
+                return read(session, work.getHandle());
+d88 23
+d130 2
+a131 1
+                happened(session, work, WorkEvent.REVISED, work.getState());
+d175 2
+a176 1
+                                 String event, String state) {
+d179 1
 @
 
 

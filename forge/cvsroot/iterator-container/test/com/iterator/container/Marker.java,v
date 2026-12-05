@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.05.22.20.03;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.02.16.46.48;	author miles;	state Exp;
@@ -15,10 +20,11 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Program runs a wiring as a program, until its stop file appears
-(note CONTAINER-1, section 6).
+@Command gives the texts after the method's name to the method as its
+arguments (note CONTAINER, 6.5), for founding a journal and the like
+from the shell.
 @
 text
 @/*
@@ -63,5 +69,23 @@ public class Marker {
     public void stop() throws IOException {
         new FileWriter(path + ".stopped").close();
     }
+
+    /** Writes the text to a file of that name beside the others. */
+    public void note(String name, String text) throws IOException {
+        FileWriter writer = new FileWriter(path + "." + name);
+        writer.write(text);
+        writer.close();
+    }
 }
 @
+
+
+1.1
+log
+@Program runs a wiring as a program, until its stop file appears
+(note CONTAINER-1, section 6).
+@
+text
+@d43 7
+@
+

@@ -279,6 +279,17 @@ been answered. The second accepted format is SGML to the
 ISO 12083 article DTD; it has lower priority than LaTeX. Parsing it with
 `nsgmls` as an external program is **(proposed)**.
 
+Journals are founded, and editors appointed by the mail address of their
+account, from the shell with the program's own wiring; the first is The
+Stubbs Review, the Oxford postgraduate history journal, edited by Miles. A
+signed-in author submits to a journal at `/submit` (decided 5 December 2026,
+note SUBMIT-1): the LaTeX source, a BibTeX file and up to three PostScript
+figures, each keeping the name the source uses for it. SGML comes later.
+Until a work is published, its page is seen only by its submitter and the
+editors of its journal; to anyone else it does not exist (a 404 like that of
+a missing work), so that nobody can learn that a paper is under
+consideration. The author and the editors are told by mail.
+
 **Editorial workflow.** An editor assigns reviewers, reviewers return reviews,
 and the editor decides: accept, revise or reject. Reviews are stored as
 assertions. Each step sends mail through the queue.

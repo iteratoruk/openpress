@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.05.22.56.35;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.04.18.27.18;	author miles;	state Exp;
@@ -20,9 +25,16 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
 @
 text
 @/*
@@ -47,6 +59,7 @@ package org.openpress.web;
 
 import com.iterator.commons.secret.Secret;
 import com.iterator.web.Request;
+import com.iterator.web.Response;
 import com.iterator.web.Session;
 
 import org.openpress.account.Account;
@@ -66,7 +79,41 @@ final class SignedIn {
      */
     static final String PASSWORD = "password";
 
+    /**
+     * The name under which a session carries the path the reader was
+     * going to when they were asked to sign in (SUBMIT-1, 4.1).
+     */
+    static final String THEN = "then";
+
     private SignedIn() {
+    }
+
+    /**
+     * Sends a reader who is not signed in to sign in, and remembers
+     * where they were going.
+     */
+    static Response signInFirst(Request request, String path) {
+        Session session = request.getSession();
+        if (session == null) {
+            session = request.beginSession();
+        }
+        session.put(THEN, path);
+        return Response.redirect("/sign-in");
+    }
+
+    /**
+     * Where to send a reader who has just signed in: where they were
+     * going, if that is a path of this site, or their account.
+     *
+     * @@param session the session they had before signing in, or null
+     */
+    static String then(Session session) {
+        String then = session == null ? null : session.get(THEN);
+        if (then == null || !then.startsWith("/") || then.startsWith("//")
+                || then.indexOf('\\') >= 0) {
+            return "/account";
+        }
+        return then;
     }
 
     /**
@@ -111,6 +158,17 @@ final class SignedIn {
         return Secret.sha1(account.getPassword());
     }
 }
+@
+
+
+1.2
+log
+@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
+@
+text
+@d23 1
+d43 6
+d50 28
 @
 
 

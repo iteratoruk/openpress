@@ -224,4 +224,54 @@ public class LettersTest extends TestCase {
         }
         fail("the job was said to be done");
     }
+
+    /** A job of a submission's letter (SUBMIT-1, 5). */
+    private Job submission(String kind, String to, String name) {
+        Map body = new HashMap();
+        body.put("message", kind);
+        body.put("to", to);
+        body.put("name", name);
+        body.put("submitter", "Miles McCarthy");
+        body.put("title", "The Speculative Public: Who Bought Railway Shares"
+                 + " in 1845?");
+        body.put("journal", "The Stubbs Review");
+        body.put("handle", "1999.1/0001");
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** SUBMIT-1, 5.1 */
+    public void testTheSubmitterIsToldThePaperHasArrived() throws Exception {
+        Message letter = letter(submission("submission-received",
+                "Miles.McCarthy@example.ac.uk", "Miles McCarthy"));
+        assertEquals("Miles.McCarthy@example.ac.uk",
+                     letter.getTo()[0].getAddress());
+        assertEquals("Your paper for The Stubbs Review", letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.startsWith("Dear Miles McCarthy,\n"));
+        assert(text, text.indexOf("The Speculative Public: Who Bought"
+                                  + " Railway Shares in 1845?") >= 0);
+        assert(text, text.indexOf("1999.1/0001") >= 0);
+        assert(text, hasLine(text,
+               "http://www.openpress.example.org/works/1999.1/0001"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** SUBMIT-1, 5.2 */
+    public void testEachEditorIsToldOfThePaper() throws Exception {
+        Message letter = letter(submission("submission-arrived",
+                "Eileen.Power@example.ac.uk", "Eileen Power"));
+        assertEquals("Eileen.Power@example.ac.uk",
+                     letter.getTo()[0].getAddress());
+        assertEquals("A paper for The Stubbs Review", letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.startsWith("Dear Eileen Power,\n"));
+        assert(text, text.indexOf("Miles McCarthy") >= 0);
+        assert(text, text.indexOf("The Speculative Public") >= 0);
+        assert(text, hasLine(text,
+               "http://www.openpress.example.org/works/1999.1/0001"));
+        assertReadsWellInPine(letter);
+    }
 }

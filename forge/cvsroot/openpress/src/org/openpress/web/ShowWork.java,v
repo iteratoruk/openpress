@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.05.22.56.35;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.03.13.54.29;	author miles;	state Exp;
@@ -20,9 +25,16 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Reply of iterator-web is now Response.
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
 @
 text
 @/*
@@ -56,6 +68,8 @@ import com.iterator.web.Action;
 import com.iterator.web.Response;
 import com.iterator.web.Request;
 
+import org.openpress.account.Accounts;
+import org.openpress.journal.Submissions;
 import org.openpress.work.Work;
 import org.openpress.work.Works;
 
@@ -67,17 +81,26 @@ import org.openpress.work.Works;
 public class ShowWork implements Action {
 
     private Works works;
+    private Submissions submissions;
+    private Accounts accounts;
     private Templates templates;
 
-    public ShowWork(Works works, Templates templates) {
+    public ShowWork(Works works, Submissions submissions, Accounts accounts,
+                    Templates templates) {
         this.works = works;
+        this.submissions = submissions;
+        this.accounts = accounts;
         this.templates = templates;
     }
 
     public Response answer(Request request) {
         Work work = works.find(request.getParameter("prefix") + "/"
                                + request.getParameter("number"));
-        if (work == null) {
+        // Until it is published, a work is its submitter's and its
+        // editors' business; to anybody else it is not there (SUBMIT-1,
+        // 6.1).
+        if (work == null || !submissions.maySee(
+                SignedIn.account(request, accounts), work)) {
             return Response.notFound();
         }
         List revisions = new ArrayList(work.getRevisions());
@@ -86,9 +109,28 @@ public class ShowWork implements Action {
         values.put("work", work);
         values.put("current", revisions.get(0));
         values.put("revisions", revisions);
+        values.put("submission", submissions.ofWork(work.getWorkNo()));
         return Response.html(templates.render("work/show.html", values));
     }
 }
+@
+
+
+1.2
+log
+@Reply of iterator-web is now Response.
+@
+text
+@d32 2
+d45 2
+d49 2
+a50 1
+    public ShowWork(Works works, Templates templates) {
+d52 2
+d60 5
+a64 1
+        if (work == null) {
+d73 1
 @
 
 

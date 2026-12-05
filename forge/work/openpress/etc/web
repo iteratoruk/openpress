@@ -21,6 +21,10 @@
                       method: "statements" },
                     { class: "org.openpress.account.Resets",
                       method: "statements" },
+                    { class: "org.openpress.journal.Journals",
+                      method: "statements" },
+                    { class: "org.openpress.journal.Submissions",
+                      method: "statements" },
                     { class: "com.iterator.web.DatabaseSessions",
                       method: "statements" },
                     { class: "com.iterator.queue.JobQueue",
@@ -61,6 +65,20 @@
   works: { class: "org.openpress.work.Works",
            args: [{ ref: "database" }, { ref: "store" }, "1999.1"] },
 
+  // Journals are founded and editors appointed from the shell:
+  //   java com.iterator.container.Command /etc/openpress/web \
+  //           journals found stubbs "The Stubbs Review"
+  journals: { class: "org.openpress.journal.Journals",
+              args: [{ ref: "database" }] },
+  submissions: { class: "org.openpress.journal.Submissions",
+                 args: [{ ref: "database" }, { ref: "works" }] },
+
+  // Files sent with forms wait here while their request is answered;
+  // a request may send ten million bytes in all (note WEB-3).  It is
+  // beside the file store, so that keeping a file is cheap.
+  uploads: { class: "com.iterator.web.Uploads",
+             args: ["/var/lib/openpress/uploads", 10000000] },
+
   // A registration is good for three days.
   accounts: { class: "org.openpress.account.Accounts",
               args: [{ ref: "database" }, 259200] },
@@ -92,7 +110,11 @@
   home: { class: "org.openpress.web.ShowPage",
           args: [{ ref: "templates" }, "home.html"] },
   showWork: { class: "org.openpress.web.ShowWork",
-              args: [{ ref: "works" }, { ref: "templates" }] },
+              args: [{ ref: "works" }, { ref: "submissions" },
+                     { ref: "accounts" }, { ref: "templates" }] },
+  submit: { class: "org.openpress.web.Submit",
+            args: [{ ref: "submissions" }, { ref: "journals" },
+                   { ref: "accounts" }, { ref: "templates" }] },
   register: { class: "org.openpress.web.Register",
               args: [{ ref: "accounts" }, { ref: "templates" },
                      { ref: "binder" }] },
@@ -113,7 +135,8 @@
                args: [{ ref: "templates" }, "account/reset-done.html"] },
   signOut: { class: "org.openpress.web.SignOut" },
   account: { class: "org.openpress.web.ShowAccount",
-             args: [{ ref: "accounts" }, { ref: "templates" }] },
+             args: [{ ref: "accounts" }, { ref: "submissions" },
+                    { ref: "templates" }] },
 
   // Which page answers which address.
   dispatcher: { class: "com.iterator.web.Dispatcher",
@@ -122,6 +145,10 @@
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/works/:prefix/:number",
                                  { ref: "showWork" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/submit", { ref: "submit" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/submit", { ref: "submit" }] },
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/register", { ref: "register" }] },
                         { class: "com.iterator.web.Route",

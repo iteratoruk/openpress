@@ -1,9 +1,14 @@
-head	1.6;
+head	1.7;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.7
+date	2026.12.05.22.56.35;	author miles;	state Exp;
+branches;
+next	1.6;
 
 1.6
 date	2026.12.04.18.27.18;	author miles;	state Exp;
@@ -40,9 +45,16 @@ desc
 @@
 
 
-1.6
+1.7
 log
-@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -67,6 +79,10 @@ text
                     { class: "org.openpress.account.SignIns",
                       method: "statements" },
                     { class: "org.openpress.account.Resets",
+                      method: "statements" },
+                    { class: "org.openpress.journal.Journals",
+                      method: "statements" },
+                    { class: "org.openpress.journal.Submissions",
                       method: "statements" },
                     { class: "com.iterator.web.DatabaseSessions",
                       method: "statements" },
@@ -108,6 +124,20 @@ text
   works: { class: "org.openpress.work.Works",
            args: [{ ref: "database" }, { ref: "store" }, "1999.1"] },
 
+  // Journals are founded and editors appointed from the shell:
+  //   java com.iterator.container.Command /etc/openpress/web \
+  //           journals found stubbs "The Stubbs Review"
+  journals: { class: "org.openpress.journal.Journals",
+              args: [{ ref: "database" }] },
+  submissions: { class: "org.openpress.journal.Submissions",
+                 args: [{ ref: "database" }, { ref: "works" }] },
+
+  // Files sent with forms wait here while their request is answered;
+  // a request may send ten million bytes in all (note WEB-3).  It is
+  // beside the file store, so that keeping a file is cheap.
+  uploads: { class: "com.iterator.web.Uploads",
+             args: ["/var/lib/openpress/uploads", 10000000] },
+
   // A registration is good for three days.
   accounts: { class: "org.openpress.account.Accounts",
               args: [{ ref: "database" }, 259200] },
@@ -139,7 +169,11 @@ text
   home: { class: "org.openpress.web.ShowPage",
           args: [{ ref: "templates" }, "home.html"] },
   showWork: { class: "org.openpress.web.ShowWork",
-              args: [{ ref: "works" }, { ref: "templates" }] },
+              args: [{ ref: "works" }, { ref: "submissions" },
+                     { ref: "accounts" }, { ref: "templates" }] },
+  submit: { class: "org.openpress.web.Submit",
+            args: [{ ref: "submissions" }, { ref: "journals" },
+                   { ref: "accounts" }, { ref: "templates" }] },
   register: { class: "org.openpress.web.Register",
               args: [{ ref: "accounts" }, { ref: "templates" },
                      { ref: "binder" }] },
@@ -160,7 +194,8 @@ text
                args: [{ ref: "templates" }, "account/reset-done.html"] },
   signOut: { class: "org.openpress.web.SignOut" },
   account: { class: "org.openpress.web.ShowAccount",
-             args: [{ ref: "accounts" }, { ref: "templates" }] },
+             args: [{ ref: "accounts" }, { ref: "submissions" },
+                    { ref: "templates" }] },
 
   // Which page answers which address.
   dispatcher: { class: "com.iterator.web.Dispatcher",
@@ -169,6 +204,10 @@ text
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/works/:prefix/:number",
                                  { ref: "showWork" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/submit", { ref: "submit" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/submit", { ref: "submit" }] },
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/register", { ref: "register" }] },
                         { class: "com.iterator.web.Route",
@@ -204,6 +243,23 @@ text
                           args: ["POST", "/reset/:reset", { ref: "reset" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }
+@
+
+
+1.6
+log
+@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
+@
+text
+@d24 4
+d68 14
+d113 5
+a117 1
+              args: [{ ref: "works" }, { ref: "templates" }] },
+d138 2
+a139 1
+             args: [{ ref: "accounts" }, { ref: "templates" }] },
+d148 4
 @
 
 

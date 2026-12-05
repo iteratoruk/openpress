@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.05.22.56.35;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.04.14.59.09;	author miles;	state Exp;
@@ -20,9 +25,16 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@The house style (note STYLE-1): every page is valid HTML 4.01 Strict, readable in Lynx, and meets the priority 1 and 2 checkpoints of the W3C's accessibility guidelines.  One style sheet, served by Apache; a banner and foot shared by every page; a home page at /.  HouseStyleTest holds each page to the note with nsgmls and lynx.
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -46,6 +58,11 @@ text
 #end
 </ul>
 
+#if submission
+<p>Submitted to ${submission.journalTitle} by ${submission.submitter}
+on ${submission.submittedAt}.</p>
+
+#end
 <p>Handle: ${work.handle}<br>
 State: ${work.state}</p>
 
@@ -74,6 +91,15 @@ State: ${work.state}</p>
 #include site/foot.html
 </body>
 </html>
+@
+
+
+1.2
+log
+@The house style (note STYLE-1): every page is valid HTML 4.01 Strict, readable in Lynx, and meets the priority 1 and 2 checkpoints of the W3C's accessibility guidelines.  One style sheet, served by Apache; a banner and foot shared by every page; a home page at /.  HouseStyleTest holds each page to the note with nsgmls and lynx.
+@
+text
+@d22 5
 @
 
 

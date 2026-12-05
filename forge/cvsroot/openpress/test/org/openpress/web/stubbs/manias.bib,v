@@ -1,0 +1,72 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.05.22.56.35;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
+@
+text
+@@@book{francis1851,
+  author    = {John Francis},
+  title     = {A History of the English Railway: Its Social Relations
+               and Revelations, 1820--1845},
+  publisher = {Longman, Brown, Green and Longmans},
+  address   = {London},
+  year      = {1851}
+}
+
+@@book{mackay1841,
+  author    = {Charles Mackay},
+  title     = {Memoirs of Extraordinary Popular Delusions},
+  publisher = {Richard Bentley},
+  address   = {London},
+  year      = {1841}
+}
+
+@@book{lewin1936,
+  author    = {Henry Grote Lewin},
+  title     = {The Railway Mania and its Aftermath, 1845--1852},
+  publisher = {The Railway Gazette},
+  address   = {London},
+  year      = {1936}
+}
+
+@@book{reed1975,
+  author    = {M. C. Reed},
+  title     = {Investment in Railways in Britain, 1820--1844:
+               A Study in the Development of the Capital Market},
+  publisher = {Oxford University Press},
+  address   = {London},
+  year      = {1975}
+}
+
+@@book{kindleberger1978,
+  author    = {Charles P. Kindleberger},
+  title     = {Manias, Panics, and Crashes: A History of Financial
+               Crises},
+  publisher = {Basic Books},
+  address   = {New York},
+  year      = {1978}
+}
+@

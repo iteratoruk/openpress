@@ -29,6 +29,8 @@ import com.iterator.web.Action;
 import com.iterator.web.Response;
 import com.iterator.web.Request;
 
+import org.openpress.account.Accounts;
+import org.openpress.journal.Submissions;
 import org.openpress.work.Work;
 import org.openpress.work.Works;
 
@@ -40,17 +42,26 @@ import org.openpress.work.Works;
 public class ShowWork implements Action {
 
     private Works works;
+    private Submissions submissions;
+    private Accounts accounts;
     private Templates templates;
 
-    public ShowWork(Works works, Templates templates) {
+    public ShowWork(Works works, Submissions submissions, Accounts accounts,
+                    Templates templates) {
         this.works = works;
+        this.submissions = submissions;
+        this.accounts = accounts;
         this.templates = templates;
     }
 
     public Response answer(Request request) {
         Work work = works.find(request.getParameter("prefix") + "/"
                                + request.getParameter("number"));
-        if (work == null) {
+        // Until it is published, a work is its submitter's and its
+        // editors' business; to anybody else it is not there (SUBMIT-1,
+        // 6.1).
+        if (work == null || !submissions.maySee(
+                SignedIn.account(request, accounts), work)) {
             return Response.notFound();
         }
         List revisions = new ArrayList(work.getRevisions());
@@ -59,6 +70,7 @@ public class ShowWork implements Action {
         values.put("work", work);
         values.put("current", revisions.get(0));
         values.put("revisions", revisions);
+        values.put("submission", submissions.ofWork(work.getWorkNo()));
         return Response.html(templates.render("work/show.html", values));
     }
 }

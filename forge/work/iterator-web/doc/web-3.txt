@@ -148,7 +148,9 @@ Status of this Note
          and getFile().
 
    6.3.  A Request made in a test may be given uploads of the test's
-         own; it removes nothing.
+         own, when it is made or by with(parameters, uploads), which
+         is with() of WEB-2 giving the uploads in place of any the
+         request had; it removes nothing.
 
 7.  The Engine We Have
 

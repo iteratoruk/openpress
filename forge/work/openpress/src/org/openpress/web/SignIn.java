@@ -60,9 +60,10 @@ public class SignIn implements Action {
                     form.accepted();
                     // Whatever this browser showed us until now is
                     // worth nothing from here on (4.1).
+                    String then = SignedIn.then(request.getSession());
                     Session session = request.renewSession();
                     SignedIn.signIn(session, attempt.getAccount());
-                    return Response.redirect("/account");
+                    return Response.redirect(then);
                 }
                 // One answer for everything that is wrong (3.2); and
                 // one that says nothing of accounts either (5.3).

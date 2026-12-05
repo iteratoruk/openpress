@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.05.22.56.35;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.04.18.27.18;	author miles;	state Exp;
@@ -20,9 +25,16 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
 @
 text
 @/*
@@ -251,7 +263,66 @@ public class LettersTest extends TestCase {
         }
         fail("the job was said to be done");
     }
+
+    /** A job of a submission's letter (SUBMIT-1, 5). */
+    private Job submission(String kind, String to, String name) {
+        Map body = new HashMap();
+        body.put("message", kind);
+        body.put("to", to);
+        body.put("name", name);
+        body.put("submitter", "Miles McCarthy");
+        body.put("title", "The Speculative Public: Who Bought Railway Shares"
+                 + " in 1845?");
+        body.put("journal", "The Stubbs Review");
+        body.put("handle", "1999.1/0001");
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** SUBMIT-1, 5.1 */
+    public void testTheSubmitterIsToldThePaperHasArrived() throws Exception {
+        Message letter = letter(submission("submission-received",
+                "Miles.McCarthy@@example.ac.uk", "Miles McCarthy"));
+        assertEquals("Miles.McCarthy@@example.ac.uk",
+                     letter.getTo()[0].getAddress());
+        assertEquals("Your paper for The Stubbs Review", letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.startsWith("Dear Miles McCarthy,\n"));
+        assert(text, text.indexOf("The Speculative Public: Who Bought"
+                                  + " Railway Shares in 1845?") >= 0);
+        assert(text, text.indexOf("1999.1/0001") >= 0);
+        assert(text, hasLine(text,
+               "http://www.openpress.example.org/works/1999.1/0001"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** SUBMIT-1, 5.2 */
+    public void testEachEditorIsToldOfThePaper() throws Exception {
+        Message letter = letter(submission("submission-arrived",
+                "Eileen.Power@@example.ac.uk", "Eileen Power"));
+        assertEquals("Eileen.Power@@example.ac.uk",
+                     letter.getTo()[0].getAddress());
+        assertEquals("A paper for The Stubbs Review", letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.startsWith("Dear Eileen Power,\n"));
+        assert(text, text.indexOf("Miles McCarthy") >= 0);
+        assert(text, text.indexOf("The Speculative Public") >= 0);
+        assert(text, hasLine(text,
+               "http://www.openpress.example.org/works/1999.1/0001"));
+        assertReadsWellInPine(letter);
+    }
 }
+@
+
+
+1.2
+log
+@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
+@
+text
+@d227 50
 @
 
 

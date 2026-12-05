@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.05.22.56.35;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.04.13.37.03;	author miles;	state Exp;
@@ -15,9 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
 @
 text
 @/*
@@ -58,6 +70,7 @@ import org.openpress.account.Account;
 import org.openpress.account.Accounts;
 import org.openpress.account.Registration;
 import org.openpress.account.SignIns;
+import org.openpress.journal.Submissions;
 import org.openpress.work.Scratch;
 
 /**
@@ -94,7 +107,8 @@ public class SignInTest extends TestCase {
             signIn = new SignIn(new SignIns(scratch.database(), 5, 900),
                                 templates);
             signOut = new SignOut();
-            showAccount = new ShowAccount(accounts, templates);
+            showAccount = new ShowAccount(accounts,
+                    new Submissions(scratch.database(), null), templates);
             confirm = new Confirm(accounts, templates);
             ada = accounts.confirm(asked("Ada Lovelace", ADDRESS, PASSWORD));
         } catch (Exception e) {
@@ -295,3 +309,16 @@ public class SignInTest extends TestCase {
     }
 }
 @
+
+
+1.1
+log
+@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@
+text
+@d39 1
+d76 2
+a77 1
+            showAccount = new ShowAccount(accounts, templates);
+@
+

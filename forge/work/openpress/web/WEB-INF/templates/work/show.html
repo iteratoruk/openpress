@@ -19,6 +19,11 @@
 #end
 </ul>
 
+#if submission
+<p>Submitted to ${submission.journalTitle} by ${submission.submitter}
+on ${submission.submittedAt}.</p>
+
+#end
 <p>Handle: ${work.handle}<br>
 State: ${work.state}</p>
 

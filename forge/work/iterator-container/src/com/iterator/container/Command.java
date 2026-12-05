@@ -32,19 +32,31 @@ import java.lang.reflect.Method;
  *             migrator migrate
  * </pre>
  *
- * The components are made and none is started; the method, which
- * takes no arguments, is called on the one named.
+ * The components are made and none is started; the method is called
+ * on the one named, with the texts after its name as its arguments,
+ * each a String.
  */
 public class Command {
 
     private File wiring;
     private String component;
     private String method;
+    private String[] texts;
 
     public Command(File wiring, String component, String method) {
+        this(wiring, component, method, new String[0]);
+    }
+
+    /**
+     * @param texts the arguments of the method, which takes as many
+     *        Strings
+     */
+    public Command(File wiring, String component, String method,
+                   String[] texts) {
         this.wiring = wiring;
         this.component = component;
         this.method = method;
+        this.texts = texts;
     }
 
     /**
@@ -64,11 +76,16 @@ public class Command {
         }
         String label = wiring.getPath() + ": component " + component;
         try {
-            Method found = called.getClass().getMethod(method, new Class[0]);
-            found.invoke(called, new Object[0]);
+            Class[] strings = new Class[texts.length];
+            for (int i = 0; i < strings.length; i++) {
+                strings[i] = String.class;
+            }
+            Method found = called.getClass().getMethod(method, strings);
+            found.invoke(called, texts);
         } catch (NoSuchMethodException e) {
             throw new WiringException(label + " has no public method "
-                                      + method + "()");
+                                      + method + " taking " + texts.length
+                                      + " texts");
         } catch (IllegalAccessException e) {
             throw new WiringException(label + ": " + method + "(): " + e);
         } catch (InvocationTargetException e) {
@@ -79,19 +96,21 @@ public class Command {
 
     /**
      * The arguments are the file of the wiring, the name of a
-     * component and the name of a method.  The exit status is 0
+     * component, the name of a method and the texts to give it.  The exit status is 0
      * when the method returned and 1 when anything went wrong,
      * which is said on the standard error.
      */
     public static void main(String[] arguments) {
-        if (arguments.length != 3) {
+        if (arguments.length < 3) {
             System.err.println("usage: java " + Command.class.getName()
-                               + " WIRING-FILE COMPONENT METHOD");
+                               + " WIRING-FILE COMPONENT METHOD [TEXT ...]");
             System.exit(1);
         }
+        String[] texts = new String[arguments.length - 3];
+        System.arraycopy(arguments, 3, texts, 0, texts.length);
         try {
-            new Command(new File(arguments[0]), arguments[1], arguments[2])
-                    .run();
+            new Command(new File(arguments[0]), arguments[1], arguments[2],
+                        texts).run();
         } catch (WiringException e) {
             System.err.println(e.getMessage());
             System.exit(1);

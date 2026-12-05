@@ -36,6 +36,7 @@ import org.openpress.account.Account;
 import org.openpress.account.Accounts;
 import org.openpress.account.Registration;
 import org.openpress.account.SignIns;
+import org.openpress.journal.Submissions;
 import org.openpress.work.Scratch;
 
 /**
@@ -72,7 +73,8 @@ public class SignInTest extends TestCase {
             signIn = new SignIn(new SignIns(scratch.database(), 5, 900),
                                 templates);
             signOut = new SignOut();
-            showAccount = new ShowAccount(accounts, templates);
+            showAccount = new ShowAccount(accounts,
+                    new Submissions(scratch.database(), null), templates);
             confirm = new Confirm(accounts, templates);
             ada = accounts.confirm(asked("Ada Lovelace", ADDRESS, PASSWORD));
         } catch (Exception e) {

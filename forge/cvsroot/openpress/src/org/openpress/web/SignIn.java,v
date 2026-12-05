@@ -1,9 +1,14 @@
-head	1.3;
+head	1.4;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.05.22.56.35;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.05.17.23.59;	author miles;	state Exp;
@@ -25,9 +30,16 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@Comparisons with a literal are written with the literal first ("true".equals(text)), so that none depends on its caller for not being handed null.
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
 @
 text
 @/*
@@ -92,9 +104,10 @@ public class SignIn implements Action {
                     form.accepted();
                     // Whatever this browser showed us until now is
                     // worth nothing from here on (4.1).
+                    String then = SignedIn.then(request.getSession());
                     Session session = request.renewSession();
                     SignedIn.signIn(session, attempt.getAccount());
-                    return Response.redirect("/account");
+                    return Response.redirect(then);
                 }
                 // One answer for everything that is wrong (3.2); and
                 // one that says nothing of accounts either (5.3).
@@ -113,6 +126,18 @@ public class SignIn implements Action {
                                               values));
     }
 }
+@
+
+
+1.3
+log
+@Comparisons with a literal are written with the literal first ("true".equals(text)), so that none depends on its caller for not being handed null.
+@
+text
+@d63 1
+d66 1
+a66 1
+                    return Response.redirect("/account");
 @
 
 

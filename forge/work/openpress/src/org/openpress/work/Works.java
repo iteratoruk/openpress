@@ -79,16 +79,32 @@ public class Works {
         check(manuscript);
         return (Work) database.transact(new com.iterator.sql.Work() {
             public Object run(DatabaseSession session) {
-                Work work = (Work) session.queryOne("work.nextNumber", null,
-                                                    Work.class);
-                work.setHandle(prefix + "/" + digits(work.getWorkNo()));
-                work.setState(Work.SUBMITTED);
-                session.update("work.insert", work);
-                store(session, work, manuscript);
-                happened(session, work, WorkEvent.SUBMITTED, Work.SUBMITTED);
-                return read(session, work.getHandle());
+                return submit(session, manuscript, null);
             }
         });
+    }
+
+    /**
+     * Stores a manuscript as revision 1 of a new work, in the
+     * caller's transaction (SUBMIT-1, 4.6).
+     *
+     * @param personNo who submitted it; null for nobody known
+     * @return the work, as find would give it
+     * @exception IllegalArgumentException if the manuscript is not
+     *            fit to be stored; the message says why
+     */
+    public Work submit(DatabaseSession session, Manuscript manuscript,
+                       Integer personNo) {
+        check(manuscript);
+        Work work = (Work) session.queryOne("work.nextNumber", null,
+                                            Work.class);
+        work.setHandle(prefix + "/" + digits(work.getWorkNo()));
+        work.setState(Work.SUBMITTED);
+        session.update("work.insert", work);
+        store(session, work, manuscript);
+        happened(session, work, WorkEvent.SUBMITTED, Work.SUBMITTED,
+                 personNo);
+        return read(session, work.getHandle());
     }
 
     /**
@@ -111,7 +127,8 @@ public class Works {
                                                        + handle);
                 }
                 store(session, work, manuscript);
-                happened(session, work, WorkEvent.REVISED, work.getState());
+                happened(session, work, WorkEvent.REVISED, work.getState(),
+                         null);
                 return read(session, handle);
             }
         });
@@ -155,9 +172,11 @@ public class Works {
      * only place either is written.
      */
     private static void happened(DatabaseSession session, Work work,
-                                 String event, String state) {
+                                 String event, String state,
+                                 Integer personNo) {
         WorkEvent happened = new WorkEvent();
         happened.setWorkNo(work.getWorkNo());
+        happened.setPersonNo(personNo);
         happened.setEvent(event);
         happened.setState(state);
         session.update("event.insert", happened);

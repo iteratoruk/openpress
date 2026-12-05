@@ -430,7 +430,8 @@ Update this section as the project moves. Last updated 4 December 2026.
   `op_work.state` a convenience, both written by `Works.happened` only;
   `disagreements()` is the nightly check. `org.openpress.files.FileStore`
   keeps files at `works/0042/3/paper.tex`, never overwrites, and returns
-  length and SHA-1. Not built yet: who did each thing, persons, journals.
+  length and SHA-1. Who did each thing and journals came with SUBMIT-1
+  (below).
 - PostgreSQL 6.5 traps met there: `work` and `position` are reserved words
   and cannot name a column; a subselect is not allowed in a select list; a
   rule `do instead nothing` makes the backend send no completion, so psql
@@ -601,13 +602,9 @@ Update this section as the project moves. Last updated 4 December 2026.
   `org.openpress.web.ShowWork` at `/works/PREFIX/NUMBER`, template
   `web/WEB-INF/templates/work/show.html`, `web/WEB-INF/web.xml` (one
   mapping, `/*`) naming the
-  wiring `/etc/openpress/web`. It is **not deployed**: the system Tomcat
-  and Apache know nothing of it, and no wiring file exists in `/etc`. It
-  was proven in a private Tomcat run as `miles` from a directory holding
-  its own `server.xml` (port 8081, absolute `docBase`, a copy of
-  `/usr/local/tomcat/etc`), which changes nothing in the system; where it
-  is installed for good is an open decision. The page is public and shows
-  submitted works: PAGE-1 says this must be settled before release.
+  wiring `/etc/openpress/web`. It is installed (step 99, below). Who may
+  see it was settled by SUBMIT-1: until published, only the submitter and
+  the journal's editors; anyone else gets the 404 of a missing work.
 - `iterator-sql` has `DatabaseMigrator(pool, series, SchemaChange[])` (note
   `doc/sql-6.txt`, SQL-6): `migrate()` applies the pending changes in
   order, each in one transaction with its row in the table `schema_change`
@@ -788,7 +785,10 @@ Update this section as the project moves. Last updated 4 December 2026.
   `/account` (302 to `/sign-in` for a stranger), `SignOut` at `/sign-out`
   (POST with the form token). `SignedIn.account(request, accounts)` reads
   the account afresh each request. `Accounts.numbered(n)` and
-  `person(account)` were added. No page yet requires being signed in.
+  `person(account)` were added. A page that requires being signed in
+  calls `SignedIn.signInFirst(request, path)`, which keeps the path in the
+  session text `then`; `SignIn` reads it before renewing the session and
+  follows it only if it begins with one `/` (SUBMIT-1, 4.1).
 - **A forgotten password** (note `openpress/doc/forgotten.txt`, ACCOUNT-3,
   4 December 2026). `Resets(database, secondsToUse, lettersAllowed,
   secondsCounted)`: `ask(address)` stores a row of `op_password_reset`
@@ -814,6 +814,39 @@ Update this section as the project moves. Last updated 4 December 2026.
   failures are not seen in that run. Not done: the sign-in refusal is
   not lifted by a reset; no letter says the password was changed; the
   link is in Apache's access log.
+- **Journals and submission** (note `openpress/doc/submission.txt`,
+  SUBMIT-1, 5 December 2026; package `org.openpress.journal`). Change
+  `005-journals.sql`: `op_journal` (code, title), `op_journal_editor`,
+  `op_submission` (work, journal, submitter; never changed), and
+  `op_work_event.person_no` (who made it happen; null before). `Journals`:
+  `found(code, title)` and `appoint(code, address)`, run from the shell by
+  `Command`, which now passes the texts after the method's name as String
+  arguments (CONTAINER 6.5): as root, `su tomcat -s /bin/sh -c "java
+  -classpath /usr/local/openpress/webapp/WEB-INF/classes:/usr/local/lib/postgresql.jar
+  com.iterator.container.Command /etc/openpress/web journals found stubbs
+  'The Stubbs Review'"` (mind the quoting). `Submissions.submit(account,
+  code, manuscript)` stores the work (`Works.submit(session, manuscript,
+  personNo)`, in the caller's transaction), the submission, and queues
+  `submission-received` to the submitter and `submission-arrived` to each
+  editor; `maySee(account, work)`; `ofPerson`; `ofWork`. Pages: `Submit` at
+  `/submit` (GET, POST multipart; journal, title, abstract, byline one
+  author a line, `paper` .tex with `\documentclass` or `\documentstyle`,
+  `bibliography` .bib, `figure1`-`figure3` .eps/.ps; files keep their names,
+  which must be file-store names and differ); `ShowWork` now only for the
+  submitter and editors; `/account` lists one's submissions; the banner
+  has "Submit a paper". Uploads go to `/var/lib/openpress/uploads` (700,
+  `tomcat`), ten million bytes a request. `HouseStyleTest` has 19 pages.
+  Only LaTeX for now; ISO 12083 SGML later. A comment under a statement's
+  heading must not contain an apostrophe: `StatementText` takes it for a
+  quoted string and leaves the parameters after it unreplaced.
+- **The installed database holds the first journal and paper** (5 December
+  2026): The Stubbs Review (`stubbs`), whose editor is Miles McCarthy
+  (`Miles.McCarthy@example.ac.uk`, password `the speculative public`), and
+  his paper "The Speculative Public: Who Bought Railway Shares in 1845?",
+  `1999.1/0001`, submitted through Apache from the host. Its files are
+  `openpress/test/org/openpress/web/stubbs` (`manias.tex`, `manias.bib`,
+  `mania.eps`), which `SubmitTest` also sends; they are the case for the
+  TeX slice.
 - Not installed: TeX.
 - The CVS repository exists in `/var/lib/cvs`, owned by `miles`, served by
   pserver through inetd (provisioning step `60-cvs`). `forge-push`, `forge-mirror`, `forge-attach` and `forge-cvs` work and are tested

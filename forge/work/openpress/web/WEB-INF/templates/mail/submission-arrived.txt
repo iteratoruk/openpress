@@ -1,0 +1,15 @@
+Subject: A paper for ${letter.journal}
+
+Dear ${letter.name},
+
+${letter.submitter} has sent a paper to ${letter.journal}:
+
+    ${letter.title}
+
+It is known to us as ${letter.handle}.  Its page, with its files,
+is the following; you will need to be signed in to see it.
+
+${site}/works/${letter.handle}
+
+Open Press
+${site}

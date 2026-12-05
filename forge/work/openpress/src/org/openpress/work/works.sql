@@ -66,10 +66,10 @@ select work_no, revision_no, name, path, length, sha1
  order by revision_no, name;
 
 -- name: event.insert
-insert into op_work_event (work_no, event, state, happened_at)
-values (:workNo, :event, :state, 'now'::datetime);
+insert into op_work_event (work_no, event, state, happened_at, person_no)
+values (:workNo, :event, :state, 'now'::datetime, :personNo);
 
 -- name: event.ofWork
-select sequence, work_no, event, state, happened_at
+select sequence, work_no, event, state, happened_at, person_no
   from op_work_event where work_no = :workNo
  order by sequence;

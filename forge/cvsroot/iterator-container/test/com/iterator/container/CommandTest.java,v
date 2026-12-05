@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.05.22.20.03;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.03.15.13.06;	author miles;	state Exp;
@@ -15,10 +20,11 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Command: one method of one component of a wiring called from the
-shell, with nothing started (CONTAINER-1, 6.5).
+@Command gives the texts after the method's name to the method as its
+arguments (note CONTAINER, 6.5), for founding a journal and the like
+from the shell.
 @
 text
 @/*
@@ -41,7 +47,9 @@ text
  */
 package com.iterator.container;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 
@@ -130,5 +138,48 @@ public class CommandTest extends TestCase {
                    e.getMessage().startsWith(wiring.getPath() + ": "));
         }
     }
+
+    /** 6.5: texts after the method are its arguments. */
+    public void testTextsAreTheArguments() throws Exception {
+        writeWiring(directory.getPath() + "/marker");
+        new Command(wiring, "marker", "note",
+                    new String[] { "said", "The Stubbs Review" }).run();
+        BufferedReader in = new BufferedReader(
+                new FileReader(new File(directory, "marker.said")));
+        assertEquals("The Stubbs Review", in.readLine());
+        in.close();
+    }
+
+    /** 6.5: a method must take as many texts as are given. */
+    public void testAMethodOfAnotherNumberOfArguments() throws Exception {
+        writeWiring(directory.getPath() + "/marker");
+        try {
+            new Command(wiring, "marker", "note",
+                        new String[] { "said" }).run();
+            fail("ran");
+        } catch (WiringException e) {
+            assert(e.getMessage(), e.getMessage().indexOf("note") >= 0);
+        }
+        try {
+            new Command(wiring, "marker", "stop",
+                        new String[] { "now" }).run();
+            fail("ran");
+        } catch (WiringException e) {
+            assert(e.getMessage(), e.getMessage().indexOf("stop") >= 0);
+        }
+    }
 }
 @
+
+
+1.1
+log
+@Command: one method of one component of a wiring called from the
+shell, with nothing started (CONTAINER-1, 6.5).
+@
+text
+@d21 1
+d23 1
+d110 30
+@
+

@@ -1028,3 +1028,28 @@ Instead the program reads and drops what remains of every body, up to four
 times the limit (WEB-3, 5.3). Tried again: 6,000,000 bytes were answered by
 our 413 page through Apache. 25,000,000 bytes, past the bound and not read,
 still gave Apache's 500, as the note says they will.
+
+## 5 December 2026: journals, and the first paper submitted
+
+Step 99 was applied again to install submission (note SUBMIT-1). The
+install script now makes `/var/lib/openpress/uploads` (mode 700, owned by
+`tomcat`). The step's check was extended. Through the system's Apache it
+showed that `/submit` sends a stranger to sign in, and that a form with a
+file is read on the way. An 11,000,000-byte body was answered with Open
+Press's own 413 (it carries `X-Request`). No upload was left behind.
+
+The trial was then run from the host on port 8080 with `curl`. Miles
+McCarthy registered and confirmed from the letter in `/var/mail/kept`.
+The Stubbs Review was founded and Miles appointed its editor with
+`Command`, run as `tomcat`. Miles signed in: asking for `/submit` as a
+stranger sent him to `/sign-in`, and signing in sent him back to
+`/submit`. He then sent his paper, three files and the texts, in 0.6
+seconds; the answer was 302 to `/works/1999.1/0001`.
+
+The page showed the work to Miles and gave a stranger 404. The SHA-1
+digests in `op_file` match the files on the host. The history records
+`submitted` by person 3. Two letters were kept, "Your paper for The Stubbs
+Review" and "A paper for The Stubbs Review", both to Miles as submitter and
+editor.
+
+`psql -c` with two statements prints only the result of the last.

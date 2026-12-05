@@ -1,9 +1,14 @@
-head	1.4;
+head	1.5;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.05.22.56.35;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.04.14.59.09;	author miles;	state Exp;
@@ -30,9 +35,16 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@The house style (note STYLE-1): every page is valid HTML 4.01 Strict, readable in Lynx, and meets the priority 1 and 2 checkpoints of the W3C's accessibility guidelines.  One style sheet, served by Apache; a banner and foot shared by every page; a home page at /.  HouseStyleTest holds each page to the note with nsgmls and lynx.
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
 @
 text
 @#!/bin/sh
@@ -44,8 +56,9 @@ text
 # /home/miles/build/openpress/webapp.  Run it as root.  It
 #
 #   puts the application in /usr/local/openpress/webapp;
-#   makes /var/lib/openpress/store and /var/log/openpress, which the
-#     user tomcat may write in, the first time;
+#   makes /var/lib/openpress/store, /var/lib/openpress/uploads and
+#     /var/log/openpress, which the user tomcat may write in, the first
+#     time;
 #   puts the wiring in /etc/openpress/web the first time, and leaves
 #     alone one that is there;
 #   brings the tables of the database up to date;
@@ -82,8 +95,12 @@ if [ -z "$WEBAPP" ] || [ ! -f "$WEBAPP/WEB-INF/web.xml" ]; then
     exit 1
 fi
 
-mkdir -p $PLACE /etc/openpress /var/lib/openpress/store /var/log/openpress
-chown tomcat.tomcat /var/lib/openpress/store /var/log/openpress
+mkdir -p $PLACE /etc/openpress /var/lib/openpress/store \
+         /var/lib/openpress/uploads /var/log/openpress
+chown tomcat.tomcat /var/lib/openpress/store /var/lib/openpress/uploads \
+                    /var/log/openpress
+# Files sent with forms are nobody else's business while they wait.
+chmod 700 /var/lib/openpress/uploads
 
 # The wirings: of the web application, and of the sending of letters.
 for part in web mail; do
@@ -145,6 +162,22 @@ update-rc.d openpress-mail start 91 2 3 4 5 . stop 09 0 1 6 . >/dev/null
 /etc/init.d/tomcat start >/dev/null
 /etc/init.d/openpress-mail start >/dev/null
 echo "Open Press is installed in $PLACE/webapp"
+@
+
+
+1.4
+log
+@The house style (note STYLE-1): every page is valid HTML 4.01 Strict, readable in Lynx, and meets the priority 1 and 2 checkpoints of the W3C's accessibility guidelines.  One style sheet, served by Apache; a banner and foot shared by every page; a home page at /.  HouseStyleTest holds each page to the note with nsgmls and lynx.
+@
+text
+@d10 3
+a12 2
+#   makes /var/lib/openpress/store and /var/log/openpress, which the
+#     user tomcat may write in, the first time;
+d49 6
+a54 2
+mkdir -p $PLACE /etc/openpress /var/lib/openpress/store /var/log/openpress
+chown tomcat.tomcat /var/lib/openpress/store /var/log/openpress
 @
 
 

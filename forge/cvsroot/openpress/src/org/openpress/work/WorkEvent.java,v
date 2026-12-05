@@ -1,30 +1,39 @@
-head     1.1;
-branch   1.1.1;
-access   ;
-symbols  start:1.1.1.1 openpress:1.1.1;
-locks    ; strict;
-comment  @# @;
+head	1.2;
+access;
+symbols
+	start:1.1.1.1 openpress:1.1.1;
+locks; strict;
+comment	@# @;
 
+
+1.2
+date	2026.12.05.22.35.34;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
-date     2026.12.02.21.42.44;  author miles;  state Exp;
-branches 1.1.1.1;
-next     ;
+date	2026.12.02.21.42.44;	author miles;	state Exp;
+branches
+	1.1.1.1;
+next	;
 
 1.1.1.1
-date     2026.12.02.21.42.44;  author miles;  state Exp;
-branches ;
-next     ;
+date	2026.12.02.21.42.44;	author miles;	state Exp;
+branches;
+next	;
 
 
 desc
 @@
 
 
-
-1.1
+1.2
 log
-@Initial revision
+@Submission of a paper to a journal (SUBMIT-1, 4.6 to 7): the work, the
+record of who sent it where, and the letters to the submitter and to
+each editor, in one transaction.  A work is seen by its submitter and
+its journal's editors only.  The history of a work names who made each
+thing happen.
 @
 text
 @/*
@@ -59,6 +68,12 @@ public class WorkEvent {
     private String event;
     private String state;
     private Timestamp happenedAt;
+
+    /**
+     * Who made it happen; null where nobody did, and for what was
+     * stored before change 5 (SUBMIT-1, 7).
+     */
+    private Integer personNo;
 
     public int getSequence() {
         return sequence;
@@ -95,6 +110,14 @@ public class WorkEvent {
     }
 
     /** When, by the clock of the database. */
+    public Integer getPersonNo() {
+        return personNo;
+    }
+
+    public void setPersonNo(Integer personNo) {
+        this.personNo = personNo;
+    }
+
     public Timestamp getHappenedAt() {
         return happenedAt;
     }
@@ -109,6 +132,16 @@ public class WorkEvent {
     /** A further revision of it was stored. */
     public static final String REVISED = "revised";
 }
+@
+
+
+1.1
+log
+@Initial revision
+@
+text
+@d34 6
+d75 8
 @
 
 

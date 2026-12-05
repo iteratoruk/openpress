@@ -1,10 +1,15 @@
-head	1.5;
+head	1.6;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.6
+date	2026.12.05.22.36.56;	author miles;	state Exp;
+branches;
+next	1.5;
 
 1.5
 date	2026.12.05.21.43.03;	author miles;	state Exp;
@@ -42,14 +47,10 @@ desc
 @@
 
 
-1.5
+1.6
 log
-@Forms that send files (note WEB-3): a body in multipart/form-data
-is read by the program, its files written to the directory of an
-Uploads component of the wiring and removed once the request has been
-answered.  Field texts are parameters.  A body longer than allowed is
-refused with 413, one that cannot be read with 400, and no action is
-asked.
+@Request.with(parameters, uploads), for tests of actions that are sent
+files (WEB-3, 6.3).
 @
 text
 @/*
@@ -159,6 +160,14 @@ public class Request {
      * one of the same name.
      */
     public Request with(Map more) {
+        return with(more, uploads);
+    }
+
+    /**
+     * This request with more parameters, as with(more), and with
+     * these uploads in place of its own: for tests (WEB-3, 6.3).
+     */
+    public Request with(Map more, Map uploads) {
         Map all = new HashMap(parameters);
         all.putAll(more);
         Request made = new Request(identifier, method, path, all, headers,
@@ -251,6 +260,20 @@ public class Request {
         return place;
     }
 }
+@
+
+
+1.5
+log
+@Forms that send files (note WEB-3): a body in multipart/form-data
+is read by the program, its files written to the directory of an
+Uploads component of the wiring and removed once the request has been
+answered.  Field texts are parameters.  A body longer than allowed is
+refused with 413, one that cannot be read with 400, and no action is
+asked.
+@
+text
+@d108 8
 @
 
 

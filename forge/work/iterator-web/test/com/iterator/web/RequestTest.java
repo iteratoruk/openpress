@@ -140,4 +140,21 @@ public class RequestTest extends TestCase {
         assert(request.with(more).getUpload("paper") == paper);
         assertEquals(0, new Request("2", "GET", "/", null).getUploads().size());
     }
+
+    /** WEB-3, 6.3: with() giving uploads, the session shared. */
+    public void testWithMoreParametersAndUploads() {
+        Request browser = new Request("1", "POST", "/", null);
+        Session session = browser.beginSession();
+        Map uploads = new HashMap();
+        Upload paper = new Upload("paper", "manias.tex", null, 1,
+                                  new File("/tmp/nothing"));
+        uploads.put("paper", paper);
+        Map more = new HashMap();
+        more.put("title", "On Manias");
+        Request sending = browser.with(more, uploads);
+        assert(sending.getUpload("paper") == paper);
+        assertEquals("On Manias", sending.getParameter("title"));
+        assert(sending.getSession() == session);
+        assertEquals(0, browser.getUploads().size());
+    }
 }

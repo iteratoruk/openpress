@@ -105,6 +105,14 @@ public class Request {
      * one of the same name.
      */
     public Request with(Map more) {
+        return with(more, uploads);
+    }
+
+    /**
+     * This request with more parameters, as with(more), and with
+     * these uploads in place of its own: for tests (WEB-3, 6.3).
+     */
+    public Request with(Map more, Map uploads) {
         Map all = new HashMap(parameters);
         all.putAll(more);
         Request made = new Request(identifier, method, path, all, headers,

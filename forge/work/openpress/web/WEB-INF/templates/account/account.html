@@ -12,6 +12,19 @@
 <p>You are signed in as ${person.name}, with the mail address
 ${account.address}.</p>
 
+<h2>Your submissions</h2>
+#if submissions
+<ul>
+#each submission in submissions
+<li><a href="/works/${submission.handle}">${submission.title}</a>, to
+${submission.journalTitle}, ${submission.submittedAt}</li>
+#end
+</ul>
+#else
+<p>You have submitted nothing yet.</p>
+#end
+<p><a href="/submit">Submit a paper</a></p>
+
 <form method="post" action="/sign-out">
 <div><input type="hidden" name="token" value="${form.token}"></div>
 <p>If this is not your own computer, sign out before you leave it.<br>

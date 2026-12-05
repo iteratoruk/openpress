@@ -19,6 +19,12 @@
 #   the form for signing in is shown, and the page of an account sends
 #   whoever is not signed in to it;
 #
+#   the page for submitting a paper sends whoever is not signed in to
+#   sign in, whether they ask for it or send it a form with a file (which
+#   is read, so the place for uploads works); a body of eleven million
+#   bytes is refused by Open Press itself with 413 through Apache; and no
+#   upload is left behind;
+#
 #   the nightly removal of ended sessions is in cron's hands.
 #
 #   the program that sends the letters is running, and a job put on the
@@ -125,4 +131,35 @@ if status != 404 or not has(page, "This link cannot be used"):
 status, headers, page = ask("GET", "/account", None, None)
 if status != 302 or not has(headers.getheader("Location") or "", "/sign-in"):
     fail("/account did not send a stranger to /sign-in: %s" % status)
-sys.exit(0)'
+
+status, headers, page = ask("GET", "/submit", None, None)
+if status != 302 or not has(headers.getheader("Location") or "", "/sign-in"):
+    fail("/submit did not send a stranger to /sign-in: %s" % status)
+
+def sending(size):
+    boundary = "----------check" + str(size)
+    body = ("--" + boundary + "\r\n"
+            + "Content-Disposition: form-data; name=\"title\"\r\n\r\nA check\r\n"
+            + "--" + boundary + "\r\n"
+            + "Content-Disposition: form-data; name=\"paper\"; filename=\"check.tex\"\r\n"
+            + "Content-Type: application/x-tex\r\n\r\n"
+            + "x" * size + "\r\n--" + boundary + "--\r\n")
+    h = httplib.HTTP("127.0.0.1", 80)
+    h.putrequest("POST", "/submit")
+    h.putheader("Host", "127.0.0.1")
+    h.putheader("Content-Type", "multipart/form-data; boundary=" + boundary)
+    h.putheader("Content-Length", str(len(body)))
+    h.endheaders()
+    h.send(body)
+    status, message, headers = h.getreply()
+    return status, headers, h.getfile().read()
+
+status, headers, page = sending(1000)
+if status != 302 or not has(headers.getheader("Location") or "", "/sign-in"):
+    fail("a form with a file sent to /submit was not read: %s" % status)
+status, headers, page = sending(11000000)
+if status != 413 or not headers.getheader("X-Request"):
+    fail("eleven million bytes were not refused by Open Press: %s" % status)
+sys.exit(0)' || exit 1
+left=`ls /var/lib/openpress/uploads | wc -l`
+test $left -eq 0 || { echo "$left uploads left in /var/lib/openpress/uploads"; exit 1; }

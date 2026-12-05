@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.05.22.56.35;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.04.13.37.03;	author miles;	state Exp;
@@ -15,9 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
 @
 text
 @/*
@@ -51,6 +63,7 @@ import com.iterator.web.Response;
 
 import org.openpress.account.Account;
 import org.openpress.account.Accounts;
+import org.openpress.journal.Submissions;
 
 /**
  * The page of whoever is signed in: who they are to us, and the
@@ -61,10 +74,13 @@ public class ShowAccount implements Action {
     private static final String[] NO_FIELDS = {};
 
     private Accounts accounts;
+    private Submissions submissions;
     private Templates templates;
 
-    public ShowAccount(Accounts accounts, Templates templates) {
+    public ShowAccount(Accounts accounts, Submissions submissions,
+                       Templates templates) {
         this.accounts = accounts;
+        this.submissions = submissions;
         this.templates = templates;
     }
 
@@ -77,8 +93,26 @@ public class ShowAccount implements Action {
         values.put("account", account);
         values.put("person", accounts.person(account));
         values.put("form", new Form(request, NO_FIELDS));
+        values.put("submissions",
+                   submissions.ofPerson(account.getPersonNo()));
         return Response.html(templates.render("account/account.html",
                                               values));
     }
 }
 @
+
+
+1.1
+log
+@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@
+text
+@d32 1
+d43 1
+d46 2
+a47 1
+    public ShowAccount(Accounts accounts, Templates templates) {
+d49 1
+d62 2
+@
+

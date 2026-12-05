@@ -29,6 +29,7 @@ import com.iterator.web.Response;
 
 import org.openpress.account.Account;
 import org.openpress.account.Accounts;
+import org.openpress.journal.Submissions;
 
 /**
  * The page of whoever is signed in: who they are to us, and the
@@ -39,10 +40,13 @@ public class ShowAccount implements Action {
     private static final String[] NO_FIELDS = {};
 
     private Accounts accounts;
+    private Submissions submissions;
     private Templates templates;
 
-    public ShowAccount(Accounts accounts, Templates templates) {
+    public ShowAccount(Accounts accounts, Submissions submissions,
+                       Templates templates) {
         this.accounts = accounts;
+        this.submissions = submissions;
         this.templates = templates;
     }
 
@@ -55,6 +59,8 @@ public class ShowAccount implements Action {
         values.put("account", account);
         values.put("person", accounts.person(account));
         values.put("form", new Form(request, NO_FIELDS));
+        values.put("submissions",
+                   submissions.ofPerson(account.getPersonNo()));
         return Response.html(templates.render("account/account.html",
                                               values));
     }

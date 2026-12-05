@@ -18,7 +18,9 @@
  */
 package com.iterator.container;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 
@@ -105,6 +107,36 @@ public class CommandTest extends TestCase {
         } catch (WiringException e) {
             assert(e.getMessage(),
                    e.getMessage().startsWith(wiring.getPath() + ": "));
+        }
+    }
+
+    /** 6.5: texts after the method are its arguments. */
+    public void testTextsAreTheArguments() throws Exception {
+        writeWiring(directory.getPath() + "/marker");
+        new Command(wiring, "marker", "note",
+                    new String[] { "said", "The Stubbs Review" }).run();
+        BufferedReader in = new BufferedReader(
+                new FileReader(new File(directory, "marker.said")));
+        assertEquals("The Stubbs Review", in.readLine());
+        in.close();
+    }
+
+    /** 6.5: a method must take as many texts as are given. */
+    public void testAMethodOfAnotherNumberOfArguments() throws Exception {
+        writeWiring(directory.getPath() + "/marker");
+        try {
+            new Command(wiring, "marker", "note",
+                        new String[] { "said" }).run();
+            fail("ran");
+        } catch (WiringException e) {
+            assert(e.getMessage(), e.getMessage().indexOf("note") >= 0);
+        }
+        try {
+            new Command(wiring, "marker", "stop",
+                        new String[] { "now" }).run();
+            fail("ran");
+        } catch (WiringException e) {
+            assert(e.getMessage(), e.getMessage().indexOf("stop") >= 0);
         }
     }
 }

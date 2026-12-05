@@ -36,11 +36,14 @@ import com.iterator.template.Templates;
 import com.iterator.web.Request;
 import com.iterator.web.Response;
 
+import org.openpress.account.Account;
 import org.openpress.account.Accounts;
 import org.openpress.account.Registration;
 import org.openpress.account.Resets;
 import org.openpress.account.SignIns;
 import org.openpress.files.FileStore;
+import org.openpress.journal.Journals;
+import org.openpress.journal.Submissions;
 import org.openpress.work.Manuscript;
 import org.openpress.work.Scratch;
 import org.openpress.work.Works;
@@ -155,7 +158,13 @@ public class HouseStyleTest extends TestCase {
                 new String[] { "token", token(signIn.answer(browser)),
                                "address", "ada@example.ac.uk",
                                "password", "analytical engine" })));
-        page("account", new ShowAccount(accounts, templates).answer(browser));
+        Journals journals = new Journals(scratch.database());
+        journals.found("stubbs", "The Stubbs Review & <Notes>");
+        Submissions submissions = new Submissions(scratch.database(), works);
+        Account ada = accounts.find("ada@example.ac.uk");
+        submissions.submit(ada, "stubbs", paper());
+        page("account", new ShowAccount(accounts, submissions, templates)
+                .answer(browser));
 
         Resets resets = new Resets(scratch.database(), 86400, 3, 86400);
         Forgotten forgotten = new Forgotten(resets, templates);
@@ -184,6 +193,23 @@ public class HouseStyleTest extends TestCase {
         page("reset, done", new ShowPage(templates,
                 "account/reset-done.html").answer(stranger));
 
+        Map named = fields(new String[] { "prefix", "1999.1",
+                                          "number", "0001" });
+        page("work", new ShowWork(works, submissions, accounts, templates)
+                .answer(browser.with(named)));
+
+        Submit submit = new Submit(submissions, journals, accounts,
+                                   templates);
+        Request reader = new Request("r", "GET", "/submit", null);
+        SignedIn.signIn(reader.beginSession(), ada);
+        page("submit", submit.answer(reader));
+        page("submit, refused", submit.answer(browser.with(fields(
+                new String[] { "token", token(submit.answer(browser)),
+                               "journal", "none", "title", "",
+                               "byline", "" }))));
+    }
+
+    private Manuscript paper() {
         Manuscript manuscript = new Manuscript();
         manuscript.setTitle("On the <Motion> of Particles & Waves");
         manuscript.setAbstract("We find that they are <small>.");
@@ -191,12 +217,7 @@ public class HouseStyleTest extends TestCase {
         manuscript.addAuthor("Siobhan O'Brien", null);
         manuscript.addFile("paper.tex",
                            scratch.written("upload1", "\\title{Particles}\n"));
-        String handle = works.submit(manuscript).getHandle();
-        Map named = fields(new String[] {
-            "prefix", handle.substring(0, handle.indexOf('/')),
-            "number", handle.substring(handle.indexOf('/') + 1) });
-        page("work", new ShowWork(works, templates).answer(
-                new Request("r", "GET", "/works/" + handle, named)));
+        return manuscript;
     }
 
     private String text(String name) {
@@ -236,7 +257,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(17, names.size());
+        assertEquals(19, names.size());
     }
 
     /** 3.1 */
@@ -323,11 +344,15 @@ public class HouseStyleTest extends TestCase {
             String name = (String) names.get(i);
             String text = text(name);
             int fields = 0;
-            for (int at = text.indexOf("<input"); at >= 0;
-                    at = text.indexOf("<input", at + 1)) {
+            for (int at = text.indexOf('<'); at >= 0;
+                    at = text.indexOf('<', at + 1)) {
                 String input = text.substring(at, text.indexOf('>', at));
-                if (input.indexOf("type=\"text\"") < 0
-                        && input.indexOf("type=\"password\"") < 0) {
+                boolean typed = input.startsWith("<input")
+                        && (input.indexOf("type=\"text\"") > 0
+                            || input.indexOf("type=\"password\"") > 0
+                            || input.indexOf("type=\"file\"") > 0);
+                if (!typed && !input.startsWith("<select")
+                        && !input.startsWith("<textarea")) {
                     continue;
                 }
                 fields++;

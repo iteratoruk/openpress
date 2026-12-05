@@ -28,7 +28,12 @@ import com.iterator.template.Templates;
 import com.iterator.web.Response;
 import com.iterator.web.Request;
 
+import org.openpress.account.Account;
+import org.openpress.account.Accounts;
 import org.openpress.files.FileStore;
+import org.openpress.journal.Journals;
+import org.openpress.journal.JournalsTest;
+import org.openpress.journal.Submissions;
 import org.openpress.work.Manuscript;
 import org.openpress.work.Scratch;
 import org.openpress.work.Works;
@@ -42,6 +47,8 @@ public class ShowWorkTest extends TestCase {
 
     private Scratch scratch;
     private Works works;
+    private Submissions submissions;
+    private Account author;
     private ShowWork action;
 
     public ShowWorkTest(String name) {
@@ -56,10 +63,26 @@ public class ShowWorkTest extends TestCase {
         }
         works = new Works(scratch.database(), new FileStore(scratch.root()),
                           "1999.1");
+        Accounts accounts = new Accounts(scratch.database(), 259200);
+        submissions = new Submissions(scratch.database(), works);
         File templates = new File(System.getProperty("module.directory"),
                                   "web/WEB-INF/templates");
-        action = new ShowWork(works, new Templates(templates,
-                new Binder(PostgresConverters.registry())));
+        action = new ShowWork(works, submissions, accounts,
+                              new Templates(templates,
+                                  new Binder(PostgresConverters.registry())));
+        try {
+            new Journals(scratch.database()).found("stubbs",
+                                                   "The Stubbs Review");
+            author = JournalsTest.open(scratch, accounts, "A. N. Fenwick",
+                                       "Fenwick@example.ac.uk");
+        } catch (Exception e) {
+            throw new RuntimeException(e.toString());
+        }
+    }
+
+    /** Submitted by the author, whose browser asks for its page. */
+    private void submitted(Manuscript manuscript) {
+        submissions.submit(author, "stubbs", manuscript);
     }
 
     protected void tearDown() {
@@ -86,8 +109,10 @@ public class ShowWorkTest extends TestCase {
         java.util.Map named = new java.util.HashMap();
         named.put("prefix", prefix);
         named.put("number", number);
-        return action.answer(new Request("a1-7", "GET",
-                "/works/" + prefix + "/" + number, named));
+        Request browser = new Request("a1-7", "GET",
+                "/works/" + prefix + "/" + number, named);
+        SignedIn.signIn(browser.beginSession(), author);
+        return action.answer(browser);
     }
 
     private void assertShows(Response response, String text) {
@@ -97,7 +122,7 @@ public class ShowWorkTest extends TestCase {
 
     /** 2.1, 2.2, 2.4 */
     public void testTheLatestRevisionOfTheWork() throws Exception {
-        works.submit(manuscript("On Small Particles & Waves"));
+        submitted(manuscript("On Small Particles & Waves"));
         Response response = asked("1999.1", "0001");
         assertEquals(200, response.getStatus());
         assertEquals("text/html", response.getContentType());
@@ -116,7 +141,7 @@ public class ShowWorkTest extends TestCase {
 
     /** 2.3 */
     public void testEveryRevisionAndTheHistory() throws Exception {
-        works.submit(manuscript("On Small Particles"));
+        submitted(manuscript("On Small Particles"));
         works.revise("1999.1/0001", manuscript("On Very Small Particles"));
         Response response = asked("1999.1", "0001");
         assertShows(response, "<h1>On Very Small Particles</h1>");
@@ -135,7 +160,7 @@ public class ShowWorkTest extends TestCase {
 
     /** 2.5 */
     public void testNoSuchWork() throws Exception {
-        works.submit(manuscript("On Small Particles"));
+        submitted(manuscript("On Small Particles"));
         assertEquals(404, asked("1999.1", "0002").getStatus());
         assertEquals(404, asked("1998.4", "0001").getStatus());
         assertEquals(404, asked("1999.1", "1").getStatus());

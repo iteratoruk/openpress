@@ -1,0 +1,222 @@
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.12.05.22.56.35;	author miles;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.12.05.22.25.35;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
+@
+text
+@Open Press                                                      Miles
+Note: SUBMIT-1                                           January 2000
+
+
+                    Journals, Editors and Submission
+
+
+Status of this Note
+
+   This note says what a journal is to the program, who its editors
+   are, and how an author sends a paper to it.  What the editors then
+   do with the paper is for the note on review.  Comments to the
+   author.
+
+1.  Purpose
+
+   The first journal is the Faculty's own: The Stubbs Review, in
+   which postgraduates in history publish, edited by postgraduates.
+   Its editors have until now received papers as attachments to
+   mail, in whatever form the author's word processor left them, and
+   kept them in folders on whichever machine the editor of the year
+   happened to own.  Papers were lost when the editor changed.
+
+   Here an author signs in, chooses the journal, and sends the
+   paper: its LaTeX source, the figures it includes and its
+   bibliography, with the title, abstract and byline typed into the
+   form.  The paper becomes a work (WORK-1) with a handle from that
+   moment, its files on the file store, and the program records who
+   sent it and to which journal.  The author and the editors are
+   told by mail.
+
+   A paper that has only been submitted is nobody's business but its
+   author's and the editors'.  The page of a work is shown only to
+   them until the work is published, which settles the question
+   PAGE-1 left open.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   journal       A series of publication with a title and a short
+                 code ("stubbs") used in addresses and commands.
+
+   editor        A person who may see, and will later decide upon,
+                 what is submitted to a journal.  A journal may have
+                 several.
+
+   submission    The sending of a work to a journal by a person:
+                 which work, which journal, who, and when.
+
+   submitter     The person who submitted.  Usually one of the
+                 authors; the byline is what the paper says, and
+                 the submitter need not be in it.
+
+3.  Journals and Editors
+
+   3.1.  A journal is founded from the shell, with the program's own
+         wiring (CONTAINER, 6.5):
+
+            java com.iterator.container.Command /etc/openpress/web \
+                    journals found stubbs "The Stubbs Review"
+
+         A code is one to twenty small letters, digits and hyphens,
+         beginning with a letter, and no two journals have one code.
+         A title is required and is at most 200 characters.
+
+   3.2.  An editor is appointed the same way, by the mail address of
+         their account:
+
+            ... journals appoint stubbs Miles.McCarthy@@example.ac.uk
+
+         There MUST be an active account of that address; it is the
+         person of the account who becomes editor.  Appointing an
+         editor twice changes nothing.
+
+   3.3.  A journal's code, title and editors are kept with the time
+         of founding and of each appointment.  Nothing yet ends an
+         appointment or a journal.
+
+4.  Submitting
+
+   4.1.  The page is at /submit and only somebody signed in may use
+         it.  A stranger is sent to the page for signing in, and
+         from there, once signed in, back to /submit.  (This is
+         ACCOUNT-2, 8, "sending them back where they were going": the
+         session holds the path while the reader signs in.  Only a
+         path of this site, beginning with one "/", is ever followed.)
+
+   4.2.  The form is sent as multipart/form-data (WEB-3) and carries
+         the token of WEB-2, 6.  Its fields:
+
+            journal       chosen from the journals there are
+            title         required, at most 500 characters
+            abstract      at most 4000 characters
+            byline        the authors' names as the paper gives
+                          them, one to a line, in order; at least
+                          one; it starts with the submitter's name
+            paper         the LaTeX source, required
+            bibliography  a BibTeX file
+            figure1 to    figures the source includes
+            figure3
+
+   4.3.  A file keeps the name it had on the author's machine (WEB-3,
+         3.5), because the source names its figures and its
+         bibliography and will be typeset with them as they are.  So
+         the name MUST be one the file store takes (WORK-1, 5.2), the
+         names of one submission MUST differ, and each MUST end as
+         its field requires: ".tex" for the paper, ".bib" for the
+         bibliography, ".eps" or ".ps" for a figure.
+
+   4.4.  The paper MUST NOT be empty, and MUST contain
+         "\documentclass" (LaTeX2e) or "\documentstyle" (LaTeX 2.09):
+         this is a check that the author has not sent their word
+         processor's file by mistake, not a judgement of the LaTeX.
+
+   4.5.  What is wrong is said beside its field, as on every form
+         (WEB-2, 5).  A browser cannot be made to choose a file, so
+         when the form is shown again its files are lost; the page
+         says so above the file fields.
+
+   4.6.  When everything is right, in one transaction: the work is
+         stored with the manuscript as its revision 1 (WORK-1); its
+         history records that it was submitted and by whom; the
+         submission is recorded; and letters are queued (5).  The
+         browser is then sent to the page of the work.
+
+   4.7.  A body larger than the program takes (10,000,000 bytes in
+         the wiring as installed) is refused as WEB-3, 5.1 has it.
+
+5.  Letters
+
+   5.1.  The submitter is sent "submission-received": the title, the
+         journal, the handle and the address of the work's page.
+
+   5.2.  Each editor of the journal is sent "submission-arrived":
+         the same, with the submitter's name.
+
+6.  Who Sees a Work
+
+   6.1.  Until it is published, the page of a work is shown only to
+         its submitter and to the editors of the journal it was
+         submitted to, signed in.  To anybody else, signed in or
+         not, the answer is the one for a work that does not exist:
+         404, and the same page.  Nobody can learn from us that a
+         paper is under consideration.
+
+   6.2.  The page says to which journal the work was submitted, when
+         and by whom.
+
+   6.3.  The page of one's account lists one's submissions, the
+         latest first, each with its title, journal and date, as a
+         link to the work.
+
+   6.4.  Nothing is published yet, so no work's page is public.
+
+7.  Who Did Each Thing
+
+   The history of a work (WORK-1, 7.1) records, for each event, the
+   person who made it happen, where there was one.  Works stored
+   before this note have no such person.
+
+8.  Not Yet Covered
+
+   Ending an appointment.  A page listing a journal's submissions
+   for its editors, and everything else editors do: that is review.
+   Submission in SGML (ISO 12083).  A revised paper sent by its
+   author.  Withdrawing a submission.  Fetching the files.  Whether
+   a name in the byline is a given person (WORK-1, 8.2).  A title
+   longer than a line is not folded in the letters, and so may run
+   past the 72 characters Pine shows.
+@
+
+
+1.1
+log
+@Journals and their editors (note SUBMIT-1, section 3): a journal is
+founded, and an editor appointed by the address of their account, from
+the shell through Command.  Change 5 also makes the table of
+submissions and gives the history of a work the person who made each
+thing happen.
+@
+text
+@d169 3
+a171 1
+   a name in the byline is a given person (WORK-1, 8.2).
+@
+

@@ -31,6 +31,12 @@ public class WorkEvent {
     private String state;
     private Timestamp happenedAt;
 
+    /**
+     * Who made it happen; null where nobody did, and for what was
+     * stored before change 5 (SUBMIT-1, 7).
+     */
+    private Integer personNo;
+
     public int getSequence() {
         return sequence;
     }
@@ -66,6 +72,14 @@ public class WorkEvent {
     }
 
     /** When, by the clock of the database. */
+    public Integer getPersonNo() {
+        return personNo;
+    }
+
+    public void setPersonNo(Integer personNo) {
+        this.personNo = personNo;
+    }
+
     public Timestamp getHappenedAt() {
         return happenedAt;
     }

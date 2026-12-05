@@ -20,6 +20,7 @@ package org.openpress.web;
 
 import com.iterator.commons.secret.Secret;
 import com.iterator.web.Request;
+import com.iterator.web.Response;
 import com.iterator.web.Session;
 
 import org.openpress.account.Account;
@@ -39,7 +40,41 @@ final class SignedIn {
      */
     static final String PASSWORD = "password";
 
+    /**
+     * The name under which a session carries the path the reader was
+     * going to when they were asked to sign in (SUBMIT-1, 4.1).
+     */
+    static final String THEN = "then";
+
     private SignedIn() {
+    }
+
+    /**
+     * Sends a reader who is not signed in to sign in, and remembers
+     * where they were going.
+     */
+    static Response signInFirst(Request request, String path) {
+        Session session = request.getSession();
+        if (session == null) {
+            session = request.beginSession();
+        }
+        session.put(THEN, path);
+        return Response.redirect("/sign-in");
+    }
+
+    /**
+     * Where to send a reader who has just signed in: where they were
+     * going, if that is a path of this site, or their account.
+     *
+     * @param session the session they had before signing in, or null
+     */
+    static String then(Session session) {
+        String then = session == null ? null : session.get(THEN);
+        if (then == null || !then.startsWith("/") || then.startsWith("//")
+                || then.indexOf('\\') >= 0) {
+            return "/account";
+        }
+        return then;
     }
 
     /**

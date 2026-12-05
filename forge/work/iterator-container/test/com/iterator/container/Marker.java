@@ -40,4 +40,11 @@ public class Marker {
     public void stop() throws IOException {
         new FileWriter(path + ".stopped").close();
     }
+
+    /** Writes the text to a file of that name beside the others. */
+    public void note(String name, String text) throws IOException {
+        FileWriter writer = new FileWriter(path + "." + name);
+        writer.write(text);
+        writer.close();
+    }
 }

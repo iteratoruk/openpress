@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.05.22.56.35;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.04.18.27.18;	author miles;	state Exp;
@@ -15,9 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
 @
 text
 @/*
@@ -57,6 +69,7 @@ import org.openpress.account.Accounts;
 import org.openpress.account.Registration;
 import org.openpress.account.Resets;
 import org.openpress.account.SignIns;
+import org.openpress.journal.Submissions;
 import org.openpress.work.Scratch;
 
 /**
@@ -99,7 +112,8 @@ public class ForgottenTest extends TestCase {
             reset = new Reset(resets, templates);
             signIn = new SignIn(new SignIns(scratch.database(), 5, 900),
                                 templates);
-            showAccount = new ShowAccount(accounts, templates);
+            showAccount = new ShowAccount(accounts,
+                    new Submissions(scratch.database(), null), templates);
             Registration asked = new Registration();
             asked.setName("Ada Lovelace");
             asked.setAddress(ADDRESS);
@@ -345,3 +359,16 @@ public class ForgottenTest extends TestCase {
     }
 }
 @
+
+
+1.1
+log
+@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
+@
+text
+@d38 1
+d81 2
+a82 1
+            showAccount = new ShowAccount(accounts, templates);
+@
+
