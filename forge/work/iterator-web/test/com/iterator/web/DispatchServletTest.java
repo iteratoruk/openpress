@@ -18,6 +18,10 @@
  */
 package com.iterator.web;
 
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+
 import javax.servlet.http.Cookie;
 import junit.framework.TestCase;
 
@@ -228,5 +232,154 @@ public class DispatchServletTest extends TestCase {
         request.headers.put("Host", "127.0.0.1:8080");
         assertEquals("http://www.w3.org/",
                      asked(extras(), request).header("Location"));
+    }
+
+    // Forms that send files (note WEB-3).
+
+    private static final String BOUNDARY = "----------7d02e1a3b40116";
+
+    /** Remembers what it was given, and fails when asked to. */
+    private static class Keeper implements Action {
+        Upload upload;
+        String title;
+        boolean asked;
+        byte[] read;
+
+        public Response answer(Request request) throws Exception {
+            asked = true;
+            upload = request.getUpload("paper");
+            title = request.getParameter("title");
+            if (upload != null) {
+                FileInputStream in = new FileInputStream(upload.getFile());
+                read = new byte[(int) upload.getLength()];
+                int at = 0;
+                while (at < read.length) {
+                    at += in.read(read, at, read.length - at);
+                }
+                in.close();
+            }
+            if ("fail".equals(title)) {
+                throw new IllegalStateException("as asked");
+            }
+            return Response.html("kept");
+        }
+    }
+
+    private File directory;
+
+    private DispatchServlet sending(Keeper keeper, Uploads uploads) {
+        Log log = new Log("web", Level.INFO, new Destination[0]);
+        Dispatcher dispatcher = new Dispatcher(new Route[] {
+            new Route("POST", "/send", keeper),
+        }, log);
+        return new DispatchServlet(dispatcher, uploads, 1);
+    }
+
+    private Uploads uploads(long most) {
+        directory = new File(System.getProperty("java.io.tmpdir"),
+                             "servlet-uploads-" + System.currentTimeMillis());
+        directory.mkdir();
+        return new Uploads(directory.getPath(), most);
+    }
+
+    protected void tearDown() {
+        if (directory != null) {
+            String[] left = directory.list();
+            for (int i = 0; left != null && i < left.length; i++) {
+                new File(directory, left[i]).delete();
+            }
+            directory.delete();
+        }
+    }
+
+    private static FakeRequest posting(String title, byte[] paper)
+            throws Exception {
+        String crlf = "\r\n";
+        ByteArrayOutputStream body = new ByteArrayOutputStream();
+        body.write(("--" + BOUNDARY + crlf
+                + "Content-Disposition: form-data; name=\"title\"" + crlf
+                + crlf + title + crlf
+                + "--" + BOUNDARY + crlf
+                + "Content-Disposition: form-data; name=\"paper\";"
+                + " filename=\"C:\\Papers\\manias.tex\"" + crlf
+                + "Content-Type: application/x-tex" + crlf + crlf)
+                .getBytes("8859_1"));
+        body.write(paper);
+        body.write((crlf + "--" + BOUNDARY + "--" + crlf).getBytes("8859_1"));
+        FakeRequest request = new FakeRequest("POST", "/send", null);
+        request.contentType = "multipart/form-data; boundary=" + BOUNDARY;
+        request.body = body.toByteArray();
+        return request;
+    }
+
+    /** WEB-3, 3.3, 6.2 */
+    public void testAFormWithFilesReachesItsAction() throws Exception {
+        Keeper keeper = new Keeper();
+        byte[] paper = "\\documentclass{article}\r\n".getBytes("8859_1");
+        FakeRequest request = posting("On Manias", paper);
+        request.send("title", new String[] { "from the address" });
+        FakeResponse response = asked(sending(keeper, uploads(100000)),
+                                      request);
+        assertEquals(200, response.status);
+        assertEquals("On Manias", keeper.title);
+        assertEquals("manias.tex", keeper.upload.getFileName());
+        assertEquals("application/x-tex", keeper.upload.getContentType());
+        assertEquals(new String(paper, "8859_1"),
+                     new String(keeper.read, "8859_1"));
+    }
+
+    /** WEB-3, 4.2 */
+    public void testTheFilesAreGoneOnceAnswered() throws Exception {
+        Keeper keeper = new Keeper();
+        asked(sending(keeper, uploads(100000)),
+              posting("On Manias", new byte[3000]));
+        assert("the file is still there", !keeper.upload.getFile().exists());
+        assertEquals(0, directory.list().length);
+    }
+
+    /** WEB-3, 4.2 */
+    public void testTheFilesAreGoneWhenTheActionFails() throws Exception {
+        Keeper keeper = new Keeper();
+        FakeResponse response = asked(sending(keeper, uploads(100000)),
+                                      posting("fail", new byte[3000]));
+        assertEquals(500, response.status);
+        assertEquals(0, directory.list().length);
+    }
+
+    /** WEB-3, 5.1, 5.3, 5.5 */
+    public void testTooMuchIsRefusedWithoutAnAction() throws Exception {
+        Keeper keeper = new Keeper();
+        FakeRequest request = posting("On Manias", new byte[3000]);
+        FakeResponse response = asked(sending(keeper, uploads(1000)),
+                                      request);
+        assertEquals(413, response.status);
+        assert("the action was asked", !keeper.asked);
+        assert("the body was not read", request.bodyRead);
+        assert(text(response), text(response).indexOf("<html>") >= 0);
+        assertEquals(0, directory.list().length);
+    }
+
+    /** WEB-3, 5.2 */
+    public void testWhatCannotBeReadIsRefusedWithoutAnAction()
+            throws Exception {
+        Keeper keeper = new Keeper();
+        FakeRequest request = posting("On Manias", new byte[3000]);
+        byte[] cut = new byte[request.body.length - 40];
+        System.arraycopy(request.body, 0, cut, 0, cut.length);
+        request.body = cut;
+        FakeResponse response = asked(sending(keeper, uploads(100000)),
+                                      request);
+        assertEquals(400, response.status);
+        assert("the action was asked", !keeper.asked);
+        assertEquals(0, directory.list().length);
+    }
+
+    /** WEB-3, 5.4 */
+    public void testWithNoPlaceForFilesTheyAreRefused() throws Exception {
+        Keeper keeper = new Keeper();
+        FakeResponse response = asked(sending(keeper, Uploads.NONE),
+                                      posting("On Manias", new byte[10]));
+        assertEquals(413, response.status);
+        assert("the action was asked", !keeper.asked);
     }
 }

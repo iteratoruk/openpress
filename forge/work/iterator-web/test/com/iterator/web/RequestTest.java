@@ -18,6 +18,7 @@
  */
 package com.iterator.web;
 
+import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -121,5 +122,22 @@ public class RequestTest extends TestCase {
         Request request = withHeadersAndCookies().with(more);
         assertEquals("www.openpress.org", request.getHeader("host"));
         assertEquals("0123abcd", request.getCookie("session"));
+    }
+
+    /** WEB-3, 6.2, 6.3 */
+    public void testUploadsGivenInATest() {
+        Map uploads = new HashMap();
+        Upload paper = new Upload("paper", "manias.tex", "application/x-tex",
+                                  42, new File("/tmp/nothing"));
+        uploads.put("paper", paper);
+        Request request = new Request("1", "POST", "/send", null, null, null,
+                                      uploads);
+        assert(request.getUpload("paper") == paper);
+        assertEquals(null, request.getUpload("figure"));
+        assertEquals(1, request.getUploads().size());
+        Map more = new HashMap();
+        more.put("number", "0042");
+        assert(request.with(more).getUpload("paper") == paper);
+        assertEquals(0, new Request("2", "GET", "/", null).getUploads().size());
     }
 }

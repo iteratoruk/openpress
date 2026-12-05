@@ -1,0 +1,251 @@
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.12.05.22.06.47;	author miles;	state Exp;
+branches;
+next	1.1;
+
+1.1
+date	2026.12.05.21.43.03;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@What remains of a body is read and dropped before the answer, up to
+four times the most allowed (WEB-3, 5.3): mod_jserv sends the whole
+body before it reads the answer, and a connection closed with data
+unread is reset, so that a refusal reached the browser as Apache's
+500.  The trial through Apache is recorded in 7.2 and 7.3.
+@
+text
+@Iterator Ltd.                                                   Miles
+Internal Note: WEB-3                                     January 2000
+
+
+                  Answering Requests from the Web
+                    Part 3: Forms That Send Files
+
+
+Status of this Note
+
+   This note continues WEB-1 and WEB-2.  It says how a form that
+   sends files is read, where the files are kept while the request
+   is answered, and what is refused.  Comments to the author.
+
+1.  Purpose
+
+   An author sends a paper: a LaTeX file, its figures and its
+   bibliography, from a form in a browser.  RFC 1867 (November 1995)
+   gave browsers the means, an INPUT of type "file" in a form whose
+   enctype is "multipart/form-data", and RFC 2388 (August 1998) set
+   the form down.  Netscape and Internet Explorer have both sent it
+   since their third versions.
+
+   The servlet engine does not read it.  The Servlet 2.2
+   specification says nothing of files, and getParameter() gives
+   nothing of such a form, not even its ordinary fields.  The body
+   must be read by the program, and this note says how ours does it.
+
+   A file can be large, and a request can be answered while a
+   hundred others are, so a file is never held in memory: it is
+   written to a directory of the program's as it arrives, and is
+   gone when the request has been answered.  An action that wants to
+   keep a file copies it to where it belongs.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   body          What the browser sends after the headers.
+
+   part          One field of the form, as it stands in the body:
+                 headers of its own, an empty line, and its value.
+
+   boundary      The line that parts one part from the next, named
+                 in the request's Content-Type.
+
+   upload        A file sent in a part: the name of its field, the
+                 name the browser gave the file, the type it gave
+                 it, its length, and where its bytes are kept.
+
+   field text    The value of a part that is not a file.
+
+3.  Reading the Body
+
+   3.1.  A request whose Content-Type is "multipart/form-data" with
+         a boundary is read as RFC 2388 and RFC 2046 (section 5.1)
+         have it.  Any other request is read as before (WEB-1).
+
+   3.2.  Each part is named by the "name" of its
+         Content-Disposition.  A part that also has a "filename" is
+         an upload; any other is a field text.
+
+   3.3.  The field texts are the request's parameters, as those of
+         any other form are, so that WEB-2's forms and tokens work
+         unchanged.  The parameters in the address (after "?") are
+         parameters as well; a field text of the same name takes
+         their place.
+
+   3.4.  A field text is decoded as UTF-8.  Browsers send what is
+         typed in the character set of the page the form was on,
+         and ours are sent as UTF-8 (WEB-1, 7.2).  So is the name of
+         a file.
+
+   3.5.  The name of a file is what follows the last "/" or "\" in
+         what the browser sent.  Internet Explorer sends the whole
+         path on the author's machine ("C:\My Documents\paper.tex"),
+         which is the author's business and not ours; Netscape
+         sends the name alone.
+
+   3.6.  A file field left empty is sent by browsers as a part with
+         an empty name of a file and no bytes.  It is no upload.
+
+   3.7.  Where two parts have one name, the first is taken and the
+         others are read and dropped, as WEB-1, 3.3 has it for
+         parameters.
+
+   3.8.  An upload is given as it was sent, byte for byte.  Nothing
+         is made of line endings, character sets or the type the
+         browser named: it is for the action to judge what it was
+         sent.
+
+4.  Where the Files Are Kept
+
+   4.1.  The uploads of a request are written, as they arrive, to
+         files in one directory, given when the program is put
+         together.  The name of such a file says nothing of the
+         upload: it is made by the program.
+
+   4.2.  When the request has been answered, whatever the action did
+         and whether or not it failed, every file the request was
+         given is removed.
+
+   4.3.  The directory SHOULD be on the same file system as where
+         the files will be kept for good, so that keeping one is a
+         rename and not a copy.  Nothing else MUST be put in it.
+
+5.  What Is Refused
+
+   5.1.  A body longer than the most that is allowed, given when the
+         program is put together, is refused with 413 ("Request
+         Entity Too Large") and no action is asked.  Nothing of it is
+         kept: what is read after the most allowed is dropped.
+
+   5.2.  A body that is not as 3.1 says (no boundary, a part without
+         a name, a body that ends before its closing boundary) is
+         refused with 400 ("Bad Request") and no action is asked.
+         An author whose connection was lost half way sees nothing
+         of it; they will try again.
+
+   5.3.  Whether a body is taken or refused, what remains of it is
+         read and dropped before the answer is sent (7.3), up to
+         four times the most allowed in all.  A body said
+         beforehand to be longer than that is not read at all, and
+         one that turns out to be is read no further; the browser
+         will then most likely be told of a fault and not of the
+         refusal.  Browsers of this date send the whole of a body
+         before they read any answer, so reading the rest costs the
+         author no time, only the server.
+
+   5.4.  A program not given a directory for uploads refuses every
+         request that sends files with 413, as if the most allowed
+         were nothing.
+
+   5.5.  The pages of 5.1, 5.2 and 5.4 are the dispatcher's own, like
+         those of WEB-1, 6.
+
+6.  The Program
+
+   6.1.  Uploads(directory, mostBytes) is the place uploads are kept
+         and the most a body may be.  It is a component of the
+         wiring, named "uploads" unless the servlet's parameter
+         "uploads" names another.  Without one, 5.4 holds.
+
+   6.2.  request.getUpload(name) gives the Upload of that field, or
+         null; getUploads() gives them all by name.  An Upload has
+         getField(), getFileName(), getContentType(), getLength()
+         and getFile().
+
+   6.3.  A Request made in a test may be given uploads of the test's
+         own; it removes nothing.
+
+7.  The Engine We Have
+
+   7.1.  Tomcat 3.0 reads the body of a request only when its
+         Content-Type is exactly "application/x-www-form-urlencoded"
+         (RequestUtil.readFormData in its source).  The body of any
+         other is left for the program, and that is what this note
+         depends on.
+
+   7.2.  Through Apache, the body reaches Tomcat by mod_jserv in
+         AJP 1.2, which Tomcat 3.0 reads only as mended (WEB-2,
+         7.3).  That a body of several megabytes, of every byte
+         value, arrives whole by that road was shown on 31 January
+         2000 with a private engine behind a private Apache: bodies
+         of 1000 bytes, 3,000,000 and 4,900,000 arrived whole, the
+         largest in a tenth of a second on the machine itself.
+
+   7.3.  The same trial showed why 5.3 is needed.  mod_jserv sends
+         the whole body to Tomcat before it reads the answer.  When
+         Tomcat answers without reading the body and closes the
+         connection, the data still unread makes the connection be
+         reset; mod_jserv sees no answer ("cannot scan servlet
+         headers" in its log) and the browser is sent Apache's own
+         500 page.  Apache's LimitRequestBody refuses an over-long
+         body before Tomcat is asked, but with Apache's page, with
+         the limit written in a second place, and not for a body
+         that is wrong half way; it is not used.
+
+8.  Not Yet Covered
+
+   Several files under one field name (RFC 1867's
+   "multipart/mixed" within a part): no browser we know sends them.
+   A part sent with a Content-Transfer-Encoding other than none.
+   Telling the author how far an upload has got.  A field text
+   that is not UTF-8.
+@
+
+
+1.1
+log
+@Forms that send files (note WEB-3): a body in multipart/form-data
+is read by the program, its files written to the directory of an
+Uploads component of the wiring and removed once the request has been
+answered.  Field texts are parameters.  A body longer than allowed is
+refused with 413, one that cannot be read with 400, and no action is
+asked.
+@
+text
+@d112 2
+a113 3
+         Entity Too Large") and no action is asked.  When the
+         request says its length beforehand the body is not read
+         at all; otherwise reading stops at the most allowed.
+d121 11
+a131 1
+   5.3.  A program not given a directory for uploads refuses every
+d135 2
+a136 2
+   5.4.  The pages of 5.1 to 5.3 are the dispatcher's own, like those
+         of WEB-1, 6.
+d143 1
+a143 1
+         "uploads" names another.  Without one, 5.3 holds.
+d164 15
+a178 2
+         value, arrives whole by that road is to be shown before
+         anything depends on it.
+@
+

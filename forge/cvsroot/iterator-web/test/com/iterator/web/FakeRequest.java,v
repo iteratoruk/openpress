@@ -1,10 +1,15 @@
-head	1.2;
+head	1.3;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.05.21.43.03;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.03.17.18.34;	author miles;	state Exp;
@@ -27,11 +32,14 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Headers and cookies of a request; headers and cookies on a response;
-Response.redirect, sent as a whole address on the host the browser
-asked (note WEB-2, section 3).
+@Forms that send files (note WEB-3): a body in multipart/form-data
+is read by the program, its files written to the directory of an
+Uploads component of the wiring and removed once the request has been
+answered.  Field texts are parameters.  A body longer than allowed is
+refused with 413, one that cannot be read with 400, and no action is
+asked.
 @
 text
 @/*
@@ -55,6 +63,8 @@ text
 package com.iterator.web;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.security.Principal;
 import java.util.Enumeration;
 import java.util.Hashtable;
@@ -82,6 +92,16 @@ class FakeRequest implements HttpServletRequest {
 
     /** Null for none, as the engine has it. */
     Cookie[] cookies;
+
+    /** What follows the headers, of this type; null for none. */
+    String contentType;
+    byte[] body;
+
+    /** Whether the length of the body is said beforehand. */
+    boolean lengthSaid = true;
+
+    /** Whether anything read the body. */
+    boolean bodyRead;
 
     FakeRequest(String method, String servletPath, String pathInfo) {
         this.method = method;
@@ -159,9 +179,28 @@ class FakeRequest implements HttpServletRequest {
     public Object getAttribute(String name) { return null; }
     public Enumeration getAttributeNames() { return null; }
     public String getCharacterEncoding() { return null; }
-    public int getContentLength() { return -1; }
-    public String getContentType() { return null; }
-    public ServletInputStream getInputStream() { return null; }
+    public int getContentLength() {
+        return body == null || !lengthSaid ? -1 : body.length;
+    }
+
+    public String getContentType() { return contentType; }
+
+    public ServletInputStream getInputStream() {
+        final ByteArrayInputStream in = new ByteArrayInputStream(
+                body == null ? new byte[0] : body);
+        return new ServletInputStream() {
+            public int read() throws IOException {
+                bodyRead = true;
+                return in.read();
+            }
+
+            public int read(byte[] into, int from, int most)
+                    throws IOException {
+                bodyRead = true;
+                return in.read(into, from, most);
+            }
+        };
+    }
     public String getProtocol() { return "HTTP/1.0"; }
     public String getScheme() { return "http"; }
     public String getServerName() { return "localhost"; }
@@ -177,6 +216,23 @@ class FakeRequest implements HttpServletRequest {
     public RequestDispatcher getRequestDispatcher(String path) { return null; }
     public String getRealPath(String path) { return null; }
 }
+@
+
+
+1.2
+log
+@Headers and cookies of a request; headers and cookies on a response;
+Response.redirect, sent as a whole address on the host the browser
+asked (note WEB-2, section 3).
+@
+text
+@d22 2
+d52 10
+d138 22
+a159 3
+    public int getContentLength() { return -1; }
+    public String getContentType() { return null; }
+    public ServletInputStream getInputStream() { return null; }
 @
 
 

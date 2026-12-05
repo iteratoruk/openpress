@@ -272,7 +272,10 @@ certificate and uses HTTP only.
 
 **Submission.** An author uploads a LaTeX manuscript written against the Open
 Press article class, with its figures and a BibTeX file. Uploads use ordinary
-`multipart/form-data` forms. The second accepted format is SGML to the
+`multipart/form-data` forms, read by `iterator-web` itself, because Tomcat
+3.0 reads only url-encoded bodies (note WEB-3, 5 December 2026); each file
+is written to a directory as it arrives and removed once the request has
+been answered. The second accepted format is SGML to the
 ISO 12083 article DTD; it has lower priority than LaTeX. Parsing it with
 `nsgmls` as an external program is **(proposed)**.
 

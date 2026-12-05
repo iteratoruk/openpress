@@ -991,3 +991,40 @@ has not been observed.
 Two things that do not work in this PostgreSQL: `dropdb` and `createdb` are
 not on root's `PATH`, and `psql` has no `-U` option (the user comes from
 `PGUSER`).
+
+## 5 December 2026: files sent with forms, tried through Apache
+
+`iterator-web` reads `multipart/form-data` itself (note WEB-3): Tomcat 3.0
+reads a body only when its type is exactly
+`application/x-www-form-urlencoded` (`RequestUtil.readFormData` in the 3.0
+source), and the Servlet 2.2 interfaces offer nothing for files.
+
+The trial was run as `miles` in `~/upload-trial`, removed afterwards. It used
+a private Tomcat (HTTP 8081, AJP 1.2 on 8017, its own `server.xml` and a
+copy of `etc/`, the build's class directories on `CLASSPATH`) behind a
+private Apache on 8090 (`ResourceConfig` and `AccessConfig` set to
+`/dev/null`, otherwise Debian's `srm.conf` is read; `mod_mime` loaded before
+`TypesConfig`; `ApJServMount /send /root`). A wiring with an `Uploads`
+component of 5,000,000 bytes and a trial action answered with the MD5 of
+each upload. A Python 1.5.2 client in the guest sent each body.
+
+Bodies of 1,000, 3,000,000 and 4,900,000 bytes, every byte value with
+near-boundaries mixed in, arrived whole through Apache and directly. The
+largest took about 0.1 s. A UTF-8 title arrived as sent, and
+`C:\My Papers\manias.tex` came out as `manias.tex`. No temporary file was
+left behind.
+
+A 6,000,000-byte body, refused by the program unread, reached the browser
+as Apache's 500. `mod_jserv` logged "cannot scan servlet headers", and
+Apache logged "Premature end of script headers". `mod_jserv` writes the
+whole body before reading the answer, and Tomcat closed the connection with
+data unread, which resets it. Apache's `LimitRequestBody 5000000` was tried
+and refuses such a body with Apache's own 413 page. Tomcat then logs a
+"HANDLER THREAD PROBLEM ... Stream closed prematurely" for each refusal.
+It was not adopted: the limit would be written twice, the page is not ours,
+and it does nothing for a body that goes wrong halfway.
+
+Instead the program reads and drops what remains of every body, up to four
+times the limit (WEB-3, 5.3). Tried again: 6,000,000 bytes were answered by
+our 413 page through Apache. 25,000,000 bytes, past the bound and not read,
+still gave Apache's 500, as the note says they will.

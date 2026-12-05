@@ -1,10 +1,15 @@
-head	1.4;
+head	1.5;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.05.21.43.03;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.04.13.37.01;	author miles;	state Exp;
@@ -37,9 +42,14 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@Request.renewSession: the session a browser had is ended and another begun, for the moment a reader signs in (note WEB-2, 4.13).
+@Forms that send files (note WEB-3): a body in multipart/form-data
+is read by the program, its files written to the directory of an
+Uploads component of the wiring and removed once the request has been
+answered.  Field texts are parameters.  A body longer than allowed is
+refused with 413, one that cannot be read with 400, and no action is
+asked.
 @
 text
 @/*
@@ -112,6 +122,27 @@ public class Dispatcher {
     public Response dispatch(Request request) {
         Response response = answer(request);
         log.info(said(request) + " " + response.getStatus());
+        return response;
+    }
+
+    /**
+     * Answers a request whose body was refused (WEB-3, 5), asking no
+     * action.
+     */
+    Response refused(Request request, RefusedBody refusal) {
+        Response response;
+        if (refusal.getStatus() == 413) {
+            response = new Response(413, "text/html", Response.page(
+                    "Too Much Was Sent",
+                    "What was sent is more than this address will take."));
+        } else {
+            response = new Response(refusal.getStatus(), "text/html",
+                    Response.page("Bad Request",
+                    "What was sent could not be read.  If you were"
+                    + " sending a file, please send it again."));
+        }
+        log.info(said(request) + " " + response.getStatus() + " "
+                 + refusal.getMessage());
         return response;
     }
 
@@ -202,6 +233,15 @@ public class Dispatcher {
                 + request.getPath();
     }
 }
+@
+
+
+1.4
+log
+@Request.renewSession: the session a browser had is ended and another begun, for the moment a reader signs in (note WEB-2, 4.13).
+@
+text
+@d74 21
 @
 
 

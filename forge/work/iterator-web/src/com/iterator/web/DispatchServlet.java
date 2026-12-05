@@ -63,6 +63,9 @@ public class DispatchServlet extends HttpServlet {
 
     private Dispatcher dispatcher;
 
+    /** Where files sent with forms are kept (WEB-3). */
+    private Uploads uploads;
+
     /** The components, when they came from a wiring. */
     private Container container;
 
@@ -81,7 +84,12 @@ public class DispatchServlet extends HttpServlet {
      *        servlets of one application may be given the same
      */
     DispatchServlet(Dispatcher dispatcher, long started) {
+        this(dispatcher, Uploads.NONE, started);
+    }
+
+    DispatchServlet(Dispatcher dispatcher, Uploads uploads, long started) {
         this.dispatcher = dispatcher;
+        this.uploads = uploads;
         this.started = Long.toString(started, 36);
     }
 
@@ -114,12 +122,38 @@ public class DispatchServlet extends HttpServlet {
                 throw new WiringException(file + ": the component " + name
                         + " is not a dispatcher");
             }
+            Uploads place = uploads(made, file);
             made.start();
             container = made;
             dispatcher = (Dispatcher) found;
+            uploads = place;
         } catch (WiringException e) {
             throw new UnavailableException(e.getMessage());
         }
+    }
+
+    /**
+     * The component "uploads", or the one the parameter "uploads"
+     * names, or none (WEB-3, 6.1).
+     */
+    private Uploads uploads(Container made, String file) {
+        String named = getInitParameter("uploads");
+        Object found;
+        try {
+            found = made.get(named == null ? "uploads" : named);
+        } catch (IllegalArgumentException e) {
+            if (named == null) {
+                return Uploads.NONE;
+            }
+            throw new WiringException(file + ": " + e.getMessage()
+                    + " to keep uploads");
+        }
+        if (!(found instanceof Uploads)) {
+            throw new WiringException(file + ": the component "
+                    + (named == null ? "uploads" : named)
+                    + " is not a place for uploads");
+        }
+        return (Uploads) found;
     }
 
     /** Stops the components. */
@@ -134,10 +168,35 @@ public class DispatchServlet extends HttpServlet {
                            HttpServletResponse sending)
             throws IOException {
         boolean head = "HEAD".equals(asked.getMethod());
-        Request request = new Request(identifier(),
-                head ? "GET" : asked.getMethod(), path(asked),
-                parameters(asked), headers(asked), cookies(asked));
-        Response response = dispatcher.dispatch(request);
+        Map parameters = parameters(asked);
+        FormData sent = null;
+        RefusedBody refusal = null;
+        Request request;
+        Response response;
+        try {
+            if (Uploads.isFormData(asked.getContentType())) {
+                try {
+                    sent = uploads.read(asked.getContentType(),
+                                        asked.getContentLength(),
+                                        asked.getInputStream());
+                    // A field text takes the place of a parameter of
+                    // the address (WEB-3, 3.3).
+                    parameters.putAll(sent.getTexts());
+                } catch (RefusedBody e) {
+                    refusal = e;
+                }
+            }
+            request = new Request(identifier(),
+                    head ? "GET" : asked.getMethod(), path(asked),
+                    parameters, headers(asked), cookies(asked),
+                    sent == null ? null : sent.getUploads());
+            response = refusal == null ? dispatcher.dispatch(request)
+                                       : dispatcher.refused(request, refusal);
+        } finally {
+            if (sent != null) {
+                sent.remove();
+            }
+        }
 
         byte[] text = response.getText().getBytes("UTF8");
         sending.setStatus(response.getStatus());

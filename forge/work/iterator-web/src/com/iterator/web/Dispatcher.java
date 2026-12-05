@@ -71,6 +71,27 @@ public class Dispatcher {
         return response;
     }
 
+    /**
+     * Answers a request whose body was refused (WEB-3, 5), asking no
+     * action.
+     */
+    Response refused(Request request, RefusedBody refusal) {
+        Response response;
+        if (refusal.getStatus() == 413) {
+            response = new Response(413, "text/html", Response.page(
+                    "Too Much Was Sent",
+                    "What was sent is more than this address will take."));
+        } else {
+            response = new Response(refusal.getStatus(), "text/html",
+                    Response.page("Bad Request",
+                    "What was sent could not be read.  If you were"
+                    + " sending a file, please send it again."));
+        }
+        log.info(said(request) + " " + response.getStatus() + " "
+                 + refusal.getMessage());
+        return response;
+    }
+
     private Response answer(Request request) {
         boolean pathKnown = false;
         for (int i = 0; i < routes.length; i++) {

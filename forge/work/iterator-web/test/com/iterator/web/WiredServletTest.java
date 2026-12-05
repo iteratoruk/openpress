@@ -134,4 +134,76 @@ public class WiredServletTest extends TestCase {
               + " start: \"explode\" } }");
         assertUnavailable(config(), "explode");
     }
+
+    // Forms that send files (WEB-3, 6.1).
+
+    private static final String SENT = "--xyz\r\n"
+        + "Content-Disposition: form-data; name=\"paper\";"
+        + " filename=\"manias.tex\"\r\n\r\nx\r\n--xyz--\r\n";
+
+    private static String places(String name, String directory) {
+        return name + ": { class: \"com.iterator.web.Uploads\",\n"
+            + "    args: [\"" + directory + "\", \"100000\"] }";
+    }
+
+    private static String sending(String name) {
+        return name + ": { class: \"com.iterator.web.Dispatcher\",\n"
+            + "    args: [[{ class: \"com.iterator.web.Route\",\n"
+            + "              args: [\"POST\", \"/send\",\n"
+            + "                     { class: \"com.iterator.web.FileNamer\" }]"
+            + " }],\n"
+            + "           { ref: \"log\" }] },\n"
+            + "  log: { class: \"com.iterator.commons.log.Log\",\n"
+            + "         args: [\"web\",\n"
+            + "                { class: \"com.iterator.commons.log.Level\",\n"
+            + "                  method: \"named\", args: [\"info\"] },\n"
+            + "                []] }";
+    }
+
+    private static String sent(DispatchServlet servlet) throws Exception {
+        FakeRequest request = new FakeRequest("POST", "", "/send");
+        request.contentType = "multipart/form-data; boundary=xyz";
+        request.body = SENT.getBytes("8859_1");
+        FakeResponse response = new FakeResponse();
+        servlet.service(request, response);
+        return response.status + " " + new String(response.bytes(), "UTF8");
+    }
+
+    public void testUploadsAreTheComponentSoNamed() throws Exception {
+        write("{ " + sending("dispatcher") + ",\n"
+              + places("uploads", "/tmp") + " }");
+        DispatchServlet servlet = new DispatchServlet();
+        servlet.init(config());
+        assertEquals("200 manias.tex", sent(servlet));
+        servlet.destroy();
+    }
+
+    public void testUploadsMayGoByAnotherName() throws Exception {
+        write("{ " + sending("dispatcher") + ",\n"
+              + places("files", "/tmp") + " }");
+        FakeConfig config = config();
+        config.parameters.put("uploads", "files");
+        DispatchServlet servlet = new DispatchServlet();
+        servlet.init(config);
+        assertEquals("200 manias.tex", sent(servlet));
+        servlet.destroy();
+    }
+
+    public void testWithoutUploadsFilesAreRefused() throws Exception {
+        write("{ " + sending("dispatcher") + " }");
+        DispatchServlet servlet = new DispatchServlet();
+        servlet.init(config());
+        assert(sent(servlet).startsWith("413 "));
+        servlet.destroy();
+    }
+
+    public void testUploadsNamedButMissingOrWrongAreReported()
+            throws Exception {
+        write("{ " + sending("dispatcher") + " }");
+        FakeConfig config = config();
+        config.parameters.put("uploads", "files");
+        assertUnavailable(config, "files");
+        config.parameters.put("uploads", "log");
+        assertUnavailable(config, "log");
+    }
 }

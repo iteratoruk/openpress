@@ -43,6 +43,9 @@ public class Request {
 
     private Map cookies;
 
+    /** Files sent with a form (WEB-3), by the names of their fields. */
+    private Map uploads;
+
     /** Shared with every request made from this one. */
     private SessionPlace place = new SessionPlace();
 
@@ -64,6 +67,15 @@ public class Request {
      */
     public Request(String identifier, String method, String path,
                    Map parameters, Map headers, Map cookies) {
+        this(identifier, method, path, parameters, headers, cookies, null);
+    }
+
+    /**
+     * @param uploads Uploads by the names of their fields; null for
+     *        none.  The request removes none of their files.
+     */
+    public Request(String identifier, String method, String path,
+                   Map parameters, Map headers, Map cookies, Map uploads) {
         this.identifier = identifier;
         this.method = method;
         this.path = path;
@@ -77,6 +89,7 @@ public class Request {
             }
         }
         this.cookies = copy(cookies);
+        this.uploads = Collections.unmodifiableMap(copy(uploads));
     }
 
     private static Map copy(Map given) {
@@ -95,7 +108,7 @@ public class Request {
         Map all = new HashMap(parameters);
         all.putAll(more);
         Request made = new Request(identifier, method, path, all, headers,
-                                   cookies);
+                                   cookies, uploads);
         made.place = place;
         return made;
     }
@@ -128,6 +141,16 @@ public class Request {
      */
     public String getHeader(String name) {
         return (String) headers.get(name.toLowerCase());
+    }
+
+    /** The file sent in that field of a form, or null (WEB-3). */
+    public Upload getUpload(String name) {
+        return (Upload) uploads.get(name);
+    }
+
+    /** Every file sent, by field; it cannot be changed. */
+    public Map getUploads() {
+        return uploads;
     }
 
     /** The text of a cookie, or null if it was not sent. */

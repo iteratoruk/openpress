@@ -19,6 +19,8 @@
 package com.iterator.web;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.security.Principal;
 import java.util.Enumeration;
 import java.util.Hashtable;
@@ -46,6 +48,16 @@ class FakeRequest implements HttpServletRequest {
 
     /** Null for none, as the engine has it. */
     Cookie[] cookies;
+
+    /** What follows the headers, of this type; null for none. */
+    String contentType;
+    byte[] body;
+
+    /** Whether the length of the body is said beforehand. */
+    boolean lengthSaid = true;
+
+    /** Whether anything read the body. */
+    boolean bodyRead;
 
     FakeRequest(String method, String servletPath, String pathInfo) {
         this.method = method;
@@ -123,9 +135,28 @@ class FakeRequest implements HttpServletRequest {
     public Object getAttribute(String name) { return null; }
     public Enumeration getAttributeNames() { return null; }
     public String getCharacterEncoding() { return null; }
-    public int getContentLength() { return -1; }
-    public String getContentType() { return null; }
-    public ServletInputStream getInputStream() { return null; }
+    public int getContentLength() {
+        return body == null || !lengthSaid ? -1 : body.length;
+    }
+
+    public String getContentType() { return contentType; }
+
+    public ServletInputStream getInputStream() {
+        final ByteArrayInputStream in = new ByteArrayInputStream(
+                body == null ? new byte[0] : body);
+        return new ServletInputStream() {
+            public int read() throws IOException {
+                bodyRead = true;
+                return in.read();
+            }
+
+            public int read(byte[] into, int from, int most)
+                    throws IOException {
+                bodyRead = true;
+                return in.read(into, from, most);
+            }
+        };
+    }
     public String getProtocol() { return "HTTP/1.0"; }
     public String getScheme() { return "http"; }
     public String getServerName() { return "localhost"; }

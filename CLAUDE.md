@@ -554,6 +554,21 @@ Update this section as the project moves. Last updated 4 December 2026.
   Sessions and forms were proven through Apache with this mend in a
   private engine (private Tomcat 8081 with AJP on 8017, private Apache
   8090, as `miles`).
+- `iterator-web` reads forms that send files (note `doc/web-3.txt`, WEB-3,
+  5 December 2026): `Uploads(directory, mostBytes)` is the wiring component
+  `uploads` (or the one the servlet's parameter `uploads` names); without
+  one every such form is refused with 413. Field texts become parameters
+  (UTF-8, taking the place of address parameters); `request.getUpload(name)`
+  gives an `Upload` (field, file name without any directory, type, length,
+  `getFile()`), written as it arrives to that directory and **removed once
+  the request has been answered**, so an action that keeps one copies or
+  renames it. Over-long bodies are refused with 413, unreadable ones with
+  400, without asking an action. **Through `mod_jserv` a body must be read
+  to its end** or the answer is lost (the connection is reset and Apache
+  sends a 500), so the rest is read and dropped up to four times the limit;
+  past that the browser gets Apache's 500. Tried through a private Apache to
+  4.9 MB of every byte value (INSTALL-NOTES, 5 December 2026). Not yet in
+  any wiring.
 - The 6.5 JDBC driver reports an update count of 1 for every `DELETE`
   whatever was deleted (an `UPDATE` is counted properly), so
   `Mapper.update` cannot be trusted to count deletions.
