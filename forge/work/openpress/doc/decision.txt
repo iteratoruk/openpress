@@ -1,0 +1,223 @@
+Open Press                                                      Miles
+Note: DECISION-1                                         January 2000
+
+
+                     The Editors' Decision on a Paper
+
+
+Status of this Note
+
+   This note says how an editor decides on a paper submitted to their
+   journal, what a decision is and how it is kept, who is told, and
+   what the author is then shown.  The author's revised paper, and
+   what follows an acceptance, are for later notes.  Comments to the
+   author.
+
+1.  Purpose
+
+   When an editor has read a paper, and such reports on it as they
+   chose to wait for, they write to its author: we will publish it;
+   or we would, were this and that put right; or we will not.  With
+   the letter go the referees' reports, without their names.
+
+   Here the editor chooses one of the three and types the letter
+   into a page, sees it as it will read, and signs it.  The decision
+   is then a record like a review (REVIEW-2): a statement by a
+   person about a revision of a work, never altered.  The author is
+   told by mail that there is a decision and reads it, and the
+   reports, on a page of their paper.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   decision      An assertion (REVIEW-2, 2) of the kind "decision",
+                 with one of the words "accept", "revise" and
+                 "reject".  Its text is the editor's words to the
+                 author.
+
+   open          A work is open to a decision while its latest
+                 revision has none and the work has been neither
+                 accepted nor rejected.
+
+   the editors   As in REVIEW-1, 3.1: the editors of the journal
+   of a work     except the person who submitted it.
+
+3.  Who Decides, and When
+
+   3.1.  Any one of the editors of a work decides on it, alone, and
+         the decision bears their name.  (Decided January 2000: a
+         journal of two editors has nobody to assign papers.)
+
+   3.2.  The page on which they do so is
+
+            /works/1999.1/0001/decision
+
+         shown to the editors of the work, signed in, while it is
+         open.  When it is not open they are sent on to the latest
+         decision (7.1).  To anybody else the answer is 404.  The
+         page of the work has a link to it for those editors while
+         the work is open.
+
+   3.3.  A decision MAY be made at any time: before anybody has been
+         asked to review, and while reviews are awaited.  That is
+         the editor's judgement, and a paper that plainly does not
+         belong in the journal is best told so at once.
+
+   3.4.  So that the judgement is made knowingly, the page lists the
+         requests of the work as the page of its reviewers does
+         (REVIEW-1, 3.3; REVIEW-2, 6.4), each review returned being
+         a link to it.
+
+4.  The Form
+
+   4.1.  Its fields:
+
+            decision   one of the three, required
+            words      to the author; required; at most 10,000
+                       characters
+
+         It carries the token of WEB-2, 6.
+
+   4.2.  The words are typed as plain text in the conventions of
+         TEXT-1, as a report is (REVIEW-2, 4.2).
+
+   4.3.  The page says what will follow: that the author will be
+         written to and shown these words and every report returned,
+         without the reviewers' names, their recommendations or
+         their notes; that those who reviewed will be told what was
+         decided and no more; that those still to answer or to
+         return a review will be told none is needed; and that a
+         decision once signed cannot be changed.
+
+   4.4.  The form has a button that shows the decision as it will
+         read to the author, the words rendered (TEXT-1), above the
+         form, which keeps what was typed.  Nothing is stored by it.
+
+   4.5.  The button that signs is offered only beside a decision so
+         shown, and a decision is signed only as it was shown, in
+         the manner of REVIEW-2, 4.5.
+
+   4.6.  What is wrong is said beside its field (WEB-2, 5).
+
+5.  Deciding
+
+   5.1.  In one transaction: the assertion is stored, of the kind
+         "decision", about the latest revision of the work, by the
+         editor signed in, with their name as it is then; the
+         decision is stored beside it; the history and state of the
+         work are brought up to date (5.5); and the letters are
+         queued (5.6).
+
+   5.2.  The words are kept as a report is (REVIEW-2, 5.2).
+
+   5.3.  There is one decision to a revision.  Of two editors who
+         decide at once the first is heard; the second signs
+         nothing and is sent on to the decision that stands.  When
+         the work is not open, or whoever asks is not one of its
+         editors, nothing is signed.
+
+   5.4.  A decision is never changed and never removed.  (Decided
+         January 2000.  After "revise" the next decision is made on
+         the revised paper; "accept" and "reject" end the matter.)
+
+   5.5.  A decision is an event in the history of the work (WORK-1,
+         7), made by the editor, and sets its state:
+
+            decision   event              state
+            accept     accepted           accepted
+            revise     revision asked     awaiting revision
+            reject     rejected           rejected
+
+   5.6.  Letters:
+
+            decision-made      to the person who submitted the
+                               work: which journal and paper, what
+                               was decided and by which editor, and
+                               the address of the decision (7.1)
+
+            decision-reviewer  to whoever was asked, for each review
+                               returned since the last decision:
+                               what was decided, with thanks
+
+            review-not-needed  to whoever was asked, for each
+                               request that is open (6.1) and has
+                               been agreed to, or waits for an
+                               answer within its time
+
+         A reviewer is written to at the address at which they were
+         asked.  No letter carries the editor's words: a letter in
+         the queue is one row, and the place to read them asks who
+         is reading.
+
+   5.7.  The browser is sent to the decision (7.1).
+
+6.  What a Decision Closes
+
+   6.1.  A decision closes every request for a review of the work
+         made before it.  Which those are is not told by the clock,
+         which gives a transaction the second in which it began:
+         the decision keeps the number of the last request there
+         then was, and whoever asks for a review holds the work
+         while they do, as whoever decides does.
+
+         A closed request that had not been answered cannot be
+         answered: its link cannot be used (REVIEW-1, 5.1).  No
+         review is awaited in answer to a closed request (REVIEW-2,
+         3.1), so none can be signed.
+
+   6.2.  Nobody can be asked to review a work that is not open
+         (REVIEW-1, 3.4).  The page of its reviewers says so in
+         place of the form.
+
+   6.3.  The page of the reviewers says of a closed request without
+         a review that no review is needed now.  Reviews returned
+         are read as before (REVIEW-2, 6).
+
+7.  Reading a Decision
+
+   7.1.  A decision is at
+
+            /works/1999.1/0001/decisions/23
+
+         where 23 is the number of its assertion.
+
+   7.2.  It is shown to the person who submitted the work and to the
+         editors of the work, signed in.  To anybody else who is
+         signed in the answer is 404, and so it is to the reviewers
+         of the work, who are told what was decided and are not
+         shown what was written to the author.  A reader who is not
+         signed in is sent to sign in and from there back, whatever
+         the address (as REVIEW-2, 6.2): the author comes here from
+         a letter.
+
+   7.3.  The page gives what was decided, by which editor and when,
+         and about which revision; the editor's words, rendered;
+         and under them the report, rendered, of each review of the
+         work returned since the decision before, in the order in
+         which they were returned, headed "Report 1", "Report 2".
+         It MUST NOT give who wrote a report, what it recommended,
+         or its note.  An editor sees there what the author is
+         shown.
+
+   7.4.  The page of the work lists its decisions, the earliest
+         first, each a link to it, for the submitter and the editors
+         of the work, and for nobody else.
+
+8.  What Is Kept
+
+   A decision is a row beside its assertion: the work, the revision,
+   the word, and the number of the last request for a review there
+   was when it was made (6.1).  The work and revision are there a
+   second time so that the database itself can refuse a second
+   decision of one revision (5.3).
+
+9.  Not Yet Covered
+
+   The author's revised paper: sending it, and the state it leaves
+   the work in.  A second round of review.  One editor in charge of
+   a paper.  An appeal; an author who withdraws.  Telling the other
+   editors.  The decision in the editors' list of submissions
+   (EDITOR-1).  What acceptance sets going: typesetting for
+   publication, and publication.

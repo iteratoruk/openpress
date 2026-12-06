@@ -27,6 +27,8 @@
                       method: "statements" },
                     { class: "org.openpress.journal.Reviews",
                       method: "statements" },
+                    { class: "org.openpress.journal.Decisions",
+                      method: "statements" },
                     { class: "org.openpress.assertion.Assertions",
                       method: "statements" },
                     { class: "org.openpress.typeset.Typesettings",
@@ -84,6 +86,10 @@
   reviews: { class: "org.openpress.journal.Reviews",
              args: [{ ref: "database" }, 2592000] },
 
+  // The editors' decisions (note DECISION-1).
+  decisions: { class: "org.openpress.journal.Decisions",
+               args: [{ ref: "database" }] },
+
   // The record of typesettings; the typesetting itself is done by the
   // worker of /etc/openpress/typeset (note TYPESET-1).  A revision is
   // typeset again from the shell:
@@ -130,10 +136,19 @@
           args: [{ ref: "templates" }, "home.html"] },
   showWork: { class: "org.openpress.web.ShowWork",
               args: [{ ref: "works" }, { ref: "submissions" },
-                     { ref: "reviews" }, { ref: "accounts" },
-                     { ref: "typesettings" }, { ref: "templates" }] },
+                     { ref: "reviews" }, { ref: "decisions" },
+                     { ref: "accounts" }, { ref: "typesettings" },
+                     { ref: "templates" }] },
   askReviewers: { class: "org.openpress.web.AskReviewers",
                   args: [{ ref: "works" }, { ref: "reviews" },
+                         { ref: "decisions" }, { ref: "accounts" },
+                         { ref: "templates" }] },
+  decideWork: { class: "org.openpress.web.DecideWork",
+                args: [{ ref: "works" }, { ref: "submissions" },
+                       { ref: "reviews" }, { ref: "decisions" },
+                       { ref: "accounts" }, { ref: "templates" }] },
+  showDecision: { class: "org.openpress.web.ShowDecision",
+                  args: [{ ref: "works" }, { ref: "decisions" },
                          { ref: "accounts" }, { ref: "templates" }] },
   answerRequest: { class: "org.openpress.web.AnswerRequest",
                    args: [{ ref: "reviews" }, { ref: "works" },
@@ -209,6 +224,16 @@
                           args: ["GET",
                                  "/works/:prefix/:number/reviews/:review",
                                  { ref: "showReview" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/works/:prefix/:number/decision",
+                                 { ref: "decideWork" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/works/:prefix/:number/decision",
+                                 { ref: "decideWork" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET",
+                                 "/works/:prefix/:number/decisions/:decision",
+                                 { ref: "showDecision" }] },
                         // Before the next, which would take "declined"
                         // for a link.
                         { class: "com.iterator.web.Route",

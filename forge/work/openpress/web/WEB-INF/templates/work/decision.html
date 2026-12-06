@@ -1,0 +1,40 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>The editors' decision on ${current.title} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>The editors' decision on ${current.title}</h1>
+
+<p>On ${decision.assertedAt} the editors decided, on revision ${decision.revisionNo} of
+<a href="/works/${work.handle}">${work.handle}</a>, to ${decided}.
+${decision.signedAs} wrote for them:</p>
+
+<div class="report">
+$!{wordsHtml}
+</div>
+
+<h2>The reports</h2>
+#if reports
+<p>What those who reviewed the paper wrote for its author.  Who they
+are is not given.</p>
+
+#each report in reports
+<h3>Report ${report.number}</h3>
+<div class="report">
+$!{report.html}
+</div>
+
+#end
+#else
+<p>No report on the paper had been returned when this was decided.</p>
+
+#end
+<p>This page is shown to the person who submitted the paper and to its
+editors, and to nobody else.</p>
+#include site/foot.html
+</body>
+</html>

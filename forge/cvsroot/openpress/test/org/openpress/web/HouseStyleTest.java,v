@@ -1,9 +1,14 @@
-head	1.9;
+head	1.10;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.10
+date	2026.12.06.14.45.11;	author miles;	state Exp;
+branches;
+next	1.9;
 
 1.9
 date	2026.12.06.13.37.18;	author miles;	state Exp;
@@ -55,9 +60,19 @@ desc
 @@
 
 
-1.9
+1.10
 log
-@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
+@The editors' decision (note DECISION-1).  Any editor of a work decides
+on its latest revision: accept, revise or reject, with words to the
+author, shown first and signed as shown.  Kept as an assertion of the
+kind 'decision' and a row of op_decision (change 010); one decision to
+a revision, never changed.  Each is an event of the work and sets its
+state (Works.record).  Letters to the author, to the reviewers whose
+reviews are in, and to those still asked.  A decision closes the
+requests made before it, by their numbers and not by the clock, and
+nobody is asked while a work is not open.  The author and the editors
+read the decision with the reports, which carry no names.  The list of
+requests is one template for the two pages that show it.
 @
 text
 @/*
@@ -104,6 +119,7 @@ import org.openpress.account.Registration;
 import org.openpress.account.Resets;
 import org.openpress.account.SignIns;
 import org.openpress.files.FileStore;
+import org.openpress.journal.Decisions;
 import org.openpress.journal.Journals;
 import org.openpress.journal.JournalsTest;
 import org.openpress.journal.Reviews;
@@ -270,7 +286,8 @@ public class HouseStyleTest extends TestCase {
         Typesettings typesettings = new Typesettings(scratch.database(),
                                                      works);
         ShowWork showWork = new ShowWork(works, submissions, reviews,
-                                         accounts, typesettings, templates);
+                new org.openpress.journal.Decisions(scratch.database()), accounts, typesettings,
+                templates);
         page("work", showWork.answer(browser.with(named)));
         Typesetting typesetting = new Typesetting();
         typesetting.setTypesettingNo(typesettings.next());
@@ -325,8 +342,9 @@ public class HouseStyleTest extends TestCase {
                 "Charles <Babbage> & Son", "charles@@example.ac.uk");
         journals.appoint("stubbs", "grace@@example.ac.uk");
         Work work = works.find("1999.1/0001");
-        AskReviewers askReviewers = new AskReviewers(works, reviews, accounts,
-                                                     templates);
+        Decisions decisions = new Decisions(scratch.database());
+        AskReviewers askReviewers = new AskReviewers(works, reviews,
+                decisions, accounts, templates);
         AnswerRequest answerRequest = new AnswerRequest(reviews, works,
                 submissions, accounts, templates);
 
@@ -404,6 +422,35 @@ public class HouseStyleTest extends TestCase {
                 templates).answer(readingIt));
         page("work, reviewed", showWork.answer(asking));
         page("reviewers, reviewed", askReviewers.answer(looking));
+
+        // The decision (DECISION-1).
+        DecideWork decideWork = new DecideWork(works, submissions, reviews,
+                decisions, accounts, templates);
+        page("decide", decideWork.answer(looking));
+        page("decide, refused", decideWork.answer(editor.with(fields(
+                new String[] { "token", token(decideWork.answer(editor)),
+                               "show", "pressed", "words", "" }))));
+        String words = "Dear <Ada> & Co,\n\nWe *should* like to publish"
+                       + " this.\n\n> the second table\n\nmust add up.";
+        page("decide, shown", decideWork.answer(editor.with(fields(
+                new String[] { "token", token(decideWork.answer(editor)),
+                               "show", "pressed", "decision", "revise",
+                               "words", words }))));
+        page("decide, changed", decideWork.answer(editor.with(fields(
+                new String[] { "token", token(decideWork.answer(editor)),
+                               "sign", "pressed", "shown", "0123",
+                               "decision", "revise", "words", words }))));
+        int decided = decisions.decide(grace, work, "revise",
+                                       words).getAssertionNo();
+        Map numberedDecision = new HashMap(named);
+        numberedDecision.put("decision", String.valueOf(decided));
+        Request readingDecision = new Request("r", "GET", "/",
+                                              numberedDecision);
+        SignedIn.signIn(readingDecision.beginSession(), grace);
+        page("decision", new ShowDecision(works, decisions, accounts,
+                templates).answer(readingDecision));
+        page("work, decided", showWork.answer(looking));
+        page("reviewers, decided", askReviewers.answer(looking));
     }
 
     private Manuscript paper() {
@@ -454,7 +501,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(40, names.size());
+        assertEquals(47, names.size());
     }
 
     /** 3.1 */
@@ -576,7 +623,8 @@ public class HouseStyleTest extends TestCase {
                              "forgotten, refused", "reset, refused",
                              "work, not typeset", "reviewers, refused",
                              "review, refused", "write review, refused",
-                             "write review, changed" };
+                             "write review, changed", "decide, refused",
+                             "decide, changed" };
         for (int i = 0; i < refused.length; i++) {
             String text = text(refused[i]);
             assert(refused[i] + " shows no refusal",
@@ -688,6 +736,29 @@ public class HouseStyleTest extends TestCase {
         }
     }
 }
+@
+
+
+1.9
+log
+@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
+@
+text
+@d45 1
+d212 2
+a213 1
+                                         accounts, typesettings, templates);
+d268 3
+a270 2
+        AskReviewers askReviewers = new AskReviewers(works, reviews, accounts,
+                                                     templates);
+d348 29
+d427 1
+a427 1
+        assertEquals(40, names.size());
+d549 2
+a550 1
+                             "write review, changed" };
 @
 
 

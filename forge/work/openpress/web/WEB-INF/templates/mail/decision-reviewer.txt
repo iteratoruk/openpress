@@ -1,0 +1,22 @@
+Subject: The paper you reviewed for ${letter.journal}
+
+Dear ${letter.name},
+
+You reviewed for ${letter.journal} the paper
+
+    ${letter.title}
+
+The editors have now decided on it.
+#if letter.decision == "accept"
+They have accepted it.
+#elseif letter.decision == "revise"
+They have asked its author to revise it.
+#else
+They have not accepted it.
+#end
+
+Your report has gone to the author without your name.  The editors
+thank you for the care you gave the paper.
+
+Open Press
+${site}

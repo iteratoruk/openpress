@@ -14,33 +14,11 @@
 This page is shown to the editors of the paper and to nobody else;
 its author does not see it.</p>
 
-#if requests
-<ul>
-#each request in requests
-<li>${request.name}, ${request.address}, asked by ${request.askerName} on ${request.askedAt}:
-#if request.standing == "agreed"
-agreed on ${request.answeredAt}, signed in as ${request.answeredAs};
-#if request.review
-<a href="/works/${work.handle}/reviews/${request.review.assertionNo}">review returned</a>
-on ${request.review.assertedAt}, recommending: ${request.review.recommendation}</li>
-#else
-no review returned yet</li>
-#end
-#elseif request.standing == "declined"
-declined on ${request.answeredAt}</li>
-#elseif request.standing == "lapsed"
-did not answer in time</li>
-#else
-no answer yet</li>
-#end
-#end
-</ul>
-#else
-<p>Nobody has been asked to review this paper yet.</p>
-#end
+#include work/requests.html
 
 <h2>Ask somebody to review it</h2>
 
+#if open
 <p>We write to them with the title and abstract of the paper and a
 link by which to answer.  They need not have an account with us
 yet.</p>
@@ -69,6 +47,10 @@ yet.</p>
 
 <p><input type="submit" value="Ask them"></p>
 </form>
+#else
+<p>A decision has been made on this paper, so
+nobody can be asked to review it now.</p>
+#end
 #include site/foot.html
 </body>
 </html>

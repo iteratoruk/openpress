@@ -90,11 +90,12 @@ public class ReviewPagesTest extends TestCase {
                     System.getProperty("module.directory"),
                     "web/WEB-INF/templates"),
                     new Binder(PostgresConverters.registry()));
-            askReviewers = new AskReviewers(works, reviews, accounts,
-                                            templates);
+            askReviewers = new AskReviewers(works, reviews,
+                    new org.openpress.journal.Decisions(scratch.database()), accounts, templates);
             answerRequest = new AnswerRequest(reviews, works, submissions,
                                               accounts, templates);
-            showWork = new ShowWork(works, submissions, reviews, accounts,
+            showWork = new ShowWork(works, submissions, reviews,
+                    new org.openpress.journal.Decisions(scratch.database()), accounts,
                     new Typesettings(scratch.database(), works), templates);
             showAccount = new ShowAccount(accounts, submissions, journals,
                                           reviews, templates);

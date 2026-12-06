@@ -31,6 +31,7 @@ import com.iterator.web.Response;
 
 import org.openpress.account.Account;
 import org.openpress.account.Accounts;
+import org.openpress.journal.Decisions;
 import org.openpress.journal.Reviews;
 import org.openpress.work.Work;
 import org.openpress.work.Works;
@@ -46,13 +47,15 @@ public class AskReviewers implements Action {
 
     private Works works;
     private Reviews reviews;
+    private Decisions decisions;
     private Accounts accounts;
     private Templates templates;
 
-    public AskReviewers(Works works, Reviews reviews, Accounts accounts,
-                        Templates templates) {
+    public AskReviewers(Works works, Reviews reviews, Decisions decisions,
+                        Accounts accounts, Templates templates) {
         this.works = works;
         this.reviews = reviews;
+        this.decisions = decisions;
         this.accounts = accounts;
         this.templates = templates;
     }
@@ -88,6 +91,9 @@ public class AskReviewers implements Action {
         values.put("current", revisions.get(revisions.size() - 1));
         values.put("requests", reviews.ofWork(work.getWorkNo()));
         values.put("form", form);
+        // No form for a work on which nobody can be asked (DECISION-1,
+        // 6.2).
+        values.put("open", new Boolean(decisions.isOpen(work)));
         return Response.html(templates.render("work/reviewers.html",
                                               values));
     }

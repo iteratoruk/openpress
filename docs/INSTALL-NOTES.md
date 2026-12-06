@@ -1336,3 +1336,92 @@ done yet.
 
 An abstract is still one value in `op_revision`, so one over about 8,000
 bytes fails; with UTF-8 a character outside ASCII now counts two or three.
+
+## 6 December 2026, later: editors decide on a paper
+
+One of the editors of a work can now decide on it (note
+`openpress/doc/decision.txt`, DECISION-1). The user decided four things: any
+editor of the work decides, signed with their name; a decision may be made at
+any time, and those still awaited are told no review is needed; a decision
+is never changed and there is one to a revision; and a reviewer who returned
+a review is told the decision by letter and nothing more. Three things were
+taken as following from what was already decided and said so: the author is
+shown every returned report without names, a decision carries the editor's
+own words to the author, and the author's revised paper is the next slice.
+
+### Choices taken on our own recommendation
+
+A decision is the second kind of assertion, with `op_decision` beside it
+holding what only a decision has (change `010-decisions.sql`). The work and
+revision are repeated there so that a unique index refuses a second decision
+of one revision; of two editors signing at once the second waits on the
+work's row (`Works.lock`) and then finds the work no longer open.
+
+Which requests a decision closes is settled by number, not by time. The
+first implementation compared the request's `asked_at` with the decision's
+`asserted_at`, and one test failed: a request made after a decision was
+closed by it. PostgreSQL 6.5's `'now'` is the second in which the
+transaction began (three sessions in a row gave whole seconds), so a request
+that follows a decision within the second cannot be told from one that came
+before. The decision now keeps `last_request_no`, the highest request number
+there was when it was made, and whoever asks for a review holds the work's
+row as whoever decides does, so a request is wholly before a decision or
+wholly after it.
+
+The reports that go with a decision are the reviews of the work whose
+assertion numbers lie between the decision before and this one. Assertions
+are numbered from one sequence in the order they are signed, which gives
+the order in time without the clock.
+
+The state of a work is still written in one place: `Works.record` is a
+public door to `Works.happened`, which the editorial work uses. Storing a
+further revision leaves the state as it was (WORK-1, 7.4), so a revised
+paper would be open for a decision while still called `awaiting revision`;
+that is for the slice in which authors revise.
+
+The list of requests is one template, `work/requests.html`, shared by the
+reviewers' page and the page for deciding. `DecideWork` counts what will
+follow a decision by the same rule as `Decisions.decide` but in its own
+loop; the two could drift, and a test of the page pins the counts.
+
+### Red before green
+
+The eighteen tests of the domain ran against a do-nothing `Decisions` and
+sixteen failed. Which two passed was not noted; they can only have been
+tests of what must not happen, which a class that does nothing satisfies.
+With the domain written one still failed, which was the fault of the clock above.
+The seventeen page tests, three letter tests and the seven new pages of the
+house style test were seen failing against do-nothing actions before the
+pages were written. Three letter tests then failed on mistakes of mine in
+the tests and a phrase broken across two lines of a template.
+
+### The trial, through Apache from the host
+
+The full build passed with 66 test classes, after `openpress_test` was
+recreated: at 194 MB the build before it had overrun ten minutes. The
+install check was given a probe for the table `op_decision` and for
+`DecideWork` in the wiring, failed against the old install as intended, and
+`scripts/provision.sh` reinstalled step 99.
+
+Hannah Whitcombe decided on `1999.1/0001`. The page of deciding showed Dr
+Kellaway's review and its recommendation; the decision was shown as it would
+read (a curly apostrophe in her words came back whole) with what would
+follow, one report and one reviewer told; sent to be signed with the
+decision changed to "reject" it was shown again and not signed; signed as
+shown, it became assertion 2, decision "revise", at
+`/works/1999.1/0001/decisions/2`. The work's history has the event
+`revision asked` by her and its state is `awaiting revision`. Miles McCarthy
+was written to ("The editors' decision on your paper", the outcome and the
+link, not her words) and reads the decision with "Report 1"; the page has
+neither Kellaway's name nor his recommendation nor a link to his review.
+Kellaway was written to at the address he was asked at
+(`R.J.Kellaway@example.org`), gets 404 for the decision and is shown none on
+the work's page. Hannah is now sent from the page of deciding to the
+decision, and the reviewers' page offers her no form. A stranger asking for
+the decision is sent to sign in. Miles and Kellaway get 404 for the page of
+deciding.
+
+Not tried through Apache: accept and reject, a decision with nobody asked,
+the letter `review-not-needed` (no request was open), and two editors
+signing at once. The tests cover the first three; the last rests on the
+lock and the unique index and has no test.

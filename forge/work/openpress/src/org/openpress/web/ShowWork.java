@@ -31,6 +31,7 @@ import com.iterator.web.Request;
 
 import org.openpress.account.Account;
 import org.openpress.account.Accounts;
+import org.openpress.journal.Decisions;
 import org.openpress.journal.Reviews;
 import org.openpress.journal.Submissions;
 import org.openpress.typeset.Typesettings;
@@ -48,16 +49,18 @@ public class ShowWork implements Action {
     private Works works;
     private Submissions submissions;
     private Reviews reviews;
+    private Decisions decisions;
     private Accounts accounts;
     private Typesettings typesettings;
     private Templates templates;
 
     public ShowWork(Works works, Submissions submissions, Reviews reviews,
-                    Accounts accounts, Typesettings typesettings,
-                    Templates templates) {
+                    Decisions decisions, Accounts accounts,
+                    Typesettings typesettings, Templates templates) {
         this.works = works;
         this.submissions = submissions;
         this.reviews = reviews;
+        this.decisions = decisions;
         this.accounts = accounts;
         this.typesettings = typesettings;
         this.templates = templates;
@@ -90,6 +93,13 @@ public class ShowWork implements Action {
         values.put("mayAsk", new Boolean(reviews.mayAsk(reader, work)));
         // The way to write a review, for whoever one is awaited of,
         // and to the review they returned (REVIEW-2, 3.3).
+        // The way to decide, for its editors while it is open, and to
+        // its decisions, for them and its submitter (DECISION-1, 3.2,
+        // 7.4).
+        values.put("mayDecide", new Boolean(reviews.mayAsk(reader, work)
+                                            && decisions.isOpen(work)));
+        values.put("decisions", decisions.mayRead(reader, work)
+                ? decisions.ofWork(work.getWorkNo()) : new ArrayList());
         values.put("awaited",
                    new Boolean(reviews.awaited(reader, work) != null));
         values.put("returned", reader == null ? null

@@ -98,9 +98,10 @@ public class ReturnReviewPagesTest extends TestCase {
             writeReview = new WriteReview(works, reviews, accounts,
                                           templates);
             showReview = new ShowReview(works, reviews, accounts, templates);
-            askReviewers = new AskReviewers(works, reviews, accounts,
-                                            templates);
-            showWork = new ShowWork(works, submissions, reviews, accounts,
+            askReviewers = new AskReviewers(works, reviews,
+                    new org.openpress.journal.Decisions(scratch.database()), accounts, templates);
+            showWork = new ShowWork(works, submissions, reviews,
+                    new org.openpress.journal.Decisions(scratch.database()), accounts,
                     new Typesettings(scratch.database(), works), templates);
             journals.found("stubbs", "The Stubbs Review");
             miles = JournalsTest.open(scratch, accounts, "Miles McCarthy",

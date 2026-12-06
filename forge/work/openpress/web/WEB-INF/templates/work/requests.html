@@ -1,0 +1,28 @@
+#if requests
+<ul>
+#each request in requests
+<li>${request.name}, ${request.address}, asked by ${request.askerName} on ${request.askedAt}:
+#if request.standing == "agreed"
+agreed on ${request.answeredAt}, signed in as ${request.answeredAs};
+#if request.review
+<a href="/works/${work.handle}/reviews/${request.review.assertionNo}">review returned</a>
+on ${request.review.assertedAt}, recommending: ${request.review.recommendation}</li>
+#elseif request.closed
+no review is needed now</li>
+#else
+no review returned yet</li>
+#end
+#elseif request.standing == "declined"
+declined on ${request.answeredAt}</li>
+#elseif request.standing == "lapsed"
+did not answer in time</li>
+#elseif request.closed
+had not answered when the paper was decided</li>
+#else
+no answer yet</li>
+#end
+#end
+</ul>
+#else
+<p>Nobody has been asked to review this paper yet.</p>
+#end

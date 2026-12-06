@@ -1,0 +1,14 @@
+Subject: A review is no longer needed
+
+Dear ${letter.name},
+
+You were asked to review for ${letter.journal} the paper
+
+    ${letter.title}
+
+The editors have since decided on the paper, so
+no review of it is needed now, and the page to which you were sent
+can no longer be used.  The editors thank you all the same.
+
+Open Press
+${site}

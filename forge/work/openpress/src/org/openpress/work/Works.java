@@ -168,6 +168,29 @@ public class Works {
     // What follows is done within a transaction.
 
     /**
+     * The work of that handle, held: whoever else asks for it so
+     * waits until this transaction is over.
+     *
+     * @return its number, handle and state; null if there is none
+     */
+    public static Work lock(DatabaseSession session, String handle) {
+        Work asked = new Work();
+        asked.setHandle(handle);
+        return (Work) session.queryOne("work.lock", asked, Work.class);
+    }
+
+    /**
+     * Records that something happened to a work in the course of the
+     * editorial work, and the state it is then in (WORK-1, 7.4).
+     *
+     * @param personNo who made it happen
+     */
+    public static void record(DatabaseSession session, Work work,
+                              String event, String state, int personNo) {
+        happened(session, work, event, state, new Integer(personNo));
+    }
+
+    /**
      * Adds to a work's history and sets its state, together: the
      * only place either is written.
      */

@@ -32,6 +32,15 @@ State: ${work.state}</p>
 this paper</a>, and the way to ask another.</p>
 
 #end
+#if mayDecide
+<p><a href="/works/${work.handle}/decision">Decide on this paper</a>.</p>
+
+#end
+#each decision in decisions
+<p><a href="/works/${work.handle}/decisions/${decision.assertionNo}">The editors' decision
+of ${decision.assertedAt}</a> on revision ${decision.revisionNo}: ${decision.decision}.</p>
+
+#end
 #if awaited
 <p><a href="/works/${work.handle}/review">Write your review of this
 paper</a>.</p>

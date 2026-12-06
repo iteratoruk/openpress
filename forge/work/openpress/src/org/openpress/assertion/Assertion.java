@@ -30,6 +30,9 @@ public class Assertion {
     /** The kind of a review (note REVIEW-2). */
     public static final String REVIEW = "review";
 
+    /** The kind of an editor's decision (note DECISION-1). */
+    public static final String DECISION = "decision";
+
     private int assertionNo;
     private String kind;
     private int workNo;

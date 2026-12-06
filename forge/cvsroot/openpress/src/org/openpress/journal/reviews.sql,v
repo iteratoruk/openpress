@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.06.14.45.11;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.06.13.37.18;	author miles;	state Exp;
@@ -20,9 +25,19 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
+@The editors' decision (note DECISION-1).  Any editor of a work decides
+on its latest revision: accept, revise or reject, with words to the
+author, shown first and signed as shown.  Kept as an assertion of the
+kind 'decision' and a row of op_decision (change 010); one decision to
+a revision, never changed.  Each is an event of the work and sets its
+state (Works.record).  Letters to the author, to the reviewers whose
+reviews are in, and to those still asked.  A decision closes the
+requests made before it, by their numbers and not by the clock, and
+nobody is asked while a work is not open.  The author and the editors
+read the decision with the reports, which carry no names.  The list of
+requests is one template for the two pages that show it.
 @
 text
 @-- The statements of asking for reviews (note REVIEW-1).  Times are
@@ -109,9 +124,9 @@ select r.request_no, r.work_no, w.handle, v.title,
  order by r.answered_at desc, r.request_no desc;
 
 -- name: request.awaited
--- The requests of the work that the person agreed to and that no
--- review answers, the earliest first, each with the editor who asked
--- (REVIEW-2, 3.1).
+-- The requests of the work that the person agreed to, that no review
+-- answers and that no decision has closed, the earliest first, each
+-- with the editor who asked (REVIEW-2, 3.1; DECISION-1, 6.1).
 select r.request_no, r.work_no, w.handle, r.asked_by,
        p.name as asker_name, a.address as asker_address,
        r.name, r.address
@@ -121,6 +136,9 @@ select r.request_no, r.work_no, w.handle, r.asked_by,
    and r.answer = 'agreed'
    and not exists (select 1 from op_review v
                     where v.request_no = r.request_no)
+   and not exists (select 1 from op_decision d
+                    where d.work_no = r.work_no
+                      and d.last_request_no >= r.request_no)
    and w.work_no = r.work_no
    and p.person_no = r.asked_by
    and a.person_no = r.asked_by
@@ -158,6 +176,31 @@ select v.assertion_no, v.request_no, v.recommendation, v.note,
    and a.person_no = :personNo
    and a.assertion_no = v.assertion_no
  order by v.assertion_no desc;
+
+-- name: request.closed
+-- The requests of a work that a decision has closed, which is every
+-- one made before a decision on the work (DECISION-1, 6.1).
+select r.request_no
+  from op_review_request r
+ where r.work_no = :workNo
+   and exists (select 1 from op_decision d
+                where d.work_no = r.work_no
+                  and d.last_request_no >= r.request_no);
+@
+
+
+1.2
+log
+@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
+@
+text
+@d85 3
+a87 3
+-- The requests of the work that the person agreed to and that no
+-- review answers, the earliest first, each with the editor who asked
+-- (REVIEW-2, 3.1).
+d97 3
+d137 10
 @
 
 

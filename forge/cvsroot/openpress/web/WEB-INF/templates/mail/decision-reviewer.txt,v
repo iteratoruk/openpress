@@ -1,0 +1,55 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.06.14.45.11;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The editors' decision (note DECISION-1).  Any editor of a work decides
+on its latest revision: accept, revise or reject, with words to the
+author, shown first and signed as shown.  Kept as an assertion of the
+kind 'decision' and a row of op_decision (change 010); one decision to
+a revision, never changed.  Each is an event of the work and sets its
+state (Works.record).  Letters to the author, to the reviewers whose
+reviews are in, and to those still asked.  A decision closes the
+requests made before it, by their numbers and not by the clock, and
+nobody is asked while a work is not open.  The author and the editors
+read the decision with the reports, which carry no names.  The list of
+requests is one template for the two pages that show it.
+@
+text
+@Subject: The paper you reviewed for ${letter.journal}
+
+Dear ${letter.name},
+
+You reviewed for ${letter.journal} the paper
+
+    ${letter.title}
+
+The editors have now decided on it.
+#if letter.decision == "accept"
+They have accepted it.
+#elseif letter.decision == "revise"
+They have asked its author to revise it.
+#else
+They have not accepted it.
+#end
+
+Your report has gone to the author without your name.  The editors
+thank you for the care you gave the paper.
+
+Open Press
+${site}
+@

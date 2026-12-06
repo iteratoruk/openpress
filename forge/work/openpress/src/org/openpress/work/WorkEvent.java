@@ -93,4 +93,9 @@ public class WorkEvent {
 
     /** A further revision of it was stored. */
     public static final String REVISED = "revised";
+
+    // The editors' decisions (DECISION-1, 5.5).
+    public static final String ACCEPTED = "accepted";
+    public static final String REVISION_ASKED = "revision asked";
+    public static final String REJECTED = "rejected";
 }

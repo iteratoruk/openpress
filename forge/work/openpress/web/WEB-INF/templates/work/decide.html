@@ -1,0 +1,92 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Decide on ${current.title} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Decide on ${current.title}</h1>
+
+<p>The decision of the editors of ${submission.journalTitle} on revision
+${current.revisionNo} of <a href="/works/${work.handle}">${work.handle}</a>,
+submitted by ${submission.submitter}.  Any one editor of the paper
+decides, and the decision bears that editor's name.</p>
+
+<p>The author will be written to, and shown what you write here and
+every report returned,
+without the reviewers' names, what they recommended or their notes to
+the editors.  Those who reviewed the paper will be told what was
+decided and no more.  Those who have still to answer, or to return a
+review, will be told that none is needed.  A decision that has been
+signed cannot be changed.</p>
+
+<h2>Reviews</h2>
+#include work/requests.html
+
+#if shown
+<h2>Your decision as the author will read it</h2>
+
+<p>The editors of ${submission.journalTitle} have decided to
+${decided}.  ${editor} writes for them:</p>
+
+<div class="report">
+$!{wordsHtml}
+</div>
+
+<p>With this the author will be shown ${reports}.  ${told} will be told
+what was decided, and ${released} will be told that no review is
+needed.</p>
+
+<p>If that is your decision, sign it with the second button below.  If
+not, change it and have it shown again.</p>
+
+#end
+<form method="post" action="/works/${work.handle}/decision">
+<div><input type="hidden" name="token" value="${form.token}">
+#if shown
+<input type="hidden" name="shown" value="${digest}">
+#end
+</div>
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+
+<h2>What you decide</h2>
+
+<p><input type="radio" name="decision" id="accept" value="accept"$!{checked.accept}>
+<label for="accept">Accept the paper</label><br>
+<input type="radio" name="decision" id="revise" value="revise"$!{checked.revise}>
+<label for="revise">Ask the author to revise it</label><br>
+<input type="radio" name="decision" id="reject" value="reject"$!{checked.reject}>
+<label for="reject">Reject it</label>
+#if form.refusals.decision
+<br><strong class="refusal">${form.refusals.decision}</strong>
+#end
+</p>
+
+<h2>What you write to the author</h2>
+
+<p>Write it as you would a letter in plain text.  Leave an empty line
+between paragraphs.  *Stars* about a word make it strong and
+_underlines_ give it emphasis; a line that begins with * is a point
+in a list, and one that begins with &gt; is a quotation.</p>
+
+<p><label for="words">Your words to the author</label><br>
+<textarea name="words" id="words" rows="16" cols="72">${form.texts.words}</textarea>
+#if form.refusals.words
+<br><strong class="refusal">${form.refusals.words}</strong>
+#end
+</p>
+
+#if shown
+<p><input type="submit" name="show" value="Show it to me again">
+<input type="submit" name="sign" value="Sign this decision and send it"></p>
+#else
+<p><input type="submit" name="show" value="Show me how it will read"></p>
+#end
+</form>
+#include site/foot.html
+</body>
+</html>

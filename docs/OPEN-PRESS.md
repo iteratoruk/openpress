@@ -329,6 +329,25 @@ reviewer's name, never the recommendation or the note. Nothing is kept of a
 review before it is signed, so the page advises writing a long report
 elsewhere first.
 
+Decided 6 December 2026 (note DECISION-1): any one editor of the work
+decides, in the reviewers' three words, and the decision bears that editor's
+name. It may be made at any time, with every review in, some, or none. It is
+the second kind of assertion: its text is the editor's own words to the
+author, written, previewed and signed as a review is. There is one decision
+to a revision and it is never changed; accepting or rejecting ends the
+matter, and asking for revision leaves the paper waiting for its author. A
+decision is the first thing since submission that is an event of the work:
+the states `accepted`, `awaiting revision` and `rejected` come with it. The
+author is told by a letter that carries the outcome and a link, and on the
+decision's page reads the editor's words and every report returned since
+the decision before, numbered and without name, recommendation or note. A
+reviewer who returned a review is told the outcome by letter and no more,
+and cannot read the decision; whoever had agreed or not yet answered is
+told that no review is needed. A decision closes every request made before
+it, and nobody can be asked to review a paper that is accepted, rejected or
+waiting for revision. How the author sends the revised paper is the next
+piece.
+
 Text is UTF-8 everywhere (decided 6 December 2026; notes SQL-7 and WEB-1
 3.3). Pages were already sent as UTF-8, so browsers send what is typed in
 UTF-8; but the 6.5 JDBC driver and the Servlet 2.2 engine both treat text as

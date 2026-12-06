@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.06.14.45.11;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.06.13.37.18;	author miles;	state Exp;
@@ -20,9 +25,19 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
+@The editors' decision (note DECISION-1).  Any editor of a work decides
+on its latest revision: accept, revise or reject, with words to the
+author, shown first and signed as shown.  Kept as an assertion of the
+kind 'decision' and a row of op_decision (change 010); one decision to
+a revision, never changed.  Each is an event of the work and sets its
+state (Works.record).  Letters to the author, to the reviewers whose
+reviews are in, and to those still asked.  A decision closes the
+requests made before it, by their numbers and not by the clock, and
+nobody is asked while a work is not open.  The author and the editors
+read the decision with the reports, which carry no names.  The list of
+requests is one template for the two pages that show it.
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -41,33 +56,11 @@ text
 This page is shown to the editors of the paper and to nobody else;
 its author does not see it.</p>
 
-#if requests
-<ul>
-#each request in requests
-<li>${request.name}, ${request.address}, asked by ${request.askerName} on ${request.askedAt}:
-#if request.standing == "agreed"
-agreed on ${request.answeredAt}, signed in as ${request.answeredAs};
-#if request.review
-<a href="/works/${work.handle}/reviews/${request.review.assertionNo}">review returned</a>
-on ${request.review.assertedAt}, recommending: ${request.review.recommendation}</li>
-#else
-no review returned yet</li>
-#end
-#elseif request.standing == "declined"
-declined on ${request.answeredAt}</li>
-#elseif request.standing == "lapsed"
-did not answer in time</li>
-#else
-no answer yet</li>
-#end
-#end
-</ul>
-#else
-<p>Nobody has been asked to review this paper yet.</p>
-#end
+#include work/requests.html
 
 <h2>Ask somebody to review it</h2>
 
+#if open
 <p>We write to them with the title and abstract of the paper and a
 link by which to answer.  They need not have an account with us
 yet.</p>
@@ -96,9 +89,49 @@ yet.</p>
 
 <p><input type="submit" value="Ask them"></p>
 </form>
+#else
+<p>A decision has been made on this paper, so
+nobody can be asked to review it now.</p>
+#end
 #include site/foot.html
 </body>
 </html>
+@
+
+
+1.2
+log
+@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
+@
+text
+@d17 1
+a17 24
+#if requests
+<ul>
+#each request in requests
+<li>${request.name}, ${request.address}, asked by ${request.askerName} on ${request.askedAt}:
+#if request.standing == "agreed"
+agreed on ${request.answeredAt}, signed in as ${request.answeredAs};
+#if request.review
+<a href="/works/${work.handle}/reviews/${request.review.assertionNo}">review returned</a>
+on ${request.review.assertedAt}, recommending: ${request.review.recommendation}</li>
+#else
+no review returned yet</li>
+#end
+#elseif request.standing == "declined"
+declined on ${request.answeredAt}</li>
+#elseif request.standing == "lapsed"
+did not answer in time</li>
+#else
+no answer yet</li>
+#end
+#end
+</ul>
+#else
+<p>Nobody has been asked to review this paper yet.</p>
+#end
+d21 1
+d50 4
 @
 
 

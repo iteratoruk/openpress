@@ -86,6 +86,7 @@ public class SubmitTest extends TestCase {
                                 templates);
             showWork = new ShowWork(works, submissions,
                     new org.openpress.journal.Reviews(scratch.database(), 2592000),
+                    new org.openpress.journal.Decisions(scratch.database()),
                     accounts,
                     new org.openpress.typeset.Typesettings(scratch.database(),
                                                            works),

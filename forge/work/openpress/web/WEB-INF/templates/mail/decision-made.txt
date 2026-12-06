@@ -1,0 +1,26 @@
+Subject: The editors' decision on your paper
+
+Dear ${letter.name},
+
+The editors of ${letter.journal} have decided on your paper
+
+    ${letter.title}
+
+#if letter.decision == "accept"
+They have accepted it.
+#elseif letter.decision == "revise"
+They would like you to revise it.
+#else
+They have not accepted it.
+#end
+
+${letter.editor} has written to you for the editors.  What is
+written, and such reports as the reviewers of the paper returned, are
+at
+
+${site}/works/${letter.handle}/decisions/${letter.number}
+
+where you will be asked to sign in.
+
+Open Press
+${site}

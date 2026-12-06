@@ -984,6 +984,45 @@ Update this section as the project moves. Last updated 6 December 2026.
   private pages give a stranger 404. In the installed database Robert
   Kellaway's review of `1999.1/0001` is review 1 (revise), at
   `/works/1999.1/0001/reviews/1`, read by Hannah Whitcombe and by him.
+- **The editors' decision** (note `openpress/doc/decision.txt`,
+  DECISION-1, 6 December 2026). A decision is an assertion of kind
+  `decision` (its text the editor's words to the author) plus a row of
+  `op_decision` (change `010-decisions.sql`: work, revision,
+  `last_request_no`, accept/revise/reject; a unique index makes **one
+  decision a revision**; never changed). `Decisions(database)`:
+  `isOpen(work)` (the latest revision has no decision and the work is
+  neither accepted nor rejected), `objections(decision, words)` (words
+  required, at most 10,000 characters), `decide(editor, work, decision,
+  words)` (null unless the work is open and the account is one of the
+  editors of the work; any of them decides, at any time), `mayRead`,
+  `read(reader, work, n)` (**the submitter and the editors of the work
+  only**, not reviewers; with `getWords()` and `getReports()`, the texts
+  of the reviews signed between the decision before and this one, by
+  assertion number), `ofWork`. A decision is an event and a state of the
+  work through `Works.record` (the public way to `happened`): `accepted`,
+  `revision asked`/`awaiting revision`, `rejected`. Letters:
+  `decision-made` to the submitter (outcome and link, never the words),
+  `decision-reviewer` to each reviewer whose review is new since the last
+  decision, `review-not-needed` to whoever agreed or had yet to answer;
+  reviewers are written to at the address asked. **A decision closes every
+  request numbered up to its `last_request_no`** (not by time: 6.5's `now`
+  is whole seconds); `Reviews.ask` and `decide` both hold the work
+  (`Works.lock`). A closed request cannot be answered or reviewed
+  (`ReviewRequest.isClosed()`), and nobody is asked while the work is not
+  open (`Reviews.objections` under `form`). Pages: `DecideWork` at
+  `/works/PREFIX/NUMBER/decision` (GET, POST; 404 to all but the editors of
+  the work; sent on to the latest decision when not open; shown and signed
+  as a review is, hidden field `shown`), `ShowDecision` at
+  `/works/PREFIX/NUMBER/decisions/N` (a stranger is sent to sign in and
+  back); the work page links both; `work/requests.html` is the list of
+  requests shared with the reviewers' page. `ShowWork` and `AskReviewers`
+  take `decisions`. `HouseStyleTest` has 47 pages. Step 99's check looks
+  for the table `op_decision` and `DecideWork` in the wiring. Not done:
+  the author's revised paper (a new revision leaves the state `awaiting
+  revision` though the work is open again), a second round, publication.
+  In the installed database Hannah Whitcombe's decision on `1999.1/0001`
+  is assertion 2 (revise), at `/works/1999.1/0001/decisions/2`; the work
+  is `awaiting revision`.
 - A session of many builds bloats `openpress_test` by about 45 MB a build
   (measured 6 December 2026), faster than the hourly vacuum mends, and
   6.5's vacuum does not shrink the catalogue's indexes: recreate it when

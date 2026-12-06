@@ -72,4 +72,9 @@ public class Work {
 
     /** The state of a work when it has just arrived. */
     public static final String SUBMITTED = "submitted";
+
+    // The states the editors' decisions put it in (DECISION-1, 5.5).
+    public static final String ACCEPTED = "accepted";
+    public static final String AWAITING_REVISION = "awaiting revision";
+    public static final String REJECTED = "rejected";
 }

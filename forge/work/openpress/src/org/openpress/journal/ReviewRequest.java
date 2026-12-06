@@ -59,6 +59,7 @@ public class ReviewRequest {
     private String answeredAs;
     private int asked;
     private Review review;
+    private boolean closed;
 
     /**
      * How the request stands (3.3): "asked", "agreed", "declined" or
@@ -246,5 +247,17 @@ public class ReviewRequest {
 
     public void setReview(Review review) {
         this.review = review;
+    }
+
+    /**
+     * Whether a decision on the work has been made since this was
+     * asked, which closes it (DECISION-1, 6.1).
+     */
+    public boolean isClosed() {
+        return closed;
+    }
+
+    public void setClosed(boolean closed) {
+        this.closed = closed;
     }
 }

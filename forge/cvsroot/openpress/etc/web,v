@@ -1,9 +1,14 @@
-head	1.11;
+head	1.12;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.12
+date	2026.12.06.14.45.11;	author miles;	state Exp;
+branches;
+next	1.11;
 
 1.11
 date	2026.12.06.13.37.18;	author miles;	state Exp;
@@ -65,9 +70,19 @@ desc
 @@
 
 
-1.11
+1.12
 log
-@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
+@The editors' decision (note DECISION-1).  Any editor of a work decides
+on its latest revision: accept, revise or reject, with words to the
+author, shown first and signed as shown.  Kept as an assertion of the
+kind 'decision' and a row of op_decision (change 010); one decision to
+a revision, never changed.  Each is an event of the work and sets its
+state (Works.record).  Letters to the author, to the reviewers whose
+reviews are in, and to those still asked.  A decision closes the
+requests made before it, by their numbers and not by the clock, and
+nobody is asked while a work is not open.  The author and the editors
+read the decision with the reports, which carry no names.  The list of
+requests is one template for the two pages that show it.
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -98,6 +113,8 @@ text
                     { class: "org.openpress.journal.Submissions",
                       method: "statements" },
                     { class: "org.openpress.journal.Reviews",
+                      method: "statements" },
+                    { class: "org.openpress.journal.Decisions",
                       method: "statements" },
                     { class: "org.openpress.assertion.Assertions",
                       method: "statements" },
@@ -156,6 +173,10 @@ text
   reviews: { class: "org.openpress.journal.Reviews",
              args: [{ ref: "database" }, 2592000] },
 
+  // The editors' decisions (note DECISION-1).
+  decisions: { class: "org.openpress.journal.Decisions",
+               args: [{ ref: "database" }] },
+
   // The record of typesettings; the typesetting itself is done by the
   // worker of /etc/openpress/typeset (note TYPESET-1).  A revision is
   // typeset again from the shell:
@@ -202,10 +223,19 @@ text
           args: [{ ref: "templates" }, "home.html"] },
   showWork: { class: "org.openpress.web.ShowWork",
               args: [{ ref: "works" }, { ref: "submissions" },
-                     { ref: "reviews" }, { ref: "accounts" },
-                     { ref: "typesettings" }, { ref: "templates" }] },
+                     { ref: "reviews" }, { ref: "decisions" },
+                     { ref: "accounts" }, { ref: "typesettings" },
+                     { ref: "templates" }] },
   askReviewers: { class: "org.openpress.web.AskReviewers",
                   args: [{ ref: "works" }, { ref: "reviews" },
+                         { ref: "decisions" }, { ref: "accounts" },
+                         { ref: "templates" }] },
+  decideWork: { class: "org.openpress.web.DecideWork",
+                args: [{ ref: "works" }, { ref: "submissions" },
+                       { ref: "reviews" }, { ref: "decisions" },
+                       { ref: "accounts" }, { ref: "templates" }] },
+  showDecision: { class: "org.openpress.web.ShowDecision",
+                  args: [{ ref: "works" }, { ref: "decisions" },
                          { ref: "accounts" }, { ref: "templates" }] },
   answerRequest: { class: "org.openpress.web.AnswerRequest",
                    args: [{ ref: "reviews" }, { ref: "works" },
@@ -281,6 +311,16 @@ text
                           args: ["GET",
                                  "/works/:prefix/:number/reviews/:review",
                                  { ref: "showReview" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/works/:prefix/:number/decision",
+                                 { ref: "decideWork" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/works/:prefix/:number/decision",
+                                 { ref: "decideWork" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET",
+                                 "/works/:prefix/:number/decisions/:decision",
+                                 { ref: "showDecision" }] },
                         // Before the next, which would take "declined"
                         // for a link.
                         { class: "com.iterator.web.Route",
@@ -334,6 +374,22 @@ text
                           args: ["POST", "/reset/:reset", { ref: "reset" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }
+@
+
+
+1.11
+log
+@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
+@
+text
+@d30 2
+d89 4
+d139 3
+a141 2
+                     { ref: "reviews" }, { ref: "accounts" },
+                     { ref: "typesettings" }, { ref: "templates" }] },
+d144 8
+d227 10
 @
 
 

@@ -1,10 +1,15 @@
-head	1.4;
+head	1.5;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.06.14.45.11;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.05.22.35.34;	author miles;	state Exp;
@@ -37,13 +42,19 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@Submission of a paper to a journal (SUBMIT-1, 4.6 to 7): the work, the
-record of who sent it where, and the letters to the submitter and to
-each editor, in one transaction.  A work is seen by its submitter and
-its journal's editors only.  The history of a work names who made each
-thing happen.
+@The editors' decision (note DECISION-1).  Any editor of a work decides
+on its latest revision: accept, revise or reject, with words to the
+author, shown first and signed as shown.  Kept as an assertion of the
+kind 'decision' and a row of op_decision (change 010); one decision to
+a revision, never changed.  Each is an event of the work and sets its
+state (Works.record).  Letters to the author, to the reviewers whose
+reviews are in, and to those still asked.  A decision closes the
+requests made before it, by their numbers and not by the clock, and
+nobody is asked while a work is not open.  The author and the editors
+read the decision with the reports, which carry no names.  The list of
+requests is one template for the two pages that show it.
 @
 text
 @/*
@@ -216,6 +227,29 @@ public class Works {
     // What follows is done within a transaction.
 
     /**
+     * The work of that handle, held: whoever else asks for it so
+     * waits until this transaction is over.
+     *
+     * @@return its number, handle and state; null if there is none
+     */
+    public static Work lock(DatabaseSession session, String handle) {
+        Work asked = new Work();
+        asked.setHandle(handle);
+        return (Work) session.queryOne("work.lock", asked, Work.class);
+    }
+
+    /**
+     * Records that something happened to a work in the course of the
+     * editorial work, and the state it is then in (WORK-1, 7.4).
+     *
+     * @@param personNo who made it happen
+     */
+    public static void record(DatabaseSession session, Work work,
+                              String event, String state, int personNo) {
+        happened(session, work, event, state, new Integer(personNo));
+    }
+
+    /**
      * Adds to a work's history and sets its state, together: the
      * only place either is written.
      */
@@ -370,6 +404,19 @@ public class Works {
         return digits;
     }
 }
+@
+
+
+1.4
+log
+@Submission of a paper to a journal (SUBMIT-1, 4.6 to 7): the work, the
+record of who sent it where, and the letters to the submitter and to
+each editor, in one transaction.  A work is seen by its submitter and
+its journal's editors only.  The history of a work names who made each
+thing happen.
+@
+text
+@d171 23
 @
 
 

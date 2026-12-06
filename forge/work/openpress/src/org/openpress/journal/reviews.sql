@@ -82,9 +82,9 @@ select r.request_no, r.work_no, w.handle, v.title,
  order by r.answered_at desc, r.request_no desc;
 
 -- name: request.awaited
--- The requests of the work that the person agreed to and that no
--- review answers, the earliest first, each with the editor who asked
--- (REVIEW-2, 3.1).
+-- The requests of the work that the person agreed to, that no review
+-- answers and that no decision has closed, the earliest first, each
+-- with the editor who asked (REVIEW-2, 3.1; DECISION-1, 6.1).
 select r.request_no, r.work_no, w.handle, r.asked_by,
        p.name as asker_name, a.address as asker_address,
        r.name, r.address
@@ -94,6 +94,9 @@ select r.request_no, r.work_no, w.handle, r.asked_by,
    and r.answer = 'agreed'
    and not exists (select 1 from op_review v
                     where v.request_no = r.request_no)
+   and not exists (select 1 from op_decision d
+                    where d.work_no = r.work_no
+                      and d.last_request_no >= r.request_no)
    and w.work_no = r.work_no
    and p.person_no = r.asked_by
    and a.person_no = r.asked_by
@@ -131,3 +134,13 @@ select v.assertion_no, v.request_no, v.recommendation, v.note,
    and a.person_no = :personNo
    and a.assertion_no = v.assertion_no
  order by v.assertion_no desc;
+
+-- name: request.closed
+-- The requests of a work that a decision has closed, which is every
+-- one made before a decision on the work (DECISION-1, 6.1).
+select r.request_no
+  from op_review_request r
+ where r.work_no = :workNo
+   and exists (select 1 from op_decision d
+                where d.work_no = r.work_no
+                  and d.last_request_no >= r.request_no);

@@ -409,4 +409,98 @@ public class LettersTest extends TestCase {
                "http://www.openpress.example.org/works/1999.1/0001/reviews/17"));
         assertReadsWellInPine(letter);
     }
+
+    private Job decided(String kind, String to, String name,
+                        String decision) {
+        Map body = new HashMap();
+        body.put("message", kind);
+        body.put("to", to);
+        body.put("name", name);
+        body.put("journal", "The Stubbs Review");
+        body.put("title", "The Speculative Public: Who Bought Railway"
+                          + " Shares in 1845?");
+        if (decision != null) {
+            body.put("decision", decision);
+        }
+        if ("decision-made".equals(kind)) {
+            body.put("handle", "1999.1/0001");
+            body.put("editor", "Helen Cam");
+            body.put("number", new Integer(23));
+        }
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** DECISION-1, 5.6 */
+    public void testTheAuthorIsToldWhatWasDecided() throws Exception {
+        String[] decisions = { "accept", "revise", "reject" };
+        String[] words = { "They have accepted it.",
+                           "They would like you to revise it.",
+                           "They have not accepted it." };
+        for (int i = 0; i < decisions.length; i++) {
+            sent.clear();
+            Message letter = letter(decided("decision-made",
+                    "Miles.McCarthy@example.ac.uk", "Miles McCarthy",
+                    decisions[i]));
+            assertEquals("Miles.McCarthy@example.ac.uk",
+                         letter.getTo()[0].getAddress());
+            assertEquals("The editors' decision on your paper",
+                         letter.getSubject());
+            String text = letter.getText();
+            assert(text, text.startsWith("Dear Miles McCarthy,\n"));
+            assert(text, text.indexOf("The Stubbs Review") >= 0);
+            assert(text, text.indexOf("The Speculative Public") >= 0);
+            assert(text, text.indexOf("Helen Cam") >= 0);
+            assert(text, hasLine(text, words[i]));
+            for (int j = 0; j < words.length; j++) {
+                assert(text, i == j || text.indexOf(words[j]) < 0);
+            }
+            assert(text, hasLine(text, "http://www.openpress.example.org"
+                                       + "/works/1999.1/0001/decisions/23"));
+            assertReadsWellInPine(letter);
+        }
+    }
+
+    /** DECISION-1, 5.6 */
+    public void testAReviewerIsToldWhatWasDecided() throws Exception {
+        String[] decisions = { "accept", "revise", "reject" };
+        String[] words = { "They have accepted it.",
+                           "They have asked its author to revise it.",
+                           "They have not accepted it." };
+        for (int i = 0; i < decisions.length; i++) {
+            sent.clear();
+            Message letter = letter(decided("decision-reviewer",
+                    "F.Stenton@example.org", "F. M. Stenton", decisions[i]));
+            assertEquals("F.Stenton@example.org",
+                         letter.getTo()[0].getAddress());
+            assertEquals("The paper you reviewed for The Stubbs Review",
+                         letter.getSubject());
+            String text = letter.getText();
+            assert(text, text.startsWith("Dear F. M. Stenton,\n"));
+            assert(text, text.indexOf("The Speculative Public") >= 0);
+            assert(text, hasLine(text, words[i]));
+            assert(text, text.indexOf("without your name") >= 0);
+            // Nothing leads to what was written to the author.
+            assert(text, text.indexOf("/decisions/") < 0);
+            assertReadsWellInPine(letter);
+        }
+    }
+
+    /** DECISION-1, 5.6 */
+    public void testWhoeverWasStillToAnswerIsToldNoReviewIsNeeded()
+            throws Exception {
+        Message letter = letter(decided("review-not-needed",
+                "G.Boole@example.org", "George Boole", null));
+        assertEquals("G.Boole@example.org", letter.getTo()[0].getAddress());
+        assertEquals("A review is no longer needed", letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.startsWith("Dear George Boole,\n"));
+        assert(text, text.indexOf("The Stubbs Review") >= 0);
+        assert(text, text.indexOf("The Speculative Public") >= 0);
+        assert(text, text.indexOf("no review of it is needed") >= 0);
+        assert(text, text.indexOf("accepted") < 0);
+        assertReadsWellInPine(letter);
+    }
 }

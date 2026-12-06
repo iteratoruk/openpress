@@ -36,7 +36,8 @@
 #   TYPESET-1, 5).
 #
 #   the table of reviews returned has been made and the wiring has the
-#   page on which one is written (note REVIEW-2).
+#   page on which one is written (note REVIEW-2); likewise the table of
+#   decisions and the page on which an editor decides (note DECISION-1).
 #
 # Nothing is registered: an empty form stores nothing but its session, and
 # the letter is the one for an address that has an account already, sent
@@ -53,6 +54,11 @@ case "$reviews" in
   *ERROR*|"") echo "no table of reviews: $reviews"; exit 1;;
 esac
 grep "org.openpress.web.WriteReview" /etc/openpress/web >/dev/null || { echo "the wiring has no page for writing a review"; exit 1; }
+decisions=`PGUSER=openpress PGHOST=127.0.0.1 psql -t -q -d openpress -c "select count(*) from op_decision" 2>&1`
+case "$decisions" in
+  *ERROR*|"") echo "no table of decisions: $decisions"; exit 1;;
+esac
+grep "org.openpress.web.DecideWork" /etc/openpress/web >/dev/null || { echo "the wiring has no page for deciding on a paper"; exit 1; }
 grep "^press:" /etc/aliases >/dev/null || { echo "no alias for press"; exit 1; }
 
 n=0

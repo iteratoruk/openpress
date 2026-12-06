@@ -42,6 +42,7 @@ import org.openpress.account.Registration;
 import org.openpress.account.Resets;
 import org.openpress.account.SignIns;
 import org.openpress.files.FileStore;
+import org.openpress.journal.Decisions;
 import org.openpress.journal.Journals;
 import org.openpress.journal.JournalsTest;
 import org.openpress.journal.Reviews;
@@ -208,7 +209,8 @@ public class HouseStyleTest extends TestCase {
         Typesettings typesettings = new Typesettings(scratch.database(),
                                                      works);
         ShowWork showWork = new ShowWork(works, submissions, reviews,
-                                         accounts, typesettings, templates);
+                new org.openpress.journal.Decisions(scratch.database()), accounts, typesettings,
+                templates);
         page("work", showWork.answer(browser.with(named)));
         Typesetting typesetting = new Typesetting();
         typesetting.setTypesettingNo(typesettings.next());
@@ -263,8 +265,9 @@ public class HouseStyleTest extends TestCase {
                 "Charles <Babbage> & Son", "charles@example.ac.uk");
         journals.appoint("stubbs", "grace@example.ac.uk");
         Work work = works.find("1999.1/0001");
-        AskReviewers askReviewers = new AskReviewers(works, reviews, accounts,
-                                                     templates);
+        Decisions decisions = new Decisions(scratch.database());
+        AskReviewers askReviewers = new AskReviewers(works, reviews,
+                decisions, accounts, templates);
         AnswerRequest answerRequest = new AnswerRequest(reviews, works,
                 submissions, accounts, templates);
 
@@ -342,6 +345,35 @@ public class HouseStyleTest extends TestCase {
                 templates).answer(readingIt));
         page("work, reviewed", showWork.answer(asking));
         page("reviewers, reviewed", askReviewers.answer(looking));
+
+        // The decision (DECISION-1).
+        DecideWork decideWork = new DecideWork(works, submissions, reviews,
+                decisions, accounts, templates);
+        page("decide", decideWork.answer(looking));
+        page("decide, refused", decideWork.answer(editor.with(fields(
+                new String[] { "token", token(decideWork.answer(editor)),
+                               "show", "pressed", "words", "" }))));
+        String words = "Dear <Ada> & Co,\n\nWe *should* like to publish"
+                       + " this.\n\n> the second table\n\nmust add up.";
+        page("decide, shown", decideWork.answer(editor.with(fields(
+                new String[] { "token", token(decideWork.answer(editor)),
+                               "show", "pressed", "decision", "revise",
+                               "words", words }))));
+        page("decide, changed", decideWork.answer(editor.with(fields(
+                new String[] { "token", token(decideWork.answer(editor)),
+                               "sign", "pressed", "shown", "0123",
+                               "decision", "revise", "words", words }))));
+        int decided = decisions.decide(grace, work, "revise",
+                                       words).getAssertionNo();
+        Map numberedDecision = new HashMap(named);
+        numberedDecision.put("decision", String.valueOf(decided));
+        Request readingDecision = new Request("r", "GET", "/",
+                                              numberedDecision);
+        SignedIn.signIn(readingDecision.beginSession(), grace);
+        page("decision", new ShowDecision(works, decisions, accounts,
+                templates).answer(readingDecision));
+        page("work, decided", showWork.answer(looking));
+        page("reviewers, decided", askReviewers.answer(looking));
     }
 
     private Manuscript paper() {
@@ -392,7 +424,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(40, names.size());
+        assertEquals(47, names.size());
     }
 
     /** 3.1 */
@@ -514,7 +546,8 @@ public class HouseStyleTest extends TestCase {
                              "forgotten, refused", "reset, refused",
                              "work, not typeset", "reviewers, refused",
                              "review, refused", "write review, refused",
-                             "write review, changed" };
+                             "write review, changed", "decide, refused",
+                             "decide, changed" };
         for (int i = 0; i < refused.length; i++) {
             String text = text(refused[i]);
             assert(refused[i] + " shows no refusal",
