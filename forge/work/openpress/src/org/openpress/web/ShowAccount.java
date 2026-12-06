@@ -29,11 +29,13 @@ import com.iterator.web.Response;
 
 import org.openpress.account.Account;
 import org.openpress.account.Accounts;
+import org.openpress.journal.Journals;
 import org.openpress.journal.Submissions;
 
 /**
- * The page of whoever is signed in: who they are to us, and the
- * means of signing out (note ACCOUNT-2, 6.2).
+ * The page of whoever is signed in: who they are to us, what they
+ * have submitted, the journals they edit, and the means of signing
+ * out (notes ACCOUNT-2, 6.2; SUBMIT-1, 6.3; EDITOR-1, 4).
  */
 public class ShowAccount implements Action {
 
@@ -41,12 +43,14 @@ public class ShowAccount implements Action {
 
     private Accounts accounts;
     private Submissions submissions;
+    private Journals journals;
     private Templates templates;
 
     public ShowAccount(Accounts accounts, Submissions submissions,
-                       Templates templates) {
+                       Journals journals, Templates templates) {
         this.accounts = accounts;
         this.submissions = submissions;
+        this.journals = journals;
         this.templates = templates;
     }
 
@@ -61,6 +65,7 @@ public class ShowAccount implements Action {
         values.put("form", new Form(request, NO_FIELDS));
         values.put("submissions",
                    submissions.ofPerson(account.getPersonNo()));
+        values.put("journals", journals.editedBy(account.getPersonNo()));
         return Response.html(templates.render("account/account.html",
                                               values));
     }

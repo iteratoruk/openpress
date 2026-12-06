@@ -146,6 +146,18 @@ public class Journals {
         }) != null;
     }
 
+    /** The journals the person edits, in order of title (EDITOR-1, 4). */
+    public List editedBy(int personNo) {
+        final Editor asked = new Editor();
+        asked.setPersonNo(personNo);
+        return (List) database.transact(new Work() {
+            public Object run(DatabaseSession session) {
+                return session.query("journal.editedBy", asked,
+                                     Journal.class);
+            }
+        });
+    }
+
     /** The editors of the journal, in order of name. */
     public List editors(int journalNo) {
         final Editor asked = new Editor();

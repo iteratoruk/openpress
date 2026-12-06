@@ -125,6 +125,18 @@ public class Submissions {
         });
     }
 
+    /** What was submitted to a journal, the latest first (EDITOR-1, 3.3). */
+    public List toJournal(int journalNo) {
+        final Submission asked = new Submission();
+        asked.setJournalNo(journalNo);
+        return (List) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                return session.query("submission.toJournal", asked,
+                                     Submission.class);
+            }
+        });
+    }
+
     /**
      * Whether the holder of the account may see the work: its
      * submitter, or an editor of the journal it was submitted to

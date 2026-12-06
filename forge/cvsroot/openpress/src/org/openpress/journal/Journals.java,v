@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.01.21.15;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.05.22.25.35;	author miles;	state Exp;
@@ -15,13 +20,12 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Journals and their editors (note SUBMIT-1, section 3): a journal is
-founded, and an editor appointed by the address of their account, from
-the shell through Command.  Change 5 also makes the table of
-submissions and gives the history of a work the person who made each
-thing happen.
+@The list of what has been submitted to a journal, for its editors
+only, at /journals/CODE/submissions (note EDITOR-1): each paper with
+its handle, submitter, date and the state of its proof, the latest
+first.  The account page lists the journals one edits.
 @
 text
 @/*
@@ -172,6 +176,18 @@ public class Journals {
         }) != null;
     }
 
+    /** The journals the person edits, in order of title (EDITOR-1, 4). */
+    public List editedBy(int personNo) {
+        final Editor asked = new Editor();
+        asked.setPersonNo(personNo);
+        return (List) database.transact(new Work() {
+            public Object run(DatabaseSession session) {
+                return session.query("journal.editedBy", asked,
+                                     Journal.class);
+            }
+        });
+    }
+
     /** The editors of the journal, in order of name. */
     public List editors(int journalNo) {
         final Editor asked = new Editor();
@@ -215,3 +231,17 @@ public class Journals {
     }
 }
 @
+
+
+1.1
+log
+@Journals and their editors (note SUBMIT-1, section 3): a journal is
+founded, and an editor appointed by the address of their account, from
+the shell through Command.  Change 5 also makes the table of
+submissions and gives the history of a work the person who made each
+thing happen.
+@
+text
+@d149 12
+@
+

@@ -45,6 +45,7 @@ public class SubmissionsTest extends TestCase {
 
     private Scratch scratch;
     private Journals journals;
+    private Works works;
     private Submissions submissions;
     private Account miles;
     private Account eileen;
@@ -59,7 +60,7 @@ public class SubmissionsTest extends TestCase {
             scratch = new Scratch();
             Accounts accounts = new Accounts(scratch.database(), 259200);
             journals = new Journals(scratch.database());
-            Works works = new Works(scratch.database(),
+            works = new Works(scratch.database(),
                                     new FileStore(scratch.root()), "1999.1");
             submissions = new Submissions(scratch.database(), works);
             journals.found("stubbs", "The Stubbs Review");
@@ -210,6 +211,37 @@ public class SubmissionsTest extends TestCase {
                      ((Submission) hers.get(0)).getJournalTitle());
         assertEquals("Medieval People", ((Submission) hers.get(1)).getTitle());
         assertEquals(0, submissions.ofPerson(stranger.getPersonNo()).size());
+    }
+
+    /** EDITOR-1, 3.3 */
+    public void testAJournalsSubmissionsLatestFirst() throws Exception {
+        submissions.submit(eileen, "stubbs", paper("Medieval People"));
+        submissions.submit(eileen, "logic", paper("The Wool Trade"));
+        submissions.submit(stranger, "stubbs", paper("Railway Mania"));
+        int stubbs = journals.named("stubbs").getJournalNo();
+        List to = submissions.toJournal(stubbs);
+        assertEquals(2, to.size());
+        Submission latest = (Submission) to.get(0);
+        assertEquals("Railway Mania", latest.getTitle());
+        assertEquals("1999.1/0003", latest.getHandle());
+        assertEquals("A. Stranger", latest.getSubmitter());
+        assert("no time", latest.getSubmittedAt() != null);
+        assertEquals("Medieval People", ((Submission) to.get(1)).getTitle());
+        journals.found("bodleian", "The Bodleian Record");
+        assertEquals(0, submissions.toJournal(
+                journals.named("bodleian").getJournalNo()).size());
+    }
+
+    /** EDITOR-1, 3.3: the title and number of the latest revision. */
+    public void testAJournalsSubmissionsByTheirLatestRevision()
+            throws Exception {
+        Work work = submissions.submit(eileen, "stubbs",
+                                       paper("Medieval People"));
+        works.revise(work.getHandle(), paper("Medieval People, revised"));
+        Submission listed = (Submission) submissions.toJournal(
+                journals.named("stubbs").getJournalNo()).get(0);
+        assertEquals("Medieval People, revised", listed.getTitle());
+        assertEquals(2, listed.getRevisionNo());
     }
 
     /** TYPESET-1, 3.1 */

@@ -35,3 +35,11 @@ select e.journal_no, e.person_no, p.name, a.address, e.appointed_at
    and p.person_no = e.person_no
    and a.person_no = e.person_no
  order by p.name;
+
+-- name: journal.editedBy
+-- The journals a person edits, in order of title (EDITOR-1, 4).
+select j.journal_no, j.code, j.title, j.founded_at
+  from op_journal j, op_journal_editor e
+ where e.person_no = :personNo
+   and j.journal_no = e.journal_no
+ order by j.title, j.code;

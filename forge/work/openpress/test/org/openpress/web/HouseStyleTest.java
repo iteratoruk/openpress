@@ -165,8 +165,11 @@ public class HouseStyleTest extends TestCase {
         Submissions submissions = new Submissions(scratch.database(), works);
         Account ada = accounts.find("ada@example.ac.uk");
         submissions.submit(ada, "stubbs", paper());
-        page("account", new ShowAccount(accounts, submissions, templates)
-                .answer(browser));
+        journals.appoint("stubbs", "ada@example.ac.uk");
+        journals.found("logic", "Oxford Logic Papers");
+        journals.appoint("logic", "ada@example.ac.uk");
+        page("account", new ShowAccount(accounts, submissions, journals,
+                                        templates).answer(browser));
 
         Resets resets = new Resets(scratch.database(), 86400, 3, 86400);
         Forgotten forgotten = new Forgotten(resets, templates);
@@ -219,6 +222,13 @@ public class HouseStyleTest extends TestCase {
         typesetting.setPages(null);
         typesettings.record(typesetting);
         page("work, not typeset", showWork.answer(browser.with(named)));
+
+        ShowSubmissions showSubmissions = new ShowSubmissions(journals,
+                submissions, accounts, typesettings, templates);
+        page("submissions", showSubmissions.answer(browser.with(fields(
+                new String[] { "journal", "stubbs" }))));
+        page("submissions, none", showSubmissions.answer(browser.with(fields(
+                new String[] { "journal", "logic" }))));
 
         Submit submit = new Submit(submissions, journals, accounts,
                                    templates);
@@ -279,7 +289,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(21, names.size());
+        assertEquals(23, names.size());
     }
 
     /** 3.1 */

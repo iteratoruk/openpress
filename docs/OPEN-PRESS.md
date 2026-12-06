@@ -294,6 +294,13 @@ consideration. The author and the editors are told by mail.
 and the editor decides: accept, revise or reject. Reviews are stored as
 assertions. Each step sends mail through the queue.
 
+Decided 6 December 2026 (note EDITOR-1): each journal's editors have a list
+of everything submitted to it, at `/journals/CODE/submissions`, the latest
+first. Each line gives the title, handle, submitter, date and the state of
+the proof. Anyone else gets a 404. Their account page links to the list of
+each journal they edit. Being an editor is still an appointment to a
+journal, not a role of the account (open question 2).
+
 **Typesetting.** A queue consumer runs TeX on an accepted manuscript and
 stores the PDF and the log. A run can take minutes and can fail; it has a time
 limit and its log is kept. Fonts must be embedded as Type 1 outlines, never as

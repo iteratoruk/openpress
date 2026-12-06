@@ -1,0 +1,61 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.06.01.21.15;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The list of what has been submitted to a journal, for its editors
+only, at /journals/CODE/submissions (note EDITOR-1): each paper with
+its handle, submitter, date and the state of its proof, the latest
+first.  The account page lists the journals one edits.
+@
+text
+@<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Submissions to ${journal.title} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Submissions to ${journal.title}</h1>
+
+#if lines
+<p>Every paper submitted to ${journal.title}, the latest first.</p>
+<ul>
+#each line in lines
+<li><a href="/works/${line.submission.handle}">${line.submission.title}</a>,
+${line.submission.handle}, submitted by ${line.submission.submitter} on ${line.submission.submittedAt};
+#if not line.typesetting
+waiting to be typeset</li>
+#elseif line.typesetting.outcome != "typeset"
+typesetting failed</li>
+#elseif line.typesetting.pages == 1
+proof typeset, 1 page</li>
+#else
+proof typeset, ${line.typesetting.pages} pages</li>
+#end
+#end
+</ul>
+#else
+<p>Nothing has been submitted to ${journal.title} yet.</p>
+#end
+
+#include site/foot.html
+</body>
+</html>
+@

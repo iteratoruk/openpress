@@ -1,9 +1,14 @@
-head	1.6;
+head	1.7;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.7
+date	2026.12.06.01.21.15;	author miles;	state Exp;
+branches;
+next	1.6;
 
 1.6
 date	2026.12.05.23.41.39;	author miles;	state Exp;
@@ -40,11 +45,12 @@ desc
 @@
 
 
-1.6
+1.7
 log
-@The page of a work shows the proof of its latest revision, why it could
-not be typeset, or that it waits (TYPESET-1, 6.3); ShowTypeset sends the
-proof and the log as files to the submitter and the editors (6.4).
+@The list of what has been submitted to a journal, for its editors
+only, at /journals/CODE/submissions (note EDITOR-1): each paper with
+its handle, submitter, date and the state of its proof, the latest
+first.  The account page lists the journals one edits.
 @
 text
 @/*
@@ -214,8 +220,11 @@ public class HouseStyleTest extends TestCase {
         Submissions submissions = new Submissions(scratch.database(), works);
         Account ada = accounts.find("ada@@example.ac.uk");
         submissions.submit(ada, "stubbs", paper());
-        page("account", new ShowAccount(accounts, submissions, templates)
-                .answer(browser));
+        journals.appoint("stubbs", "ada@@example.ac.uk");
+        journals.found("logic", "Oxford Logic Papers");
+        journals.appoint("logic", "ada@@example.ac.uk");
+        page("account", new ShowAccount(accounts, submissions, journals,
+                                        templates).answer(browser));
 
         Resets resets = new Resets(scratch.database(), 86400, 3, 86400);
         Forgotten forgotten = new Forgotten(resets, templates);
@@ -268,6 +277,13 @@ public class HouseStyleTest extends TestCase {
         typesetting.setPages(null);
         typesettings.record(typesetting);
         page("work, not typeset", showWork.answer(browser.with(named)));
+
+        ShowSubmissions showSubmissions = new ShowSubmissions(journals,
+                submissions, accounts, typesettings, templates);
+        page("submissions", showSubmissions.answer(browser.with(fields(
+                new String[] { "journal", "stubbs" }))));
+        page("submissions, none", showSubmissions.answer(browser.with(fields(
+                new String[] { "journal", "logic" }))));
 
         Submit submit = new Submit(submissions, journals, accounts,
                                    templates);
@@ -328,7 +344,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(21, names.size());
+        assertEquals(23, names.size());
     }
 
     /** 3.1 */
@@ -555,6 +571,24 @@ public class HouseStyleTest extends TestCase {
         }
     }
 }
+@
+
+
+1.6
+log
+@The page of a work shows the proof of its latest revision, why it could
+not be typeset, or that it waits (TYPESET-1, 6.3); ShowTypeset sends the
+proof and the log as files to the submitter and the editors (6.4).
+@
+text
+@d168 5
+a172 2
+        page("account", new ShowAccount(accounts, submissions, templates)
+                .answer(browser));
+d226 7
+d292 1
+a292 1
+        assertEquals(21, names.size());
 @
 
 

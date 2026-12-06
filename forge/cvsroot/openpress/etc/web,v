@@ -1,9 +1,14 @@
-head	1.8;
+head	1.9;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.9
+date	2026.12.06.01.21.15;	author miles;	state Exp;
+branches;
+next	1.8;
 
 1.8
 date	2026.12.05.23.55.38;	author miles;	state Exp;
@@ -50,14 +55,12 @@ desc
 @@
 
 
-1.8
+1.9
 log
-@Typesetting installed: the wiring etc/typeset and the script
-/etc/init.d/openpress-typeset for its worker; the web wiring has the
-record of typesettings and the address of the proof and the log; the
-install script makes the user typeset, the shared place
-/var/lib/openpress/typesetting, typeset-as and the line in sudoers, and
-makes the file store readable by tomcat only (TYPESET-1, 5).
+@The list of what has been submitted to a journal, for its editors
+only, at /journals/CODE/submissions (note EDITOR-1): each paper with
+its handle, submitter, date and the state of its proof, the latest
+first.  The account page lists the journals one edits.
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -189,6 +192,10 @@ text
                  args: [{ ref: "works" }, { ref: "submissions" },
                         { ref: "accounts" }, { ref: "typesettings" },
                         { ref: "store" }] },
+  showSubmissions: { class: "org.openpress.web.ShowSubmissions",
+                     args: [{ ref: "journals" }, { ref: "submissions" },
+                            { ref: "accounts" }, { ref: "typesettings" },
+                            { ref: "templates" }] },
   submit: { class: "org.openpress.web.Submit",
             args: [{ ref: "submissions" }, { ref: "journals" },
                    { ref: "accounts" }, { ref: "templates" }] },
@@ -213,7 +220,7 @@ text
   signOut: { class: "org.openpress.web.SignOut" },
   account: { class: "org.openpress.web.ShowAccount",
              args: [{ ref: "accounts" }, { ref: "submissions" },
-                    { ref: "templates" }] },
+                    { ref: "journals" }, { ref: "templates" }] },
 
   // Which page answers which address.
   dispatcher: { class: "com.iterator.web.Dispatcher",
@@ -226,6 +233,9 @@ text
                           args: ["GET",
                                  "/works/:prefix/:number/typeset/:typesetting/:name",
                                  { ref: "showTypeset" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/journals/:journal/submissions",
+                                 { ref: "showSubmissions" }] },
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/submit", { ref: "submit" }] },
                         { class: "com.iterator.web.Route",
@@ -265,6 +275,24 @@ text
                           args: ["POST", "/reset/:reset", { ref: "reset" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }
+@
+
+
+1.8
+log
+@Typesetting installed: the wiring etc/typeset and the script
+/etc/init.d/openpress-typeset for its worker; the web wiring has the
+record of typesettings and the address of the proof and the log; the
+install script makes the user typeset, the shared place
+/var/lib/openpress/typesetting, typeset-as and the line in sudoers, and
+makes the file store readable by tomcat only (TYPESET-1, 5).
+@
+text
+@d130 4
+d158 1
+a158 1
+                    { ref: "templates" }] },
+d171 3
 @
 
 

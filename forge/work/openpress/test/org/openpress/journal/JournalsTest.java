@@ -183,4 +183,26 @@ public class JournalsTest extends TestCase {
             assert(e.getMessage(), e.getMessage().indexOf("bodleian") >= 0);
         }
     }
+
+    /** EDITOR-1, 4 */
+    public void testTheJournalsAPersonEditsInOrderOfTitle() throws Exception {
+        journals.found("stubbs", "The Stubbs Review");
+        journals.found("logic", "Oxford Logic Papers");
+        journals.found("bodleian", "The Bodleian Record");
+        Account miles = open(scratch, accounts, "Miles McCarthy",
+                             "Miles.McCarthy@example.ac.uk");
+        Account eileen = open(scratch, accounts, "Eileen Power",
+                              "Eileen.Power@example.ac.uk");
+        journals.appoint("stubbs", "Miles.McCarthy@example.ac.uk");
+        journals.appoint("logic", "Miles.McCarthy@example.ac.uk");
+        journals.appoint("bodleian", "Eileen.Power@example.ac.uk");
+        List his = journals.editedBy(miles.getPersonNo());
+        assertEquals(2, his.size());
+        assertEquals("logic", ((Journal) his.get(0)).getCode());
+        assertEquals("Oxford Logic Papers", ((Journal) his.get(0)).getTitle());
+        assertEquals("stubbs", ((Journal) his.get(1)).getCode());
+        Account stranger = open(scratch, accounts, "A. Stranger",
+                                "Stranger@example.invalid");
+        assertEquals(0, journals.editedBy(stranger.getPersonNo()).size());
+    }
 }

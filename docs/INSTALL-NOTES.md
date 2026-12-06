@@ -1104,3 +1104,37 @@ Once, a full build failed with an error (not a failure) in
 `AccountsTest.testARegistrationIsGoodForThreeDays`. The class then passed
 twice on its own, and the full build after it passed. The cause was not
 found.
+
+## 6 December 2026: the editors' list of submissions
+
+Each journal now has a list of everything submitted to it, at
+`/journals/CODE/submissions`, for its editors only (note
+`openpress/doc/editors.txt`, EDITOR-1). Anyone else, signed in or not, gets
+the same 404 as an address with nothing at it, as with the page of an
+unpublished work. Each line gives the title (linked to the work), the
+handle, the submitter, the date and the state of the proof of the latest
+revision, the latest first. The account page lists the journals one edits.
+The user chose where the list lives and what each line carries.
+
+The list is a list in the page, not a table. A line reads as a sentence in
+Lynx, and an author's own list of submissions has the same form. PostgreSQL
+6.5 has no outer join and no subselect in a select list, so the action asks
+for the latest typesetting of each line in a query of its own.
+
+Each new test was first seen failing an assertion against a stub that
+returned nothing.
+
+`ShowAccount` takes the journals as a new argument, so the installed wiring
+stopped Tomcat's context from starting (`no public constructor ... takes
+these 3 arguments`). `install` leaves an existing wiring alone, so
+`scripts/provision.sh` was run. It reapplied steps 97, 98 and 99, whose
+checks had failed because the context was down. Step 99 removes the wiring
+before installing.
+
+Tried through Apache from the host: Miles's account lists The Stubbs
+Review under "Journals you edit". Its list has his paper, "proof typeset,
+3 pages". Grace Hopper, who edits nothing, gets 404 for it, as does a code
+no journal has.
+
+The new address has no check in step 99. To a stranger, a refusal and a
+missing route give the same 404, so the check could prove nothing.

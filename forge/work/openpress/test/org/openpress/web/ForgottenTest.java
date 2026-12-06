@@ -35,6 +35,7 @@ import org.openpress.account.Accounts;
 import org.openpress.account.Registration;
 import org.openpress.account.Resets;
 import org.openpress.account.SignIns;
+import org.openpress.journal.Journals;
 import org.openpress.journal.Submissions;
 import org.openpress.work.Scratch;
 
@@ -79,7 +80,8 @@ public class ForgottenTest extends TestCase {
             signIn = new SignIn(new SignIns(scratch.database(), 5, 900),
                                 templates);
             showAccount = new ShowAccount(accounts,
-                    new Submissions(scratch.database(), null), templates);
+                    new Submissions(scratch.database(), null),
+                    new Journals(scratch.database()), templates);
             Registration asked = new Registration();
             asked.setName("Ada Lovelace");
             asked.setAddress(ADDRESS);

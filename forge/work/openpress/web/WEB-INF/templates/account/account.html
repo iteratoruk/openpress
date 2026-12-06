@@ -25,6 +25,16 @@ ${submission.journalTitle}, ${submission.submittedAt}</li>
 #end
 <p><a href="/submit">Submit a paper</a></p>
 
+#if journals
+<h2>Journals you edit</h2>
+<ul>
+#each journal in journals
+<li><a href="/journals/${journal.code}/submissions">${journal.title}</a></li>
+#end
+</ul>
+
+#end
+
 <form method="post" action="/sign-out">
 <div><input type="hidden" name="token" value="${form.token}"></div>
 <p>If this is not your own computer, sign out before you leave it.<br>

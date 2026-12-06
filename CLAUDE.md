@@ -267,7 +267,7 @@ downloads) instead of leaving them for later.
 
 ## Current state
 
-Update this section as the project moves. Last updated 4 December 2026.
+Update this section as the project moves. Last updated 6 December 2026.
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
@@ -886,6 +886,14 @@ Update this section as the project moves. Last updated 4 December 2026.
   and `ShowTypeset` at `/works/PREFIX/NUMBER/typeset/N/NAME` sends
   `PAPER.pdf` or `typeset.log` as files to the submitter and editors only.
   Miles's paper is typesetting 1 in the installed database.
+- **The editors' list** (note `openpress/doc/editors.txt`, EDITOR-1,
+  6 December 2026): `ShowSubmissions` at `/journals/:journal/submissions`
+  lists `Submissions.toJournal(journalNo)` (latest first, with the latest
+  revision's title and number) with each line's latest typesetting, for the
+  journal's editors only (404 otherwise, also for an unknown code). The
+  template is `journal/submissions.html`. `/account` lists
+  `Journals.editedBy(personNo)` under "Journals you edit". `ShowAccount`
+  now takes `journals`. `HouseStyleTest` has 23 pages.
 - `iterator-web` sends files (note `doc/web-4.txt`, WEB-4):
   `Response.file(type, file)` (no text; `getFile()`), sent a piece at a
   time with no character set, though Tomcat 3.0 adds `charset=iso-8859-1`

@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.06.01.21.15;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.05.22.56.35;	author miles;	state Exp;
@@ -20,16 +25,12 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
-sends the LaTeX source, bibliography and figures of a paper to a
-journal; a reader who is not signed in is sent to sign in and back
-again.  The page of a work is shown only to its submitter and its
-journal's editors, and the page of an account lists its submissions.
-The letters submission-received and submission-arrived.  Uploads are
-kept in /var/lib/openpress/uploads, ten million bytes at most.  The
-first paper of the Stubbs Review is the test of it.
+@The list of what has been submitted to a journal, for its editors
+only, at /journals/CODE/submissions (note EDITOR-1): each paper with
+its handle, submitter, date and the state of its proof, the latest
+first.  The account page lists the journals one edits.
 @
 text
 @/*
@@ -217,7 +218,45 @@ public class JournalsTest extends TestCase {
             assert(e.getMessage(), e.getMessage().indexOf("bodleian") >= 0);
         }
     }
+
+    /** EDITOR-1, 4 */
+    public void testTheJournalsAPersonEditsInOrderOfTitle() throws Exception {
+        journals.found("stubbs", "The Stubbs Review");
+        journals.found("logic", "Oxford Logic Papers");
+        journals.found("bodleian", "The Bodleian Record");
+        Account miles = open(scratch, accounts, "Miles McCarthy",
+                             "Miles.McCarthy@@example.ac.uk");
+        Account eileen = open(scratch, accounts, "Eileen Power",
+                              "Eileen.Power@@example.ac.uk");
+        journals.appoint("stubbs", "Miles.McCarthy@@example.ac.uk");
+        journals.appoint("logic", "Miles.McCarthy@@example.ac.uk");
+        journals.appoint("bodleian", "Eileen.Power@@example.ac.uk");
+        List his = journals.editedBy(miles.getPersonNo());
+        assertEquals(2, his.size());
+        assertEquals("logic", ((Journal) his.get(0)).getCode());
+        assertEquals("Oxford Logic Papers", ((Journal) his.get(0)).getTitle());
+        assertEquals("stubbs", ((Journal) his.get(1)).getCode());
+        Account stranger = open(scratch, accounts, "A. Stranger",
+                                "Stranger@@example.invalid");
+        assertEquals(0, journals.editedBy(stranger.getPersonNo()).size());
+    }
 }
+@
+
+
+1.2
+log
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
+@
+text
+@d186 22
 @
 
 

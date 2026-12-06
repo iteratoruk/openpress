@@ -30,6 +30,7 @@ public class Submission {
     private int workNo;
     private String handle;
     private String title;
+    private int revisionNo;
     private int journalNo;
     private String journalCode;
     private String journalTitle;
@@ -59,6 +60,15 @@ public class Submission {
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    /** The number of the latest revision (EDITOR-1, 3.3). */
+    public int getRevisionNo() {
+        return revisionNo;
+    }
+
+    public void setRevisionNo(int revisionNo) {
+        this.revisionNo = revisionNo;
     }
 
     public int getJournalNo() {

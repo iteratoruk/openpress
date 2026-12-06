@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.01.21.15;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.05.22.25.35;	author miles;	state Exp;
@@ -15,13 +20,12 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Journals and their editors (note SUBMIT-1, section 3): a journal is
-founded, and an editor appointed by the address of their account, from
-the shell through Command.  Change 5 also makes the table of
-submissions and gives the history of a work the person who made each
-thing happen.
+@The list of what has been submitted to a journal, for its editors
+only, at /journals/CODE/submissions (note EDITOR-1): each paper with
+its handle, submitter, date and the state of its proof, the latest
+first.  The account page lists the journals one edits.
 @
 text
 @-- The statements of journals and their editors (note SUBMIT-1).
@@ -61,4 +65,26 @@ select e.journal_no, e.person_no, p.name, a.address, e.appointed_at
    and p.person_no = e.person_no
    and a.person_no = e.person_no
  order by p.name;
+
+-- name: journal.editedBy
+-- The journals a person edits, in order of title (EDITOR-1, 4).
+select j.journal_no, j.code, j.title, j.founded_at
+  from op_journal j, op_journal_editor e
+ where e.person_no = :personNo
+   and j.journal_no = e.journal_no
+ order by j.title, j.code;
 @
+
+
+1.1
+log
+@Journals and their editors (note SUBMIT-1, section 3): a journal is
+founded, and an editor appointed by the address of their account, from
+the shell through Command.  Change 5 also makes the table of
+submissions and gives the history of a work the person who made each
+thing happen.
+@
+text
+@d38 8
+@
+

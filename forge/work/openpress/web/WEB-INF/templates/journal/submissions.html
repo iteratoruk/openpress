@@ -1,0 +1,35 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Submissions to ${journal.title} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Submissions to ${journal.title}</h1>
+
+#if lines
+<p>Every paper submitted to ${journal.title}, the latest first.</p>
+<ul>
+#each line in lines
+<li><a href="/works/${line.submission.handle}">${line.submission.title}</a>,
+${line.submission.handle}, submitted by ${line.submission.submitter} on ${line.submission.submittedAt};
+#if not line.typesetting
+waiting to be typeset</li>
+#elseif line.typesetting.outcome != "typeset"
+typesetting failed</li>
+#elseif line.typesetting.pages == 1
+proof typeset, 1 page</li>
+#else
+proof typeset, ${line.typesetting.pages} pages</li>
+#end
+#end
+</ul>
+#else
+<p>Nothing has been submitted to ${journal.title} yet.</p>
+#end
+
+#include site/foot.html
+</body>
+</html>

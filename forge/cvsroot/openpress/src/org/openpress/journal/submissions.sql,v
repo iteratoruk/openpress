@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.01.21.15;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.05.22.35.34;	author miles;	state Exp;
@@ -15,13 +20,12 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Submission of a paper to a journal (SUBMIT-1, 4.6 to 7): the work, the
-record of who sent it where, and the letters to the submitter and to
-each editor, in one transaction.  A work is seen by its submitter and
-its journal's editors only.  The history of a work names who made each
-thing happen.
+@The list of what has been submitted to a journal, for its editors
+only, at /journals/CODE/submissions (note EDITOR-1): each paper with
+its handle, submitter, date and the state of its proof, the latest
+first.  The account page lists the journals one edits.
 @
 text
 @-- The statements of submission (note SUBMIT-1).
@@ -60,4 +64,35 @@ select s.work_no, w.handle, r.title, s.journal_no,
    and j.journal_no = s.journal_no
    and p.person_no = s.person_no
  order by s.submitted_at desc, s.work_no desc;
+
+-- name: submission.toJournal
+-- The latest first, with the title and number of the latest revision
+-- of each work (EDITOR-1, 3.3).
+select s.work_no, w.handle, r.title, r.revision_no, s.journal_no,
+       j.code as journal_code, j.title as journal_title,
+       s.person_no, p.name as submitter, s.submitted_at
+  from op_submission s, op_work w, op_revision r, op_journal j,
+       op_person p
+ where s.journal_no = :journalNo
+   and w.work_no = s.work_no
+   and r.work_no = s.work_no
+   and r.revision_no = (select max(x.revision_no) from op_revision x
+                         where x.work_no = s.work_no)
+   and j.journal_no = s.journal_no
+   and p.person_no = s.person_no
+ order by s.submitted_at desc, s.work_no desc;
 @
+
+
+1.1
+log
+@Submission of a paper to a journal (SUBMIT-1, 4.6 to 7): the work, the
+record of who sent it where, and the letters to the submitter and to
+each editor, in one transaction.  A work is seen by its submitter and
+its journal's editors only.  The history of a work names who made each
+thing happen.
+@
+text
+@d37 17
+@
+
