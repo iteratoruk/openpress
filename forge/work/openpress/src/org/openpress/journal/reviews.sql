@@ -160,3 +160,28 @@ select r.request_no
    and exists (select 1 from op_decision d
                 where d.work_no = r.work_no
                   and d.last_request_no >= r.request_no);
+
+-- name: request.reviewed
+-- How many requests of the work to the address a review answers
+-- (ROUND-1, 4.2).
+select count(*) as asked
+  from op_review_request r
+ where r.work_no = :workNo
+   and r.address_key = :addressKey
+   and exists (select 1 from op_review v
+                where v.request_no = r.request_no);
+
+-- name: request.sighted
+-- The requests by which a person sees the work as its reviewer
+-- (REVISE-1, 8.1), the latest first.
+select r.request_no
+  from op_review_request r
+ where r.work_no = :workNo
+   and r.person_no = :personNo
+   and r.answer = 'agreed'
+   and (exists (select 1 from op_review v
+                 where v.request_no = r.request_no)
+        or not exists (select 1 from op_decision d
+                        where d.work_no = r.work_no
+                          and d.last_request_no >= r.request_no))
+ order by r.request_no desc;

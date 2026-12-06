@@ -185,8 +185,11 @@ Status of this Note
          from there back, whatever the address (REVIEW-2, 6.2): the
          editor comes here from a letter.
 
-         Whether those who review the revised paper are to read the
-         reply is left to the note on the second round.
+         What the reply says is shown also to those who review the
+         paper as revised, on the page of the earlier rounds
+         (ROUND-1, 5), and the form says so (4.4).  This page stays
+         as it is: it names the decision, which is not theirs to
+         read.
 
    7.3.  The page gives who signed it and when, the revision it came
          with, the decision it answers, as a link, and the reply
@@ -221,8 +224,7 @@ Status of this Note
 10. Not Yet Covered
 
    A date by which the revised paper is wanted, and reminding.  An
-   author who withdraws.  The reviewers of the revised paper reading
-   the reply, or the reports of the round before.  Asking those who
-   reviewed before in one step.  Showing what changed between two
+   author who withdraws.  Showing what changed between two
    revisions.  A reply with a paper that mends a proof.  The
    revised paper in the editors' list of submissions (EDITOR-1).
+   The second round is the subject of ROUND-1.

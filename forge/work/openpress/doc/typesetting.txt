@@ -163,7 +163,8 @@ Status of this Note
    6.3.  The page of a work shows, for its latest revision, the
          latest typesetting: the proof, with its pages, and the log;
          or why it failed, and the log; or that the revision waits to
-         be typeset.
+         be typeset.  With each revision it lists, it gives the proof
+         of that revision if there is one (ROUND-1, 6.1).
 
    6.4.  The proof and the log are at
 

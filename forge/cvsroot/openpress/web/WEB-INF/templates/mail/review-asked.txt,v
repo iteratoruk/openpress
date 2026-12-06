@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.17.24.54;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.11.44.59;	author miles;	state Exp;
@@ -15,29 +20,42 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The pages and letters of asking for reviews (note REVIEW-1): the
-reviewers of a work at /works/HANDLE/reviewers, for its editors; the
-link of a request at /review/TOKEN, answered yes or no by whoever is
-signed in; the letters review-asked, review-agreed and
-review-declined; and the papers one reviews on the page of one's
-account.  STYLE-1, 5.1: the label of a button that is one of a choice
-comes after it.
+@The second round (note ROUND-1).  Whoever agrees to review a revised
+paper reads the reports on the earlier version, as its author was shown
+them, and the author's reply, on a page of the earlier rounds; not the
+editors' words.  The editors read it too.  The reviewers' page asks an
+earlier reviewer again with one button, by an ordinary request, and the
+letter says which revision it is and whether they have reviewed the paper
+before.  The page of a work gives the proof of each revision.  The form of
+revision and the page of writing a review say who else will read.
 @
 text
 @Subject: Would you review a paper for ${letter.journal}?
 
 Dear ${letter.name},
 
+#if letter.returning == "yes"
+${letter.editor}, an editor of ${letter.journal}, asks
+whether you would review a paper again.  You reviewed an earlier
+version of it; this is the paper as its author has revised it:
+#else
 ${letter.editor}, an editor of ${letter.journal}, asks
 whether you would review a paper that has been submitted to it:
+#end
 
     ${letter.title}
     by ${letter.authors}
 
 #if letter.abstract
 ${letter.abstract}
+
+#end
+#if letter.revised == "yes"
+This is revision ${letter.revision} of the paper.  Should you say yes, you
+will be shown with it the reports on the earlier version, without
+their writers' names, and what its author wrote in reply.
 
 #end
 To answer, yes or no, follow this link within ${letter.days} days:
@@ -59,3 +77,21 @@ keep this letter to yourself, and do not pass the link on.
 Open Press
 ${site}
 @
+
+
+1.1
+log
+@The pages and letters of asking for reviews (note REVIEW-1): the
+reviewers of a work at /works/HANDLE/reviewers, for its editors; the
+link of a request at /review/TOKEN, answered yes or no by whoever is
+signed in; the letters review-asked, review-agreed and
+review-declined; and the papers one reviews on the page of one's
+account.  STYLE-1, 5.1: the label of a button that is one of a choice
+comes after it.
+@
+text
+@d5 5
+d12 1
+d19 6
+@
+

@@ -1,9 +1,14 @@
-head	1.6;
+head	1.7;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.7
+date	2026.12.06.17.24.54;	author miles;	state Exp;
+branches;
+next	1.6;
 
 1.6
 date	2026.12.06.15.54.13;	author miles;	state Exp;
@@ -40,19 +45,16 @@ desc
 @@
 
 
-1.6
+1.7
 log
-@The revised paper (note REVISE-1).  The author of a work sends it
-again when the editors have asked for revision, with a reply to them
-that is shown first and sent only as shown, or when its proof would
-not typeset, without one; at no other time.  The reply is an assertion
-of the kind 'reply' and a row of op_reply (change 011), one to a
-decision.  A paper that answers a decision is 'revised' and open
-again for a decision and for reviews; somebody asked before may be
-asked again.  Letters to the author and to the editors of the work.
-Whoever agreed to review and was told no review was needed sees the
-work no longer; whoever returned a review still does.  The fields of
-a paper's form are PaperForm, for Submit and ReviseWork alike.
+@The second round (note ROUND-1).  Whoever agrees to review a revised
+paper reads the reports on the earlier version, as its author was shown
+them, and the author's reply, on a page of the earlier rounds; not the
+editors' words.  The editors read it too.  The reviewers' page asks an
+earlier reviewer again with one button, by an ordinary request, and the
+letter says which revision it is and whether they have reviewed the paper
+before.  The page of a work gives the proof of each revision.  The form of
+revision and the page of writing a review say who else will read.
 @
 text
 @/*
@@ -145,6 +147,7 @@ public class SubmitTest extends TestCase {
                     new org.openpress.journal.Reviews(scratch.database(), 2592000),
                     new org.openpress.journal.Decisions(scratch.database()),
                     new org.openpress.journal.Revisions(scratch.database(), works),
+                    new org.openpress.journal.Rounds(scratch.database()),
                     accounts,
                     new org.openpress.typeset.Typesettings(scratch.database(),
                                                            works),
@@ -404,6 +407,25 @@ public class SubmitTest extends TestCase {
         assert(his.getText(), his.getText().indexOf("Speculative") < 0);
     }
 }
+@
+
+
+1.6
+log
+@The revised paper (note REVISE-1).  The author of a work sends it
+again when the editors have asked for revision, with a reply to them
+that is shown first and sent only as shown, or when its proof would
+not typeset, without one; at no other time.  The reply is an assertion
+of the kind 'reply' and a row of op_reply (change 011), one to a
+decision.  A paper that answers a decision is 'revised' and open
+again for a decision and for reviews; somebody asked before may be
+asked again.  Letters to the author and to the editors of the work.
+Whoever agreed to review and was told no review was needed sees the
+work no longer; whoever returned a review still does.  The fields of
+a paper's form are PaperForm, for Submit and ReviseWork alike.
+@
+text
+@d91 1
 @
 
 

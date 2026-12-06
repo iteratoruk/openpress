@@ -32,6 +32,7 @@ import com.iterator.web.Response;
 import org.openpress.account.Account;
 import org.openpress.account.Accounts;
 import org.openpress.journal.Decisions;
+import org.openpress.journal.ReviewRequest;
 import org.openpress.journal.Reviews;
 import org.openpress.work.Work;
 import org.openpress.work.Works;
@@ -71,7 +72,28 @@ public class AskReviewers implements Action {
         }
         String page = "/works/" + work.getHandle() + "/reviewers";
         Form form = new Form(request, FIELDS);
-        if ("POST".equals(request.getMethod())) {
+        String again = request.getParameter("again");
+        if ("POST".equals(request.getMethod()) && again != null) {
+            // The button beside an earlier reviewer (ROUND-1, 3.2).
+            ReviewRequest earlier = null;
+            List askable = reviews.askable(work);
+            for (int i = 0; i < askable.size(); i++) {
+                ReviewRequest one = (ReviewRequest) askable.get(i);
+                if (String.valueOf(one.getRequestNo()).equals(again)) {
+                    earlier = one;
+                }
+            }
+            if (earlier == null) {
+                form.refuse(Form.WHOLE, "That person cannot be asked again"
+                        + " from here now.  Perhaps they have been asked"
+                        + " since you opened this page.");
+            }
+            if (form.isAcceptable()) {
+                form.accepted();
+                reviews.askAgain(account, work, earlier.getRequestNo());
+                return Response.redirect(page);
+            }
+        } else if ("POST".equals(request.getMethod())) {
             Map objections = reviews.objections(work, form.getText("name"),
                                                 form.getText("address"));
             for (Iterator i = objections.keySet().iterator(); i.hasNext();) {
@@ -94,6 +116,9 @@ public class AskReviewers implements Action {
         // No form for a work on which nobody can be asked (DECISION-1,
         // 6.2).
         values.put("open", new Boolean(decisions.isOpen(work)));
+        // Those who reviewed an earlier revision and are not asked
+        // now (ROUND-1, 3.2).
+        values.put("askable", reviews.askable(work));
         return Response.html(templates.render("work/reviewers.html",
                                               values));
     }

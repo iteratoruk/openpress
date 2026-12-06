@@ -1,0 +1,150 @@
+Open Press                                                      Miles
+Note: ROUND-1                                            January 2000
+
+
+                           The Second Round
+
+
+Status of this Note
+
+   This note says how a revised paper is reviewed: how those who
+   reviewed it before are asked again, what a reviewer of the revised
+   paper is shown of what went before, and how the earlier versions
+   of a paper are kept within reach.  Comments to the author.
+
+1.  Purpose
+
+   A revised paper (REVISE-1) is open for reviews as a new one is,
+   and the editors ask for them as before (REVIEW-1).  Two things
+   are different.
+
+   The people best placed to say whether a paper has been put right
+   are those who said what was wrong with it.  The editors should be
+   able to ask them again without typing their names a second time;
+   and should be able not to, since a light revision may be decided
+   on without troubling anybody.
+
+   And a revised paper cannot be judged alone.  Its author's reply
+   says "as Report 2 asked"; whoever reviews the revision needs the
+   reports and the reply, and the version the reports were written
+   on.  So a reviewer of the revised paper is shown what its author
+   was shown, and what its author answered (decided January 2000).
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   round         The time from when a work is opened to a decision
+                 on it: the first from its submission, each later
+                 one from the revised paper that answered the
+                 decision before.  Rounds are numbered from 1.
+
+   record of a round  The reports that its decision showed the
+                 author (DECISION-1, 7.3) and the reply that
+                 answered that decision (REVISE-1), if there is one
+                 yet.
+
+   earlier reviewer  Somebody who returned a review of the work in a
+                 round that a decision has ended.
+
+3.  Asking Again
+
+   3.1.  Anybody may be asked to review a revised paper, by the form
+         and the rules of REVIEW-1, 3.
+
+   3.2.  While the work is open (DECISION-1, 2), the page of its
+         reviewers lists its earlier reviewers who are not at
+         present asked (REVIEW-1, 3.5), each by the name and address
+         at which they were last asked, with a button.  The button
+         asks that person again, at that name and address, as the
+         editor signed in.
+
+   3.3.  A request made by the button is a request like any other:
+         it has its own link, it is answered yes or no by whoever
+         follows the link (REVIEW-1, 5), and nothing is awaited of
+         anybody who has not said yes to it.
+
+   3.4.  Nobody is asked again by the program itself.  The editors
+         may decide on a revised paper without a second round
+         (DECISION-1, 3.3).
+
+4.  The Letter
+
+   4.1.  The letter "review-asked" (REVIEW-1, 4.1) says, of a paper
+         on which there has been a decision, which revision it is,
+         and that whoever agrees will be shown with it the reports
+         on the earlier version, without their writers' names, and
+         the author's reply.
+
+   4.2.  To an address at which an earlier reviewer was asked, it
+         says that this is the revised version of a paper they have
+         reviewed before, whether the editor used the button or
+         typed the address.
+
+5.  What a Reviewer of the Revised Paper Reads
+
+   5.1.  The record of each round before the one they review in:
+         the reports, numbered as the author saw them, without who
+         wrote them, what they recommended or their notes to the
+         editors; and the author's reply.  Not the editors' words to
+         the author, which were written to the author.
+
+   5.2.  It is at
+
+            /works/1999.1/0001/rounds
+
+         the rounds in order, each under the revision it was about.
+
+   5.3.  Somebody who sees the work as its reviewer (REVISE-1, 8)
+         through a request made after a decision reads the record
+         of every round up to that decision, whether they are an
+         earlier reviewer or new to the paper.  So a reviewer of the
+         first round only reads none, a reviewer of the second reads
+         the first, and a reviewer told that no review was needed
+         reads nothing by that request.
+
+         The editors of the work read every round that has been
+         decided: they see what their reviewers are shown.
+
+         To anybody else, and to anybody for whom there is no round
+         to read, the answer is 404.
+
+   5.4.  The page of the work and the page on which a review is
+         written lead there, for whoever has something to read.
+
+   5.5.  An author is therefore told, on the form by which a revised
+         paper is sent, that the reply is read by whoever reviews
+         the revised paper as well as by the editors; and a reviewer
+         is told, where a review is written, that the report goes
+         to later reviewers as it goes to the author.  This amends
+         REVISE-1, 4.4 and 7.2, and REVIEW-2, 4.3.  The page of a
+         reply (REVISE-1, 7.1) remains for the editors and the
+         author.
+
+6.  The Earlier Versions
+
+   6.1.  The page of a work gives, with each of its revisions, the
+         proof of that revision if it could be typeset: the latest
+         typesetting of it (TYPESET-1, 6.3, which spoke only of the
+         latest revision).
+
+   6.2.  A proof is sent to whoever may see the work (TYPESET-1,
+         6.4), whichever revision it is of.  A reviewer of the
+         revised paper thus has the version the earlier reports were
+         written on.
+
+7.  The Decision After a Second Round
+
+   Nothing changes.  A decision shows the author the reports
+   returned since the decision before (DECISION-1, 7.3), which are
+   those on the revised paper; the earlier reports stay with the
+   earlier decision (decided January 2000).
+
+8.  Not Yet Covered
+
+   A reviewer's own earlier review beside the form on which they
+   write the next.  Asking all the earlier reviewers at once.  A
+   date by which a review is wanted.  Showing what changed between
+   two revisions.  Rounds in the editors' list of submissions
+   (EDITOR-1).

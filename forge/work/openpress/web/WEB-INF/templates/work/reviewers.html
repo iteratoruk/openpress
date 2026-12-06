@@ -19,6 +19,15 @@ its author does not see it.</p>
 <h2>Ask somebody to review it</h2>
 
 #if open
+#each earlier in askable
+<form method="post" action="/works/${work.handle}/reviewers">
+<div><input type="hidden" name="token" value="${form.token}">
+<input type="hidden" name="again" value="${earlier.requestNo}">
+<input type="submit" value="Ask ${earlier.name} again">
+at ${earlier.address}, who reviewed revision ${earlier.review.revisionNo}.</div>
+</form>
+
+#end
 <p>We write to them with the title and abstract of the paper and a
 link by which to answer.  They need not have an account with us
 yet.</p>

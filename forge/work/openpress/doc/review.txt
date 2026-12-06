@@ -102,7 +102,8 @@ Status of this Note
          editor who asks and of the journal; the title of the paper,
          its authors as its byline gives them, and its abstract,
          folded to the width of a letter (LETTER-1, 4.5); the link;
-         and for how many days the link is good.
+         and for how many days the link is good.  What it says
+         further of a paper that has been revised is in ROUND-1, 4.
 
    4.2.  It says that to answer they must sign in, and that somebody
          without an account asks for one first and then follows the

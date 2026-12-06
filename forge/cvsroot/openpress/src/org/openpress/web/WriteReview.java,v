@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.17.24.54;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.13.37.18;	author miles;	state Exp;
@@ -15,9 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
+@The second round (note ROUND-1).  Whoever agrees to review a revised
+paper reads the reports on the earlier version, as its author was shown
+them, and the author's reply, on a page of the earlier rounds; not the
+editors' words.  The editors read it too.  The reviewers' page asks an
+earlier reviewer again with one button, by an ordinary request, and the
+letter says which revision it is and whether they have reviewed the paper
+before.  The page of a work gives the proof of each revision.  The form of
+revision and the page of writing a review say who else will read.
 @
 text
 @/*
@@ -57,6 +69,7 @@ import org.openpress.account.Account;
 import org.openpress.account.Accounts;
 import org.openpress.journal.Review;
 import org.openpress.journal.Reviews;
+import org.openpress.journal.Rounds;
 import org.openpress.work.Work;
 import org.openpress.work.Works;
 
@@ -78,11 +91,13 @@ public class WriteReview implements Action {
 
     private Works works;
     private Reviews reviews;
+    private Rounds rounds;
     private Accounts accounts;
     private Templates templates;
 
-    public WriteReview(Works works, Reviews reviews, Accounts accounts,
-                       Templates templates) {
+    public WriteReview(Works works, Reviews reviews, Rounds rounds,
+                       Accounts accounts, Templates templates) {
+        this.rounds = rounds;
         this.works = works;
         this.reviews = reviews;
         this.accounts = accounts;
@@ -160,6 +175,10 @@ public class WriteReview implements Action {
         List revisions = work.getRevisions();
         values.put("form", form);
         values.put("work", work);
+        // The way to the earlier rounds of a revised paper (ROUND-1,
+        // 5.4).
+        values.put("hasRounds",
+                   new Boolean(!rounds.read(reader, work).isEmpty()));
         values.put("current", revisions.get(revisions.size() - 1));
         values.put("checked", checked);
         return Response.html(templates.render("review/write.html", values));
@@ -196,3 +215,19 @@ public class WriteReview implements Action {
     }
 }
 @
+
+
+1.1
+log
+@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
+@
+text
+@d38 1
+d60 1
+d64 3
+a66 2
+    public WriteReview(Works works, Reviews reviews, Accounts accounts,
+                       Templates templates) {
+d144 4
+@
+

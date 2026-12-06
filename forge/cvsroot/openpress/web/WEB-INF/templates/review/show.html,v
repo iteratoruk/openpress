@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.17.24.54;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.13.37.18;	author miles;	state Exp;
@@ -15,9 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
+@The second round (note ROUND-1).  Whoever agrees to review a revised
+paper reads the reports on the earlier version, as its author was shown
+them, and the author's reply, on a page of the earlier rounds; not the
+editors' words.  The editors read it too.  The reviewers' page asks an
+earlier reviewer again with one button, by an ordinary request, and the
+letter says which revision it is and whether they have reviewed the paper
+before.  The page of a work gives the proof of each revision.  The form of
+revision and the page of writing a review say who else will read.
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -37,7 +49,8 @@ ${review.signedAs} on ${review.assertedAt}.  It recommends that the
 editors ${recommended}.</p>
 
 <p>The report will be shown to the author,
-without the reviewer's name, once the editors have decided.  The
+without the reviewer's name, once the editors have decided, and to
+whoever reviews a later version of the paper.  The
 recommendation and the note are for the editors alone.  Until then
 this page is shown to the editors of the paper and to whoever signed
 the review, and to nobody else.  A review that has been signed cannot
@@ -59,3 +72,15 @@ $!{noteHtml}
 </body>
 </html>
 @
+
+
+1.1
+log
+@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
+@
+text
+@d18 2
+a19 1
+without the reviewer's name, once the editors have decided.  The
+@
+

@@ -65,6 +65,11 @@ paper</a>.</p>
 paper</a>, signed on ${returned.assertedAt}.</p>
 
 #end
+#if hasRounds
+<p><a href="/works/${work.handle}/rounds">The reports on the earlier versions of
+this paper, and what its author wrote in reply</a>.</p>
+
+#end
 <h2>Abstract</h2>
 <p>${current.abstract}</p>
 
@@ -86,11 +91,14 @@ says more.</p>
 #end
 
 <h2>Revisions</h2>
-#each revision in revisions
-<h3>Revision ${revision.revisionNo}</h3>
-<p>Stored ${revision.storedAt}</p>
+#each entry in revisions
+<h3>Revision ${entry.revision.revisionNo}</h3>
+<p>Stored ${entry.revision.storedAt}</p>
+#if entry.proof
+<p><a href="/works/${work.handle}/typeset/${entry.proof.typesettingNo}/${entry.proof.proof}">Revision ${entry.revision.revisionNo} as PDF, ${entry.proof.pages} pages</a></p>
+#end
 <ul>
-#each file in revision.files
+#each file in entry.revision.files
 <li>${file.name} (${file.length} bytes)</li>
 #end
 </ul>

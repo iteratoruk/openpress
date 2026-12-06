@@ -44,6 +44,10 @@ public class LettersTest extends TestCase {
 
     private final List sent = new ArrayList();
 
+    // What the next request for a review is of (ROUND-1, 4).
+    private int revision = 1;
+    private boolean returning;
+
     private boolean mailerRefuses;
 
     private Letters letters;
@@ -290,10 +294,50 @@ public class LettersTest extends TestCase {
         }
         body.put("token", TOKEN);
         body.put("days", new Integer(30));
+        body.put("revision", new Integer(revision));
+        body.put("revised", revision > 1 ? "yes" : "no");
+        body.put("returning", returning ? "yes" : "no");
         Job job = new Job();
         job.setQueue("mail");
         job.writeBody(body);
         return job;
+    }
+
+    /** ROUND-1, 4.1 */
+    public void testSomebodyNewIsToldThePaperHasBeenRevised()
+            throws Exception {
+        revision = 2;
+        Message letter = letter(asked(null));
+        String text = letter.getText();
+        assert(text, hasLine(text, "whether you would review a paper that has"
+                                   + " been submitted to it:"));
+        assert(text, text.indexOf("This is revision 2 of the paper.") >= 0);
+        assert(text, text.indexOf("the reports on the earlier version") >= 0);
+        assert(text, text.indexOf("wrote in reply") >= 0);
+        assertReadsWellInPine(letter);
+    }
+
+    /** ROUND-1, 4.2 */
+    public void testAnEarlierReviewerIsToldItIsThePaperTheyReviewed()
+            throws Exception {
+        revision = 2;
+        returning = true;
+        Message letter = letter(asked(null));
+        String text = letter.getText();
+        assert(text, text.indexOf("review a paper again") >= 0);
+        assert(text, text.indexOf("You reviewed an earlier") >= 0);
+        assert(text, text.indexOf("This is revision 2 of the paper.") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org/review/"
+                                   + TOKEN));
+        assertReadsWellInPine(letter);
+    }
+
+    /** ROUND-1, 4.1 */
+    public void testAFirstRequestSaysNothingOfRevision() throws Exception {
+        String text = letter(asked(null)).getText();
+        assert(text, text.indexOf("This is revision") < 0);
+        assert(text, text.indexOf("review a paper again") < 0);
+        assert(text, text.indexOf("earlier") < 0);
     }
 
     /** REVIEW-1, 4.1 */

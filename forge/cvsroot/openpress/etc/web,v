@@ -1,9 +1,14 @@
-head	1.13;
+head	1.14;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.14
+date	2026.12.06.17.24.54;	author miles;	state Exp;
+branches;
+next	1.13;
 
 1.13
 date	2026.12.06.15.54.13;	author miles;	state Exp;
@@ -75,19 +80,16 @@ desc
 @@
 
 
-1.13
+1.14
 log
-@The revised paper (note REVISE-1).  The author of a work sends it
-again when the editors have asked for revision, with a reply to them
-that is shown first and sent only as shown, or when its proof would
-not typeset, without one; at no other time.  The reply is an assertion
-of the kind 'reply' and a row of op_reply (change 011), one to a
-decision.  A paper that answers a decision is 'revised' and open
-again for a decision and for reviews; somebody asked before may be
-asked again.  Letters to the author and to the editors of the work.
-Whoever agreed to review and was told no review was needed sees the
-work no longer; whoever returned a review still does.  The fields of
-a paper's form are PaperForm, for Submit and ReviseWork alike.
+@The second round (note ROUND-1).  Whoever agrees to review a revised
+paper reads the reports on the earlier version, as its author was shown
+them, and the author's reply, on a page of the earlier rounds; not the
+editors' words.  The editors read it too.  The reviewers' page asks an
+earlier reviewer again with one button, by an ordinary request, and the
+letter says which revision it is and whether they have reviewed the paper
+before.  The page of a work gives the proof of each revision.  The form of
+revision and the page of writing a review say who else will read.
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -184,6 +186,11 @@ text
   decisions: { class: "org.openpress.journal.Decisions",
                args: [{ ref: "database" }] },
 
+  // What reviewers of a revised paper are shown of the rounds before
+  // (note ROUND-1).
+  rounds: { class: "org.openpress.journal.Rounds",
+            args: [{ ref: "database" }] },
+
   // Revised papers and their authors' replies (note REVISE-1).
   revisions: { class: "org.openpress.journal.Revisions",
                args: [{ ref: "database" }, { ref: "works" }] },
@@ -235,8 +242,9 @@ text
   showWork: { class: "org.openpress.web.ShowWork",
               args: [{ ref: "works" }, { ref: "submissions" },
                      { ref: "reviews" }, { ref: "decisions" },
-                     { ref: "revisions" }, { ref: "accounts" },
-                     { ref: "typesettings" }, { ref: "templates" }] },
+                     { ref: "revisions" }, { ref: "rounds" },
+                     { ref: "accounts" }, { ref: "typesettings" },
+                     { ref: "templates" }] },
   askReviewers: { class: "org.openpress.web.AskReviewers",
                   args: [{ ref: "works" }, { ref: "reviews" },
                          { ref: "decisions" }, { ref: "accounts" },
@@ -263,7 +271,11 @@ text
                           { ref: "templates" }] },
   writeReview: { class: "org.openpress.web.WriteReview",
                  args: [{ ref: "works" }, { ref: "reviews" },
-                        { ref: "accounts" }, { ref: "templates" }] },
+                        { ref: "rounds" }, { ref: "accounts" },
+                        { ref: "templates" }] },
+  showRounds: { class: "org.openpress.web.ShowRounds",
+                args: [{ ref: "works" }, { ref: "rounds" },
+                       { ref: "accounts" }, { ref: "templates" }] },
   showReview: { class: "org.openpress.web.ShowReview",
                 args: [{ ref: "works" }, { ref: "reviews" },
                        { ref: "accounts" }, { ref: "templates" }] },
@@ -342,6 +354,9 @@ text
                                  "/works/:prefix/:number/decisions/:decision",
                                  { ref: "showDecision" }] },
                         { class: "com.iterator.web.Route",
+                          args: ["GET", "/works/:prefix/:number/rounds",
+                                 { ref: "showRounds" }] },
+                        { class: "com.iterator.web.Route",
                           args: ["GET", "/works/:prefix/:number/revision",
                                  { ref: "reviseWork" }] },
                         { class: "com.iterator.web.Route",
@@ -404,6 +419,33 @@ text
                           args: ["POST", "/reset/:reset", { ref: "reset" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }
+@
+
+
+1.13
+log
+@The revised paper (note REVISE-1).  The author of a work sends it
+again when the editors have asked for revision, with a reply to them
+that is shown first and sent only as shown, or when its proof would
+not typeset, without one; at no other time.  The reply is an assertion
+of the kind 'reply' and a row of op_reply (change 011), one to a
+decision.  A paper that answers a decision is 'revised' and open
+again for a decision and for reviews; somebody asked before may be
+asked again.  Letters to the author and to the editors of the work.
+Whoever agreed to review and was told no review was needed sees the
+work no longer; whoever returned a review still does.  The fields of
+a paper's form are PaperForm, for Submit and ReviseWork alike.
+@
+text
+@d95 5
+d151 3
+a153 2
+                     { ref: "revisions" }, { ref: "accounts" },
+                     { ref: "typesettings" }, { ref: "templates" }] },
+d180 5
+a184 1
+                        { ref: "accounts" }, { ref: "templates" }] },
+d262 3
 @
 
 

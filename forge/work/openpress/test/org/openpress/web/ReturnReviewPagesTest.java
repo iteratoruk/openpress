@@ -95,14 +95,16 @@ public class ReturnReviewPagesTest extends TestCase {
                     System.getProperty("module.directory"),
                     "web/WEB-INF/templates"),
                     new Binder(PostgresConverters.registry()));
-            writeReview = new WriteReview(works, reviews, accounts,
+            writeReview = new WriteReview(works, reviews,
+                    new org.openpress.journal.Rounds(scratch.database()), accounts,
                                           templates);
             showReview = new ShowReview(works, reviews, accounts, templates);
             askReviewers = new AskReviewers(works, reviews,
                     new org.openpress.journal.Decisions(scratch.database()), accounts, templates);
             showWork = new ShowWork(works, submissions, reviews,
                     new org.openpress.journal.Decisions(scratch.database()),
-                    new org.openpress.journal.Revisions(scratch.database(), works), accounts,
+                    new org.openpress.journal.Revisions(scratch.database(), works),
+                    new org.openpress.journal.Rounds(scratch.database()), accounts,
                     new Typesettings(scratch.database(), works), templates);
             journals.found("stubbs", "The Stubbs Review");
             miles = JournalsTest.open(scratch, accounts, "Miles McCarthy",

@@ -2,14 +2,26 @@ Subject: Would you review a paper for ${letter.journal}?
 
 Dear ${letter.name},
 
+#if letter.returning == "yes"
+${letter.editor}, an editor of ${letter.journal}, asks
+whether you would review a paper again.  You reviewed an earlier
+version of it; this is the paper as its author has revised it:
+#else
 ${letter.editor}, an editor of ${letter.journal}, asks
 whether you would review a paper that has been submitted to it:
+#end
 
     ${letter.title}
     by ${letter.authors}
 
 #if letter.abstract
 ${letter.abstract}
+
+#end
+#if letter.revised == "yes"
+This is revision ${letter.revision} of the paper.  Should you say yes, you
+will be shown with it the reports on the earlier version, without
+their writers' names, and what its author wrote in reply.
 
 #end
 To answer, yes or no, follow this link within ${letter.days} days:

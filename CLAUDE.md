@@ -1058,12 +1058,41 @@ Update this section as the project moves. Last updated 6 December 2026.
   released without one sees it no longer, and `/account` leaves it out.
   A closed request does not stop the same address being asked again.
   `HouseStyleTest` has 57 pages. Step 99's check looks for the table
-  `op_reply` and `ReviseWork` in the wiring. Not done: the second round
-  as such (what new reviewers see of old reports and the reply), a date
-  for the revision, withdrawal. In the installed database Miles's revised
-  paper is revision 2 of `1999.1/0001` (typesetting 2), his reply is
+  `op_reply` and `ReviseWork` in the wiring. Not done: a date for the
+  revision, withdrawal (the second round is ROUND-1, below). In the
+  installed database Miles's revised paper is revision 2 of
+  `1999.1/0001` (typesetting 2), his reply is
   assertion 3 at `/works/1999.1/0001/replies/3`, and the work is
   `revised`, open for a decision.
+- **The second round** (note `openpress/doc/round.txt`, ROUND-1,
+  6 December 2026; no schema change). `Rounds(database).read(reader,
+  work)` gives a `Round` (number, `revisionNo`, `reports` as texts,
+  `reply`, `repliedAt`, `revisedAs`) for each decided round the reader may
+  read: **a reviewer reads the rounds decided before the latest request by
+  which they see the work** (statement `request.sighted`; the decision's
+  `last_request_no` below that request's number), the editors of the work
+  read every decided round, the author and everybody else none. A round is
+  the reports its decision showed the author and the reply that answered
+  it: no names, recommendations, notes or editor's words. Page:
+  `ShowRounds` at `/works/PREFIX/NUMBER/rounds` (404 when there is nothing
+  to read; template `work/rounds.html`); the work page and the page of
+  writing a review link it (`hasRounds`), so `ShowWork` and `WriteReview`
+  take `rounds`. `Reviews.askable(work)` lists the earlier reviewers (per
+  address, the last request closed by a decision and answered by a review,
+  unless that address is asked now; empty while the work is not open) and
+  `askAgain(editor, work, requestNo)` asks one through `ask`; the
+  reviewers' page has a form with the hidden field `again` for each. The
+  letter `review-asked` now carries `revision`, `revised` (yes once the
+  work has had a decision) and `returning` (yes when a review has answered
+  a request to that address), whoever typed or pressed. The work page gives
+  each listed revision the proof of its latest typesetting if it succeeded.
+  The form of revision and the page of writing a review say who else will
+  read. `HouseStyleTest` has 59 pages. Step 99's check looks for
+  `ShowRounds` in the wiring. Not done: a reviewer's own earlier review
+  beside the form, asking all earlier reviewers at once, what changed
+  between revisions. In the installed database Kellaway was asked again
+  (request 2), agreed, and returned review 4 (accept) on revision 2;
+  `1999.1/0001` is open for a second decision.
 - A session of many builds bloats `openpress_test` by about 45 MB a build
   (measured 6 December 2026), faster than the hourly vacuum mends, and
   6.5's vacuum does not shrink the catalogue's indexes: recreate it when

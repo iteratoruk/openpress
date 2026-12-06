@@ -1,9 +1,14 @@
-head	1.7;
+head	1.8;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.8
+date	2026.12.06.17.24.54;	author miles;	state Exp;
+branches;
+next	1.7;
 
 1.7
 date	2026.12.06.15.54.13;	author miles;	state Exp;
@@ -45,19 +50,16 @@ desc
 @@
 
 
-1.7
+1.8
 log
-@The revised paper (note REVISE-1).  The author of a work sends it
-again when the editors have asked for revision, with a reply to them
-that is shown first and sent only as shown, or when its proof would
-not typeset, without one; at no other time.  The reply is an assertion
-of the kind 'reply' and a row of op_reply (change 011), one to a
-decision.  A paper that answers a decision is 'revised' and open
-again for a decision and for reviews; somebody asked before may be
-asked again.  Letters to the author and to the editors of the work.
-Whoever agreed to review and was told no review was needed sees the
-work no longer; whoever returned a review still does.  The fields of
-a paper's form are PaperForm, for Submit and ReviseWork alike.
+@The second round (note ROUND-1).  Whoever agrees to review a revised
+paper reads the reports on the earlier version, as its author was shown
+them, and the author's reply, on a page of the earlier rounds; not the
+editors' words.  The editors read it too.  The reviewers' page asks an
+earlier reviewer again with one button, by an ordinary request, and the
+letter says which revision it is and whether they have reviewed the paper
+before.  The page of a work gives the proof of each revision.  The form of
+revision and the page of writing a review say who else will read.
 @
 text
 @/*
@@ -105,6 +107,10 @@ public class LettersTest extends TestCase {
     private static final String TOKEN = "5736110a2b9c4d7e8f00112233445566";
 
     private final List sent = new ArrayList();
+
+    // What the next request for a review is of (ROUND-1, 4).
+    private int revision = 1;
+    private boolean returning;
 
     private boolean mailerRefuses;
 
@@ -352,10 +358,50 @@ public class LettersTest extends TestCase {
         }
         body.put("token", TOKEN);
         body.put("days", new Integer(30));
+        body.put("revision", new Integer(revision));
+        body.put("revised", revision > 1 ? "yes" : "no");
+        body.put("returning", returning ? "yes" : "no");
         Job job = new Job();
         job.setQueue("mail");
         job.writeBody(body);
         return job;
+    }
+
+    /** ROUND-1, 4.1 */
+    public void testSomebodyNewIsToldThePaperHasBeenRevised()
+            throws Exception {
+        revision = 2;
+        Message letter = letter(asked(null));
+        String text = letter.getText();
+        assert(text, hasLine(text, "whether you would review a paper that has"
+                                   + " been submitted to it:"));
+        assert(text, text.indexOf("This is revision 2 of the paper.") >= 0);
+        assert(text, text.indexOf("the reports on the earlier version") >= 0);
+        assert(text, text.indexOf("wrote in reply") >= 0);
+        assertReadsWellInPine(letter);
+    }
+
+    /** ROUND-1, 4.2 */
+    public void testAnEarlierReviewerIsToldItIsThePaperTheyReviewed()
+            throws Exception {
+        revision = 2;
+        returning = true;
+        Message letter = letter(asked(null));
+        String text = letter.getText();
+        assert(text, text.indexOf("review a paper again") >= 0);
+        assert(text, text.indexOf("You reviewed an earlier") >= 0);
+        assert(text, text.indexOf("This is revision 2 of the paper.") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org/review/"
+                                   + TOKEN));
+        assertReadsWellInPine(letter);
+    }
+
+    /** ROUND-1, 4.1 */
+    public void testAFirstRequestSaysNothingOfRevision() throws Exception {
+        String text = letter(asked(null)).getText();
+        assert(text, text.indexOf("This is revision") < 0);
+        assert(text, text.indexOf("review a paper again") < 0);
+        assert(text, text.indexOf("earlier") < 0);
     }
 
     /** REVIEW-1, 4.1 */
@@ -653,6 +699,27 @@ public class LettersTest extends TestCase {
         assertReadsWellInPine(letter);
     }
 }
+@
+
+
+1.7
+log
+@The revised paper (note REVISE-1).  The author of a work sends it
+again when the editors have asked for revision, with a reply to them
+that is shown first and sent only as shown, or when its proof would
+not typeset, without one; at no other time.  The reply is an assertion
+of the kind 'reply' and a row of op_reply (change 011), one to a
+decision.  A paper that answers a decision is 'revised' and open
+again for a decision and for reviews; somebody asked before may be
+asked again.  Letters to the author and to the editors of the work.
+Whoever agreed to review and was told no review was needed sees the
+work no longer; whoever returned a review still does.  The fields of
+a paper's form are PaperForm, for Submit and ReviseWork alike.
+@
+text
+@d47 4
+d297 3
+d304 37
 @
 
 

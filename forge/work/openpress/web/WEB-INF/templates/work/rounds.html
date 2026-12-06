@@ -1,0 +1,47 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>The earlier rounds of ${current.title} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>The earlier rounds of ${current.title}</h1>
+
+<p>What was written about the earlier versions of
+<a href="/works/${work.handle}">${work.handle}</a>: the reports that were
+shown to its author, and what its author wrote in reply.  Who wrote the
+reports is not given.  This page is shown to those who review the paper
+as it has been revised and to its editors, and to nobody else.</p>
+
+#each entry in rounds
+<h2>Revision ${entry.round.revisionNo}</h2>
+
+#each report in entry.reports
+<h3>Report ${report.number}</h3>
+<div class="report">
+$!{report.html}
+</div>
+
+#end
+#if entry.none
+<p>No report on it had been returned when the editors decided.</p>
+
+#end
+<h3>The author's reply</h3>
+#if entry.replyHtml
+<p>Sent with revision ${entry.round.revisedAs} on ${entry.round.repliedAt}:</p>
+
+<div class="report">
+$!{entry.replyHtml}
+</div>
+
+#else
+<p>The author has not replied yet.</p>
+
+#end
+#end
+#include site/foot.html
+</body>
+</html>

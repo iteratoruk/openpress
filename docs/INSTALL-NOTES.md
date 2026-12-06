@@ -1528,3 +1528,96 @@ Not tried through Apache: mending a proof (the installed paper typesets),
 asking a reviewer a second time, and two revised papers sent at once. The
 tests cover the first two; the third rests on the lock and the unique index
 and has no test.
+
+## 6 December 2026, late evening: the second round
+
+A revised paper can now be reviewed with what went before in view (note
+`openpress/doc/round.txt`, ROUND-1). The user decided four things: whoever
+agrees to review the revised paper, new or returning, reads the earlier
+reports and the author's reply; the editors ask an earlier reviewer again
+with one button, and that person still answers yes or no; the proof of every
+version is linked from the paper's page for all who see the paper; and each
+decision's page keeps only the reports of its own round. Taken as following
+from the first and said so in the note: the editor's words to the author are
+not shown to reviewers, and authors and reviewers are told on their forms
+who will read what they write.
+
+### Choices taken on our own recommendation
+
+The reviewers get a page of their own, `/works/PREFIX/NUMBER/rounds`, rather
+than admission to the pages of the decision and the reply. Those pages name
+the editor who decided, carry the editor's words and link to each other; the
+new page has the reports under "Report 1, Report 2" as the author saw them,
+and the reply, and nothing else. `Rounds.read(reader, work)` builds it from
+what is already kept (the decisions, `Decisions.numbered` for each one's
+reports, the replies), so the slice has no table and no schema change.
+
+Which rounds a reviewer reads is settled by numbers, as closing requests was:
+a reviewer reads the round of every decision whose `last_request_no` is below
+the latest request by which they see the paper (the sight rule of REVISE-1,
+8, in a statement of its own, `request.sighted`). A reviewer of the first
+round reads nothing, a reviewer of the second reads the first, and someone
+released without a review reads nothing by that request. The editors of the
+work read every decided round, so that they see what their reviewers see;
+the author gets 404, having the decision's page already.
+
+Asking again is `Reviews.ask` at the name and address of the earlier
+request, found through `Reviews.askable(work)`: for each address, the last
+request that a decision closed and a review answered, unless somebody at
+that address is asked now. There is no flag on the request. The letter
+learns what to say from the database: `revised` is whether the work has had
+a decision (a proof mended before any decision is not a revised paper), and
+`returning` is whether a review has ever answered a request to that address,
+so an editor who types the address instead of pressing the button sends the
+same letter. A job queued before this slice has neither field and reads as
+the first-round letter.
+
+The paper's page gives each listed revision the proof of its latest
+typesetting when that succeeded; the log stays with the latest revision.
+`ShowTypeset` already sent any typesetting of the work to whoever may see
+it, so nothing changed there.
+
+### Red before green
+
+The nine tests of the domain all failed against a do-nothing `Rounds` and
+do-nothing `askable` and `askAgain`, and passed with the first
+implementation; the build meant to show that was cut off at ten minutes
+after 64 classes, and the class was run alone to see it pass. All nine page
+tests failed against a do-nothing `ShowRounds` and unchanged templates, with
+five of the house style test's thirteen and two of the three new letter
+tests; the third asserts that a first request says nothing of revision,
+which was already true. Everything passed with the first implementation: 70
+test classes on a fresh test database.
+
+### The trial, through Apache from the host
+
+The install check was given a probe for `ShowRounds` in the wiring, and
+`scripts/provision.sh` reinstalled step 99 (the build took 492 seconds).
+
+Hannah Whitcombe's reviewers' page for `1999.1/0001` offered "Ask Dr Robert
+Kellaway again" at `R.J.Kellaway@example.org`, "who reviewed revision 1";
+pressed, it made request 2 and the button went. The letter says "whether you
+would review a paper again. You reviewed an earlier version of it", gives
+the revision and what he will be shown, and reads properly. Before
+answering, Kellaway got 404 for the earlier rounds and was sent to his first
+review from the page of writing. He agreed by the link; his page of the
+paper then led to the earlier rounds and gave "Revision 1 as PDF" and
+"Revision 2 as PDF", both of which came as PDF. The page of the earlier
+rounds showed Report 1 (his own, unnamed) and Miles McCarthy's reply, with
+no link to a review, decision or reply and no recommendation. The page of
+writing led there too and said the report goes to later reviewers. He
+returned a second review (accept), which is assertion 4, about revision 2,
+at `/works/1999.1/0001/reviews/4`; the editor's list links reviews 1 and 4
+and has no button now. Miles gets 404 for the earlier rounds and his page
+has both proofs; a stranger gets 404. The paper is open for a second
+decision.
+
+The reply begins "Dear Dr Whitcombe", so a reviewer learns from it which
+editor decided. That is the author's own wording, the reviewer was asked by
+an editor by name, and the form now tells authors who reads the reply; it is
+recorded here because no rule of ours produces or prevents it.
+
+Not tried through Apache: a reviewer new to the paper reading the first
+round, an earlier reviewer declining, the new sentence on the form of
+revision (the installed paper is not awaiting revision) and a third round.
+The tests cover all four.

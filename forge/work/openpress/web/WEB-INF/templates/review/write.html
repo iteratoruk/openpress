@@ -13,7 +13,16 @@
 <a href="/works/${work.handle}">${work.handle}</a>.  Your report will
 be shown to its author, without your name, once the editors have
 decided what to do with the paper.  What you recommend, and the note
-if you write one, are for the editors alone.</p>
+if you write one, are for the editors alone.  Should the paper be
+revised, your report goes, still without your name, to
+whoever reviews a later version of it.</p>
+
+#if hasRounds
+<p>This paper has been revised.
+<a href="/works/${work.handle}/rounds">The reports on the earlier version, and what
+its author wrote in reply</a>, are yours to read with it; the page of
+the paper has the earlier version itself.</p>
+#end
 
 <p>A review that has been signed cannot be changed.  You will be shown
 yours as it will read before you sign it.  Nothing is kept until then:

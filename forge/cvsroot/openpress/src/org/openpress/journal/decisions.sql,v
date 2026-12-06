@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.17.24.54;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.14.45.11;	author miles;	state Exp;
@@ -15,19 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The editors' decision (note DECISION-1).  Any editor of a work decides
-on its latest revision: accept, revise or reject, with words to the
-author, shown first and signed as shown.  Kept as an assertion of the
-kind 'decision' and a row of op_decision (change 010); one decision to
-a revision, never changed.  Each is an event of the work and sets its
-state (Works.record).  Letters to the author, to the reviewers whose
-reviews are in, and to those still asked.  A decision closes the
-requests made before it, by their numbers and not by the clock, and
-nobody is asked while a work is not open.  The author and the editors
-read the decision with the reports, which carry no names.  The list of
-requests is one template for the two pages that show it.
+@The second round (note ROUND-1).  Whoever agrees to review a revised
+paper reads the reports on the earlier version, as its author was shown
+them, and the author's reply, on a page of the earlier rounds; not the
+editors' words.  The editors read it too.  The reviewers' page asks an
+earlier reviewer again with one button, by an ordinary request, and the
+letter says which revision it is and whether they have reviewed the paper
+before.  The page of a work gives the proof of each revision.  The form of
+revision and the page of writing a review say who else will read.
 @
 text
 @-- The statements of the editors' decisions (note DECISION-1).
@@ -44,8 +46,8 @@ select max(request_no) as last_request_no from op_review_request;
 
 -- name: decision.ofWork
 -- The decisions of a work, the earliest first, without their words.
-select d.assertion_no, d.decision, a.work_no, a.revision_no, a.person_no,
-       a.signed_as, a.asserted_at
+select d.assertion_no, d.decision, d.last_request_no, a.work_no,
+       a.revision_no, a.person_no, a.signed_as, a.asserted_at
   from op_decision d, op_assertion a
  where d.work_no = :workNo
    and a.assertion_no = d.assertion_no
@@ -76,3 +78,26 @@ select count(*) as decided
    and d.revision_no = (select max(x.revision_no) from op_revision x
                          where x.work_no = :workNo);
 @
+
+
+1.1
+log
+@The editors' decision (note DECISION-1).  Any editor of a work decides
+on its latest revision: accept, revise or reject, with words to the
+author, shown first and signed as shown.  Kept as an assertion of the
+kind 'decision' and a row of op_decision (change 010); one decision to
+a revision, never changed.  Each is an event of the work and sets its
+state (Works.record).  Letters to the author, to the reviewers whose
+reviews are in, and to those still asked.  A decision closes the
+requests made before it, by their numbers and not by the clock, and
+nobody is asked while a work is not open.  The author and the editors
+read the decision with the reports, which carry no names.  The list of
+requests is one template for the two pages that show it.
+@
+text
+@d15 2
+a16 2
+select d.assertion_no, d.decision, a.work_no, a.revision_no, a.person_no,
+       a.signed_as, a.asserted_at
+@
+

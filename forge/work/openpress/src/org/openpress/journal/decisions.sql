@@ -12,8 +12,8 @@ select max(request_no) as last_request_no from op_review_request;
 
 -- name: decision.ofWork
 -- The decisions of a work, the earliest first, without their words.
-select d.assertion_no, d.decision, a.work_no, a.revision_no, a.person_no,
-       a.signed_as, a.asserted_at
+select d.assertion_no, d.decision, d.last_request_no, a.work_no,
+       a.revision_no, a.person_no, a.signed_as, a.asserted_at
   from op_decision d, op_assertion a
  where d.work_no = :workNo
    and a.assertion_no = d.assertion_no

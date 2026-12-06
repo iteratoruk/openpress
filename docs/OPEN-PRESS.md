@@ -358,12 +358,31 @@ again without a reply and without waiting for an editor, and the state of
 the work does not change. A revised paper that answers a decision puts the
 work in the state `revised` and opens it again for a decision and for
 reviews; people asked in the round before may be asked again. The reply is
-read by the editors of the work and its author; whether the reviewers of
-the revised paper read it is left to the second round. The same decision
+read by the editors of the work and its author, and what it says by the
+reviewers of the revised paper (ROUND-1, below). The same decision
 narrowed who sees an unpublished paper as its reviewer: someone who agreed
 keeps sight of it while their request is open, and for good once they have
 returned a review, later versions included; someone released without
 returning one loses it unless asked again.
+
+Decided 6 December 2026 (note ROUND-1): a revised paper is reviewed as a new
+one is, with two differences. Whoever agrees to review it, whether they
+reviewed the version before or are new to the paper, reads the record of the
+rounds before: the reports as the author was shown them (numbered, without
+their writers, recommendations or private notes) and the author's reply, on
+one page, `/works/PREFIX/NUMBER/rounds`. They do not read the editor's words
+to the author, and the pages of the decision and of the reply stay with the
+author and the editors. The author is told on the form of revision that
+reviewers will read the reply, and a reviewer is told where a review is
+written that the report goes to later reviewers. Second, the editors ask
+those who reviewed before with one button each on the reviewers' page; the
+request so made is an ordinary one, answered yes or no by the link in a
+letter that says it is the revised version of a paper they have reviewed.
+Nobody is asked again by the program, so a light revision can be decided on
+without a second round. The page of a paper links the proof of every version
+that typeset, for everyone who may see the paper, so that a reviewer has the
+version the earlier reports were written on. Each decision's page still
+carries only the reports of its own round.
 
 Text is UTF-8 everywhere (decided 6 December 2026; notes SQL-7 and WEB-1
 3.3). Pages were already sent as UTF-8, so browsers send what is typed in

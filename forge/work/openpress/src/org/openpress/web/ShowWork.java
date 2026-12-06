@@ -36,7 +36,9 @@ import org.openpress.journal.Decisions;
 import org.openpress.journal.Reply;
 import org.openpress.journal.Reviews;
 import org.openpress.journal.Revisions;
+import org.openpress.journal.Rounds;
 import org.openpress.journal.Submissions;
+import org.openpress.typeset.Typesetting;
 import org.openpress.typeset.Typesettings;
 import org.openpress.work.Revision;
 import org.openpress.work.Work;
@@ -54,14 +56,16 @@ public class ShowWork implements Action {
     private Reviews reviews;
     private Decisions decisions;
     private Revisions revisions;
+    private Rounds rounds;
     private Accounts accounts;
     private Typesettings typesettings;
     private Templates templates;
 
     public ShowWork(Works works, Submissions submissions, Reviews reviews,
                     Decisions decisions, Revisions revisions,
-                    Accounts accounts, Typesettings typesettings,
-                    Templates templates) {
+                    Rounds rounds, Accounts accounts,
+                    Typesettings typesettings, Templates templates) {
+        this.rounds = rounds;
         this.revisions = revisions;
         this.works = works;
         this.submissions = submissions;
@@ -92,7 +96,25 @@ public class ShowWork implements Action {
         // (TYPESET-1, 6.3).
         values.put("typesetting", typesettings.latest(work.getWorkNo(),
                 current.getRevisionNo()));
-        values.put("revisions", latestFirst);
+        // Each revision with its proof, if it could be typeset
+        // (ROUND-1, 6.1).
+        List listed = new ArrayList();
+        for (int i = 0; i < latestFirst.size(); i++) {
+            Revision revision = (Revision) latestFirst.get(i);
+            Typesetting latest = typesettings.latest(work.getWorkNo(),
+                    revision.getRevisionNo());
+            Map entry = new HashMap();
+            entry.put("revision", revision);
+            entry.put("proof", latest != null
+                    && Typesetting.TYPESET.equals(latest.getOutcome())
+                    ? latest : null);
+            listed.add(entry);
+        }
+        values.put("revisions", listed);
+        // The way to the earlier rounds, for whoever has one to read
+        // (ROUND-1, 5.4).
+        values.put("hasRounds",
+                   new Boolean(!rounds.read(reader, work).isEmpty()));
         values.put("submission", submissions.ofWork(work.getWorkNo()));
         // The way to its reviewers, for its editors alone (REVIEW-1,
         // 3.2).

@@ -296,8 +296,8 @@ public class Decisions {
      * after the decision before it and before itself (7.3).
      * Assertions are numbered in the order in which they are signed.
      */
-    private static Decision numbered(DatabaseSession session, int workNo,
-                                     int assertionNo) {
+    static Decision numbered(DatabaseSession session, int workNo,
+                             int assertionNo) {
         Decision asked = new Decision();
         asked.setWorkNo(workNo);
         List decisions = session.query("decision.ofWork", asked,

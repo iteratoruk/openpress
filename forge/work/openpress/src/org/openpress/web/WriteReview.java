@@ -35,6 +35,7 @@ import org.openpress.account.Account;
 import org.openpress.account.Accounts;
 import org.openpress.journal.Review;
 import org.openpress.journal.Reviews;
+import org.openpress.journal.Rounds;
 import org.openpress.work.Work;
 import org.openpress.work.Works;
 
@@ -56,11 +57,13 @@ public class WriteReview implements Action {
 
     private Works works;
     private Reviews reviews;
+    private Rounds rounds;
     private Accounts accounts;
     private Templates templates;
 
-    public WriteReview(Works works, Reviews reviews, Accounts accounts,
-                       Templates templates) {
+    public WriteReview(Works works, Reviews reviews, Rounds rounds,
+                       Accounts accounts, Templates templates) {
+        this.rounds = rounds;
         this.works = works;
         this.reviews = reviews;
         this.accounts = accounts;
@@ -138,6 +141,10 @@ public class WriteReview implements Action {
         List revisions = work.getRevisions();
         values.put("form", form);
         values.put("work", work);
+        // The way to the earlier rounds of a revised paper (ROUND-1,
+        // 5.4).
+        values.put("hasRounds",
+                   new Boolean(!rounds.read(reader, work).isEmpty()));
         values.put("current", revisions.get(revisions.size() - 1));
         values.put("checked", checked);
         return Response.html(templates.render("review/write.html", values));

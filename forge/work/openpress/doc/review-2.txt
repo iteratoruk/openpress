@@ -89,8 +89,9 @@ Status of this Note
          so, briefly.
 
    4.3.  The page says who will read what: the report, the author,
-         without the reviewer's name, once the editors have decided;
-         the note, the editors only; and that a review once signed
+         without the reviewer's name, once the editors have decided,
+         and whoever reviews a later version of the paper (ROUND-1,
+         5.5); the note, the editors only; and that a review once signed
          cannot be changed.  It advises writing a long report
          elsewhere and bringing it over, because a browser keeps
          nothing.
@@ -191,8 +192,7 @@ Status of this Note
 
    The decision, and showing the reports to the author.  Keeping a
    review half written between visits.  A date by which a review is
-   wanted, and reminding.  A second review by the same person of a
-   later revision.  A letter of receipt to the reviewer.  Showing in
-   the editors' list of submissions (EDITOR-1) how many reviews are
-   in.  A marked copy of the paper sent with the review.  The other
-   kinds of assertion.
+   wanted, and reminding.  A letter of receipt to the reviewer.
+   Showing in the editors' list of submissions (EDITOR-1) how many
+   reviews are in.  A marked copy of the paper sent with the review.
+   The other kinds of assertion.

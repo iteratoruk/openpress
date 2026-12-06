@@ -211,7 +211,8 @@ public class HouseStyleTest extends TestCase {
                                                      works);
         ShowWork showWork = new ShowWork(works, submissions, reviews,
                 new org.openpress.journal.Decisions(scratch.database()),
-                new org.openpress.journal.Revisions(scratch.database(), works), accounts,
+                new org.openpress.journal.Revisions(scratch.database(), works),
+                    new org.openpress.journal.Rounds(scratch.database()), accounts,
                 typesettings, templates);
         page("work", showWork.answer(browser.with(named)));
         Typesetting typesetting = new Typesetting();
@@ -312,7 +313,8 @@ public class HouseStyleTest extends TestCase {
         page("account, reviewing", showAccount.answer(reading));
 
         // Returning a review (REVIEW-2).
-        WriteReview writeReview = new WriteReview(works, reviews, accounts,
+        WriteReview writeReview = new WriteReview(works, reviews,
+                new org.openpress.journal.Rounds(scratch.database()), accounts,
                                                   templates);
         Request asking = new Request("r", "GET", "/", named);
         SignedIn.signIn(asking.beginSession(), charles);
@@ -434,6 +436,13 @@ public class HouseStyleTest extends TestCase {
         failed.setReason("TeX stopped at an error.");
         typesettings.record(failed);
         page("revise, to mend a proof", reviseWork.answer(authorLooking));
+
+        // The second round (ROUND-1): Charles Babbage reviewed the
+        // first version and may be asked again.
+        page("reviewers, second round", askReviewers.answer(looking));
+        page("rounds", new ShowRounds(works,
+                new org.openpress.journal.Rounds(scratch.database()),
+                accounts, templates).answer(looking));
     }
 
     private Manuscript paper() {
@@ -484,7 +493,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(57, names.size());
+        assertEquals(59, names.size());
     }
 
     /** 3.1 */

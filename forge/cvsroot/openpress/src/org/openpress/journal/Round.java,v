@@ -1,0 +1,121 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.06.17.24.54;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The second round (note ROUND-1).  Whoever agrees to review a revised
+paper reads the reports on the earlier version, as its author was shown
+them, and the author's reply, on a page of the earlier rounds; not the
+editors' words.  The editors read it too.  The reviewers' page asks an
+earlier reviewer again with one button, by an ordinary request, and the
+letter says which revision it is and whether they have reviewed the paper
+before.  The page of a work gives the proof of each revision.  The form of
+revision and the page of writing a review say who else will read.
+@
+text
+@/*
+ * Open Press: scholarly journals published on the web.
+ * Copyright (C) 2000 The Open Press Project
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+package org.openpress.journal;
+
+import java.sql.Timestamp;
+import java.util.List;
+
+/**
+ * The record of one round of a work, as a reviewer of a later round
+ * is shown it (note ROUND-1, 2 and 5.1): the reports its decision
+ * showed the author, and the reply that answered the decision.  It
+ * has neither who wrote the reports nor the editors' words.
+ */
+public class Round {
+
+    private int number;
+    private int revisionNo;
+    private List reports;
+    private String reply;
+    private Timestamp repliedAt;
+    private int revisedAs;
+
+    /** Which round of the work it is, the first being 1. */
+    public int getNumber() {
+        return number;
+    }
+
+    public void setNumber(int number) {
+        this.number = number;
+    }
+
+    /** The revision that was decided on, which the reports are about. */
+    public int getRevisionNo() {
+        return revisionNo;
+    }
+
+    public void setRevisionNo(int revisionNo) {
+        this.revisionNo = revisionNo;
+    }
+
+    /** The reports, each a String, in the order the author saw them. */
+    public List getReports() {
+        return reports;
+    }
+
+    public void setReports(List reports) {
+        this.reports = reports;
+    }
+
+    /** The author's reply to its decision; null if there is none yet. */
+    public String getReply() {
+        return reply;
+    }
+
+    public void setReply(String reply) {
+        this.reply = reply;
+    }
+
+    public Timestamp getRepliedAt() {
+        return repliedAt;
+    }
+
+    public void setRepliedAt(Timestamp repliedAt) {
+        this.repliedAt = repliedAt;
+    }
+
+    /** The revision that came with the reply; 0 if there is none yet. */
+    public int getRevisedAs() {
+        return revisedAs;
+    }
+
+    public void setRevisedAs(int revisedAs) {
+        this.revisedAs = revisedAs;
+    }
+}
+@

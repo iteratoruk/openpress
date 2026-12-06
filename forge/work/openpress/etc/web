@@ -92,6 +92,11 @@
   decisions: { class: "org.openpress.journal.Decisions",
                args: [{ ref: "database" }] },
 
+  // What reviewers of a revised paper are shown of the rounds before
+  // (note ROUND-1).
+  rounds: { class: "org.openpress.journal.Rounds",
+            args: [{ ref: "database" }] },
+
   // Revised papers and their authors' replies (note REVISE-1).
   revisions: { class: "org.openpress.journal.Revisions",
                args: [{ ref: "database" }, { ref: "works" }] },
@@ -143,8 +148,9 @@
   showWork: { class: "org.openpress.web.ShowWork",
               args: [{ ref: "works" }, { ref: "submissions" },
                      { ref: "reviews" }, { ref: "decisions" },
-                     { ref: "revisions" }, { ref: "accounts" },
-                     { ref: "typesettings" }, { ref: "templates" }] },
+                     { ref: "revisions" }, { ref: "rounds" },
+                     { ref: "accounts" }, { ref: "typesettings" },
+                     { ref: "templates" }] },
   askReviewers: { class: "org.openpress.web.AskReviewers",
                   args: [{ ref: "works" }, { ref: "reviews" },
                          { ref: "decisions" }, { ref: "accounts" },
@@ -171,7 +177,11 @@
                           { ref: "templates" }] },
   writeReview: { class: "org.openpress.web.WriteReview",
                  args: [{ ref: "works" }, { ref: "reviews" },
-                        { ref: "accounts" }, { ref: "templates" }] },
+                        { ref: "rounds" }, { ref: "accounts" },
+                        { ref: "templates" }] },
+  showRounds: { class: "org.openpress.web.ShowRounds",
+                args: [{ ref: "works" }, { ref: "rounds" },
+                       { ref: "accounts" }, { ref: "templates" }] },
   showReview: { class: "org.openpress.web.ShowReview",
                 args: [{ ref: "works" }, { ref: "reviews" },
                        { ref: "accounts" }, { ref: "templates" }] },
@@ -249,6 +259,9 @@
                           args: ["GET",
                                  "/works/:prefix/:number/decisions/:decision",
                                  { ref: "showDecision" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/works/:prefix/:number/rounds",
+                                 { ref: "showRounds" }] },
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/works/:prefix/:number/revision",
                                  { ref: "reviseWork" }] },

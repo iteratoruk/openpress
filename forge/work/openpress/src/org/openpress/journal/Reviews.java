@@ -218,6 +218,21 @@ public class Reviews {
                 }
                 letter.put("token", token);
                 letter.put("days", new Integer(secondsToAnswer / 86400));
+                // What is being asked this time (ROUND-1, 4): which
+                // revision, whether there has been a decision on the
+                // paper, and whether a review has come from this
+                // address before.
+                Decision of = new Decision();
+                of.setWorkNo(work.getWorkNo());
+                letter.put("revision", new Integer(latest.getRevisionNo()));
+                letter.put("revised", session.query("decision.ofWork", of,
+                        Decision.class).isEmpty() ? "no" : "yes");
+                ReviewRequest alike = new ReviewRequest();
+                alike.setWorkNo(work.getWorkNo());
+                alike.setAddressKey(request.getAddressKey());
+                letter.put("returning", ((ReviewRequest) session.queryOne(
+                        "request.reviewed", alike, ReviewRequest.class))
+                        .getAsked() > 0 ? "yes" : "no");
                 queue(session, letter);
                 return stored;
             }
@@ -334,6 +349,73 @@ public class Reviews {
                 return listed;
             }
         });
+    }
+
+    // Asking again (note ROUND-1, 3).
+
+    /**
+     * The earlier reviewers of a work who may be asked again: for
+     * each address at which somebody returned a review in a round
+     * that a decision has ended, the last such request, with its
+     * review, unless somebody at that address is asked at present.
+     * Empty while the work is not open (3.2).
+     */
+    public List askable(final Work work) {
+        return (List) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                List askable = new ArrayList();
+                if (!Decisions.isOpen(session, work.getWorkNo())) {
+                    return askable;
+                }
+                List keys = new ArrayList();
+                List requests = ofWork(session, work.getWorkNo());
+                for (int i = 0; i < requests.size(); i++) {
+                    ReviewRequest request = (ReviewRequest) requests.get(i);
+                    if (!request.isClosed() || request.getReview() == null) {
+                        continue;
+                    }
+                    String key = Accounts.key(request.getAddress());
+                    int before = keys.indexOf(key);
+                    if (before >= 0) {
+                        keys.remove(before);
+                        askable.remove(before);
+                    }
+                    ReviewRequest alike = new ReviewRequest();
+                    alike.setWorkNo(work.getWorkNo());
+                    alike.setAddressKey(key);
+                    ReviewRequest standing = (ReviewRequest) session.queryOne(
+                            "request.standing", alike, ReviewRequest.class);
+                    if (standing.getAsked() == 0) {
+                        keys.add(key);
+                        askable.add(request);
+                    }
+                }
+                return askable;
+            }
+        });
+    }
+
+    /**
+     * Asks an earlier reviewer again, at the name and address of
+     * that request, as ask(...) does (3.2, 3.3).
+     *
+     * @param requestNo the number of one of askable(work)
+     * @exception IllegalArgumentException if it is none of them, or
+     *            for what ask(...) refuses
+     */
+    public ReviewRequest askAgain(Account editor, Work work,
+                                  int requestNo) {
+        List askable = askable(work);
+        for (int i = 0; i < askable.size(); i++) {
+            ReviewRequest earlier = (ReviewRequest) askable.get(i);
+            if (earlier.getRequestNo() == requestNo) {
+                return ask(editor, work, earlier.getName(),
+                           earlier.getAddress());
+            }
+        }
+        throw new IllegalArgumentException("request " + requestNo
+                + " is not one by which somebody can be asked again to"
+                + " review " + work.getHandle());
     }
 
     // Reviews returned (note REVIEW-2, whose sections these are).
