@@ -384,8 +384,8 @@ that typeset, for everyone who may see the paper, so that a reviewer has the
 version the earlier reports were written on. Each decision's page still
 carries only the reports of its own round.
 
-Decided 6 December 2026 (notes PRESS-1, which is built, and PUBLISH-1,
-which is not yet): what acceptance sets going. Acceptance publishes nothing. The author of an accepted paper may
+Decided 6 December 2026 (notes PRESS-1 and PUBLISH-1): what acceptance sets
+going. Acceptance publishes nothing. The author of an accepted paper may
 send the whole paper again as its final copy, as often as they like; each
 is typeset as any version is, and no decision is made on it. The author
 then reads the proof and passes it for press, on a page that shows the
