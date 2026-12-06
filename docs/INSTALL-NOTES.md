@@ -1139,7 +1139,7 @@ no journal has.
 The new address has no check in step 99. To a stranger, a refusal and a
 missing route give the same 404, so the check could prove nothing.
 
-## 7 December 2026: editors ask for reviews
+## 6 December 2026, later: editors ask for reviews
 
 An editor can now ask somebody to review a paper, and that person can
 answer (note `openpress/doc/review.txt`, REVIEW-1). The user decided four

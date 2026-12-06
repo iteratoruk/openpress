@@ -301,7 +301,7 @@ the proof. Anyone else gets a 404. Their account page links to the list of
 each journal they edit. Being an editor is still an appointment to a
 journal, not a role of the account (open question 2).
 
-Decided 7 December 2026 (note REVIEW-1): an editor asks somebody to review a
+Decided 6 December 2026 (note REVIEW-1): an editor asks somebody to review a
 paper by name and mail address, whether or not they have an account. Open
 Press writes to them with the title, the authors, the abstract and a link
 good for thirty days. Whoever follows the link signs in, registering first
@@ -664,7 +664,7 @@ For orientation only. None of this is to be built now.
 **Open:**
 
 1. Whether reviews are shown to authors with the reviewer's name.
-2. The roles an account can hold. Settled in part (5 to 7 December 2026):
+2. The roles an account can hold. Settled in part (5 and 6 December 2026):
    an editor is a person appointed to a journal and a reviewer a person who
    has agreed to review a work; neither is a property of an account. Whether
    there is an administrator, and what one is, is still open.

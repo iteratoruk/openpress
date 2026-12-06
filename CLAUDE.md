@@ -267,7 +267,7 @@ downloads) instead of leaving them for later.
 
 ## Current state
 
-Update this section as the project moves. Last updated 7 December 2026.
+Update this section as the project moves. Last updated 6 December 2026.
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
@@ -895,7 +895,7 @@ Update this section as the project moves. Last updated 7 December 2026.
   `Journals.editedBy(personNo)` under "Journals you edit". `ShowAccount`
   now takes `journals`. `HouseStyleTest` has 23 pages.
 - **Asking for reviews** (note `openpress/doc/review.txt`, REVIEW-1,
-  7 December 2026; classes in `org.openpress.journal`). Change
+  6 December 2026; classes in `org.openpress.journal`). Change
   `007-reviews.sql`: `op_review_request` (work, `asked_by`, name and
   address as typed, `address_key`, the token's SHA-1, `asked_at`,
   `expires_at`, then `answer` agreed/declined, `answered_at`, `person_no`,
@@ -926,7 +926,7 @@ Update this section as the project moves. Last updated 7 December 2026.
   in lines no longer than a width, paragraphs kept apart by one empty line.
 - PostgreSQL 6.5 rejects a row whose CHECK constraint comes to null: write
   `check (answer is null or answer = 'agreed' ...)` for a nullable column.
-- The installed database also holds the trial of review (7 December 2026).
+- The installed database also holds the trial of review (6 December 2026).
   The names are invented. Hannah Whitcombe
   (`Hannah.Whitcombe@example.ac.uk`, password `domesday and beyond`) is the
   second editor of The Stubbs Review. She asked Dr Robert Kellaway at
