@@ -1,0 +1,50 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.06.11.44.59;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The pages and letters of asking for reviews (note REVIEW-1): the
+reviewers of a work at /works/HANDLE/reviewers, for its editors; the
+link of a request at /review/TOKEN, answered yes or no by whoever is
+signed in; the letters review-asked, review-agreed and
+review-declined; and the papers one reviews on the page of one's
+account.  STYLE-1, 5.1: the label of a button that is one of a choice
+comes after it.
+@
+text
+@<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>This link cannot be used - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>This link cannot be used</h1>
+
+<p>It may have been answered already; the time in which to answer
+may have passed; or a part of it may have been lost on the way from
+the letter to your browser.</p>
+
+<p>If you agreed to review the paper, it is listed on
+<a href="/account">the page of your account</a>.  Otherwise, please
+write to the editor who asked you.</p>
+#include site/foot.html
+</body>
+</html>
+@

@@ -1,9 +1,14 @@
-head	1.4;
+head	1.5;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.06.11.44.59;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.05.23.41.39;	author miles;	state Exp;
@@ -30,11 +35,15 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@The page of a work shows the proof of its latest revision, why it could
-not be typeset, or that it waits (TYPESET-1, 6.3); ShowTypeset sends the
-proof and the log as files to the submitter and the editors (6.4).
+@The pages and letters of asking for reviews (note REVIEW-1): the
+reviewers of a work at /works/HANDLE/reviewers, for its editors; the
+link of a request at /review/TOKEN, answered yes or no by whoever is
+signed in; the letters review-asked, review-agreed and
+review-declined; and the papers one reviews on the page of one's
+account.  STYLE-1, 5.1: the label of a button that is one of a choice
+comes after it.
 @
 text
 @/*
@@ -68,7 +77,9 @@ import com.iterator.web.Action;
 import com.iterator.web.Response;
 import com.iterator.web.Request;
 
+import org.openpress.account.Account;
 import org.openpress.account.Accounts;
+import org.openpress.journal.Reviews;
 import org.openpress.journal.Submissions;
 import org.openpress.typeset.Typesettings;
 import org.openpress.work.Revision;
@@ -84,14 +95,17 @@ public class ShowWork implements Action {
 
     private Works works;
     private Submissions submissions;
+    private Reviews reviews;
     private Accounts accounts;
     private Typesettings typesettings;
     private Templates templates;
 
-    public ShowWork(Works works, Submissions submissions, Accounts accounts,
-                    Typesettings typesettings, Templates templates) {
+    public ShowWork(Works works, Submissions submissions, Reviews reviews,
+                    Accounts accounts, Typesettings typesettings,
+                    Templates templates) {
         this.works = works;
         this.submissions = submissions;
+        this.reviews = reviews;
         this.accounts = accounts;
         this.typesettings = typesettings;
         this.templates = templates;
@@ -100,11 +114,11 @@ public class ShowWork implements Action {
     public Response answer(Request request) {
         Work work = works.find(request.getParameter("prefix") + "/"
                                + request.getParameter("number"));
-        // Until it is published, a work is its submitter's and its
-        // editors' business; to anybody else it is not there (SUBMIT-1,
-        // 6.1).
-        if (work == null || !submissions.maySee(
-                SignedIn.account(request, accounts), work)) {
+        // Until it is published, a work is the business of its
+        // submitter, its editors and its reviewers; to anybody else it
+        // is not there (SUBMIT-1, 6.1; REVIEW-1, 6.1).
+        Account reader = SignedIn.account(request, accounts);
+        if (work == null || !submissions.maySee(reader, work)) {
             return Response.notFound();
         }
         List revisions = new ArrayList(work.getRevisions());
@@ -119,9 +133,38 @@ public class ShowWork implements Action {
                 current.getRevisionNo()));
         values.put("revisions", revisions);
         values.put("submission", submissions.ofWork(work.getWorkNo()));
+        // The way to its reviewers, for its editors alone (REVIEW-1,
+        // 3.2).
+        values.put("mayAsk", new Boolean(reviews.mayAsk(reader, work)));
         return Response.html(templates.render("work/show.html", values));
     }
 }
+@
+
+
+1.4
+log
+@The page of a work shows the proof of its latest revision, why it could
+not be typeset, or that it waits (TYPESET-1, 6.3); ShowTypeset sends the
+proof and the log as files to the submitter and the editors (6.4).
+@
+text
+@d32 1
+d34 1
+d50 1
+d55 3
+a57 2
+    public ShowWork(Works works, Submissions submissions, Accounts accounts,
+                    Typesettings typesettings, Templates templates) {
+d60 1
+d69 5
+a73 5
+        // Until it is published, a work is its submitter's and its
+        // editors' business; to anybody else it is not there (SUBMIT-1,
+        // 6.1).
+        if (work == null || !submissions.maySee(
+                SignedIn.account(request, accounts), work)) {
+d88 3
 @
 
 

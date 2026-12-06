@@ -81,7 +81,9 @@ public class ForgottenTest extends TestCase {
                                 templates);
             showAccount = new ShowAccount(accounts,
                     new Submissions(scratch.database(), null),
-                    new Journals(scratch.database()), templates);
+                    new Journals(scratch.database()),
+                    new org.openpress.journal.Reviews(scratch.database(), 2592000),
+                    templates);
             Registration asked = new Registration();
             asked.setName("Ada Lovelace");
             asked.setAddress(ADDRESS);

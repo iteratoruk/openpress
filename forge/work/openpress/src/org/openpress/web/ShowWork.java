@@ -29,7 +29,9 @@ import com.iterator.web.Action;
 import com.iterator.web.Response;
 import com.iterator.web.Request;
 
+import org.openpress.account.Account;
 import org.openpress.account.Accounts;
+import org.openpress.journal.Reviews;
 import org.openpress.journal.Submissions;
 import org.openpress.typeset.Typesettings;
 import org.openpress.work.Revision;
@@ -45,14 +47,17 @@ public class ShowWork implements Action {
 
     private Works works;
     private Submissions submissions;
+    private Reviews reviews;
     private Accounts accounts;
     private Typesettings typesettings;
     private Templates templates;
 
-    public ShowWork(Works works, Submissions submissions, Accounts accounts,
-                    Typesettings typesettings, Templates templates) {
+    public ShowWork(Works works, Submissions submissions, Reviews reviews,
+                    Accounts accounts, Typesettings typesettings,
+                    Templates templates) {
         this.works = works;
         this.submissions = submissions;
+        this.reviews = reviews;
         this.accounts = accounts;
         this.typesettings = typesettings;
         this.templates = templates;
@@ -61,11 +66,11 @@ public class ShowWork implements Action {
     public Response answer(Request request) {
         Work work = works.find(request.getParameter("prefix") + "/"
                                + request.getParameter("number"));
-        // Until it is published, a work is its submitter's and its
-        // editors' business; to anybody else it is not there (SUBMIT-1,
-        // 6.1).
-        if (work == null || !submissions.maySee(
-                SignedIn.account(request, accounts), work)) {
+        // Until it is published, a work is the business of its
+        // submitter, its editors and its reviewers; to anybody else it
+        // is not there (SUBMIT-1, 6.1; REVIEW-1, 6.1).
+        Account reader = SignedIn.account(request, accounts);
+        if (work == null || !submissions.maySee(reader, work)) {
             return Response.notFound();
         }
         List revisions = new ArrayList(work.getRevisions());
@@ -80,6 +85,9 @@ public class ShowWork implements Action {
                 current.getRevisionNo()));
         values.put("revisions", revisions);
         values.put("submission", submissions.ofWork(work.getWorkNo()));
+        // The way to its reviewers, for its editors alone (REVIEW-1,
+        // 3.2).
+        values.put("mayAsk", new Boolean(reviews.mayAsk(reader, work)));
         return Response.html(templates.render("work/show.html", values));
     }
 }

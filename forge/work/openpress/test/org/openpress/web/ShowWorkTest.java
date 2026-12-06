@@ -71,7 +71,9 @@ public class ShowWorkTest extends TestCase {
         typesettings = new Typesettings(scratch.database(), works);
         File templates = new File(System.getProperty("module.directory"),
                                   "web/WEB-INF/templates");
-        action = new ShowWork(works, submissions, accounts, typesettings,
+        action = new ShowWork(works, submissions,
+                              new org.openpress.journal.Reviews(scratch.database(), 2592000),
+                              accounts, typesettings,
                               new Templates(templates,
                                   new Binder(PostgresConverters.registry())));
         try {

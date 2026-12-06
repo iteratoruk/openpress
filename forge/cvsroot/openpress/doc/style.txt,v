@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.06.11.44.59;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.05.20.20.47;	author miles;	state Exp;
@@ -20,9 +25,15 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@The colours of the house style are now the designer's palette brought to the 216 a screen of 256 colours shows: charcoal words on white, blue links, purple when followed, crimson for the name of the press (note STYLE-1, 7.2).  Words in Georgia, headings in bold Verdana, at the reader's own size with lines one and a half apart (7.5).  HouseStyleTest holds the style sheet to both.
+@The pages and letters of asking for reviews (note REVIEW-1): the
+reviewers of a work at /works/HANDLE/reviewers, for its editors; the
+link of a request at /review/TOKEN, answered yes or no by whoever is
+signed in; the letters review-asked, review-agreed and
+review-declined; and the papers one reviews on the page of one's
+account.  STYLE-1, 5.1: the label of a button that is one of a choice
+comes after it.
 @
 text
 @Open Press                                                      Miles
@@ -118,7 +129,10 @@ Status of this Note
 5.  Forms
 
    5.1.  Every field a reader fills in has a LABEL that names it by
-         its id, written before the field (WCAG 12.4, 10.2).
+         its id, written before the field (WCAG 12.4, 10.2).  A
+         button that is one of a choice (a radio button, a check
+         box) has its LABEL after it instead, where readers and
+         their programs expect it (WCAG 10.2).
 
    5.2.  What goes into a field is said in the label, not left in
          the field as an example.
@@ -193,6 +207,17 @@ Status of this Note
    within a circle, which is being drawn.
    Languages other than English within a page (WCAG 4.1).  Access
    keys and the order of tabbing (priority 3).  Printing.
+@
+
+
+1.2
+log
+@The colours of the house style are now the designer's palette brought to the 216 a screen of 256 colours shows: charcoal words on white, blue links, purple when followed, crimson for the name of the press (note STYLE-1, 7.2).  Words in Georgia, headings in bold Verdana, at the reader's own size with lines one and a half apart (7.5).  HouseStyleTest holds the style sheet to both.
+@
+text
+@d94 4
+a97 1
+         its id, written before the field (WCAG 12.4, 10.2).
 @
 
 

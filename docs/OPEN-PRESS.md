@@ -301,6 +301,19 @@ the proof. Anyone else gets a 404. Their account page links to the list of
 each journal they edit. Being an editor is still an appointment to a
 journal, not a role of the account (open question 2).
 
+Decided 7 December 2026 (note REVIEW-1): an editor asks somebody to review a
+paper by name and mail address, whether or not they have an account. Open
+Press writes to them with the title, the authors, the abstract and a link
+good for thirty days. Whoever follows the link signs in, registering first
+if need be, and answers yes or no once; the answer attaches to the person
+of the account signed in, whatever address was asked. Whoever agrees is a
+reviewer of that work and may read it and its proof. Review is single-blind:
+the reviewer sees the authors, the author never learns who was asked or
+that anybody was. An editor who submitted the paper is only its author: they
+cannot ask reviewers or see who they are, so a journal needs a second editor
+before its only editor's paper can be reviewed. A reviewer, like an editor,
+is a relation and not a kind of account.
+
 **Typesetting.** A queue consumer runs TeX on an accepted manuscript and
 stores the PDF and the log. A run can take minutes and can fail; it has a time
 limit and its log is kept. Fonts must be embedded as Type 1 outlines, never as
@@ -651,9 +664,10 @@ For orientation only. None of this is to be built now.
 **Open:**
 
 1. Whether reviews are shown to authors with the reviewer's name.
-2. The roles an account can hold (author, reviewer, editor, administrator is
-   the obvious set). Deliberately left out of accounts as first built;
-   to be settled with the editorial workflow.
+2. The roles an account can hold. Settled in part (5 to 7 December 2026):
+   an editor is a person appointed to a journal and a reviewer a person who
+   has agreed to review a work; neither is a property of an account. Whether
+   there is an administrator, and what one is, is still open.
 3. Whether replies to review mail are processed, or mail is outgoing only.
 4. Whether PostScript is also offered. (PDF is made by pdfTeX directly:
    settled 5 December 2026, section 7.)

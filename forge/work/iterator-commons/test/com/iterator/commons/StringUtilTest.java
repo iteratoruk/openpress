@@ -50,4 +50,31 @@ public class StringUtilTest extends TestCase {
         assertEquals(1, parts.length);
         assertEquals("surname", parts[0]);
     }
+
+    public void testFoldsWordsIntoLinesNoLongerThanTheWidth() {
+        assertEquals("The railway mania\nof 1845 is usually\ntold as a story of\nfolly.",
+                     StringUtil.fold("The railway mania of 1845 is usually told"
+                                     + " as a story of folly.", 18));
+    }
+
+    public void testFoldingTakesNoNoticeOfHowTheTextWasBroken() {
+        assertEquals("one two\nthree",
+                     StringUtil.fold("  one\r\ntwo \t three  ", 7));
+    }
+
+    public void testFoldingKeepsParagraphsApartByOneEmptyLine() {
+        assertEquals("one two\n\nthree",
+                     StringUtil.fold("one\ntwo\n\n \n\nthree\n\n", 10));
+    }
+
+    public void testAWordLongerThanTheWidthHasALineToItself() {
+        assertEquals("see\nhttp://example.org/a/long/address\nfor it",
+                     StringUtil.fold("see http://example.org/a/long/address"
+                                     + " for it", 10));
+    }
+
+    public void testFoldingNothingGivesNothing() {
+        assertEquals("", StringUtil.fold("", 72));
+        assertEquals("", StringUtil.fold(" \n ", 72));
+    }
 }

@@ -1,0 +1,17 @@
+Subject: ${letter.asked} will review a paper for you
+
+Dear ${letter.name},
+
+${letter.asked}, whom you asked to review
+
+    ${letter.title}
+
+has agreed, and can now read the paper.  The answer was given by
+somebody signed in to Open Press as ${letter.reviewer}.
+
+Whom you have asked, and how each has answered, is at
+
+${site}/works/${letter.handle}/reviewers
+
+Open Press
+${site}

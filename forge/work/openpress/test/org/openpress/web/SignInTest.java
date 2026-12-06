@@ -76,7 +76,9 @@ public class SignInTest extends TestCase {
             signOut = new SignOut();
             showAccount = new ShowAccount(accounts,
                     new Submissions(scratch.database(), null),
-                    new Journals(scratch.database()), templates);
+                    new Journals(scratch.database()),
+                    new org.openpress.journal.Reviews(scratch.database(), 2592000),
+                    templates);
             confirm = new Confirm(accounts, templates);
             ada = accounts.confirm(asked("Ada Lovelace", ADDRESS, PASSWORD));
         } catch (Exception e) {

@@ -267,7 +267,7 @@ downloads) instead of leaving them for later.
 
 ## Current state
 
-Update this section as the project moves. Last updated 6 December 2026.
+Update this section as the project moves. Last updated 7 December 2026.
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
@@ -894,6 +894,47 @@ Update this section as the project moves. Last updated 6 December 2026.
   template is `journal/submissions.html`. `/account` lists
   `Journals.editedBy(personNo)` under "Journals you edit". `ShowAccount`
   now takes `journals`. `HouseStyleTest` has 23 pages.
+- **Asking for reviews** (note `openpress/doc/review.txt`, REVIEW-1,
+  7 December 2026; classes in `org.openpress.journal`). Change
+  `007-reviews.sql`: `op_review_request` (work, `asked_by`, name and
+  address as typed, `address_key`, the token's SHA-1, `asked_at`,
+  `expires_at`, then `answer` agreed/declined, `answered_at`, `person_no`,
+  `answered_as`; never deleted). `Reviews(database, secondsToAnswer)`:
+  `mayAsk(account, work)` is true for **the editors of a work, who are its
+  journal's editors except its submitter**; `objections(work, name,
+  address)` (not the submitter's address, not one already asked and pending
+  or agreed); `ask(editor, work, name, address)` queues the letter
+  `review-asked` (title, authors, the abstract folded to 72, the link, the
+  days); `usable(token, account)` and `answer(token, account, agree)`
+  (unusable for the submitter; answered once; queues `review-agreed` or
+  `review-declined` to the editor who asked); `ofWork`; `ofReviewer`.
+  `ReviewRequest.getStanding()` is asked, agreed, declined or lapsed.
+  **`Submissions.maySee` now also admits whoever agreed to review the
+  work**, so the work page and the proof are theirs. Pages: `AskReviewers`
+  at `/works/PREFIX/NUMBER/reviewers` (GET, POST; 404 to all but the
+  editors of the work, and the work page links it only for them),
+  `AnswerRequest` at `/review/TOKEN` (404 page when unusable, else sign in
+  first and back, then two radio buttons), `/review/declined` (its route
+  before `/review/:request`), and "Papers you are reviewing" on `/account`.
+  `ShowWork` and `ShowAccount` take `reviews`. Thirty days to answer, in
+  the wiring. A request is no event of the work and its state does not
+  change: the author is shown nothing. `HouseStyleTest` has 32 pages;
+  STYLE-1 5.1 now puts the label of a radio button or check box after it.
+  Step 99's check asks for a review link that is none, which only an
+  install with these pages answers properly.
+- `StringUtil.fold(text, width)` in `iterator-commons` sets a text again
+  in lines no longer than a width, paragraphs kept apart by one empty line.
+- PostgreSQL 6.5 rejects a row whose CHECK constraint comes to null: write
+  `check (answer is null or answer = 'agreed' ...)` for a nullable column.
+- The installed database also holds the trial of review (7 December 2026).
+  The names are invented. Hannah Whitcombe
+  (`Hannah.Whitcombe@example.ac.uk`, password `domesday and beyond`) is the
+  second editor of The Stubbs Review. She asked Dr Robert Kellaway at
+  `R.J.Kellaway@example.org` to review `1999.1/0001`; he registered as
+  Robert Kellaway (`Robert.Kellaway@example.ac.uk`, password `tracks across
+  the midlands`) and agreed. Miles gets 404 for his own paper's reviewers.
+  For `Command` as `tomcat`, give `java` by its path
+  (`/usr/local/jdk1.2.2/bin/java`): that user's shell has no `PATH` to it.
 - `iterator-web` sends files (note `doc/web-4.txt`, WEB-4):
   `Response.file(type, file)` (no text; `getFile()`), sent a piece at a
   time with no character set, though Tomcat 3.0 adds `charset=iso-8859-1`

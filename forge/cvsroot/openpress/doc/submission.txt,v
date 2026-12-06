@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.06.11.44.59;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.05.22.56.35;	author miles;	state Exp;
@@ -20,16 +25,15 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
-sends the LaTeX source, bibliography and figures of a paper to a
-journal; a reader who is not signed in is sent to sign in and back
-again.  The page of a work is shown only to its submitter and its
-journal's editors, and the page of an account lists its submissions.
-The letters submission-received and submission-arrived.  Uploads are
-kept in /var/lib/openpress/uploads, ten million bytes at most.  The
-first paper of the Stubbs Review is the test of it.
+@The pages and letters of asking for reviews (note REVIEW-1): the
+reviewers of a work at /works/HANDLE/reviewers, for its editors; the
+link of a request at /review/TOKEN, answered yes or no by whoever is
+signed in; the letters review-asked, review-agreed and
+review-declined; and the papers one reviews on the page of one's
+account.  STYLE-1, 5.1: the label of a button that is one of a choice
+comes after it.
 @
 text
 @Open Press                                                      Miles
@@ -174,7 +178,8 @@ Status of this Note
 
    6.1.  Until it is published, the page of a work is shown only to
          its submitter and to the editors of the journal it was
-         submitted to, signed in.  To anybody else, signed in or
+         submitted to, signed in; and, by REVIEW-1, 6.1, to whoever
+         has agreed to review it.  To anybody else, signed in or
          not, the answer is the one for a work that does not exist:
          404, and the same page.  Nobody can learn from us that a
          paper is under consideration.
@@ -203,6 +208,24 @@ Status of this Note
    a name in the byline is a given person (WORK-1, 8.2).  A title
    longer than a line is not folded in the letters, and so may run
    past the 72 characters Pine shows.
+@
+
+
+1.2
+log
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
+@
+text
+@d143 2
+a144 1
+         submitted to, signed in.  To anybody else, signed in or
 @
 
 

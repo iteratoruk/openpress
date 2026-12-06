@@ -1,10 +1,15 @@
-head	1.3;
+head	1.4;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.06.10.52.26;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.02.01.03.57;	author miles;	state Exp;
@@ -32,9 +37,10 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@Test that text without the separator is one piece.
+@StringUtil.fold: a text set again in lines no longer than a width,
+paragraphs kept apart, for the letters Open Press writes.
 @
 text
 @/*
@@ -89,7 +95,43 @@ public class StringUtilTest extends TestCase {
         assertEquals(1, parts.length);
         assertEquals("surname", parts[0]);
     }
+
+    public void testFoldsWordsIntoLinesNoLongerThanTheWidth() {
+        assertEquals("The railway mania\nof 1845 is usually\ntold as a story of\nfolly.",
+                     StringUtil.fold("The railway mania of 1845 is usually told"
+                                     + " as a story of folly.", 18));
+    }
+
+    public void testFoldingTakesNoNoticeOfHowTheTextWasBroken() {
+        assertEquals("one two\nthree",
+                     StringUtil.fold("  one\r\ntwo \t three  ", 7));
+    }
+
+    public void testFoldingKeepsParagraphsApartByOneEmptyLine() {
+        assertEquals("one two\n\nthree",
+                     StringUtil.fold("one\ntwo\n\n \n\nthree\n\n", 10));
+    }
+
+    public void testAWordLongerThanTheWidthHasALineToItself() {
+        assertEquals("see\nhttp://example.org/a/long/address\nfor it",
+                     StringUtil.fold("see http://example.org/a/long/address"
+                                     + " for it", 10));
+    }
+
+    public void testFoldingNothingGivesNothing() {
+        assertEquals("", StringUtil.fold("", 72));
+        assertEquals("", StringUtil.fold(" \n ", 72));
+    }
 }
+@
+
+
+1.3
+log
+@Test that text without the separator is one piece.
+@
+text
+@d53 27
 @
 
 

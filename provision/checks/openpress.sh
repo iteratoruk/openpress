@@ -164,6 +164,12 @@ status, headers, page = ask("GET", "/submit", None, None)
 if status != 302 or not has(headers.getheader("Location") or "", "/sign-in"):
     fail("/submit did not send a stranger to /sign-in: %s" % status)
 
+# Review (REVIEW-1): a link that is none is refused by its own page,
+# before anybody is asked to sign in.
+status, headers, page = ask("GET", "/review/0123456789abcdef0123456789abcdef", None, None)
+if status != 404 or not has(page, "This link cannot be used"):
+    fail("a review link that is none was not refused: %s" % status)
+
 def sending(size):
     boundary = "----------check" + str(size)
     body = ("--" + boundary + "\r\n"

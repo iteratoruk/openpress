@@ -1138,3 +1138,76 @@ no journal has.
 
 The new address has no check in step 99. To a stranger, a refusal and a
 missing route give the same 404, so the check could prove nothing.
+
+## 7 December 2026: editors ask for reviews
+
+An editor can now ask somebody to review a paper, and that person can
+answer (note `openpress/doc/review.txt`, REVIEW-1). The user decided four
+things: anyone may be asked, by name and mail address; the person must
+agree before they see the paper; an editor who submitted the paper is only
+its author; and review is single-blind.
+
+Choices taken on our own recommendation:
+
+- **One table, answered in place.** `op_review_request` holds the request
+  and, once given, its answer, as `op_password_reset` holds its use. The
+  alternative was a second table of answers that is never updated;
+  PostgreSQL 6.5 has no outer join, so every list would then have needed
+  two queries.
+- **The name of whoever answered is kept with the answer** (`answered_as`).
+  It records who the editor was told had agreed, and saves the same outer
+  join.
+- **Thirty days to answer**, set in the wiring.
+- **Two radio buttons and a button to send**, not two buttons. An answer
+  cannot be changed, so it takes two deliberate acts. STYLE-1 5.1 was
+  amended: the label of a radio button or check box comes after it (WCAG
+  1.0, 10.2).
+- **The abstract goes in the letter, folded to 72 columns**, by a new
+  `StringUtil.fold` in `iterator-commons`. The letters had no folding
+  before; a long title is still not folded.
+- **Nothing is recorded in the work's history and its state does not
+  change.** The history is shown to the author, who must not learn that
+  anybody was asked. Telling the author that the paper is with reviewers
+  is left for later.
+- **The classes are in `org.openpress.journal`**, beside `Submissions`,
+  which now asks `Reviews` whether a reader is a reviewer. A package of
+  their own would have depended on `journal` and been depended on by it.
+- **The letter of receipt to an author** now says that those the editors
+  ask to review the paper can see it. Before, it said nobody but the author
+  and the editors could.
+
+Found on the way: PostgreSQL 6.5 rejects a row when a CHECK constraint
+comes to null, where the standard lets it pass. Every request was refused
+until the constraint said `answer is null or ...`.
+
+Every new test was seen failing first: the domain and page tests against
+classes that did nothing, the letter tests for want of their forms, the
+house style test on the radio buttons' labels.
+
+Step 99's check gained a probe: a review link that is none must get the
+"This link cannot be used" page. It failed against the old install, so
+`scripts/provision.sh` reapplied the step, which replaced the wiring.
+
+The trial, through Apache from the host, with two invented historians:
+
+- Hannah Whitcombe registered and was appointed second editor of The
+  Stubbs Review from the shell. `Command` run as `tomcat` needs `java` by
+  its full path.
+- Her page of Miles's paper has the link to its reviewers. Asking Miles's
+  own address was refused. She asked Dr Robert Kellaway at
+  `R.J.Kellaway@example.org`.
+- The letter arrived in `/var/mail/kept` with the title, author, abstract
+  and link, every line within 72 columns.
+- Miles's page of his paper says nothing of reviewers, and the reviewers'
+  page gives him 404.
+- Kellaway had no account. The link sent him to sign in; he registered at
+  another address, confirmed, signed in and was sent back to the link. A
+  form sent without an answer was refused. He answered yes and was sent to
+  the paper, which he can read, with its proof (66,447 bytes). His account
+  page lists it. The link then gave "This link cannot be used".
+- Hannah was written to, and her list shows "agreed ..., signed in as
+  Robert Kellaway".
+
+Not tried: declining and a lapsed request through Apache (both are in the
+tests), and the pages in a real browser. The full replay from the golden
+image has still not been run.

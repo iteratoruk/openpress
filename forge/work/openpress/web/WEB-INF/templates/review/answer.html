@@ -1,0 +1,56 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Would you review this paper? - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Would you review this paper?</h1>
+
+<p>${request.askerName}, an editor of ${submission.journalTitle}, asks
+whether you would review a paper that has been submitted to it.</p>
+
+<h2>${current.title}</h2>
+
+<ul>
+#each author in current.byline
+#if author.affiliation
+<li>${author.name}, ${author.affiliation}</li>
+#else
+<li>${author.name}</li>
+#end
+#end
+</ul>
+
+#if current.abstract
+<p>${current.abstract}</p>
+
+#end
+<h2>Your answer</h2>
+
+<p>If you say yes, the paper is yours to read at once.  That you were
+asked, and what you answer, is known only to the editors.  An answer
+cannot be changed here afterwards.</p>
+
+<form method="post" action="/review/${link}">
+<div><input type="hidden" name="token" value="${form.token}"></div>
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+
+<p><input type="radio" name="answer" id="yes" value="yes">
+<label for="yes">I will review this paper</label><br>
+<input type="radio" name="answer" id="no" value="no">
+<label for="no">I cannot review it</label>
+#if form.refusals.answer
+<br><strong class="refusal">${form.refusals.answer}</strong>
+#end
+</p>
+
+<p><input type="submit" value="Send my answer"></p>
+</form>
+#include site/foot.html
+</body>
+</html>

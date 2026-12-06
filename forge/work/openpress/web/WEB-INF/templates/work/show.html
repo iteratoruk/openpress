@@ -27,6 +27,11 @@ on ${submission.submittedAt}.</p>
 <p>Handle: ${work.handle}<br>
 State: ${work.state}</p>
 
+#if mayAsk
+<p><a href="/works/${work.handle}/reviewers">Who has been asked to review
+this paper</a>, and the way to ask another.</p>
+
+#end
 <h2>Abstract</h2>
 <p>${current.abstract}</p>
 

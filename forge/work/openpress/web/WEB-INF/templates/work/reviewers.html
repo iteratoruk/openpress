@@ -1,0 +1,68 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Reviewers of ${current.title} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Reviewers of ${current.title}</h1>
+
+<p>Who has been asked to review
+<a href="/works/${work.handle}">${work.handle}</a>, the earliest first.
+This page is shown to the editors of the paper and to nobody else;
+its author does not see it.</p>
+
+#if requests
+<ul>
+#each request in requests
+<li>${request.name}, ${request.address}, asked by ${request.askerName} on ${request.askedAt}:
+#if request.standing == "agreed"
+agreed on ${request.answeredAt}, signed in as ${request.answeredAs}</li>
+#elseif request.standing == "declined"
+declined on ${request.answeredAt}</li>
+#elseif request.standing == "lapsed"
+did not answer in time</li>
+#else
+no answer yet</li>
+#end
+#end
+</ul>
+#else
+<p>Nobody has been asked to review this paper yet.</p>
+#end
+
+<h2>Ask somebody to review it</h2>
+
+<p>We write to them with the title and abstract of the paper and a
+link by which to answer.  They need not have an account with us
+yet.</p>
+
+<form method="post" action="/works/${work.handle}/reviewers">
+<div><input type="hidden" name="token" value="${form.token}"></div>
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+
+<p><label for="name">Their name, as a letter should address them</label><br>
+<input type="text" name="name" id="name" size="40" maxlength="200"
+       value="${form.texts.name}">
+#if form.refusals.name
+<br><strong class="refusal">${form.refusals.name}</strong>
+#end
+</p>
+
+<p><label for="address">Their mail address</label><br>
+<input type="text" name="address" id="address" size="40" maxlength="200"
+       value="${form.texts.address}">
+#if form.refusals.address
+<br><strong class="refusal">${form.refusals.address}</strong>
+#end
+</p>
+
+<p><input type="submit" value="Ask them"></p>
+</form>
+#include site/foot.html
+</body>
+</html>

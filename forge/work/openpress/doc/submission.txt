@@ -140,7 +140,8 @@ Status of this Note
 
    6.1.  Until it is published, the page of a work is shown only to
          its submitter and to the editors of the journal it was
-         submitted to, signed in.  To anybody else, signed in or
+         submitted to, signed in; and, by REVIEW-1, 6.1, to whoever
+         has agreed to review it.  To anybody else, signed in or
          not, the answer is the one for a work that does not exist:
          404, and the same page.  Nobody can learn from us that a
          paper is under consideration.

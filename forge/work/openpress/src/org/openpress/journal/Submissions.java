@@ -139,8 +139,9 @@ public class Submissions {
 
     /**
      * Whether the holder of the account may see the work: its
-     * submitter, or an editor of the journal it was submitted to
-     * (6.1).  Nobody may see a work that was never submitted.
+     * submitter, an editor of the journal it was submitted to (6.1),
+     * or somebody who has agreed to review it (REVIEW-1, 6.1).
+     * Nobody may see a work that was never submitted.
      *
      * @param account null for nobody signed in
      */
@@ -161,14 +162,18 @@ public class Submissions {
                 Editor asked = new Editor();
                 asked.setJournalNo(submission.getJournalNo());
                 asked.setPersonNo(account.getPersonNo());
-                return new Boolean(session.queryOne("editor.one", asked,
-                                                    Editor.class) != null);
+                if (session.queryOne("editor.one", asked,
+                                     Editor.class) != null) {
+                    return Boolean.TRUE;
+                }
+                return new Boolean(Reviews.isReviewer(session,
+                        work.getWorkNo(), account.getPersonNo()));
             }
         });
         return may.booleanValue();
     }
 
-    private static Submission ofWork(DatabaseSession session, int workNo) {
+    static Submission ofWork(DatabaseSession session, int workNo) {
         Submission asked = new Submission();
         asked.setWorkNo(workNo);
         return (Submission) session.queryOne("submission.ofWork", asked,

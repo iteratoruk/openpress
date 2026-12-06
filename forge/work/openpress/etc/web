@@ -25,6 +25,8 @@
                       method: "statements" },
                     { class: "org.openpress.journal.Submissions",
                       method: "statements" },
+                    { class: "org.openpress.journal.Reviews",
+                      method: "statements" },
                     { class: "org.openpress.typeset.Typesettings",
                       method: "statements" },
                     { class: "com.iterator.web.DatabaseSessions",
@@ -75,6 +77,11 @@
   submissions: { class: "org.openpress.journal.Submissions",
                  args: [{ ref: "database" }, { ref: "works" }] },
 
+  // Asking for reviews.  Somebody asked has thirty days in which to
+  // answer (note REVIEW-1, 4.4).
+  reviews: { class: "org.openpress.journal.Reviews",
+             args: [{ ref: "database" }, 2592000] },
+
   // The record of typesettings; the typesetting itself is done by the
   // worker of /etc/openpress/typeset (note TYPESET-1).  A revision is
   // typeset again from the shell:
@@ -121,8 +128,17 @@
           args: [{ ref: "templates" }, "home.html"] },
   showWork: { class: "org.openpress.web.ShowWork",
               args: [{ ref: "works" }, { ref: "submissions" },
-                     { ref: "accounts" }, { ref: "typesettings" },
-                     { ref: "templates" }] },
+                     { ref: "reviews" }, { ref: "accounts" },
+                     { ref: "typesettings" }, { ref: "templates" }] },
+  askReviewers: { class: "org.openpress.web.AskReviewers",
+                  args: [{ ref: "works" }, { ref: "reviews" },
+                         { ref: "accounts" }, { ref: "templates" }] },
+  answerRequest: { class: "org.openpress.web.AnswerRequest",
+                   args: [{ ref: "reviews" }, { ref: "works" },
+                          { ref: "submissions" }, { ref: "accounts" },
+                          { ref: "templates" }] },
+  reviewDeclined: { class: "org.openpress.web.ShowPage",
+                    args: [{ ref: "templates" }, "review/declined.html"] },
   showTypeset: { class: "org.openpress.web.ShowTypeset",
                  args: [{ ref: "works" }, { ref: "submissions" },
                         { ref: "accounts" }, { ref: "typesettings" },
@@ -155,7 +171,8 @@
   signOut: { class: "org.openpress.web.SignOut" },
   account: { class: "org.openpress.web.ShowAccount",
              args: [{ ref: "accounts" }, { ref: "submissions" },
-                    { ref: "journals" }, { ref: "templates" }] },
+                    { ref: "journals" }, { ref: "reviews" },
+                    { ref: "templates" }] },
 
   // Which page answers which address.
   dispatcher: { class: "com.iterator.web.Dispatcher",
@@ -168,6 +185,23 @@
                           args: ["GET",
                                  "/works/:prefix/:number/typeset/:typesetting/:name",
                                  { ref: "showTypeset" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/works/:prefix/:number/reviewers",
+                                 { ref: "askReviewers" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/works/:prefix/:number/reviewers",
+                                 { ref: "askReviewers" }] },
+                        // Before the next, which would take "declined"
+                        // for a link.
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/review/declined",
+                                 { ref: "reviewDeclined" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/review/:request",
+                                 { ref: "answerRequest" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/review/:request",
+                                 { ref: "answerRequest" }] },
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/journals/:journal/submissions",
                                  { ref: "showSubmissions" }] },

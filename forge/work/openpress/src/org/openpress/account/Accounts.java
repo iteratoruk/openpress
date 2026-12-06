@@ -119,7 +119,7 @@ public class Accounts {
     }
 
     /** Something, one "@", and a domain with a dot inside it. */
-    private static boolean isAddress(String address) {
+    public static boolean isAddress(String address) {
         if (address.length() > LONGEST_ADDRESS) {
             return false;
         }
@@ -322,7 +322,7 @@ public class Accounts {
     }
 
     /** An address as it is looked for: in small letters. */
-    static String key(String address) {
+    public static String key(String address) {
         return trimmed(address).toLowerCase();
     }
 }

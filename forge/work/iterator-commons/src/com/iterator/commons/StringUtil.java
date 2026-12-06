@@ -45,4 +45,51 @@ public class StringUtil {
         pieces.add(text.substring(start));
         return (String[]) pieces.toArray(new String[pieces.size()]);
     }
+
+    /**
+     * Sets a text again in lines no longer than a width, as for a
+     * letter: its words, which are whatever stands between white
+     * space, are put one space apart on as few lines as will hold
+     * them.  A word longer than the width has a line to itself.
+     * Paragraphs, which are parted by one or more empty lines, are
+     * kept apart by one.  Lines are parted by "\n" and the last has
+     * none.
+     */
+    public static String fold(String text, int width) {
+        StringBuffer folded = new StringBuffer();
+        int column = 0;      // how much of the line in hand is written
+        int breaks = 0;      // line ends met since the last word
+        int at = 0;
+        while (at < text.length()) {
+            char c = text.charAt(at);
+            if (c == '\n') {
+                breaks++;
+            }
+            if (c <= ' ') {
+                at++;
+                continue;
+            }
+            int end = at;
+            while (end < text.length() && text.charAt(end) > ' ') {
+                end++;
+            }
+            if (folded.length() == 0) {
+                // The first word: nothing goes before it.
+            } else if (breaks > 1) {
+                folded.append("\n\n");
+                column = 0;
+            } else if (column + 1 + (end - at) > width) {
+                folded.append('\n');
+                column = 0;
+            } else {
+                folded.append(' ');
+                column++;
+            }
+            folded.append(text.substring(at, end));
+            column += end - at;
+            breaks = 0;
+            at = end;
+        }
+        return folded.toString();
+    }
 }

@@ -91,7 +91,10 @@ Status of this Note
 5.  Forms
 
    5.1.  Every field a reader fills in has a LABEL that names it by
-         its id, written before the field (WCAG 12.4, 10.2).
+         its id, written before the field (WCAG 12.4, 10.2).  A
+         button that is one of a choice (a radio button, a check
+         box) has its LABEL after it instead, where readers and
+         their programs expect it (WCAG 10.2).
 
    5.2.  What goes into a field is said in the label, not left in
          the field as an example.

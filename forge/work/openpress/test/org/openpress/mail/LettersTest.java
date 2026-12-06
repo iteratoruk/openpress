@@ -274,4 +274,116 @@ public class LettersTest extends TestCase {
                "http://www.openpress.example.org/works/1999.1/0001"));
         assertReadsWellInPine(letter);
     }
+
+    private Job asked(String abstract_) {
+        Map body = new HashMap();
+        body.put("message", "review-asked");
+        body.put("to", "F.Stenton@example.org");
+        body.put("name", "Frank Stenton");
+        body.put("editor", "Helen Cam");
+        body.put("journal", "The Stubbs Review");
+        body.put("title", "The Speculative Public: Who Bought Railway"
+                          + " Shares in 1845?");
+        body.put("authors", "Miles McCarthy and A. N. Other");
+        if (abstract_ != null) {
+            body.put("abstract", abstract_);
+        }
+        body.put("token", TOKEN);
+        body.put("days", new Integer(30));
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** REVIEW-1, 4.1 */
+    public void testSomebodyIsAskedToReviewAPaper() throws Exception {
+        Message letter = letter(asked("The railway mania of 1845 is usually"
+                + " told as a story of folly:\nof clergymen, widows and"
+                + " servants.\n\nThis paper asks who they were."));
+        assertEquals("F.Stenton@example.org", letter.getTo()[0].getAddress());
+        assertEquals("Would you review a paper for The Stubbs Review?",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.startsWith("Dear Frank Stenton,\n"));
+        assert(text, text.indexOf("Helen Cam, an editor of The Stubbs Review")
+                     >= 0);
+        assert(text, hasLine(text, "    The Speculative Public: Who Bought"
+                                   + " Railway Shares in 1845?"));
+        assert(text, hasLine(text, "    by Miles McCarthy and A. N. Other"));
+        assert(text, hasLine(text, "of clergymen, widows and servants."));
+        assert(text, hasLine(text, "This paper asks who they were."));
+        assert(text, text.indexOf("within 30 days") >= 0);
+        assert(text, hasLine(text,
+               "http://www.openpress.example.org/review/" + TOKEN));
+        assertReadsWellInPine(letter);
+    }
+
+    /** REVIEW-1, 4.2 */
+    public void testWhoeverIsAskedIsToldHowToAnswerAndToKeepItToThemselves()
+            throws Exception {
+        String text = letter(asked("An abstract.")).getText();
+        assert(text, text.indexOf("sign in") >= 0);
+        assert(text, hasLine(text,
+               "http://www.openpress.example.org/register"));
+        assert(text, text.indexOf("the link above again") >= 0);
+        assert(text, text.indexOf("keep this letter to yourself") >= 0);
+    }
+
+    /** REVIEW-1, 4.1: an abstract is not required of a paper. */
+    public void testAPaperWithoutAnAbstractIsAskedAboutAllTheSame()
+            throws Exception {
+        Message letter = letter(asked(null));
+        String text = letter.getText();
+        assert(text, hasLine(text, "    by Miles McCarthy and A. N. Other"));
+        assert(text, text.indexOf("\n\n\n") < 0);
+        assertReadsWellInPine(letter);
+    }
+
+    private Job answered(String kind) {
+        Map body = new HashMap();
+        body.put("message", kind);
+        body.put("to", "Helen.Cam@example.ac.uk");
+        body.put("name", "Helen Cam");
+        body.put("asked", "F. M. Stenton");
+        body.put("reviewer", "Frank Stenton");
+        body.put("title", "The Speculative Public: Who Bought Railway"
+                          + " Shares in 1845?");
+        body.put("handle", "1999.1/0001");
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** REVIEW-1, 5.6 */
+    public void testTheEditorIsToldThatSomebodyAgreed() throws Exception {
+        Message letter = letter(answered("review-agreed"));
+        assertEquals("Helen.Cam@example.ac.uk",
+                     letter.getTo()[0].getAddress());
+        assertEquals("F. M. Stenton will review a paper for you",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.startsWith("Dear Helen Cam,\n"));
+        assert(text, text.indexOf("has agreed") >= 0);
+        assert(text, text.indexOf("as Frank Stenton") >= 0);
+        assert(text, text.indexOf("The Speculative Public") >= 0);
+        assert(text, hasLine(text,
+               "http://www.openpress.example.org/works/1999.1/0001/reviewers"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** REVIEW-1, 5.6 */
+    public void testTheEditorIsToldThatSomebodyDeclined() throws Exception {
+        Message letter = letter(answered("review-declined"));
+        assertEquals("F. M. Stenton will not review a paper for you",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.startsWith("Dear Helen Cam,\n"));
+        assert(text, text.indexOf("has declined") >= 0);
+        assert(text, text.indexOf("The Speculative Public") >= 0);
+        assert(text, hasLine(text,
+               "http://www.openpress.example.org/works/1999.1/0001/reviewers"));
+        assertReadsWellInPine(letter);
+    }
 }

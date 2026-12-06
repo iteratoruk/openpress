@@ -1,0 +1,32 @@
+Subject: Would you review a paper for ${letter.journal}?
+
+Dear ${letter.name},
+
+${letter.editor}, an editor of ${letter.journal}, asks
+whether you would review a paper that has been submitted to it:
+
+    ${letter.title}
+    by ${letter.authors}
+
+#if letter.abstract
+${letter.abstract}
+
+#end
+To answer, yes or no, follow this link within ${letter.days} days:
+
+${site}/review/${letter.token}
+
+If your mail program will not follow it for you, copy the whole of
+that line into your browser.  You will be asked to sign in to Open
+Press.  If you have no account there, ask for one first, at
+
+${site}/register
+
+and when it is yours follow the link above again.  Should you say
+yes, the paper is yours to read from that moment.
+
+That you have been asked is known only to the editors.  Please
+keep this letter to yourself, and do not pass the link on.
+
+Open Press
+${site}

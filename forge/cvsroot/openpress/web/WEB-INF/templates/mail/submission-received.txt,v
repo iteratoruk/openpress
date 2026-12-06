@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.11.44.59;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.05.22.56.35;	author miles;	state Exp;
@@ -13,6 +18,40 @@ next	;
 
 desc
 @@
+
+
+1.2
+log
+@The pages and letters of asking for reviews (note REVIEW-1): the
+reviewers of a work at /works/HANDLE/reviewers, for its editors; the
+link of a request at /review/TOKEN, answered yes or no by whoever is
+signed in; the letters review-asked, review-agreed and
+review-declined; and the papers one reviews on the page of one's
+account.  STYLE-1, 5.1: the label of a button that is one of a choice
+comes after it.
+@
+text
+@Subject: Your paper for ${letter.journal}
+
+Dear ${letter.name},
+
+Your paper has reached ${letter.journal}:
+
+    ${letter.title}
+
+It is known to us as ${letter.handle}; please quote that if you
+write about it.  The editors have been told of it, and will write to
+you when it has been read.  Until it is published, nobody can see
+it but you, the editors, and whoever the editors ask to review it.
+Its page, while you are signed in, is
+
+${site}/works/${letter.handle}
+
+Thank you for sending it.
+
+Open Press
+${site}
+@
 
 
 1.1
@@ -27,23 +66,9 @@ kept in /var/lib/openpress/uploads, ten million bytes at most.  The
 first paper of the Stubbs Review is the test of it.
 @
 text
-@Subject: Your paper for ${letter.journal}
-
-Dear ${letter.name},
-
-Your paper has reached ${letter.journal}:
-
-    ${letter.title}
-
-It is known to us as ${letter.handle}; please quote that if you
-write about it.  The editors have been told of it, and will write to
+@d11 3
+a13 2
 you when it has been read.  Until it is published, nobody but you
 and the editors can see it.  Its page, while you are signed in, is
-
-${site}/works/${letter.handle}
-
-Thank you for sending it.
-
-Open Press
-${site}
 @
+

@@ -1,0 +1,218 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.06.11.04.17;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Asking people to review a paper (note REVIEW-1): a request to a
+name and address by one of the editors of the work, who are its
+journal's editors except its submitter; a letter with a token; the
+answer of whoever is signed in; and whoever agrees may see the work.
+The pages follow.
+@
+text
+@Open Press                                                      Miles
+Note: REVIEW-1                                           January 2000
+
+
+                     Asking Somebody to Review a Paper
+
+
+Status of this Note
+
+   This note says how the editors of a journal ask people to review
+   a paper submitted to it, how those people answer, and what
+   somebody who has agreed may then see.  The review they write, and
+   the editors' decision, are for the next note.  Comments to the
+   author.
+
+1.  Purpose
+
+   An editor who has a paper sends it to people who know its subject
+   and asks their opinion.  Until now that has been a letter: would
+   you look at this, here is its abstract; and, if the answer is
+   yes, the paper in the post.  The people asked are seldom members
+   of the journal.  They are whoever knows the subject, wherever
+   they are.
+
+   Here the editor names the person by name and mail address, and
+   Open Press writes the letter.  It gives the title and abstract of
+   the paper and a link.  The person answers on the page the link
+   leads to, yes or no, and from a yes may read the paper.
+
+   Who reviews a paper is the editors' secret.  The author MUST NOT
+   learn from us who was asked, who agreed or who declined; nor,
+   yet, that anybody was asked at all.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   request       One asking of one person to review one work: who
+                 was asked, by name and address as the editor typed
+                 them; which editor asked, and when; until when it
+                 may be answered; and the answer.
+
+   reviewer      A person who has agreed to a request for a work.
+                 To be a reviewer is to stand in that relation to
+                 that work, and no more: it is not a kind of
+                 account, as to be an editor is not (SUBMIT-1, 3.2).
+
+   the editors   The editors of the journal it was submitted to,
+   of a work     except the person who submitted it (3.1).
+
+   link          The address a request's letter carries, which holds
+                 its token.
+
+3.  Who Asks
+
+   3.1.  An editor who submits a paper to their own journal is, to
+         that paper, its author and nothing else.  They MUST NOT ask
+         anybody to review it and MUST NOT be shown who was asked or
+         how anybody answered.  The other editors of the journal are
+         the editors of the work.  (A journal whose only editor
+         submits to it can ask nobody until another is appointed.)
+
+   3.2.  The requests of a work are at
+
+            /works/1999.1/0001/reviewers
+
+         shown to the editors of the work only, signed in.  To
+         anybody else the answer is 404, as for a page that does not
+         exist.  The page of the work has a link to it for those
+         editors and for nobody else.
+
+   3.3.  The page lists the requests of the work, the earliest
+         first: the name and address asked, which editor asked and
+         when, and how it stands:
+
+            asked       not answered, and still within its time
+            agreed      with when, and the name of the person who
+                        agreed (5.5)
+            declined    with when
+            lapsed      not answered within its time
+
+   3.4.  Below is a form by which to ask another: a name, required
+         and at most 200 characters, and a mail address, required
+         and of the form an account's must have (ACCOUNT-1).  It
+         carries the token of WEB-2, 6.
+
+   3.5.  The address MUST NOT be that of the account of the work's
+         submitter.  It MUST NOT be one that has been asked for this
+         work and has agreed, or has not answered and is still
+         within its time: somebody who declined, or let the time
+         pass, MAY be asked again.  Addresses are compared without
+         regard to capitals.
+
+   3.6.  When all is right, in one transaction, the request is
+         stored and its letter queued (4); and the browser is sent
+         back to the page, which now lists it.
+
+4.  The Letter
+
+   4.1.  The person asked is sent "review-asked": the name of the
+         editor who asks and of the journal; the title of the paper,
+         its authors as its byline gives them, and its abstract,
+         folded to the width of a letter (LETTER-1, 4.5); the link;
+         and for how many days the link is good.
+
+   4.2.  It says that to answer they must sign in, and that somebody
+         without an account asks for one first and then follows the
+         link again.  It asks them to keep the letter to themselves.
+
+   4.3.  The token is 128 random bits (SECRET-1).  Only its SHA-1 is
+         kept, as with a forgotten password (ACCOUNT-3).
+
+   4.4.  A request may be answered for thirty days in the wiring as
+         installed.  A referee's letter waits on a desk longer than
+         a password does.
+
+5.  Answering
+
+   5.1.  The link is
+
+            /review/0123456789abcdef0123456789abcdef
+
+         It can be used while its request is unanswered and within
+         its time.  One that cannot be used is answered with 404 and
+         a page that says so.
+
+   5.2.  A reader who is not signed in is sent to sign in, and from
+         there back to the link (SUBMIT-1, 4.1).
+
+   5.3.  For the submitter of the work the link cannot be used,
+         however they came by it (5.1).
+
+   5.4.  The page gives the journal, the title, the byline and the
+         abstract of the paper and the name of the editor who asks,
+         and a form with the two answers, of which one MUST be
+         chosen: to review the paper, or not.
+
+   5.5.  The answer is recorded with its time and with the person of
+         the account that is signed in, whoever that is.  The
+         address asked and the address of that account need not be
+         the same: a scholar asked at a college may hold their
+         account at a department.  The name of that person, as it
+         then was, is kept with the answer.
+
+   5.6.  The editor who asked is sent "review-agreed" or
+         "review-declined": who was asked, of which paper, and the
+         address of the page of 3.2.
+
+   5.7.  Whoever agreed is sent on to the page of the work; whoever
+         declined, to a page that thanks them.
+
+   5.8.  A request is answered once.  Neither answer can be changed
+         here.
+
+6.  What a Reviewer Sees
+
+   6.1.  A reviewer of a work may see its page, its proof and TeX's
+         log, as its submitter and its editors may (SUBMIT-1, 6.1;
+         TYPESET-1, 6.4).  They see who wrote it and who submitted
+         it: the reviewer is hidden from the author, not the author
+         from the reviewer (decided January 2000; the other way
+         needs manuscripts without their authors' names).
+
+   6.2.  The page of one's account lists, under "Papers you are
+         reviewing", each work one is a reviewer of, the latest
+         agreed first, as a link to its page, with its journal.
+         Somebody who reviews nothing sees no such heading.
+
+   6.3.  Nothing shown to the submitter says that anybody was asked:
+         a request is no event in the history of the work (WORK-1,
+         7.1), and the state of the work does not change.
+
+7.  What Is Kept
+
+   A request is a row: its number, the work, the editor who asked,
+   the name and address asked, the address in small letters, the
+   SHA-1 of its token, when it was asked and until when it may be
+   answered; and, once answered, the answer, when, the person who
+   gave it and their name.  A request is never removed.
+
+8.  Not Yet Covered
+
+   The review itself, and the decision.  A date by which the review
+   is wanted, and reminding.  Withdrawing a request; a reviewer who
+   must give the paper up.  Telling the author that their paper is
+   with reviewers, and a state of the work that says so.  Hiding the
+   author from the reviewer, as a choice of the journal.  An editor
+   who is among the authors of a paper somebody else submitted: a
+   name in a byline is not yet a person (WORK-1, 8.2).  One person
+   with two addresses, asked at both.
+@

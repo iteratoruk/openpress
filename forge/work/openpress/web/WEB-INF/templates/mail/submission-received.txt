@@ -8,8 +8,9 @@ Your paper has reached ${letter.journal}:
 
 It is known to us as ${letter.handle}; please quote that if you
 write about it.  The editors have been told of it, and will write to
-you when it has been read.  Until it is published, nobody but you
-and the editors can see it.  Its page, while you are signed in, is
+you when it has been read.  Until it is published, nobody can see
+it but you, the editors, and whoever the editors ask to review it.
+Its page, while you are signed in, is
 
 ${site}/works/${letter.handle}
 

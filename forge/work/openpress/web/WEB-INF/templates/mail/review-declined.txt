@@ -1,0 +1,17 @@
+Subject: ${letter.asked} will not review a paper for you
+
+Dear ${letter.name},
+
+${letter.asked}, whom you asked to review
+
+    ${letter.title}
+
+has declined.  The answer was given by somebody signed in to Open
+Press as ${letter.reviewer}.
+
+You may ask somebody else at
+
+${site}/works/${letter.handle}/reviewers
+
+Open Press
+${site}

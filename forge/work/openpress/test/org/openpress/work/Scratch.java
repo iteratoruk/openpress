@@ -54,7 +54,7 @@ public class Scratch {
         "op_person", "op_account", "op_account_event", "op_registration",
         "op_sign_in_attempt", "op_password_reset",
         "op_journal", "op_journal_editor", "op_submission",
-        "op_typesetting",
+        "op_typesetting", "op_review_request",
         "op_refusal", "job", "schema_change"
     };
 
@@ -64,7 +64,7 @@ public class Scratch {
         "op_account_event_sequence_seq",
         "op_registration_number", "op_sign_in_number",
         "op_password_reset_number", "op_journal_number",
-        "op_typesetting_number",
+        "op_typesetting_number", "op_review_request_number",
         "job_sequence_seq"
     };
 
@@ -94,6 +94,7 @@ public class Scratch {
                     org.openpress.account.Resets.statements(),
                     org.openpress.journal.Journals.statements(),
                     org.openpress.journal.Submissions.statements(),
+                    org.openpress.journal.Reviews.statements(),
                     org.openpress.typeset.Typesettings.statements(),
                     JobQueue.statements(),
                 },

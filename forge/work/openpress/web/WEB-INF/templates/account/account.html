@@ -25,6 +25,15 @@ ${submission.journalTitle}, ${submission.submittedAt}</li>
 #end
 <p><a href="/submit">Submit a paper</a></p>
 
+#if reviewing
+<h2>Papers you are reviewing</h2>
+<ul>
+#each paper in reviewing
+<li><a href="/works/${paper.handle}">${paper.title}</a>, for ${paper.journalTitle}</li>
+#end
+</ul>
+
+#end
 #if journals
 <h2>Journals you edit</h2>
 <ul>

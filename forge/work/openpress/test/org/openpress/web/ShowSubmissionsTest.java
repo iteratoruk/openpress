@@ -79,7 +79,8 @@ public class ShowSubmissionsTest extends TestCase {
             action = new ShowSubmissions(journals, submissions, accounts,
                                          typesettings, templates);
             showAccount = new ShowAccount(accounts, submissions, journals,
-                                          templates);
+                    new org.openpress.journal.Reviews(scratch.database(), 2592000),
+                    templates);
             journals.found("stubbs", "The Stubbs Review");
             journals.found("logic", "Oxford Logic Papers");
             miles = JournalsTest.open(scratch, accounts, "Miles McCarthy",

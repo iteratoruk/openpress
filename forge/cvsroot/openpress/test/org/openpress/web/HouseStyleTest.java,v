@@ -1,9 +1,14 @@
-head	1.7;
+head	1.8;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.8
+date	2026.12.06.11.44.59;	author miles;	state Exp;
+branches;
+next	1.7;
 
 1.7
 date	2026.12.06.01.21.15;	author miles;	state Exp;
@@ -45,12 +50,15 @@ desc
 @@
 
 
-1.7
+1.8
 log
-@The list of what has been submitted to a journal, for its editors
-only, at /journals/CODE/submissions (note EDITOR-1): each paper with
-its handle, submitter, date and the state of its proof, the latest
-first.  The account page lists the journals one edits.
+@The pages and letters of asking for reviews (note REVIEW-1): the
+reviewers of a work at /works/HANDLE/reviewers, for its editors; the
+link of a request at /review/TOKEN, answered yes or no by whoever is
+signed in; the letters review-asked, review-agreed and
+review-declined; and the papers one reviews on the page of one's
+account.  STYLE-1, 5.1: the label of a button that is one of a choice
+comes after it.
 @
 text
 @/*
@@ -98,11 +106,14 @@ import org.openpress.account.Resets;
 import org.openpress.account.SignIns;
 import org.openpress.files.FileStore;
 import org.openpress.journal.Journals;
+import org.openpress.journal.JournalsTest;
+import org.openpress.journal.Reviews;
 import org.openpress.journal.Submissions;
 import org.openpress.typeset.Typesetting;
 import org.openpress.typeset.Typesettings;
 import org.openpress.work.Manuscript;
 import org.openpress.work.Scratch;
+import org.openpress.work.Work;
 import org.openpress.work.Works;
 
 /**
@@ -223,8 +234,10 @@ public class HouseStyleTest extends TestCase {
         journals.appoint("stubbs", "ada@@example.ac.uk");
         journals.found("logic", "Oxford Logic Papers");
         journals.appoint("logic", "ada@@example.ac.uk");
-        page("account", new ShowAccount(accounts, submissions, journals,
-                                        templates).answer(browser));
+        Reviews reviews = new Reviews(scratch.database(), 2592000);
+        ShowAccount showAccount = new ShowAccount(accounts, submissions,
+                journals, reviews, templates);
+        page("account", showAccount.answer(browser));
 
         Resets resets = new Resets(scratch.database(), 86400, 3, 86400);
         Forgotten forgotten = new Forgotten(resets, templates);
@@ -257,8 +270,8 @@ public class HouseStyleTest extends TestCase {
                                           "number", "0001" });
         Typesettings typesettings = new Typesettings(scratch.database(),
                                                      works);
-        ShowWork showWork = new ShowWork(works, submissions, accounts,
-                                         typesettings, templates);
+        ShowWork showWork = new ShowWork(works, submissions, reviews,
+                                         accounts, typesettings, templates);
         page("work", showWork.answer(browser.with(named)));
         Typesetting typesetting = new Typesetting();
         typesetting.setTypesettingNo(typesettings.next());
@@ -285,6 +298,9 @@ public class HouseStyleTest extends TestCase {
         page("submissions, none", showSubmissions.answer(browser.with(fields(
                 new String[] { "journal", "logic" }))));
 
+        reviewPages(templates, accounts, journals, works, submissions,
+                    reviews, showWork, showAccount, named);
+
         Submit submit = new Submit(submissions, journals, accounts,
                                    templates);
         Request reader = new Request("r", "GET", "/submit", null);
@@ -294,6 +310,64 @@ public class HouseStyleTest extends TestCase {
                 new String[] { "token", token(submit.answer(browser)),
                                "journal", "none", "title", "",
                                "byline", "" }))));
+    }
+
+    /**
+     * The pages of review (REVIEW-1).  The paper is Ada's, so another
+     * editor asks, and a third person answers.
+     */
+    private void reviewPages(Templates templates, Accounts accounts,
+            Journals journals, Works works, Submissions submissions,
+            Reviews reviews, ShowWork showWork, ShowAccount showAccount,
+            Map named) throws Exception {
+        Account grace = JournalsTest.open(scratch, accounts, "Grace Hopper",
+                                          "grace@@example.ac.uk");
+        Account charles = JournalsTest.open(scratch, accounts,
+                "Charles <Babbage> & Son", "charles@@example.ac.uk");
+        journals.appoint("stubbs", "grace@@example.ac.uk");
+        Work work = works.find("1999.1/0001");
+        AskReviewers askReviewers = new AskReviewers(works, reviews, accounts,
+                                                     templates);
+        AnswerRequest answerRequest = new AnswerRequest(reviews, works,
+                submissions, accounts, templates);
+
+        Request editor = new Request("r", "POST", "/", named);
+        SignedIn.signIn(editor.beginSession(), grace);
+        page("work, for an editor", showWork.answer(editor));
+        Request looking = new Request("r", "GET", "/", named);
+        SignedIn.signIn(looking.beginSession(), grace);
+        page("reviewers", askReviewers.answer(looking));
+        page("reviewers, refused", askReviewers.answer(editor.with(fields(
+                new String[] { "token", token(askReviewers.answer(editor)),
+                               "name", "", "address", "<nowhere>" }))));
+
+        String[] tokens = new String[3];
+        String[] asked = { "Charles <Babbage>", "c.babbage@@example.org",
+                           "Mary Somerville & Co", "mary@@example.org",
+                           "George Boole", "boole@@example.org" };
+        for (int i = 0; i < tokens.length; i++) {
+            reviews.ask(grace, work, asked[2 * i], asked[2 * i + 1]);
+            tokens[i] = (String) ObjectLiteral.read(scratch.found(
+                    "select body from job where sequence ="
+                    + " (select max(sequence) from job)")).get("token");
+        }
+        Request reviewer = new Request("r", "POST", "/", fields(
+                new String[] { "request", tokens[0] }));
+        SignedIn.signIn(reviewer.beginSession(), charles);
+        Request reading = new Request("r", "GET", "/", fields(
+                new String[] { "request", tokens[0] }));
+        SignedIn.signIn(reading.beginSession(), charles);
+        page("review", answerRequest.answer(reading));
+        page("review, refused", answerRequest.answer(reviewer.with(fields(
+                new String[] { "token",
+                               token(answerRequest.answer(reviewer)) }))));
+        reviews.answer(tokens[0], charles, true);
+        reviews.answer(tokens[1], charles, false);
+        page("reviewers, asked", askReviewers.answer(looking));
+        page("review, unusable", answerRequest.answer(reading));
+        page("review, declined", new ShowPage(templates,
+                "review/declined.html").answer(reading));
+        page("account, reviewing", showAccount.answer(reading));
     }
 
     private Manuscript paper() {
@@ -344,7 +418,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(23, names.size());
+        assertEquals(32, names.size());
     }
 
     /** 3.1 */
@@ -438,7 +512,11 @@ public class HouseStyleTest extends TestCase {
                         && (input.indexOf("type=\"text\"") > 0
                             || input.indexOf("type=\"password\"") > 0
                             || input.indexOf("type=\"file\"") > 0);
-                if (!typed && !input.startsWith("<select")
+                // One of a choice: its label comes after it.
+                boolean chosen = input.startsWith("<input")
+                        && (input.indexOf("type=\"radio\"") > 0
+                            || input.indexOf("type=\"checkbox\"") > 0);
+                if (!typed && !chosen && !input.startsWith("<select")
                         && !input.startsWith("<textarea")) {
                     continue;
                 }
@@ -448,8 +526,9 @@ public class HouseStyleTest extends TestCase {
                 String field = input.substring(id + 5,
                                                input.indexOf('"', id + 5));
                 int label = text.indexOf("<label for=\"" + field + "\">");
-                assert(name + ": no label for " + field,
-                       label > 0 && label < at);
+                assert(name + ": no label for " + field, label > 0);
+                assert(name + ": the label for " + field + " is on the"
+                       + " wrong side of it", chosen == (label > at));
             }
             assertEquals(name + ": labels", fields, count(text, "<label for="));
         }
@@ -459,7 +538,8 @@ public class HouseStyleTest extends TestCase {
     public void testARefusalIsStrongAndNotOnlyColoured() {
         String[] refused = { "register, refused", "sign in, refused",
                              "forgotten, refused", "reset, refused",
-                             "work, not typeset" };
+                             "work, not typeset", "reviewers, refused",
+                             "review, refused" };
         for (int i = 0; i < refused.length; i++) {
             String text = text(refused[i]);
             assert(refused[i] + " shows no refusal",
@@ -571,6 +651,42 @@ public class HouseStyleTest extends TestCase {
         }
     }
 }
+@
+
+
+1.7
+log
+@The list of what has been submitted to a journal, for its editors
+only, at /journals/CODE/submissions (note EDITOR-1): each paper with
+its handle, submitter, date and the state of its proof, the latest
+first.  The account page lists the journals one edits.
+@
+text
+@d46 2
+d53 1
+d174 4
+a177 2
+        page("account", new ShowAccount(accounts, submissions, journals,
+                                        templates).answer(browser));
+d210 2
+a211 2
+        ShowWork showWork = new ShowWork(works, submissions, accounts,
+                                         typesettings, templates);
+d238 3
+d252 58
+d358 1
+a358 1
+        assertEquals(23, names.size());
+d452 5
+a456 1
+                if (!typed && !input.startsWith("<select")
+d466 3
+a468 2
+                assert(name + ": no label for " + field,
+                       label > 0 && label < at);
+d478 2
+a479 1
+                             "work, not typeset" };
 @
 
 

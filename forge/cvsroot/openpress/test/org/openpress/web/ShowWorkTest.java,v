@@ -1,9 +1,14 @@
-head	1.5;
+head	1.6;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.6
+date	2026.12.06.11.44.59;	author miles;	state Exp;
+branches;
+next	1.5;
 
 1.5
 date	2026.12.05.23.41.39;	author miles;	state Exp;
@@ -35,11 +40,15 @@ desc
 @@
 
 
-1.5
+1.6
 log
-@The page of a work shows the proof of its latest revision, why it could
-not be typeset, or that it waits (TYPESET-1, 6.3); ShowTypeset sends the
-proof and the log as files to the submitter and the editors (6.4).
+@The pages and letters of asking for reviews (note REVIEW-1): the
+reviewers of a work at /works/HANDLE/reviewers, for its editors; the
+link of a request at /review/TOKEN, answered yes or no by whoever is
+signed in; the letters review-asked, review-agreed and
+review-declined; and the papers one reviews on the page of one's
+account.  STYLE-1, 5.1: the label of a button that is one of a choice
+comes after it.
 @
 text
 @/*
@@ -115,7 +124,9 @@ public class ShowWorkTest extends TestCase {
         typesettings = new Typesettings(scratch.database(), works);
         File templates = new File(System.getProperty("module.directory"),
                                   "web/WEB-INF/templates");
-        action = new ShowWork(works, submissions, accounts, typesettings,
+        action = new ShowWork(works, submissions,
+                              new org.openpress.journal.Reviews(scratch.database(), 2592000),
+                              accounts, typesettings,
                               new Templates(templates,
                                   new Binder(PostgresConverters.registry())));
         try {
@@ -266,6 +277,19 @@ public class ShowWorkTest extends TestCase {
         assert(response.getText().indexOf("paper.pdf") < 0);
     }
 }
+@
+
+
+1.5
+log
+@The page of a work shows the proof of its latest revision, why it could
+not be typeset, or that it waits (TYPESET-1, 6.3); ShowTypeset sends the
+proof and the log as files to the submitter and the editors (6.4).
+@
+text
+@d74 3
+a76 1
+        action = new ShowWork(works, submissions, accounts, typesettings,
 @
 
 
