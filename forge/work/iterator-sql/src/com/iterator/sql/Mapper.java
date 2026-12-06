@@ -18,6 +18,7 @@
  */
 package com.iterator.sql;
 
+import java.io.UnsupportedEncodingException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -25,6 +26,7 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +38,7 @@ import com.iterator.bind.Refusal;
  * Runs the statements of a statement file, taking the values they
  * need from the properties of a bean and making beans of the rows
  * that come back.  Every value goes to the database and comes from it
- * as text.
+ * as text, which is UTF-8 there (note SQL-7).
  *
  * <p>A mapper keeps no connection.  It may be shared, and used by
  * many threads at once.
@@ -67,6 +69,12 @@ public class Mapper {
                 }
                 statements.put(names[j], files[i].get(names[j]));
             }
+        }
+        if (!keepsBytes(null)) {
+            throw new IllegalStateException("the Java machine's own encoding ("
+                    + System.getProperty("file.encoding") + ") does not keep"
+                    + " every byte as the character of the same number, which"
+                    + " the sending of text to PostgreSQL relies on");
         }
         this.binder = binder;
     }
@@ -143,6 +151,76 @@ public class Mapper {
         return beans.isEmpty() ? null : beans.get(0);
     }
 
+    /**
+     * Whether an encoding keeps every byte as the character of the
+     * same number, both ways (note SQL-7, 3.6).
+     *
+     * @param encoding its name, or null for the Java machine's own
+     */
+    static boolean keepsBytes(String encoding) {
+        byte[] bytes = new byte[256];
+        for (int i = 0; i < bytes.length; i++) {
+            bytes[i] = (byte) i;
+        }
+        try {
+            String text = encoding == null ? new String(bytes)
+                                           : new String(bytes, encoding);
+            if (text.length() != bytes.length) {
+                return false;
+            }
+            for (int i = 0; i < bytes.length; i++) {
+                if (text.charAt(i) != i) {
+                    return false;
+                }
+            }
+            byte[] back = encoding == null ? text.getBytes()
+                                           : text.getBytes(encoding);
+            return Arrays.equals(bytes, back);
+        } catch (UnsupportedEncodingException e) {
+            return false;
+        }
+    }
+
+    private static boolean isAscii(String text) {
+        for (int i = 0; i < text.length(); i++) {
+            if (text.charAt(i) > 127) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * A text as it is sent: written in UTF-8, each byte a character
+     * (note SQL-7, 3.1).
+     */
+    static String sent(String text) {
+        if (isAscii(text)) {
+            return text;
+        }
+        try {
+            return new String(text.getBytes("UTF8"), "ISO8859_1");
+        } catch (UnsupportedEncodingException e) {
+            throw new RuntimeException(e.toString());
+        }
+    }
+
+    /**
+     * A text as it was meant, from one the driver read: its
+     * characters taken as bytes and those read as UTF-8 (note SQL-7,
+     * 3.2).
+     */
+    static String read(String text) {
+        if (text == null || isAscii(text)) {
+            return text;
+        }
+        try {
+            return new String(text.getBytes("ISO8859_1"), "UTF8");
+        } catch (UnsupportedEncodingException e) {
+            throw new RuntimeException(e.toString());
+        }
+    }
+
     /** The statement of that name, with its values in place. */
     private PreparedStatement prepare(Connection connection, String name,
                                       Object bean) throws SQLException {
@@ -159,7 +237,7 @@ public class Mapper {
                 if (value == null) {
                     statement.setNull(i + 1, Types.VARCHAR);
                 } else {
-                    statement.setString(i + 1, value);
+                    statement.setString(i + 1, sent(value));
                 }
             }
         } catch (SQLException e) {
@@ -205,7 +283,7 @@ public class Mapper {
                           String name) throws SQLException {
         Map texts = new HashMap();
         for (int i = 0; i < properties.length; i++) {
-            texts.put(properties[i], row.getString(i + 1));
+            texts.put(properties[i], read(row.getString(i + 1)));
         }
         Object bean;
         try {

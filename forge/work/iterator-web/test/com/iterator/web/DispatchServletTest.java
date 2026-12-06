@@ -96,6 +96,25 @@ public class DispatchServletTest extends TestCase {
                      text(asked(servlet(1000), request)));
     }
 
+    /** 3.3: what was typed, not the bytes it was sent as. */
+    public void testAParameterIsReadAsUtf8() throws Exception {
+        String typed = "\u0141ukasiewicz \u2014 " + CAFE;
+        FakeRequest request = new FakeRequest("GET", "", "/works/0042");
+        request.send("page", new String[] {
+            new String(typed.getBytes("UTF8"), "8859_1") });
+        assertEquals("GET /works/0042 0042 " + typed,
+                     text(asked(servlet(1000), request)));
+    }
+
+    /** 3.3: an engine that read the characters itself is believed. */
+    public void testAParameterReadAlreadyIsLeftAlone() throws Exception {
+        String typed = "\u0141ukasiewicz \u2014 " + CAFE;
+        FakeRequest request = new FakeRequest("GET", "", "/works/0042");
+        request.send("page", new String[] { typed });
+        assertEquals("GET /works/0042 0042 " + typed,
+                     text(asked(servlet(1000), request)));
+    }
+
     /** 4.1 */
     public void testTheStatusIsSent() throws Exception {
         FakeResponse response = asked(servlet(1000),

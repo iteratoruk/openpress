@@ -1,0 +1,18 @@
+Subject: ${letter.asked} has returned a review
+
+Dear ${letter.name},
+
+${letter.asked}, whom you asked to review
+
+    ${letter.title}
+
+has returned a review of it.  It was signed by somebody signed in
+to Open Press as ${letter.reviewer}.  You will be asked to sign in
+before you read it, at
+
+${site}/works/${letter.handle}/reviews/${letter.review}
+
+It is shown to the editors of the paper and to nobody else.
+
+Open Press
+${site}

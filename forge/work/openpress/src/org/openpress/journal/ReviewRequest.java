@@ -58,6 +58,7 @@ public class ReviewRequest {
     private Integer personNo;
     private String answeredAs;
     private int asked;
+    private Review review;
 
     /**
      * How the request stands (3.3): "asked", "agreed", "declined" or
@@ -236,5 +237,14 @@ public class ReviewRequest {
 
     public void setAsked(int asked) {
         this.asked = asked;
+    }
+
+    /** The review that answers it, once returned (REVIEW-2, 6.4). */
+    public Review getReview() {
+        return review;
+    }
+
+    public void setReview(Review review) {
+        this.review = review;
     }
 }

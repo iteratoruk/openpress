@@ -1,0 +1,41 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.06.13.37.18;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
+@
+text
+@Subject: ${letter.asked} has returned a review
+
+Dear ${letter.name},
+
+${letter.asked}, whom you asked to review
+
+    ${letter.title}
+
+has returned a review of it.  It was signed by somebody signed in
+to Open Press as ${letter.reviewer}.  You will be asked to sign in
+before you read it, at
+
+${site}/works/${letter.handle}/reviews/${letter.review}
+
+It is shown to the editors of the paper and to nobody else.
+
+Open Press
+${site}
+@

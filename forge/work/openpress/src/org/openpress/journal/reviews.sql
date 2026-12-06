@@ -80,3 +80,54 @@ select r.request_no, r.work_no, w.handle, v.title,
    and s.work_no = r.work_no
    and j.journal_no = s.journal_no
  order by r.answered_at desc, r.request_no desc;
+
+-- name: request.awaited
+-- The requests of the work that the person agreed to and that no
+-- review answers, the earliest first, each with the editor who asked
+-- (REVIEW-2, 3.1).
+select r.request_no, r.work_no, w.handle, r.asked_by,
+       p.name as asker_name, a.address as asker_address,
+       r.name, r.address
+  from op_review_request r, op_work w, op_person p, op_account a
+ where r.work_no = :workNo
+   and r.person_no = :personNo
+   and r.answer = 'agreed'
+   and not exists (select 1 from op_review v
+                    where v.request_no = r.request_no)
+   and w.work_no = r.work_no
+   and p.person_no = r.asked_by
+   and a.person_no = r.asked_by
+ order by r.request_no;
+
+-- name: review.insert
+insert into op_review (assertion_no, request_no, recommendation, note)
+values (:assertionNo, :requestNo, :recommendation, :note);
+
+-- name: review.numbered
+-- The review of that number if it is of that work, without its report.
+select v.assertion_no, v.request_no, v.recommendation, v.note,
+       a.work_no, a.revision_no, a.person_no, a.signed_as, a.asserted_at
+  from op_review v, op_assertion a
+ where v.assertion_no = :assertionNo
+   and a.assertion_no = v.assertion_no
+   and a.work_no = :workNo;
+
+-- name: review.ofWork
+-- The reviews of a work, the earliest first, without their reports.
+select v.assertion_no, v.request_no, v.recommendation, v.note,
+       a.work_no, a.revision_no, a.person_no, a.signed_as, a.asserted_at
+  from op_review v, op_assertion a
+ where a.work_no = :workNo
+   and a.assertion_no = v.assertion_no
+ order by v.assertion_no;
+
+-- name: review.byPerson
+-- What a person has returned of a work, the latest first, without the
+-- reports.
+select v.assertion_no, v.request_no, v.recommendation, v.note,
+       a.work_no, a.revision_no, a.person_no, a.signed_as, a.asserted_at
+  from op_review v, op_assertion a
+ where a.work_no = :workNo
+   and a.person_no = :personNo
+   and a.assertion_no = v.assertion_no
+ order by v.assertion_no desc;

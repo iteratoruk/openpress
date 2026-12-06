@@ -305,6 +305,43 @@ public class HouseStyleTest extends TestCase {
         page("review, declined", new ShowPage(templates,
                 "review/declined.html").answer(reading));
         page("account, reviewing", showAccount.answer(reading));
+
+        // Returning a review (REVIEW-2).
+        WriteReview writeReview = new WriteReview(works, reviews, accounts,
+                                                  templates);
+        Request asking = new Request("r", "GET", "/", named);
+        SignedIn.signIn(asking.beginSession(), charles);
+        Request writing = new Request("r", "POST", "/", named);
+        SignedIn.signIn(writing.beginSession(), charles);
+        page("work, for a reviewer", showWork.answer(asking));
+        page("write review", writeReview.answer(asking));
+        page("write review, refused", writeReview.answer(writing.with(fields(
+                new String[] { "token", token(writeReview.answer(writing)),
+                               "show", "pressed", "report", "" }))));
+        String report = "A <careful> paper & a *good* one.\n\n"
+                        + "The second table\n----------------\n\n"
+                        + "> does not\n> add up\n\n* one\n* two\n\n"
+                        + "    10 + 10 = 30\n\nSee http://example.org/a?b&c";
+        String note = "I know <him> & his work.";
+        page("write review, shown", writeReview.answer(writing.with(fields(
+                new String[] { "token", token(writeReview.answer(writing)),
+                               "show", "pressed", "recommendation", "revise",
+                               "report", report, "note", note }))));
+        page("write review, changed", writeReview.answer(writing.with(fields(
+                new String[] { "token", token(writeReview.answer(writing)),
+                               "sign", "pressed", "shown", "0123",
+                               "recommendation", "revise",
+                               "report", report, "note", note }))));
+        int number = reviews.sign(charles, work, "revise", report,
+                                  note).getAssertionNo();
+        Map numbered = new HashMap(named);
+        numbered.put("review", String.valueOf(number));
+        Request readingIt = new Request("r", "GET", "/", numbered);
+        SignedIn.signIn(readingIt.beginSession(), grace);
+        page("review returned", new ShowReview(works, reviews, accounts,
+                templates).answer(readingIt));
+        page("work, reviewed", showWork.answer(asking));
+        page("reviewers, reviewed", askReviewers.answer(looking));
     }
 
     private Manuscript paper() {
@@ -355,7 +392,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(32, names.size());
+        assertEquals(40, names.size());
     }
 
     /** 3.1 */
@@ -476,7 +513,8 @@ public class HouseStyleTest extends TestCase {
         String[] refused = { "register, refused", "sign in, refused",
                              "forgotten, refused", "reset, refused",
                              "work, not typeset", "reviewers, refused",
-                             "review, refused" };
+                             "review, refused", "write review, refused",
+                             "write review, changed" };
         for (int i = 0; i < refused.length; i++) {
             String text = text(refused[i]);
             assert(refused[i] + " shows no refusal",

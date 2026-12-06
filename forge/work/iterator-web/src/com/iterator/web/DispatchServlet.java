@@ -293,9 +293,32 @@ public class DispatchServlet extends HttpServlet {
         for (Enumeration names = asked.getParameterNames();
                 names.hasMoreElements();) {
             String name = (String) names.nextElement();
-            parameters.put(name, asked.getParameter(name));
+            parameters.put(name, typed(asked.getParameter(name)));
         }
         return parameters;
+    }
+
+    /**
+     * What was typed, from a text of which the engine made each
+     * byte a character (note WEB-1, 3.3): its bytes read as UTF-8.
+     * A text that has a character which is no byte is left alone.
+     */
+    private static String typed(String text) {
+        boolean ascii = true;
+        for (int i = 0; i < text.length(); i++) {
+            if (text.charAt(i) > 255) {
+                return text;
+            }
+            ascii = ascii && text.charAt(i) < 128;
+        }
+        if (ascii) {
+            return text;
+        }
+        try {
+            return new String(text.getBytes("8859_1"), "UTF8");
+        } catch (java.io.UnsupportedEncodingException e) {
+            throw new RuntimeException(e.toString());
+        }
     }
 
     private static Map headers(HttpServletRequest asked) {

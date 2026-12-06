@@ -386,4 +386,27 @@ public class LettersTest extends TestCase {
                "http://www.openpress.example.org/works/1999.1/0001/reviewers"));
         assertReadsWellInPine(letter);
     }
+
+    /** REVIEW-2, 5.5 */
+    public void testTheEditorIsToldThatAReviewHasBeenReturned()
+            throws Exception {
+        Job job = answered("review-returned");
+        Map body = new HashMap();
+        body.putAll(com.iterator.commons.literal.ObjectLiteral.read(
+                job.getBody()));
+        body.put("review", new Integer(17));
+        job.writeBody(body);
+        Message letter = letter(job);
+        assertEquals("Helen.Cam@example.ac.uk",
+                     letter.getTo()[0].getAddress());
+        assertEquals("F. M. Stenton has returned a review",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.startsWith("Dear Helen Cam,\n"));
+        assert(text, text.indexOf("as Frank Stenton") >= 0);
+        assert(text, text.indexOf("The Speculative Public") >= 0);
+        assert(text, hasLine(text,
+               "http://www.openpress.example.org/works/1999.1/0001/reviews/17"));
+        assertReadsWellInPine(letter);
+    }
 }

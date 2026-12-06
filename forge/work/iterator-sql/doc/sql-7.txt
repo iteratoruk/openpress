@@ -1,0 +1,69 @@
+Iterator Ltd.                                                   Miles
+Internal Note: SQL-7                                     January 2000
+
+
+            Statements of SQL Written by Hand and Named
+                  Part 7: Text That Is Not ASCII
+
+
+Status of this Note
+
+   This note says how a Mapper sends and reads text so that every
+   character survives the database.  It changes nothing for text
+   that is ASCII.  Comments to the author.
+
+1.  The Fault
+
+   The JDBC driver of PostgreSQL 6.5 turns a String into bytes, and
+   bytes into a String, in the Java machine's own encoding, which on
+   our machines is ISO 8859-1 (tried 6 December 2026: it calls
+   getBytes() and nothing else, and takes no setting for it).  A
+   character that Latin-1 has not is sent as a question mark, and
+   the database keeps the question mark.  A dash or a quotation mark
+   brought over from a word processor is such a character; so is
+   the first letter of a Polish surname.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   byte text     A String in which each character stands for one
+                 byte: none is above 255.
+
+3.  What a Mapper Does
+
+   3.1.  A value sent as a parameter is first written in UTF-8
+         (RFC 2279) and the bytes made a byte text.  The driver then
+         sends each of its characters as the byte it stands for.
+         No byte of a character written so is an ASCII character, so
+         the driver's own quoting of apostrophes and backslashes is
+         not disturbed.
+
+   3.2.  A text read from a row is taken as a byte text and its
+         bytes read as UTF-8.
+
+   3.3.  Text that is ASCII is the same before and after, and is
+         passed on as it is.
+
+   3.4.  What is in the database is therefore UTF-8, whatever
+         encoding the database was made with; ours is SQL_ASCII,
+         which keeps bytes as it is given them.  The database's own
+         length() counts bytes and its lower() knows only ASCII
+         letters: count and fold in Java where it matters.
+
+   3.5.  Bytes in the database that are no UTF-8 (text put there by
+         other means) MUST NOT fail a query.  They are read as the
+         decoder of the Java machine reads them: as marks of
+         something unreadable.
+
+   3.6.  This holds only while the Java machine's own encoding keeps
+         every byte as the character of the same number, as
+         ISO 8859-1 does.  A Mapper MUST refuse to be made on a
+         machine where it does not, and say why.
+
+4.  Not Covered
+
+   The text of a statement itself, which is ASCII.  Text read or
+   written past the Mapper, with JDBC directly: it sees bytes.  A
+   database made in another encoding and a driver that converts.

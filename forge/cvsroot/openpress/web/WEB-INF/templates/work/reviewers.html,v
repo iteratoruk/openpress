@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.13.37.18;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.11.44.59;	author miles;	state Exp;
@@ -15,15 +20,9 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The pages and letters of asking for reviews (note REVIEW-1): the
-reviewers of a work at /works/HANDLE/reviewers, for its editors; the
-link of a request at /review/TOKEN, answered yes or no by whoever is
-signed in; the letters review-asked, review-agreed and
-review-declined; and the papers one reviews on the page of one's
-account.  STYLE-1, 5.1: the label of a button that is one of a choice
-comes after it.
+@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -47,7 +46,13 @@ its author does not see it.</p>
 #each request in requests
 <li>${request.name}, ${request.address}, asked by ${request.askerName} on ${request.askedAt}:
 #if request.standing == "agreed"
-agreed on ${request.answeredAt}, signed in as ${request.answeredAs}</li>
+agreed on ${request.answeredAt}, signed in as ${request.answeredAs};
+#if request.review
+<a href="/works/${work.handle}/reviews/${request.review.assertionNo}">review returned</a>
+on ${request.review.assertedAt}, recommending: ${request.review.recommendation}</li>
+#else
+no review returned yet</li>
+#end
 #elseif request.standing == "declined"
 declined on ${request.answeredAt}</li>
 #elseif request.standing == "lapsed"
@@ -95,3 +100,21 @@ yet.</p>
 </body>
 </html>
 @
+
+
+1.1
+log
+@The pages and letters of asking for reviews (note REVIEW-1): the
+reviewers of a work at /works/HANDLE/reviewers, for its editors; the
+link of a request at /review/TOKEN, answered yes or no by whoever is
+signed in; the letters review-asked, review-agreed and
+review-declined; and the papers one reviews on the page of one's
+account.  STYLE-1, 5.1: the label of a button that is one of a choice
+comes after it.
+@
+text
+@d22 7
+a28 1
+agreed on ${request.answeredAt}, signed in as ${request.answeredAs}</li>
+@
+

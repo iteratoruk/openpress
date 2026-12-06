@@ -70,6 +70,17 @@ Status of this Note
          more than once the first is taken.  A parameter that was
          not sent is absent (null), and so is none of them an error.
 
+         The text is what was typed.  A browser sends what is typed
+         in the character set of the page the form was on, and ours
+         are sent as UTF-8 (7.2); but the engine, which Servlet 2.2
+         gives no way of telling so, makes of each byte the
+         character of the same number.  The servlet undoes that: a
+         text in which every character is a byte is read as UTF-8.
+         One in which some character is not was read by an engine
+         that knew better, and is left as it is.  (Added 31 January
+         2000.  WEB-3, 3.4 says the same of a form that sends
+         files.)
+
    3.4.  A request can be made by hand from an identifier, a method,
          a path and a Map of parameters, which is how the test of an
          action makes one.

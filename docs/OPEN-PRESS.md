@@ -314,6 +314,30 @@ cannot ask reviewers or see who they are, so a journal needs a second editor
 before its only editor's paper can be reviewed. A reviewer, like an editor,
 is a relation and not a kind of account.
 
+Decided 6 December 2026 (note REVIEW-2): a review is a recommendation
+(accept, revise or reject, the words in which the editor will decide), a
+report meant for the author, and an optional note for the editors alone. The
+reviewer types the report as plain text in mail conventions, is shown it as
+it will read, and signs it; what is signed is exactly what was shown, and a
+signed review is never changed. It is stored as the first kind of assertion:
+a statement by a person about a revision of a work, with the name they then
+had and the time. Until the editors decide, a review is read only by the
+editors of the work and by whoever signed it; the editor who asked is told
+by a letter that carries a link and nothing of the review's content. When
+the decision is made the author will be shown the report without the
+reviewer's name, never the recommendation or the note. Nothing is kept of a
+review before it is signed, so the page advises writing a long report
+elsewhere first.
+
+Text is UTF-8 everywhere (decided 6 December 2026; notes SQL-7 and WEB-1
+3.3). Pages were already sent as UTF-8, so browsers send what is typed in
+UTF-8; but the 6.5 JDBC driver and the Servlet 2.2 engine both treat text as
+ISO 8859-1, and a dash pasted from a word processor became a question mark
+in the database. `Mapper` now writes and reads UTF-8 through the driver, and
+the servlet reads form fields as UTF-8. The database stays `SQL_ASCII`,
+which stores the bytes it is given; its own `length()` therefore counts
+bytes.
+
 **Typesetting.** A queue consumer runs TeX on an accepted manuscript and
 stores the PDF and the log. A run can take minutes and can fail; it has a time
 limit and its log is kept. Fonts must be embedded as Type 1 outlines, never as
@@ -663,7 +687,8 @@ For orientation only. None of this is to be built now.
 
 **Open:**
 
-1. Whether reviews are shown to authors with the reviewer's name.
+1. Whether reviews are shown to authors with the reviewer's name. Settled
+   6 December 2026: the report is shown without the name (note REVIEW-2).
 2. The roles an account can hold. Settled in part (5 and 6 December 2026):
    an editor is a person appointed to a journal and a reviewer a person who
    has agreed to review a work; neither is a property of an account. Whether

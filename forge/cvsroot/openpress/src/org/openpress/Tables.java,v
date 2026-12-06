@@ -1,9 +1,14 @@
-head	1.6;
+head	1.7;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.7
+date	2026.12.06.13.37.18;	author miles;	state Exp;
+branches;
+next	1.6;
 
 1.6
 date	2026.12.06.11.04.17;	author miles;	state Exp;
@@ -40,13 +45,9 @@ desc
 @@
 
 
-1.6
+1.7
 log
-@Asking people to review a paper (note REVIEW-1): a request to a
-name and address by one of the editors of the work, who are its
-journal's editors except its submitter; a letter with a token; the
-answer of whoever is signed in; and whoever agrees may see the work.
-The pages follow.
+@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
 @
 text
 @/*
@@ -77,6 +78,7 @@ import com.iterator.sql.SchemaChange;
 import com.iterator.sql.StatementFile;
 
 import org.openpress.account.Accounts;
+import org.openpress.assertion.Assertions;
 import org.openpress.journal.Journals;
 import org.openpress.typeset.Typesettings;
 import org.openpress.work.Works;
@@ -101,6 +103,8 @@ public final class Tables {
             SchemaChange.beside(Journals.class, "005-journals.sql"),
             SchemaChange.beside(Typesettings.class, "006-typesetting.sql"),
             SchemaChange.beside(Journals.class, "007-reviews.sql"),
+            SchemaChange.beside(Assertions.class, "008-assertions.sql"),
+            SchemaChange.beside(Journals.class, "009-reviews-returned.sql"),
         };
     }
 
@@ -122,6 +126,20 @@ public final class Tables {
         }
     }
 }
+@
+
+
+1.6
+log
+@Asking people to review a paper (note REVIEW-1): a request to a
+name and address by one of the editors of the work, who are its
+journal's editors except its submitter; a letter with a token; the
+answer of whoever is signed in; and whoever agrees may see the work.
+The pages follow.
+@
+text
+@d29 1
+d54 2
 @
 
 

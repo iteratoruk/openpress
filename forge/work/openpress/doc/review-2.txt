@@ -1,0 +1,198 @@
+Open Press                                                      Miles
+Note: REVIEW-2                                           January 2000
+
+
+                          Returning a Review
+
+
+Status of this Note
+
+   This note says how somebody who has agreed to review a paper
+   (REVIEW-1) returns their review, what a review is made of, how it
+   is kept, and who may read it.  The editors' decision, and what the
+   author is then shown, are for the next note.  Comments to the
+   author.
+
+1.  Purpose
+
+   A referee's answer has always had three parts, whether or not the
+   journal printed a form for them: what should be done with the
+   paper; a report on it, written so that its author can be shown
+   it; and whatever the referee wishes to say to the editor and to
+   nobody else.
+
+   Here the reviewer types the three into a page, sees the report as
+   it will read, and signs it.  From then it is a record: a
+   statement by a person about a revision of a work, kept with who
+   made it and when, and never altered.  It is the first kind of
+   what the design calls an assertion.
+
+   The author will be shown the report, without the reviewer's name,
+   when the editors have decided (decided January 2000); until then
+   nobody sees a review but the editors of the work and the person
+   who wrote it.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   assertion     A statement signed by a person about a revision of
+                 a work: its number, its kind, the work and
+                 revision, the person, their name as it was when
+                 they signed, when, and its text.
+
+   to sign       To have an assertion stored as one's own while
+                 signed in.  Nothing is signed with a key.
+
+   review        An assertion of the kind "review", with a
+                 recommendation and perhaps a note.  It answers one
+                 request (REVIEW-1).
+
+   report        The text of a review, meant for the author.
+
+   recommendation  One of "accept", "revise" and "reject": the words
+                 in which the editors will decide.
+
+   note          Words for the editors of the work alone.
+
+3.  Who Writes a Review, and Where
+
+   3.1.  A review is awaited of a person for a work when they have
+         agreed to a request for it (REVIEW-1, 5.5) that no review
+         answers yet.  The page on which they write it is
+
+            /works/1999.1/0001/review
+
+   3.2.  It is shown to that person, signed in.  Somebody who has
+         returned their review of the work, and of whom no other is
+         awaited, is sent on to the review they returned (6.1).  To
+         anybody else the answer is 404.
+
+   3.3.  The page of the work gives the reviewer the way there: to
+         write the review while one is awaited, to read it once
+         returned.  It gives nobody else either.
+
+4.  The Form
+
+   4.1.  Its fields:
+
+            recommendation  one of the three, required
+            report          required; at most 40,000 characters
+            note            at most 2,000 characters
+
+         It carries the token of WEB-2, 6.
+
+   4.2.  The report is typed as plain text in the conventions of
+         TEXT-1: paragraphs parted by empty lines, *strong*,
+         _emphasis_, points, and quotation marked ">".  The page says
+         so, briefly.
+
+   4.3.  The page says who will read what: the report, the author,
+         without the reviewer's name, once the editors have decided;
+         the note, the editors only; and that a review once signed
+         cannot be changed.  It advises writing a long report
+         elsewhere and bringing it over, because a browser keeps
+         nothing.
+
+   4.4.  The form has a button that shows the review as it will
+         read: the recommendation, and the report and the note
+         rendered (TEXT-1), above the form, which keeps what was
+         typed.  Nothing is stored by it.
+
+   4.5.  The button that signs is offered only beside a review so
+         shown.  A review is signed only as it was shown: the page
+         carries, in a hidden field, the SHA-1 of what it showed,
+         and when the form sent to be signed holds anything else it
+         is shown again, with words that say so, and not signed.
+
+   4.6.  What is wrong is said beside its field (WEB-2, 5), whichever
+         button was pressed, and a form with anything wrong in it is
+         neither shown as it will read nor signed.
+
+5.  Signing
+
+   5.1.  In one transaction: the assertion is stored, of the kind
+         "review", about the latest revision of the work, by the
+         person signed in, with their name as it is then; the review
+         is stored with its recommendation, its note and the request
+         it answers; and a letter is queued (5.5).
+
+   5.2.  Each end of line becomes one line feed, however the browser
+         sent it.  Empty lines before the report and blank space
+         after it are dropped, and so are both around the note; a
+         note of nothing else is no note.  The text is otherwise
+         kept as it was typed, and the lengths of 4.1 are counted of
+         what is kept.
+
+   5.3.  A request is answered by one review.  When none is awaited
+         of the person (3.1), nothing is signed.
+
+   5.4.  An assertion and a review are never changed and never
+         removed.
+
+   5.5.  The editor who asked is sent "review-returned": who was
+         asked, as whom they signed, of which paper, and the address
+         of the review (6.1).  The letter MUST NOT say what the
+         review recommends or quote it: a letter is read wherever
+         its reader happens to be, and the page asks who they are.
+
+   5.6.  The browser is sent to the review (6.1).
+
+6.  Reading a Review
+
+   6.1.  A review is at
+
+            /works/1999.1/0001/reviews/17
+
+         where 17 is the number of its assertion.
+
+   6.2.  It is shown to the editors of the work (REVIEW-1, 3.1) and
+         to the person who signed it, signed in.  To anybody else
+         who is signed in the answer is 404: to the submitter, and
+         to the other reviewers of the work, as to a stranger.  A
+         number that is no review of that work is answered the same.
+
+         A reader who is not signed in is sent to sign in, and from
+         there back (SUBMIT-1, 4.1): the editor comes here from a
+         letter.  That is done whatever the address, so that it says
+         nothing of whether there is a review at it.
+
+   6.3.  The page gives the recommendation, as whom and when it was
+         signed, which revision it is about, and the report and the
+         note rendered.  It says again who will be shown what (4.3).
+
+   6.4.  The page of the reviewers of a work (REVIEW-1, 3.3) says of
+         each request that was agreed whether its review has been
+         returned, and if so when and what it recommends, as a link
+         to the review.
+
+7.  What Is Kept
+
+   7.1.  An assertion is a row, and its text is beside it in parts
+         of at most 2,000 characters, numbered from 1 and read in
+         that order.  PostgreSQL 6.5 holds no row larger than about
+         8,000 bytes, and no statement longer than 16,000 (tried
+         6 December 2026), which is three pages of a report: a
+         report is not kept in one piece.  It is kept in the
+         database all the same, where it can be read and searched
+         with the tools of the database, and not as a file.
+
+   7.2.  A review is a row beside its assertion: the request it
+         answers, its recommendation and its note.  No two reviews
+         answer one request, and the database itself refuses a
+         second (5.3).
+
+   7.3.  Text is kept as UTF-8 (SQL-7), so that what a referee
+         brings over from a word processor, its dashes and its
+         quotation marks, comes back as it went.
+
+8.  Not Yet Covered
+
+   The decision, and showing the reports to the author.  Keeping a
+   review half written between visits.  A date by which a review is
+   wanted, and reminding.  A second review by the same person of a
+   later revision.  A letter of receipt to the reviewer.  Showing in
+   the editors' list of submissions (EDITOR-1) how many reviews are
+   in.  A marked copy of the paper sent with the review.  The other
+   kinds of assertion.

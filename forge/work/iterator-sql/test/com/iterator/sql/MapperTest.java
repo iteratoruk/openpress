@@ -342,4 +342,59 @@ public class MapperTest extends TestCase {
                          e.getMessage());
         }
     }
+
+    private static final String WIDE =
+        "\u0141ukasiewicz \u2014 \u201cna\u00efve\u201d, \u00a35,"
+        + " \u65e5\u672c";
+
+    private Manuscript titled(int id, String title) {
+        Manuscript manuscript = new Manuscript();
+        manuscript.setId(id);
+        manuscript.setTitle(title);
+        return manuscript;
+    }
+
+    /** SQL-7, 3.1, 3.2 */
+    public void testTextThatIsNotAsciiComesBackAsItWent() throws Exception {
+        mapper.update(connection, "insert", titled(1, WIDE));
+        Manuscript read = (Manuscript) mapper.queryOne(connection, "all",
+                null, Manuscript.class);
+        assertEquals(WIDE, read.getTitle());
+    }
+
+    /** SQL-7, 3.4 */
+    public void testItIsUtf8InTheDatabase() throws Exception {
+        mapper.update(connection, "insert", titled(1, WIDE));
+        assertEquals(String.valueOf(WIDE.getBytes("UTF8").length),
+                     found("select octet_length(title) from sql_manuscript"));
+        // Plain JDBC sees the bytes, each as a character.
+        assertEquals(new String(WIDE.getBytes("UTF8"), "ISO8859_1"),
+                     found("select title from sql_manuscript"));
+    }
+
+    /** SQL-7, 3.3 */
+    public void testAsciiIsInTheDatabaseAsItIs() throws Exception {
+        mapper.update(connection, "insert", titled(1, "It's 100% plain ~"));
+        assertEquals("It's 100% plain ~",
+                     found("select title from sql_manuscript"));
+    }
+
+    /** SQL-7, 3.5 */
+    public void testBytesThatAreNoUtf8DoNotFailAQuery() throws Exception {
+        run("insert into sql_manuscript (id, title) values (1, 'caf\u00e9"
+            + " cr\u00e8me')");
+        Manuscript read = (Manuscript) mapper.queryOne(connection, "from",
+                titled(1, null), Manuscript.class);
+        assert(read.getTitle(), read.getTitle().startsWith("caf"));
+    }
+
+    /** SQL-7, 3.6 */
+    public void testOnlyAnEncodingThatKeepsEveryByteWillDo()
+            throws Exception {
+        assert(Mapper.keepsBytes("ISO8859_1"));
+        assert(Mapper.keepsBytes(null));
+        assert("UTF8", !Mapper.keepsBytes("UTF8"));
+        assert("ASCII", !Mapper.keepsBytes("ASCII"));
+        assert("no such encoding", !Mapper.keepsBytes("Iterator-1"));
+    }
 }

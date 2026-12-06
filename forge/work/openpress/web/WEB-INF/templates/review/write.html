@@ -1,0 +1,102 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Your review of ${current.title} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Your review of ${current.title}</h1>
+
+<p>You agreed to review
+<a href="/works/${work.handle}">${work.handle}</a>.  Your report will
+be shown to its author, without your name, once the editors have
+decided what to do with the paper.  What you recommend, and the note
+if you write one, are for the editors alone.</p>
+
+<p>A review that has been signed cannot be changed.  You will be shown
+yours as it will read before you sign it.  Nothing is kept until then:
+a long report is best written on your own machine first and brought
+over when it is finished.</p>
+
+#if shown
+<h2>Your review as it will read</h2>
+
+<p>You recommend that the editors ${recommended}.</p>
+
+<h3>Your report, for the author</h3>
+<div class="report">
+$!{reportHtml}
+</div>
+
+#if noteHtml
+<h3>Your note, for the editors alone</h3>
+<div class="report">
+$!{noteHtml}
+</div>
+
+#end
+<p>If that is your review, sign it with the second button below.  If
+not, change it and have it shown again.</p>
+
+#end
+<form method="post" action="/works/${work.handle}/review">
+<div><input type="hidden" name="token" value="${form.token}">
+#if shown
+<input type="hidden" name="shown" value="${digest}">
+#end
+</div>
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+
+<h2>What you recommend</h2>
+
+<p><input type="radio" name="recommendation" id="accept" value="accept"$!{checked.accept}>
+<label for="accept">Accept the paper</label><br>
+<input type="radio" name="recommendation" id="revise" value="revise"$!{checked.revise}>
+<label for="revise">Ask the author to revise it</label><br>
+<input type="radio" name="recommendation" id="reject" value="reject"$!{checked.reject}>
+<label for="reject">Reject it</label>
+#if form.refusals.recommendation
+<br><strong class="refusal">${form.refusals.recommendation}</strong>
+#end
+</p>
+
+<h2>Your report</h2>
+
+<p>Write it as you would a letter in plain text.  Leave an empty line
+between paragraphs.  *Stars* about a word make it strong and
+_underlines_ give it emphasis; a line that begins with * is a point
+in a list, and one that begins with &gt; is a quotation.</p>
+
+<p><label for="report">The report, for the author</label><br>
+<textarea name="report" id="report" rows="24" cols="72">${form.texts.report}</textarea>
+#if form.refusals.report
+<br><strong class="refusal">${form.refusals.report}</strong>
+#end
+</p>
+
+<h2>A note for the editors</h2>
+
+<p>Anything you would say to the editors and not to the author.  It
+may be left empty.</p>
+
+<p><label for="note">The note, for the editors alone</label><br>
+<textarea name="note" id="note" rows="6" cols="72">${form.texts.note}</textarea>
+#if form.refusals.note
+<br><strong class="refusal">${form.refusals.note}</strong>
+#end
+</p>
+
+#if shown
+<p><input type="submit" name="show" value="Show it to me again">
+<input type="submit" name="sign" value="Sign this review and send it"></p>
+#else
+<p><input type="submit" name="show" value="Show me how it will read"></p>
+#end
+</form>
+#include site/foot.html
+</body>
+</html>

@@ -19,7 +19,13 @@ its author does not see it.</p>
 #each request in requests
 <li>${request.name}, ${request.address}, asked by ${request.askerName} on ${request.askedAt}:
 #if request.standing == "agreed"
-agreed on ${request.answeredAt}, signed in as ${request.answeredAs}</li>
+agreed on ${request.answeredAt}, signed in as ${request.answeredAs};
+#if request.review
+<a href="/works/${work.handle}/reviews/${request.review.assertionNo}">review returned</a>
+on ${request.review.assertedAt}, recommending: ${request.review.recommendation}</li>
+#else
+no review returned yet</li>
+#end
 #elseif request.standing == "declined"
 declined on ${request.answeredAt}</li>
 #elseif request.standing == "lapsed"

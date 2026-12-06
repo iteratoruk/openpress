@@ -34,13 +34,15 @@ import org.openpress.Tables;
 import org.openpress.account.Account;
 import org.openpress.account.Accounts;
 import org.openpress.account.Person;
+import org.openpress.assertion.Assertion;
+import org.openpress.assertion.Assertions;
 import org.openpress.work.BylineEntry;
 import org.openpress.work.Revision;
 import org.openpress.work.Work;
 
 /**
- * Asking people to review a paper, and their answers (note
- * REVIEW-1).  (com.iterator.sql.Work, a transaction's piece of work,
+ * Asking people to review a paper, their answers (note REVIEW-1),
+ * and the reviews they return (note REVIEW-2).  (com.iterator.sql.Work, a transaction's piece of work,
  * is written in full here: Work is the paper.)
  *
  * <pre>
@@ -57,6 +59,10 @@ import org.openpress.work.Work;
 public class Reviews {
 
     private static final int LONGEST_NAME = 200;
+
+    /** The most characters of a report and of a note (REVIEW-2, 4.1). */
+    private static final int LONGEST_REPORT = 40000;
+    private static final int LONGEST_NOTE = 2000;
 
     /** The width of a letter (LETTER-1, 4.5). */
     private static final int WIDTH = 72;
@@ -201,14 +207,34 @@ public class Reviews {
         });
     }
 
-    /** The requests of a work, the earliest first (3.3). */
-    public List ofWork(int workNo) {
+    /**
+     * The requests of a work, the earliest first (3.3), each with the
+     * review that answers it, without its report, once there is one
+     * (REVIEW-2, 6.4).
+     */
+    public List ofWork(final int workNo) {
         final ReviewRequest asked = new ReviewRequest();
         asked.setWorkNo(workNo);
         return (List) database.transact(new com.iterator.sql.Work() {
             public Object run(DatabaseSession session) {
-                return session.query("request.ofWork", asked,
-                                     ReviewRequest.class);
+                List requests = session.query("request.ofWork", asked,
+                                              ReviewRequest.class);
+                Review of = new Review();
+                of.setWorkNo(workNo);
+                List returned = session.query("review.ofWork", of,
+                                              Review.class);
+                for (int i = 0; i < returned.size(); i++) {
+                    Review review = (Review) returned.get(i);
+                    for (int j = 0; j < requests.size(); j++) {
+                        ReviewRequest request =
+                                (ReviewRequest) requests.get(j);
+                        if (request.getRequestNo()
+                                == review.getRequestNo()) {
+                            request.setReview(review);
+                        }
+                    }
+                }
+                return requests;
             }
         });
     }
@@ -298,6 +324,211 @@ public class Reviews {
         });
     }
 
+    // Reviews returned (note REVIEW-2, whose sections these are).
+
+    /**
+     * The request of which a review is awaited of the holder of the
+     * account for the work: one they agreed to that no review
+     * answers, the earliest if there are several (3.1).
+     *
+     * @param account null for nobody signed in
+     * @return null if none is awaited of them
+     */
+    public ReviewRequest awaited(final Account account, final Work work) {
+        if (account == null) {
+            return null;
+        }
+        return (ReviewRequest) database.transact(
+                new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                return awaited(session, account, work);
+            }
+        });
+    }
+
+    /**
+     * What is wrong with a review as it was typed: words for the
+     * reviewer under "recommendation", "report" and "note".  Empty
+     * when all is in order (4.1).
+     */
+    public Map reviewObjections(String recommendation, String report,
+                                String note) {
+        Map objections = new HashMap();
+        if (!Review.ACCEPT.equals(recommendation)
+                && !Review.REVISE.equals(recommendation)
+                && !Review.REJECT.equals(recommendation)) {
+            objections.put("recommendation", "Please say which of the"
+                                             + " three you recommend.");
+        }
+        int length = kept(report).length();
+        if (length == 0) {
+            objections.put("report", "Please write your report here.");
+        } else if (length > LONGEST_REPORT) {
+            objections.put("report", tooLong(LONGEST_REPORT, length));
+        }
+        length = kept(note).length();
+        if (length > LONGEST_NOTE) {
+            objections.put("note", tooLong(LONGEST_NOTE, length));
+        }
+        return objections;
+    }
+
+    private static String tooLong(int most, int length) {
+        return "That is too long for us: " + most + " characters is the"
+               + " most, and this is " + length + ".";
+    }
+
+    /**
+     * A text as it is kept (5.2): each end of line one line feed,
+     * without the empty lines before it and the blank space after.
+     *
+     * @return the empty text for one that is absent or all blank
+     */
+    public static String kept(String text) {
+        if (text == null) {
+            return "";
+        }
+        StringBuffer kept = new StringBuffer(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '\r') {
+                kept.append('\n');
+                if (i + 1 < text.length() && text.charAt(i + 1) == '\n') {
+                    i++;
+                }
+            } else {
+                kept.append(c);
+            }
+        }
+        int end = kept.length();
+        while (end > 0 && Character.isWhitespace(kept.charAt(end - 1))) {
+            end--;
+        }
+        kept.setLength(end);
+        // The first line that is not blank keeps the space it begins
+        // with: an indented line is a line of its own kind (TEXT-1).
+        int start = 0;
+        for (int i = 0; i < kept.length()
+                && Character.isWhitespace(kept.charAt(i)); i++) {
+            if (kept.charAt(i) == '\n') {
+                start = i + 1;
+            }
+        }
+        return kept.toString().substring(start);
+    }
+
+    /**
+     * Signs a review of the work as the holder of the account: stores
+     * it as an assertion about the latest revision, in answer to the
+     * request of which a review is awaited of them, and queues the
+     * letter that tells the editor who asked (5).
+     *
+     * @param work as lately found
+     * @return the review as it is kept; null, with nothing stored,
+     *         if no review is awaited of them
+     * @exception IllegalArgumentException if reviewObjections(...)
+     *            is not empty
+     */
+    public Review sign(final Account account, final Work work,
+                       String recommendation, String report, String note) {
+        Map objections = reviewObjections(recommendation, report, note);
+        if (!objections.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "the review is not in order: " + objections);
+        }
+        if (account == null) {
+            return null;
+        }
+        final Review review = new Review();
+        review.setRecommendation(recommendation);
+        review.setReport(kept(report));
+        review.setNote(kept(note).length() == 0 ? null : kept(note));
+        return (Review) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                ReviewRequest request = awaited(session, account, work);
+                if (request == null) {
+                    return null;
+                }
+                Person asked = new Person();
+                asked.setPersonNo(account.getPersonNo());
+                Person person = (Person) session.queryOne("person.byNumber",
+                        asked, Person.class);
+                Assertion assertion = new Assertion();
+                assertion.setKind(Assertion.REVIEW);
+                assertion.setWorkNo(work.getWorkNo());
+                assertion.setRevisionNo(latest(work).getRevisionNo());
+                assertion.setPersonNo(account.getPersonNo());
+                assertion.setSignedAs(person.getName());
+                assertion.setBody(review.getReport());
+                assertion = Assertions.store(session, assertion);
+                review.setAssertionNo(assertion.getAssertionNo());
+                review.setRequestNo(request.getRequestNo());
+                session.update("review.insert", review);
+                Map letter = new HashMap();
+                letter.put("message", "review-returned");
+                letter.put("to", request.getAskerAddress());
+                letter.put("name", request.getAskerName());
+                letter.put("asked", request.getName());
+                letter.put("reviewer", person.getName());
+                letter.put("title", Submissions.ofWork(session,
+                        work.getWorkNo()).getTitle());
+                letter.put("handle", request.getHandle());
+                letter.put("review",
+                           new Integer(assertion.getAssertionNo()));
+                queue(session, letter);
+                return numbered(session, work, assertion.getAssertionNo());
+            }
+        });
+    }
+
+    /**
+     * The review of that number of the work, with its report, if the
+     * holder of the account may read it: one of the editors of the
+     * work, or whoever signed it (6.2).
+     *
+     * @param reader null for nobody signed in
+     * @return null if there is none for them
+     */
+    public Review read(final Account reader, final Work work,
+                       final int assertionNo) {
+        if (reader == null) {
+            return null;
+        }
+        return (Review) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                Review review = numbered(session, work, assertionNo);
+                if (review == null
+                        || (review.getPersonNo() != reader.getPersonNo()
+                            && !mayAsk(session, reader, work))) {
+                    return null;
+                }
+                return review;
+            }
+        });
+    }
+
+    /**
+     * The review of the work that the holder of the account returned,
+     * the latest if there are several, without its report (3.2).
+     *
+     * @return null if they have returned none
+     */
+    public Review returnedBy(final Account account, final Work work) {
+        if (account == null) {
+            return null;
+        }
+        final Review asked = new Review();
+        asked.setWorkNo(work.getWorkNo());
+        asked.setPersonNo(account.getPersonNo());
+        return (Review) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                List returned = session.query("review.byPerson", asked,
+                                              Review.class);
+                return returned.isEmpty() ? null : returned.get(0);
+            }
+        });
+    }
+
     // Within a transaction of the caller's.
 
     /** Whether the person has agreed to review the work, for Submissions. */
@@ -309,6 +540,30 @@ public class Reviews {
         ReviewRequest found = (ReviewRequest) session.queryOne(
                 "request.reviewer", asked, ReviewRequest.class);
         return found.getAsked() > 0;
+    }
+
+    private static ReviewRequest awaited(DatabaseSession session,
+                                         Account account, Work work) {
+        ReviewRequest asked = new ReviewRequest();
+        asked.setWorkNo(work.getWorkNo());
+        asked.setPersonNo(new Integer(account.getPersonNo()));
+        List awaited = session.query("request.awaited", asked,
+                                     ReviewRequest.class);
+        return awaited.isEmpty() ? null : (ReviewRequest) awaited.get(0);
+    }
+
+    /** The review of that number of the work with its report, or null. */
+    private static Review numbered(DatabaseSession session, Work work,
+                                   int assertionNo) {
+        Review asked = new Review();
+        asked.setAssertionNo(assertionNo);
+        asked.setWorkNo(work.getWorkNo());
+        Review review = (Review) session.queryOne("review.numbered", asked,
+                                                  Review.class);
+        if (review != null) {
+            review.setReport(Assertions.text(session, assertionNo));
+        }
+        return review;
     }
 
     private static boolean mayAsk(DatabaseSession session, Account account,

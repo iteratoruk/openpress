@@ -1,9 +1,14 @@
-head	1.4;
+head	1.5;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.06.13.37.18;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.06.11.44.59;	author miles;	state Exp;
@@ -30,15 +35,9 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@The pages and letters of asking for reviews (note REVIEW-1): the
-reviewers of a work at /works/HANDLE/reviewers, for its editors; the
-link of a request at /review/TOKEN, answered yes or no by whoever is
-signed in; the letters review-asked, review-agreed and
-review-declined; and the papers one reviews on the page of one's
-account.  STYLE-1, 5.1: the label of a button that is one of a choice
-comes after it.
+@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
 @
 text
 @/*
@@ -429,7 +428,45 @@ public class LettersTest extends TestCase {
                "http://www.openpress.example.org/works/1999.1/0001/reviewers"));
         assertReadsWellInPine(letter);
     }
+
+    /** REVIEW-2, 5.5 */
+    public void testTheEditorIsToldThatAReviewHasBeenReturned()
+            throws Exception {
+        Job job = answered("review-returned");
+        Map body = new HashMap();
+        body.putAll(com.iterator.commons.literal.ObjectLiteral.read(
+                job.getBody()));
+        body.put("review", new Integer(17));
+        job.writeBody(body);
+        Message letter = letter(job);
+        assertEquals("Helen.Cam@@example.ac.uk",
+                     letter.getTo()[0].getAddress());
+        assertEquals("F. M. Stenton has returned a review",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.startsWith("Dear Helen Cam,\n"));
+        assert(text, text.indexOf("as Frank Stenton") >= 0);
+        assert(text, text.indexOf("The Speculative Public") >= 0);
+        assert(text, hasLine(text,
+               "http://www.openpress.example.org/works/1999.1/0001/reviews/17"));
+        assertReadsWellInPine(letter);
+    }
 }
+@
+
+
+1.4
+log
+@The pages and letters of asking for reviews (note REVIEW-1): the
+reviewers of a work at /works/HANDLE/reviewers, for its editors; the
+link of a request at /review/TOKEN, answered yes or no by whoever is
+signed in; the letters review-asked, review-agreed and
+review-declined; and the papers one reviews on the page of one's
+account.  STYLE-1, 5.1: the label of a button that is one of a choice
+comes after it.
+@
+text
+@d389 23
 @
 
 

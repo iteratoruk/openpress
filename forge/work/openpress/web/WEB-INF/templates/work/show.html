@@ -32,6 +32,16 @@ State: ${work.state}</p>
 this paper</a>, and the way to ask another.</p>
 
 #end
+#if awaited
+<p><a href="/works/${work.handle}/review">Write your review of this
+paper</a>.</p>
+
+#end
+#if returned
+<p><a href="/works/${work.handle}/reviews/${returned.assertionNo}">Your review of this
+paper</a>, signed on ${returned.assertedAt}.</p>
+
+#end
 <h2>Abstract</h2>
 <p>${current.abstract}</p>
 

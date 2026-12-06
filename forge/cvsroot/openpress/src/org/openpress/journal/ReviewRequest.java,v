@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.13.37.18;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.11.04.17;	author miles;	state Exp;
@@ -15,13 +20,9 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Asking people to review a paper (note REVIEW-1): a request to a
-name and address by one of the editors of the work, who are its
-journal's editors except its submitter; a letter with a token; the
-answer of whoever is signed in; and whoever agrees may see the work.
-The pages follow.
+@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
 @
 text
 @/*
@@ -84,6 +85,7 @@ public class ReviewRequest {
     private Integer personNo;
     private String answeredAs;
     private int asked;
+    private Review review;
 
     /**
      * How the request stands (3.3): "asked", "agreed", "declined" or
@@ -263,5 +265,29 @@ public class ReviewRequest {
     public void setAsked(int asked) {
         this.asked = asked;
     }
+
+    /** The review that answers it, once returned (REVIEW-2, 6.4). */
+    public Review getReview() {
+        return review;
+    }
+
+    public void setReview(Review review) {
+        this.review = review;
+    }
 }
 @
+
+
+1.1
+log
+@Asking people to review a paper (note REVIEW-1): a request to a
+name and address by one of the editors of the work, who are its
+journal's editors except its submitter; a letter with a token; the
+answer of whoever is signed in; and whoever agrees may see the work.
+The pages follow.
+@
+text
+@d61 1
+d240 9
+@
+

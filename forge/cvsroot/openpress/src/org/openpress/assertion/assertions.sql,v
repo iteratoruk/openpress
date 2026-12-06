@@ -1,0 +1,51 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.06.13.37.18;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
+@
+text
+@-- The statements of assertions (note REVIEW-2).  Times are the
+-- database's own.
+
+-- name: assertion.next
+select nextval('op_assertion_number') as assertion_no;
+
+-- name: assertion.insert
+insert into op_assertion (assertion_no, kind, work_no, revision_no,
+                          person_no, signed_as, asserted_at)
+values (:assertionNo, :kind, :workNo, :revisionNo, :personNo, :signedAs,
+        'now'::datetime);
+
+-- name: assertion.numbered
+select assertion_no, kind, work_no, revision_no, person_no, signed_as,
+       asserted_at
+  from op_assertion
+ where assertion_no = :assertionNo;
+
+-- name: assertionPart.insert
+insert into op_assertion_text (assertion_no, part_no, body)
+values (:assertionNo, :partNo, :body);
+
+-- name: assertionPart.of
+-- In the order in which they make the text.
+select assertion_no, part_no, body
+  from op_assertion_text
+ where assertion_no = :assertionNo
+ order by part_no;
+@

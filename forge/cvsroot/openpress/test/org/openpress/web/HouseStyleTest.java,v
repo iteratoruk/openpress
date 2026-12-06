@@ -1,9 +1,14 @@
-head	1.8;
+head	1.9;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.9
+date	2026.12.06.13.37.18;	author miles;	state Exp;
+branches;
+next	1.8;
 
 1.8
 date	2026.12.06.11.44.59;	author miles;	state Exp;
@@ -50,15 +55,9 @@ desc
 @@
 
 
-1.8
+1.9
 log
-@The pages and letters of asking for reviews (note REVIEW-1): the
-reviewers of a work at /works/HANDLE/reviewers, for its editors; the
-link of a request at /review/TOKEN, answered yes or no by whoever is
-signed in; the letters review-asked, review-agreed and
-review-declined; and the papers one reviews on the page of one's
-account.  STYLE-1, 5.1: the label of a button that is one of a choice
-comes after it.
+@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
 @
 text
 @/*
@@ -368,6 +367,43 @@ public class HouseStyleTest extends TestCase {
         page("review, declined", new ShowPage(templates,
                 "review/declined.html").answer(reading));
         page("account, reviewing", showAccount.answer(reading));
+
+        // Returning a review (REVIEW-2).
+        WriteReview writeReview = new WriteReview(works, reviews, accounts,
+                                                  templates);
+        Request asking = new Request("r", "GET", "/", named);
+        SignedIn.signIn(asking.beginSession(), charles);
+        Request writing = new Request("r", "POST", "/", named);
+        SignedIn.signIn(writing.beginSession(), charles);
+        page("work, for a reviewer", showWork.answer(asking));
+        page("write review", writeReview.answer(asking));
+        page("write review, refused", writeReview.answer(writing.with(fields(
+                new String[] { "token", token(writeReview.answer(writing)),
+                               "show", "pressed", "report", "" }))));
+        String report = "A <careful> paper & a *good* one.\n\n"
+                        + "The second table\n----------------\n\n"
+                        + "> does not\n> add up\n\n* one\n* two\n\n"
+                        + "    10 + 10 = 30\n\nSee http://example.org/a?b&c";
+        String note = "I know <him> & his work.";
+        page("write review, shown", writeReview.answer(writing.with(fields(
+                new String[] { "token", token(writeReview.answer(writing)),
+                               "show", "pressed", "recommendation", "revise",
+                               "report", report, "note", note }))));
+        page("write review, changed", writeReview.answer(writing.with(fields(
+                new String[] { "token", token(writeReview.answer(writing)),
+                               "sign", "pressed", "shown", "0123",
+                               "recommendation", "revise",
+                               "report", report, "note", note }))));
+        int number = reviews.sign(charles, work, "revise", report,
+                                  note).getAssertionNo();
+        Map numbered = new HashMap(named);
+        numbered.put("review", String.valueOf(number));
+        Request readingIt = new Request("r", "GET", "/", numbered);
+        SignedIn.signIn(readingIt.beginSession(), grace);
+        page("review returned", new ShowReview(works, reviews, accounts,
+                templates).answer(readingIt));
+        page("work, reviewed", showWork.answer(asking));
+        page("reviewers, reviewed", askReviewers.answer(looking));
     }
 
     private Manuscript paper() {
@@ -418,7 +454,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(32, names.size());
+        assertEquals(40, names.size());
     }
 
     /** 3.1 */
@@ -539,7 +575,8 @@ public class HouseStyleTest extends TestCase {
         String[] refused = { "register, refused", "sign in, refused",
                              "forgotten, refused", "reset, refused",
                              "work, not typeset", "reviewers, refused",
-                             "review, refused" };
+                             "review, refused", "write review, refused",
+                             "write review, changed" };
         for (int i = 0; i < refused.length; i++) {
             String text = text(refused[i]);
             assert(refused[i] + " shows no refusal",
@@ -651,6 +688,27 @@ public class HouseStyleTest extends TestCase {
         }
     }
 }
+@
+
+
+1.8
+log
+@The pages and letters of asking for reviews (note REVIEW-1): the
+reviewers of a work at /works/HANDLE/reviewers, for its editors; the
+link of a request at /review/TOKEN, answered yes or no by whoever is
+signed in; the letters review-asked, review-agreed and
+review-declined; and the papers one reviews on the page of one's
+account.  STYLE-1, 5.1: the label of a button that is one of a choice
+comes after it.
+@
+text
+@d308 37
+d395 1
+a395 1
+        assertEquals(32, names.size());
+d516 2
+a517 1
+                             "review, refused" };
 @
 
 

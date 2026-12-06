@@ -1,10 +1,15 @@
-head	1.4;
+head	1.5;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.06.13.37.18;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.04.11.18.17;	author miles;	state Exp;
@@ -37,14 +42,25 @@ desc
 @@
 
 
+1.5
+log
+@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
+@
+text
+@depends = ['iterator-sql', 'iterator-web', 'iterator-template',
+           'iterator-queue', 'iterator-mail', 'iterator-text']
+webapp = 'web'
+@
+
+
 1.4
 log
 @Letters: the messages waiting on the queue "mail" are written from the forms mail/KIND.txt and handed to the mail system by a worker of their own, /etc/init.d/openpress-mail (note LETTER-1).  The letters of registration are the first.  Plain text that reads properly in Pine.
 @
 text
-@depends = ['iterator-sql', 'iterator-web', 'iterator-template',
+@d2 1
+a2 1
            'iterator-queue', 'iterator-mail']
-webapp = 'web'
 @
 
 

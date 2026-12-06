@@ -26,6 +26,7 @@ import com.iterator.sql.SchemaChange;
 import com.iterator.sql.StatementFile;
 
 import org.openpress.account.Accounts;
+import org.openpress.assertion.Assertions;
 import org.openpress.journal.Journals;
 import org.openpress.typeset.Typesettings;
 import org.openpress.work.Works;
@@ -50,6 +51,8 @@ public final class Tables {
             SchemaChange.beside(Journals.class, "005-journals.sql"),
             SchemaChange.beside(Typesettings.class, "006-typesetting.sql"),
             SchemaChange.beside(Journals.class, "007-reviews.sql"),
+            SchemaChange.beside(Assertions.class, "008-assertions.sql"),
+            SchemaChange.beside(Journals.class, "009-reviews-returned.sql"),
         };
     }
 

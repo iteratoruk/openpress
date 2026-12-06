@@ -88,6 +88,12 @@ public class ShowWork implements Action {
         // The way to its reviewers, for its editors alone (REVIEW-1,
         // 3.2).
         values.put("mayAsk", new Boolean(reviews.mayAsk(reader, work)));
+        // The way to write a review, for whoever one is awaited of,
+        // and to the review they returned (REVIEW-2, 3.3).
+        values.put("awaited",
+                   new Boolean(reviews.awaited(reader, work) != null));
+        values.put("returned", reader == null ? null
+                               : reviews.returnedBy(reader, work));
         return Response.html(templates.render("work/show.html", values));
     }
 }

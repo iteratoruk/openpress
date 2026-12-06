@@ -1211,3 +1211,128 @@ The trial, through Apache from the host, with two invented historians:
 Not tried: declining and a lapsed request through Apache (both are in the
 tests), and the pages in a real browser. The full replay from the golden
 image has still not been run.
+
+## 6 December 2026, afternoon: reviewers return reviews
+
+Whoever agreed to review a paper can now write the review, see it as it
+will read, and sign it (note `openpress/doc/review-2.txt`, REVIEW-2). The
+user decided four things: a review is a recommendation, a report for the
+author and an optional note for the editors alone; the report is typed as
+plain text; a review is final once signed, after a preview; and the author
+will be shown the report without the reviewer's name, which settles open
+question 1 of the guide.
+
+### Two faults found on the way: text was not UTF-8 all the way
+
+A report pasted from a word processor has dashes and curly quotation marks.
+The first test that sent one through the database got question marks back.
+The 6.5 JDBC driver calls `getBytes()` with the JVM's own encoding, which is
+ISO 8859-1 here, and has no setting for it (seen by disassembling it in the
+guest). Every character outside Latin-1 had been stored as `?` since the
+first table; nothing in the installed database had one, so nothing was lost
+(a dump was searched for bytes above 127 and had none).
+
+`Mapper` now writes each value in UTF-8 and hands the driver a String in
+which each character is one of those bytes; reading does the reverse (note
+`iterator-sql/doc/sql-7.txt`, SQL-7). No byte of a multi-byte UTF-8
+character is an ASCII character, so the driver's quoting is undisturbed.
+The alternative was a database in another encoding with a driver that
+converts, which the 6.5 driver cannot do. The database stays `SQL_ASCII`;
+its `length()` counts bytes, which the tests of assertions had to allow for.
+
+The same fault had a twin in front. Servlet 2.2 has no way to tell the
+engine what character set a form was sent in, so Tomcat makes of each byte
+a character. Forms that send files were already read as UTF-8 by our own
+parser (WEB-3, 3.4); ordinary forms were not, so a name registered with a
+Polish letter would have reached the action as two wrong characters.
+`DispatchServlet` now reads each parameter's bytes as UTF-8 (WEB-1, 3.3,
+amended). Both were tried through Apache: a report with curly quotes, an
+em dash, a pound sign and an L with stroke came back whole in the page and
+is UTF-8 in the table (`305 201` for the L, by `od`).
+
+### Choices taken on our own recommendation
+
+A review is stored as the guide's first **assertion**: `op_assertion` is a
+statement by a person about a revision of a work, and `op_review` holds
+what only a review has. The package `org.openpress.assertion` knows nothing
+of reviews, so that the other kinds can follow without touching it.
+
+PostgreSQL 6.5 holds no row larger than about 8,000 bytes and no statement
+longer than 16,382 (both tried: `Tuple is too big: size 8240`, and `psql`
+fell over with a segmentation fault on the longer statement). A report of
+forty thousand characters therefore cannot be one value. The text of an
+assertion is kept in parts of 2,000 characters in `op_assertion_text`,
+which leaves room for three bytes a character. The alternatives were a
+file in the file store, which cannot be searched with the database's tools
+and which the user's choice of typed text was meant to avoid, and 6.5's
+large objects, which as far as I recall `pg_dump` does not dump (not
+checked in the guest, since the parts made it unnecessary).
+
+What is signed is exactly what was shown. The preview page carries the
+SHA-1 of what it showed in a hidden field; a form sent to be signed that
+holds anything else is shown again and not signed. The first design let
+the reviewer edit after the preview and sign what the form then held; the
+second considered was to carry the text itself in hidden fields, but HTML
+4.01 lets a browser drop line feeds from attribute values, and a report is
+made of them.
+
+Line ends become single line feeds, and empty lines before a report and
+blank space after it are dropped, so that what a browser does to a text
+area on the way back is not taken for a change.
+
+The letter to the editor says only that a review has been returned and
+where. It does not say what the review recommends: a letter is read
+wherever its reader happens to be.
+
+The page of a review sends a reader who is not signed in to sign in and
+back, whatever the address, because the editor arrives from that letter.
+This was found in the trial: the letter promised it and the page gave 404.
+Every other private page still gives a stranger 404.
+
+A report and a note are rendered by `iterator-text`, which `openpress` now
+depends on. Recommendations are stored as `accept`, `revise` and `reject`.
+
+### Red before green
+
+Every new test was seen failing first: `MapperTest` (two, then a third for
+the encoding check), `DispatchServletTest` (one; a second test that guards
+an engine which decodes properly passed from the start, as it should),
+`AssertionsTest` (six against a class that did nothing),
+`ReturnedReviewsTest` (fourteen of seventeen; the three that passed assert
+that nothing is signed), `LettersTest` (one), `ReturnReviewPagesTest`
+(fifteen of seventeen, then the one for readers not signed in) and
+`HouseStyleTest` (six). `HouseStyleTest` now renders forty pages.
+
+### The trial, through Apache from the host
+
+Robert Kellaway's page of Miles's paper offered "Write your review of this
+paper"; Hannah Whitcombe's and Miles's did not, and the page for writing
+one gave each of them, and a stranger, 404. An empty form was refused field
+by field. A report of 35,000 characters, four in seven of them outside
+ASCII, was shown whole (a page of 283,069 bytes), so a long form survives
+`mod_jserv` and Tomcat. Kellaway's report on the paper was shown as it will
+read; sent to be signed with the recommendation changed, it was shown again
+with words saying so; sent as shown, it was signed as review 1. The page
+for writing then sent him on to it, and his page of the paper links it.
+Hannah reads it at `/works/1999.1/0001/reviews/1`, her list of reviewers
+links it with "recommending: revise", and she was sent the letter. Miles
+gets 404 for it, and neither his page of the paper nor his account page
+has any address of a review.
+
+Not tried through Apache: the limit of 40,000 characters (my trial text was
+35,000 by a mistake of arithmetic, and Kellaway's form was gone once he had
+signed), a second reviewer, and the pages in a real browser. The full
+replay from the golden image has still not been run.
+
+### The test database again
+
+The build ran over ten minutes: `openpress_test` was 513 MB a day after it
+was last recreated, though the hourly vacuum had run. Recreated, the next
+builds were quick, and four builds later it was 183 MB and slow again:
+about 45 MB a build, most of it `pg_attribute` and its indexes, which 6.5's
+vacuum does not shrink. An hourly vacuum cannot keep up with a session of
+many builds. Recreating the database before each build would; that is not
+done yet.
+
+An abstract is still one value in `op_revision`, so one over about 8,000
+bytes fails; with UTF-8 a character outside ASCII now counts two or three.

@@ -1,10 +1,15 @@
-head	1.5;
+head	1.6;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.6
+date	2026.12.06.13.37.17;	author miles;	state Exp;
+branches;
+next	1.5;
 
 1.5
 date	2026.12.03.17.42.22;	author miles;	state Exp;
@@ -42,13 +47,9 @@ desc
 @@
 
 
-1.5
+1.6
 log
-@Form: the texts a reader sent, bound to a bean field by field, with
-refusals in words for the reader and a token kept in the session so
-that a form sent twice is known (WEB-2, sections 5 and 6).  What was
-found of Tomcat 3.0 behind mod_jserv 1.1 is in section 7: no header
-reaches a servlet through Apache.
+@The texts of an ordinary form are read as UTF-8, as those of a form that sends files already were (WEB-1, 3.3): the engine makes of each byte a character and Servlet 2.2 gives no way of telling it otherwise.
 @
 text
 @Iterator Ltd.                                                   Miles
@@ -122,6 +123,17 @@ Status of this Note
    3.3.  A parameter has a name and a text.  Where a name was sent
          more than once the first is taken.  A parameter that was
          not sent is absent (null), and so is none of them an error.
+
+         The text is what was typed.  A browser sends what is typed
+         in the character set of the page the form was on, and ours
+         are sent as UTF-8 (7.2); but the engine, which Servlet 2.2
+         gives no way of telling so, makes of each byte the
+         character of the same number.  The servlet undoes that: a
+         text in which every character is a byte is read as UTF-8.
+         One in which some character is not was read by an engine
+         that knew better, and is left as it is.  (Added 31 January
+         2000.  WEB-3, 3.4 says the same of a form that sends
+         files.)
 
    3.4.  A request can be made by hand from an identifier, a method,
          a path and a Map of parameters, which is how the test of an
@@ -262,6 +274,19 @@ Status of this Note
    Anything about who may ask for what.  Sessions, forms, cookies
    and sending the reader elsewhere are in WEB-2; the sending of
    files is still to come.
+@
+
+
+1.5
+log
+@Form: the texts a reader sent, bound to a bean field by field, with
+refusals in words for the reader and a token kept in the session so
+that a form sent twice is known (WEB-2, sections 5 and 6).  What was
+found of Tomcat 3.0 behind mod_jserv 1.1 is in section 7: no header
+reaches a servlet through Apache.
+@
+text
+@d73 11
 @
 
 

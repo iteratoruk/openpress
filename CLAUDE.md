@@ -163,7 +163,9 @@ This cycle was proven on 1 December 2026 with QEMU 10.2.1.
   a build take four minutes; vacuumed, 82 s; recreated, 67 s. 6.5's vacuum
   does not shrink indexes and it has no `REINDEX`: if the build slows
   again, drop and create `openpress_test` (as `openpress`, from
-  `template1`; `psql` takes the user only from `PGUSER`).
+  `template1`; `psql` takes the user only from `PGUSER`). It was needed
+  again on 6 December 2026: 513 MB a day after the last, a build over ten
+  minutes, though the hourly vacuum was running.
 - **Start:** run `scripts/run.sh -display none` in the background. It does not
   return while the machine is running. The kernel's and the boot scripts' messages
   appear on port 2300, followed after about ten seconds by the `login:`
@@ -935,6 +937,57 @@ Update this section as the project moves. Last updated 6 December 2026.
   the midlands`) and agreed. Miles gets 404 for his own paper's reviewers.
   For `Command` as `tomcat`, give `java` by its path
   (`/usr/local/jdk1.2.2/bin/java`): that user's shell has no `PATH` to it.
+- **Text is UTF-8 from the browser to the database** (6 December 2026;
+  notes `iterator-sql/doc/sql-7.txt`, SQL-7, and WEB-1 3.3). The 6.5 JDBC
+  driver turns Strings into bytes with the JVM's own encoding (ISO 8859-1
+  here; it has no setting), so every character outside Latin-1 was stored
+  as `?`. `Mapper` now sends each value as its UTF-8 bytes, one character
+  a byte, and reads rows back the same way; ASCII is untouched, and a
+  `Mapper` refuses to be made on a JVM whose encoding does not keep every
+  byte. Plain JDBC past the mapper (`Scratch.found`, `psql`) sees the
+  bytes; the database's `length()` counts bytes and `lower()` knows only
+  ASCII. Servlet 2.2 has no `setCharacterEncoding`, so `DispatchServlet`
+  reads each ordinary form field as UTF-8 too (multipart fields already
+  were). Bytes that are no UTF-8 come out as marks, not as an error.
+- **Returning a review** (note `openpress/doc/review-2.txt`, REVIEW-2,
+  6 December 2026). Package `org.openpress.assertion`: an `Assertion`
+  (kind, work, revision, person, `signedAs`, time, text) is kept by
+  `Assertions.store(session, assertion)` / `numbered` / `text` in
+  `op_assertion` and `op_assertion_text` (change `008-assertions.sql`),
+  **the text in parts of 2,000 characters, because PostgreSQL 6.5 holds no
+  row over about 8,000 bytes and no statement over 16,382**; neither table
+  is ever changed. A review is an assertion of kind `review` plus a row of
+  `op_review` (change `009-reviews-returned.sql`: request, recommendation
+  accept/revise/reject, note; a unique index makes one review a request).
+  In `Reviews`: `awaited(account, work)` (the agreed request no review
+  answers), `reviewObjections(recommendation, report, note)` (report at
+  most 40,000 characters, note 2,000), `Reviews.kept(text)` (line ends to
+  LF, leading empty lines and trailing space dropped), `sign(account, work,
+  recommendation, report, note)` (null when none is awaited; queues
+  `review-returned` to the editor who asked, with the review's number and
+  nothing of its content), `read(reader, work, n)` (**the editors of the
+  work and the signer only**: not the submitter, not another reviewer),
+  `returnedBy(account, work)`; `ofWork` now gives each request its
+  `review`. Pages: `WriteReview` at `/works/PREFIX/NUMBER/review` (GET,
+  POST; 404 unless a review is awaited of the reader, 302 to their review
+  once returned; button `show` renders report and note through
+  `iterator-text`'s `Markup` and stores nothing; button `sign` signs **only
+  if the hidden field `shown`, the SHA-1 of what was last shown, matches
+  what the form holds**, otherwise it is shown again), `ShowReview` at
+  `/works/PREFIX/NUMBER/reviews/N`; the work page links both for the
+  reviewer alone, and the reviewers' page links each returned review.
+  `openpress` now depends on `iterator-text`. Nothing is kept of a review
+  before it is signed. `HouseStyleTest` has 40 pages. Step 99's check now
+  also looks for the table `op_review` and for `WriteReview` in the wiring.
+  `ShowReview` alone sends a reader who is not signed in to sign in and
+  back (the editor comes from a letter), whatever the address; the other
+  private pages give a stranger 404. In the installed database Robert
+  Kellaway's review of `1999.1/0001` is review 1 (revise), at
+  `/works/1999.1/0001/reviews/1`, read by Hannah Whitcombe and by him.
+- A session of many builds bloats `openpress_test` by about 45 MB a build
+  (measured 6 December 2026), faster than the hourly vacuum mends, and
+  6.5's vacuum does not shrink the catalogue's indexes: recreate it when
+  test classes take over half a minute each. Not automated.
 - `iterator-web` sends files (note `doc/web-4.txt`, WEB-4):
   `Response.file(type, file)` (no text; `getFile()`), sent a piece at a
   time with no character set, though Tomcat 3.0 adds `charset=iso-8859-1`

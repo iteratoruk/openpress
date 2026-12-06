@@ -1,9 +1,14 @@
-head	1.5;
+head	1.6;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.6
+date	2026.12.06.13.37.18;	author miles;	state Exp;
+branches;
+next	1.5;
 
 1.5
 date	2026.12.06.11.44.59;	author miles;	state Exp;
@@ -35,15 +40,9 @@ desc
 @@
 
 
-1.5
+1.6
 log
-@The pages and letters of asking for reviews (note REVIEW-1): the
-reviewers of a work at /works/HANDLE/reviewers, for its editors; the
-link of a request at /review/TOKEN, answered yes or no by whoever is
-signed in; the letters review-asked, review-agreed and
-review-declined; and the papers one reviews on the page of one's
-account.  STYLE-1, 5.1: the label of a button that is one of a choice
-comes after it.
+@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
 @
 text
 @/*
@@ -136,9 +135,30 @@ public class ShowWork implements Action {
         // The way to its reviewers, for its editors alone (REVIEW-1,
         // 3.2).
         values.put("mayAsk", new Boolean(reviews.mayAsk(reader, work)));
+        // The way to write a review, for whoever one is awaited of,
+        // and to the review they returned (REVIEW-2, 3.3).
+        values.put("awaited",
+                   new Boolean(reviews.awaited(reader, work) != null));
+        values.put("returned", reader == null ? null
+                               : reviews.returnedBy(reader, work));
         return Response.html(templates.render("work/show.html", values));
     }
 }
+@
+
+
+1.5
+log
+@The pages and letters of asking for reviews (note REVIEW-1): the
+reviewers of a work at /works/HANDLE/reviewers, for its editors; the
+link of a request at /review/TOKEN, answered yes or no by whoever is
+signed in; the letters review-asked, review-agreed and
+review-declined; and the papers one reviews on the page of one's
+account.  STYLE-1, 5.1: the label of a button that is one of a choice
+comes after it.
+@
+text
+@d91 6
 @
 
 

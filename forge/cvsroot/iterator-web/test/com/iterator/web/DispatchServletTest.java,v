@@ -1,10 +1,15 @@
-head	1.7;
+head	1.8;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.8
+date	2026.12.06.13.37.17;	author miles;	state Exp;
+branches;
+next	1.7;
 
 1.7
 date	2026.12.05.23.17.11;	author miles;	state Exp;
@@ -52,10 +57,9 @@ desc
 @@
 
 
-1.7
+1.8
 log
-@Answers that are files (note WEB-4): Response.file sends a file's bytes as
-they are, a piece at a time, for a PDF that only some readers may have.
+@The texts of an ordinary form are read as UTF-8, as those of a form that sends files already were (WEB-1, 3.3): the engine makes of each byte a character and Servlet 2.2 gives no way of telling it otherwise.
 @
 text
 @/*
@@ -153,6 +157,25 @@ public class DispatchServletTest extends TestCase {
         FakeRequest request = new FakeRequest("GET", "", "/works/0042");
         request.send("page", new String[] { "2", "3" });
         assertEquals("GET /works/0042 0042 2",
+                     text(asked(servlet(1000), request)));
+    }
+
+    /** 3.3: what was typed, not the bytes it was sent as. */
+    public void testAParameterIsReadAsUtf8() throws Exception {
+        String typed = "\u0141ukasiewicz \u2014 " + CAFE;
+        FakeRequest request = new FakeRequest("GET", "", "/works/0042");
+        request.send("page", new String[] {
+            new String(typed.getBytes("UTF8"), "8859_1") });
+        assertEquals("GET /works/0042 0042 " + typed,
+                     text(asked(servlet(1000), request)));
+    }
+
+    /** 3.3: an engine that read the characters itself is believed. */
+    public void testAParameterReadAlreadyIsLeftAlone() throws Exception {
+        String typed = "\u0141ukasiewicz \u2014 " + CAFE;
+        FakeRequest request = new FakeRequest("GET", "", "/works/0042");
+        request.send("page", new String[] { typed });
+        assertEquals("GET /works/0042 0042 " + typed,
                      text(asked(servlet(1000), request)));
     }
 
@@ -501,6 +524,16 @@ public class DispatchServletTest extends TestCase {
         assertEquals(0, response.bytes().length);
     }
 }
+@
+
+
+1.7
+log
+@Answers that are files (note WEB-4): Response.file sends a file's bytes as
+they are, a piece at a time, for a PDF that only some readers may have.
+@
+text
+@d99 19
 @
 
 
