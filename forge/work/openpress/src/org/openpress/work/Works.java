@@ -117,21 +117,35 @@ public class Works {
         check(manuscript);
         return (Work) database.transact(new com.iterator.sql.Work() {
             public Object run(DatabaseSession session) {
-                Work asked = new Work();
-                asked.setHandle(handle);
                 // Whoever else is revising this work waits here.
-                Work work = (Work) session.queryOne("work.lock", asked,
-                                                    Work.class);
+                Work work = lock(session, handle);
                 if (work == null) {
                     throw new IllegalArgumentException("there is no work "
                                                        + handle);
                 }
-                store(session, work, manuscript);
-                happened(session, work, WorkEvent.REVISED, work.getState(),
-                         null);
-                return read(session, handle);
+                return revise(session, work, manuscript, work.getState(),
+                              null);
             }
         });
+    }
+
+    /**
+     * Stores a manuscript as the next revision of a work, within a
+     * transaction of the caller's, who holds the work (lock).
+     *
+     * @param state the state the work is then in
+     * @param personNo who sent it; null if that is not known
+     * @return the work as it then is
+     * @exception IllegalArgumentException if the manuscript is not
+     *            fit to be stored
+     */
+    public Work revise(DatabaseSession session, Work held,
+                       Manuscript manuscript, String state,
+                       Integer personNo) {
+        check(manuscript);
+        store(session, held, manuscript);
+        happened(session, held, WorkEvent.REVISED, state, personNo);
+        return read(session, held.getHandle());
     }
 
     /**

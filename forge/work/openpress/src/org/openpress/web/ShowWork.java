@@ -31,8 +31,11 @@ import com.iterator.web.Request;
 
 import org.openpress.account.Account;
 import org.openpress.account.Accounts;
+import org.openpress.journal.Decision;
 import org.openpress.journal.Decisions;
+import org.openpress.journal.Reply;
 import org.openpress.journal.Reviews;
+import org.openpress.journal.Revisions;
 import org.openpress.journal.Submissions;
 import org.openpress.typeset.Typesettings;
 import org.openpress.work.Revision;
@@ -50,13 +53,16 @@ public class ShowWork implements Action {
     private Submissions submissions;
     private Reviews reviews;
     private Decisions decisions;
+    private Revisions revisions;
     private Accounts accounts;
     private Typesettings typesettings;
     private Templates templates;
 
     public ShowWork(Works works, Submissions submissions, Reviews reviews,
-                    Decisions decisions, Accounts accounts,
-                    Typesettings typesettings, Templates templates) {
+                    Decisions decisions, Revisions revisions,
+                    Accounts accounts, Typesettings typesettings,
+                    Templates templates) {
+        this.revisions = revisions;
         this.works = works;
         this.submissions = submissions;
         this.reviews = reviews;
@@ -76,17 +82,17 @@ public class ShowWork implements Action {
         if (work == null || !submissions.maySee(reader, work)) {
             return Response.notFound();
         }
-        List revisions = new ArrayList(work.getRevisions());
-        Collections.reverse(revisions);
+        List latestFirst = new ArrayList(work.getRevisions());
+        Collections.reverse(latestFirst);
         Map values = new HashMap();
         values.put("work", work);
-        Revision current = (Revision) revisions.get(0);
+        Revision current = (Revision) latestFirst.get(0);
         values.put("current", current);
         // The proof of the latest revision, or why there is none
         // (TYPESET-1, 6.3).
         values.put("typesetting", typesettings.latest(work.getWorkNo(),
                 current.getRevisionNo()));
-        values.put("revisions", revisions);
+        values.put("revisions", latestFirst);
         values.put("submission", submissions.ofWork(work.getWorkNo()));
         // The way to its reviewers, for its editors alone (REVIEW-1,
         // 3.2).
@@ -98,8 +104,30 @@ public class ShowWork implements Action {
         // 7.4).
         values.put("mayDecide", new Boolean(reviews.mayAsk(reader, work)
                                             && decisions.isOpen(work)));
-        values.put("decisions", decisions.mayRead(reader, work)
-                ? decisions.ofWork(work.getWorkNo()) : new ArrayList());
+        // The decisions and the author's replies in the order in which
+        // they were signed, for the same readers (REVISE-1, 7.4).
+        List record = new ArrayList();
+        if (decisions.mayRead(reader, work)) {
+            List made = decisions.ofWork(work.getWorkNo());
+            List replies = revisions.ofWork(work.getWorkNo());
+            int d = 0;
+            int r = 0;
+            while (d < made.size() || r < replies.size()) {
+                boolean decision = r == replies.size()
+                        || (d < made.size()
+                            && ((Decision) made.get(d)).getAssertionNo()
+                               < ((Reply) replies.get(r)).getAssertionNo());
+                Map entry = new HashMap();
+                entry.put("kind", decision ? "decision" : "reply");
+                entry.put("it", decision ? made.get(d++) : replies.get(r++));
+                record.add(entry);
+            }
+        }
+        values.put("record", record);
+        // The way to send it again, for its submitter while a revised
+        // paper would be taken (REVISE-1, 4.1).
+        String occasion = revisions.occasion(reader, work);
+        values.put("occasion", occasion == null ? "" : occasion);
         values.put("awaited",
                    new Boolean(reviews.awaited(reader, work) != null));
         values.put("returned", reader == null ? null

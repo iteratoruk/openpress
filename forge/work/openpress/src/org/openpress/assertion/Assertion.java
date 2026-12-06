@@ -33,6 +33,9 @@ public class Assertion {
     /** The kind of an editor's decision (note DECISION-1). */
     public static final String DECISION = "decision";
 
+    /** The kind of an author's reply (note REVISE-1). */
+    public static final String REPLY = "reply";
+
     private int assertionNo;
     private String kind;
     private int workNo;

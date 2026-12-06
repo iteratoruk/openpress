@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.15.54.13;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.14.45.11;	author miles;	state Exp;
@@ -15,19 +20,19 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The editors' decision (note DECISION-1).  Any editor of a work decides
-on its latest revision: accept, revise or reject, with words to the
-author, shown first and signed as shown.  Kept as an assertion of the
-kind 'decision' and a row of op_decision (change 010); one decision to
-a revision, never changed.  Each is an event of the work and sets its
-state (Works.record).  Letters to the author, to the reviewers whose
-reviews are in, and to those still asked.  A decision closes the
-requests made before it, by their numbers and not by the clock, and
-nobody is asked while a work is not open.  The author and the editors
-read the decision with the reports, which carry no names.  The list of
-requests is one template for the two pages that show it.
+@The revised paper (note REVISE-1).  The author of a work sends it
+again when the editors have asked for revision, with a reply to them
+that is shown first and sent only as shown, or when its proof would
+not typeset, without one; at no other time.  The reply is an assertion
+of the kind 'reply' and a row of op_reply (change 011), one to a
+decision.  A paper that answers a decision is 'revised' and open
+again for a decision and for reviews; somebody asked before may be
+asked again.  Letters to the author and to the editors of the work.
+Whoever agreed to review and was told no review was needed sees the
+work no longer; whoever returned a review still does.  The fields of
+a paper's form are PaperForm, for Submit and ReviseWork alike.
 @
 text
 @/*
@@ -64,6 +69,7 @@ import org.openpress.account.Account;
 import org.openpress.account.Accounts;
 import org.openpress.journal.Decision;
 import org.openpress.journal.Decisions;
+import org.openpress.journal.Revisions;
 import org.openpress.work.Work;
 import org.openpress.work.Works;
 
@@ -78,11 +84,14 @@ public class ShowDecision implements Action {
 
     private Works works;
     private Decisions decisions;
+    private Revisions revisions;
     private Accounts accounts;
     private Templates templates;
 
-    public ShowDecision(Works works, Decisions decisions, Accounts accounts,
+    public ShowDecision(Works works, Decisions decisions,
+                        Revisions revisions, Accounts accounts,
                         Templates templates) {
+        this.revisions = revisions;
         this.works = works;
         this.decisions = decisions;
         this.accounts = accounts;
@@ -127,7 +136,41 @@ public class ShowDecision implements Action {
         values.put("decided", WriteReview.words(decision.getDecision()));
         values.put("wordsHtml", WriteReview.rendered(decision.getWords(), 3));
         values.put("reports", reports);
+        // The way to answer it, for the author while it is the
+        // decision the work awaits a revised paper for (REVISE-1, 4.1).
+        List made = decisions.ofWork(work.getWorkNo());
+        values.put("mayRevise", new Boolean(
+                Revisions.DECISION.equals(
+                        this.revisions.occasion(reader, work))
+                && ((Decision) made.get(made.size() - 1)).getAssertionNo()
+                   == decision.getAssertionNo()));
         return Response.html(templates.render("work/decision.html", values));
     }
 }
 @
+
+
+1.1
+log
+@The editors' decision (note DECISION-1).  Any editor of a work decides
+on its latest revision: accept, revise or reject, with words to the
+author, shown first and signed as shown.  Kept as an assertion of the
+kind 'decision' and a row of op_decision (change 010); one decision to
+a revision, never changed.  Each is an event of the work and sets its
+state (Works.record).  Letters to the author, to the reviewers whose
+reviews are in, and to those still asked.  A decision closes the
+requests made before it, by their numbers and not by the clock, and
+nobody is asked while a work is not open.  The author and the editors
+read the decision with the reports, which carry no names.  The list of
+requests is one template for the two pages that show it.
+@
+text
+@d35 1
+d50 1
+d54 2
+a55 1
+    public ShowDecision(Works works, Decisions decisions, Accounts accounts,
+d57 1
+d102 8
+@
+

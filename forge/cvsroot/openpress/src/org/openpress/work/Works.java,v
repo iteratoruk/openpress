@@ -1,10 +1,15 @@
-head	1.5;
+head	1.6;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.6
+date	2026.12.06.15.54.13;	author miles;	state Exp;
+branches;
+next	1.5;
 
 1.5
 date	2026.12.06.14.45.11;	author miles;	state Exp;
@@ -42,19 +47,19 @@ desc
 @@
 
 
-1.5
+1.6
 log
-@The editors' decision (note DECISION-1).  Any editor of a work decides
-on its latest revision: accept, revise or reject, with words to the
-author, shown first and signed as shown.  Kept as an assertion of the
-kind 'decision' and a row of op_decision (change 010); one decision to
-a revision, never changed.  Each is an event of the work and sets its
-state (Works.record).  Letters to the author, to the reviewers whose
-reviews are in, and to those still asked.  A decision closes the
-requests made before it, by their numbers and not by the clock, and
-nobody is asked while a work is not open.  The author and the editors
-read the decision with the reports, which carry no names.  The list of
-requests is one template for the two pages that show it.
+@The revised paper (note REVISE-1).  The author of a work sends it
+again when the editors have asked for revision, with a reply to them
+that is shown first and sent only as shown, or when its proof would
+not typeset, without one; at no other time.  The reply is an assertion
+of the kind 'reply' and a row of op_reply (change 011), one to a
+decision.  A paper that answers a decision is 'revised' and open
+again for a decision and for reviews; somebody asked before may be
+asked again.  Letters to the author and to the editors of the work.
+Whoever agreed to review and was told no review was needed sees the
+work no longer; whoever returned a review still does.  The fields of
+a paper's form are PaperForm, for Submit and ReviseWork alike.
 @
 text
 @/*
@@ -176,21 +181,35 @@ public class Works {
         check(manuscript);
         return (Work) database.transact(new com.iterator.sql.Work() {
             public Object run(DatabaseSession session) {
-                Work asked = new Work();
-                asked.setHandle(handle);
                 // Whoever else is revising this work waits here.
-                Work work = (Work) session.queryOne("work.lock", asked,
-                                                    Work.class);
+                Work work = lock(session, handle);
                 if (work == null) {
                     throw new IllegalArgumentException("there is no work "
                                                        + handle);
                 }
-                store(session, work, manuscript);
-                happened(session, work, WorkEvent.REVISED, work.getState(),
-                         null);
-                return read(session, handle);
+                return revise(session, work, manuscript, work.getState(),
+                              null);
             }
         });
+    }
+
+    /**
+     * Stores a manuscript as the next revision of a work, within a
+     * transaction of the caller's, who holds the work (lock).
+     *
+     * @@param state the state the work is then in
+     * @@param personNo who sent it; null if that is not known
+     * @@return the work as it then is
+     * @@exception IllegalArgumentException if the manuscript is not
+     *            fit to be stored
+     */
+    public Work revise(DatabaseSession session, Work held,
+                       Manuscript manuscript, String state,
+                       Integer personNo) {
+        check(manuscript);
+        store(session, held, manuscript);
+        happened(session, held, WorkEvent.REVISED, state, personNo);
+        return read(session, held.getHandle());
     }
 
     /**
@@ -404,6 +423,38 @@ public class Works {
         return digits;
     }
 }
+@
+
+
+1.5
+log
+@The editors' decision (note DECISION-1).  Any editor of a work decides
+on its latest revision: accept, revise or reject, with words to the
+author, shown first and signed as shown.  Kept as an assertion of the
+kind 'decision' and a row of op_decision (change 010); one decision to
+a revision, never changed.  Each is an event of the work and sets its
+state (Works.record).  Letters to the author, to the reviewers whose
+reviews are in, and to those still asked.  A decision closes the
+requests made before it, by their numbers and not by the clock, and
+nobody is asked while a work is not open.  The author and the editors
+read the decision with the reports, which carry no names.  The list of
+requests is one template for the two pages that show it.
+@
+text
+@a119 2
+                Work asked = new Work();
+                asked.setHandle(handle);
+d121 1
+a121 2
+                Work work = (Work) session.queryOne("work.lock", asked,
+                                                    Work.class);
+d126 2
+a127 4
+                store(session, work, manuscript);
+                happened(session, work, WorkEvent.REVISED, work.getState(),
+                         null);
+                return read(session, handle);
+d130 19
 @
 
 

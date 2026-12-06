@@ -1,9 +1,14 @@
-head	1.12;
+head	1.13;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.13
+date	2026.12.06.15.54.13;	author miles;	state Exp;
+branches;
+next	1.12;
 
 1.12
 date	2026.12.06.14.45.11;	author miles;	state Exp;
@@ -70,19 +75,19 @@ desc
 @@
 
 
-1.12
+1.13
 log
-@The editors' decision (note DECISION-1).  Any editor of a work decides
-on its latest revision: accept, revise or reject, with words to the
-author, shown first and signed as shown.  Kept as an assertion of the
-kind 'decision' and a row of op_decision (change 010); one decision to
-a revision, never changed.  Each is an event of the work and sets its
-state (Works.record).  Letters to the author, to the reviewers whose
-reviews are in, and to those still asked.  A decision closes the
-requests made before it, by their numbers and not by the clock, and
-nobody is asked while a work is not open.  The author and the editors
-read the decision with the reports, which carry no names.  The list of
-requests is one template for the two pages that show it.
+@The revised paper (note REVISE-1).  The author of a work sends it
+again when the editors have asked for revision, with a reply to them
+that is shown first and sent only as shown, or when its proof would
+not typeset, without one; at no other time.  The reply is an assertion
+of the kind 'reply' and a row of op_reply (change 011), one to a
+decision.  A paper that answers a decision is 'revised' and open
+again for a decision and for reviews; somebody asked before may be
+asked again.  Letters to the author and to the editors of the work.
+Whoever agreed to review and was told no review was needed sees the
+work no longer; whoever returned a review still does.  The fields of
+a paper's form are PaperForm, for Submit and ReviseWork alike.
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -115,6 +120,8 @@ text
                     { class: "org.openpress.journal.Reviews",
                       method: "statements" },
                     { class: "org.openpress.journal.Decisions",
+                      method: "statements" },
+                    { class: "org.openpress.journal.Revisions",
                       method: "statements" },
                     { class: "org.openpress.assertion.Assertions",
                       method: "statements" },
@@ -177,6 +184,10 @@ text
   decisions: { class: "org.openpress.journal.Decisions",
                args: [{ ref: "database" }] },
 
+  // Revised papers and their authors' replies (note REVISE-1).
+  revisions: { class: "org.openpress.journal.Revisions",
+               args: [{ ref: "database" }, { ref: "works" }] },
+
   // The record of typesettings; the typesetting itself is done by the
   // worker of /etc/openpress/typeset (note TYPESET-1).  A revision is
   // typeset again from the shell:
@@ -224,8 +235,8 @@ text
   showWork: { class: "org.openpress.web.ShowWork",
               args: [{ ref: "works" }, { ref: "submissions" },
                      { ref: "reviews" }, { ref: "decisions" },
-                     { ref: "accounts" }, { ref: "typesettings" },
-                     { ref: "templates" }] },
+                     { ref: "revisions" }, { ref: "accounts" },
+                     { ref: "typesettings" }, { ref: "templates" }] },
   askReviewers: { class: "org.openpress.web.AskReviewers",
                   args: [{ ref: "works" }, { ref: "reviews" },
                          { ref: "decisions" }, { ref: "accounts" },
@@ -233,10 +244,19 @@ text
   decideWork: { class: "org.openpress.web.DecideWork",
                 args: [{ ref: "works" }, { ref: "submissions" },
                        { ref: "reviews" }, { ref: "decisions" },
-                       { ref: "accounts" }, { ref: "templates" }] },
+                       { ref: "revisions" }, { ref: "accounts" },
+                       { ref: "templates" }] },
   showDecision: { class: "org.openpress.web.ShowDecision",
                   args: [{ ref: "works" }, { ref: "decisions" },
-                         { ref: "accounts" }, { ref: "templates" }] },
+                         { ref: "revisions" }, { ref: "accounts" },
+                         { ref: "templates" }] },
+  reviseWork: { class: "org.openpress.web.ReviseWork",
+                args: [{ ref: "works" }, { ref: "submissions" },
+                       { ref: "decisions" }, { ref: "revisions" },
+                       { ref: "accounts" }, { ref: "templates" }] },
+  showReply: { class: "org.openpress.web.ShowReply",
+               args: [{ ref: "works" }, { ref: "revisions" },
+                      { ref: "accounts" }, { ref: "templates" }] },
   answerRequest: { class: "org.openpress.web.AnswerRequest",
                    args: [{ ref: "reviews" }, { ref: "works" },
                           { ref: "submissions" }, { ref: "accounts" },
@@ -321,6 +341,16 @@ text
                           args: ["GET",
                                  "/works/:prefix/:number/decisions/:decision",
                                  { ref: "showDecision" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/works/:prefix/:number/revision",
+                                 { ref: "reviseWork" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/works/:prefix/:number/revision",
+                                 { ref: "reviseWork" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET",
+                                 "/works/:prefix/:number/replies/:reply",
+                                 { ref: "showReply" }] },
                         // Before the next, which would take "declined"
                         // for a link.
                         { class: "com.iterator.web.Route",
@@ -374,6 +404,37 @@ text
                           args: ["POST", "/reset/:reset", { ref: "reset" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }
+@
+
+
+1.12
+log
+@The editors' decision (note DECISION-1).  Any editor of a work decides
+on its latest revision: accept, revise or reject, with words to the
+author, shown first and signed as shown.  Kept as an assertion of the
+kind 'decision' and a row of op_decision (change 010); one decision to
+a revision, never changed.  Each is an event of the work and sets its
+state (Works.record).  Letters to the author, to the reviewers whose
+reviews are in, and to those still asked.  A decision closes the
+requests made before it, by their numbers and not by the clock, and
+nobody is asked while a work is not open.  The author and the editors
+read the decision with the reports, which carry no names.  The list of
+requests is one template for the two pages that show it.
+@
+text
+@d32 2
+d95 4
+d146 2
+a147 2
+                     { ref: "accounts" }, { ref: "typesettings" },
+                     { ref: "templates" }] },
+d155 2
+a156 1
+                       { ref: "accounts" }, { ref: "templates" }] },
+d159 9
+a167 1
+                         { ref: "accounts" }, { ref: "templates" }] },
+d252 10
 @
 
 

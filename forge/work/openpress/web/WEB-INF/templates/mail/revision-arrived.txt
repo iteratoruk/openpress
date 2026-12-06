@@ -1,0 +1,26 @@
+Subject: A revised paper for ${letter.journal}
+
+Dear ${letter.name},
+
+${letter.submitter} has sent ${letter.journal} a paper again:
+
+    ${letter.title}
+
+#if letter.occasion == "decision"
+It is revision ${letter.revision} of ${letter.handle}, sent in answer to the editors'
+decision.  What its author writes to the editors is at
+
+${site}/works/${letter.handle}/replies/${letter.reply}
+
+where you will be asked to sign in.  The paper is open again for a
+decision, and for reviews if you wish to ask for them.
+#else
+It is revision ${letter.revision} of ${letter.handle}.  The one before it
+could not be typeset, and this is sent to mend that.  Its page, with
+its files, is the following; you will need to be signed in to see it.
+
+${site}/works/${letter.handle}
+#end
+
+Open Press
+${site}

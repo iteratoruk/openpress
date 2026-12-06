@@ -1,0 +1,123 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Revise ${current.title} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Revise ${current.title}</h1>
+
+#if occasion == "decision"
+<p>The editors of ${submission.journalTitle} have asked you to revise
+<a href="/works/${work.handle}">${work.handle}</a>.
+<a href="/works/${work.handle}/decisions/${decision.assertionNo}">Their decision
+and the reports</a> say what they ask.  Send the paper here as you have
+revised it, with a reply to the editors.</p>
+#else
+<p>Revision ${current.revisionNo} of <a href="/works/${work.handle}">${work.handle}</a>
+could not be typeset, so nobody has been able to read it.  Its page has
+the log of the typesetting, which says what went wrong.  Send the paper
+again here, mended.</p>
+#end
+
+#if shown
+<h2>Your reply as the editors will read it</h2>
+
+<div class="report">
+$!{replyHtml}
+</div>
+
+<p>If that is your reply:
+Now choose the files of the revised paper below, and send it.  If it
+is not, change it and have it shown again.</p>
+
+#end
+<form method="post" action="/works/${work.handle}/revision" enctype="multipart/form-data">
+<div><input type="hidden" name="token" value="${form.token}">
+#if shown
+<input type="hidden" name="shown" value="${digest}">
+#end
+</div>
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+
+<h2>The paper</h2>
+
+<p>These are as they were in revision ${current.revisionNo}.  Change what
+has changed.</p>
+
+<p><label for="title">The title of the paper</label><br>
+<input type="text" name="title" id="title" size="60" maxlength="500"
+       value="${texts.title}">
+#if form.refusals.title
+<br><strong class="refusal">${form.refusals.title}</strong>
+#end
+</p>
+
+<p><label for="abstract">The abstract</label><br>
+<textarea name="abstract" id="abstract" rows="8" cols="60">${texts.abstract}</textarea>
+#if form.refusals.abstract
+<br><strong class="refusal">${form.refusals.abstract}</strong>
+#end
+</p>
+
+<p><label for="byline">The authors, one to a line</label><br>
+<textarea name="byline" id="byline" rows="4" cols="60">${texts.byline}</textarea>
+#if form.refusals.byline
+<br><strong class="refusal">${form.refusals.byline}</strong>
+#end
+</p>
+
+#if occasion == "decision"
+<h2>Your reply to the editors</h2>
+
+<p>Say what you have changed in answer to the decision and the
+reports, and what you have not changed and why.  Write it as you would
+a letter in plain text.  Leave an empty line between paragraphs.
+*Stars* about a word make it strong and _underlines_ give it emphasis;
+a line that begins with * is a point in a list, and one that begins
+with &gt; is a quotation.</p>
+
+<p>Your reply is read by the editors of the paper.  Once the revised
+paper is sent, it cannot be changed.</p>
+
+<p><label for="reply">Your reply</label><br>
+<textarea name="reply" id="reply" rows="16" cols="72">${texts.reply}</textarea>
+#if form.refusals.reply
+<br><strong class="refusal">${form.refusals.reply}</strong>
+#end
+</p>
+
+#end
+<h2>The files</h2>
+
+<p>Every file must be sent again, whether or not it has changed: the
+revised paper is what you send now and nothing else.</p>
+
+#if not sendable
+<p>Have your reply shown to you first, and choose the files after
+that: a browser cannot be asked to keep them meanwhile.</p>
+
+#end
+#include work/files.html
+
+#if occasion == "decision"
+#if shown
+<p><input type="submit" name="show" value="Show my reply again">
+<input type="submit" name="send" value="Send the revised paper"></p>
+#else
+<p><input type="submit" name="show" value="Show me how my reply will read"></p>
+#end
+#else
+<p><input type="submit" name="send" value="Send the revised paper"></p>
+#end
+</form>
+
+<p>Sending files needs Netscape Navigator or Internet Explorer, version
+3 or later.  All of it together may be at most ten million bytes.</p>
+#include site/foot.html
+</body>
+</html>

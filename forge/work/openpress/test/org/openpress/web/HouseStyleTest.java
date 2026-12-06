@@ -46,6 +46,7 @@ import org.openpress.journal.Decisions;
 import org.openpress.journal.Journals;
 import org.openpress.journal.JournalsTest;
 import org.openpress.journal.Reviews;
+import org.openpress.journal.Revisions;
 import org.openpress.journal.Submissions;
 import org.openpress.typeset.Typesetting;
 import org.openpress.typeset.Typesettings;
@@ -209,8 +210,9 @@ public class HouseStyleTest extends TestCase {
         Typesettings typesettings = new Typesettings(scratch.database(),
                                                      works);
         ShowWork showWork = new ShowWork(works, submissions, reviews,
-                new org.openpress.journal.Decisions(scratch.database()), accounts, typesettings,
-                templates);
+                new org.openpress.journal.Decisions(scratch.database()),
+                new org.openpress.journal.Revisions(scratch.database(), works), accounts,
+                typesettings, templates);
         page("work", showWork.answer(browser.with(named)));
         Typesetting typesetting = new Typesetting();
         typesetting.setTypesettingNo(typesettings.next());
@@ -347,8 +349,9 @@ public class HouseStyleTest extends TestCase {
         page("reviewers, reviewed", askReviewers.answer(looking));
 
         // The decision (DECISION-1).
+        Revisions revisions = new Revisions(scratch.database(), works);
         DecideWork decideWork = new DecideWork(works, submissions, reviews,
-                decisions, accounts, templates);
+                decisions, revisions, accounts, templates);
         page("decide", decideWork.answer(looking));
         page("decide, refused", decideWork.answer(editor.with(fields(
                 new String[] { "token", token(decideWork.answer(editor)),
@@ -370,10 +373,67 @@ public class HouseStyleTest extends TestCase {
         Request readingDecision = new Request("r", "GET", "/",
                                               numberedDecision);
         SignedIn.signIn(readingDecision.beginSession(), grace);
-        page("decision", new ShowDecision(works, decisions, accounts,
-                templates).answer(readingDecision));
+        page("decision", new ShowDecision(works, decisions, revisions,
+                accounts, templates).answer(readingDecision));
         page("work, decided", showWork.answer(looking));
         page("reviewers, decided", askReviewers.answer(looking));
+
+        // The revised paper (REVISE-1).  Ada Lovelace submitted it.
+        Account ada = accounts.find("ada@example.ac.uk");
+        ReviseWork reviseWork = new ReviseWork(works, submissions, decisions,
+                revisions, accounts, templates);
+        Request author = new Request("r", "POST", "/", named);
+        SignedIn.signIn(author.beginSession(), ada);
+        Request authorLooking = new Request("r", "GET", "/", named);
+        SignedIn.signIn(authorLooking.beginSession(), ada);
+        page("work, awaiting revision", showWork.answer(authorLooking));
+        Request authorReading = new Request("r", "GET", "/",
+                                            numberedDecision);
+        SignedIn.signIn(authorReading.beginSession(), ada);
+        page("decision, for its author", new ShowDecision(works, decisions,
+                revisions, accounts, templates).answer(authorReading));
+        page("revise", reviseWork.answer(authorLooking));
+        page("revise, refused", reviseWork.answer(author.with(fields(
+                new String[] { "token", token(reviseWork.answer(author)),
+                               "show", "pressed", "title", "",
+                               "byline", "", "reply", "" }))));
+        String reply = "Dear <Grace> & Co,\n\nThe second table *now*"
+                       + " adds up.\n\n> must add up\n\nIt does.";
+        String[] revised = { "show", "pressed",
+                "title", "On the <Motion> of Particles & Waves, Revised",
+                "abstract", "We find that they are <small>.",
+                "byline", "A. N. Fenwick\nSiobhan O'Brien\n",
+                "reply", reply };
+        Map shown = fields(revised);
+        shown.put("token", token(reviseWork.answer(author)));
+        page("revise, shown", reviseWork.answer(author.with(shown)));
+        Map changed = fields(revised);
+        changed.remove("show");
+        changed.put("send", "pressed");
+        changed.put("shown", "0123");
+        changed.put("token", token(reviseWork.answer(author)));
+        page("revise, changed", reviseWork.answer(author.with(changed)));
+        revisions.revise(ada, work, paper(), reply);
+        Map numberedReply = new HashMap(named);
+        numberedReply.put("reply", scratch.found(
+                "select assertion_no from op_reply"));
+        Request readingReply = new Request("r", "GET", "/", numberedReply);
+        SignedIn.signIn(readingReply.beginSession(), grace);
+        page("reply", new ShowReply(works, revisions, accounts,
+                templates).answer(readingReply));
+        page("work, revised", showWork.answer(looking));
+        page("decide, revised", decideWork.answer(looking));
+        // Revision 2 would not typeset, and may be mended.
+        Typesettings typesettings = new Typesettings(scratch.database(),
+                                                     works);
+        Typesetting failed = new Typesetting();
+        failed.setTypesettingNo(typesettings.next());
+        failed.setWorkNo(work.getWorkNo());
+        failed.setRevisionNo(2);
+        failed.setOutcome(Typesetting.FAILED);
+        failed.setReason("TeX stopped at an error.");
+        typesettings.record(failed);
+        page("revise, to mend a proof", reviseWork.answer(authorLooking));
     }
 
     private Manuscript paper() {
@@ -424,7 +484,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(47, names.size());
+        assertEquals(57, names.size());
     }
 
     /** 3.1 */
@@ -547,7 +607,8 @@ public class HouseStyleTest extends TestCase {
                              "work, not typeset", "reviewers, refused",
                              "review, refused", "write review, refused",
                              "write review, changed", "decide, refused",
-                             "decide, changed" };
+                             "decide, changed", "revise, refused",
+                             "revise, changed" };
         for (int i = 0; i < refused.length; i++) {
             String text = text(refused[i]);
             assert(refused[i] + " shows no refusal",

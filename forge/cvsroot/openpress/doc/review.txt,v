@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.15.54.13;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.11.04.17;	author miles;	state Exp;
@@ -15,13 +20,19 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Asking people to review a paper (note REVIEW-1): a request to a
-name and address by one of the editors of the work, who are its
-journal's editors except its submitter; a letter with a token; the
-answer of whoever is signed in; and whoever agrees may see the work.
-The pages follow.
+@The revised paper (note REVISE-1).  The author of a work sends it
+again when the editors have asked for revision, with a reply to them
+that is shown first and sent only as shown, or when its proof would
+not typeset, without one; at no other time.  The reply is an assertion
+of the kind 'reply' and a row of op_reply (change 011), one to a
+decision.  A paper that answers a decision is 'revised' and open
+again for a decision and for reviews; somebody asked before may be
+asked again.  Letters to the author and to the editors of the work.
+Whoever agreed to review and was told no review was needed sees the
+work no longer; whoever returned a review still does.  The fields of
+a paper's form are PaperForm, for Submit and ReviseWork alike.
 @
 text
 @Open Press                                                      Miles
@@ -186,7 +197,9 @@ Status of this Note
          TYPESET-1, 6.4).  They see who wrote it and who submitted
          it: the reviewer is hidden from the author, not the author
          from the reviewer (decided January 2000; the other way
-         needs manuscripts without their authors' names).
+         needs manuscripts without their authors' names).  For how
+         long somebody remains a reviewer in this sense once the
+         editors have decided, see REVISE-1, 8.
 
    6.2.  The page of one's account lists, under "Papers you are
          reviewing", each work one is a reviewer of, the latest
@@ -216,3 +229,19 @@ Status of this Note
    name in a byline is not yet a person (WORK-1, 8.2).  One person
    with two addresses, asked at both.
 @
+
+
+1.1
+log
+@Asking people to review a paper (note REVIEW-1): a request to a
+name and address by one of the editors of the work, who are its
+journal's editors except its submitter; a letter with a token; the
+answer of whoever is signed in; and whoever agrees may see the work.
+The pages follow.
+@
+text
+@d163 3
+a165 1
+         needs manuscripts without their authors' names).
+@
+

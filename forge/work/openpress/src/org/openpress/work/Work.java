@@ -77,4 +77,7 @@ public class Work {
     public static final String ACCEPTED = "accepted";
     public static final String AWAITING_REVISION = "awaiting revision";
     public static final String REJECTED = "rejected";
+
+    /** Sent again in answer to a decision (REVISE-1, 5.1). */
+    public static final String REVISED = "revised";
 }

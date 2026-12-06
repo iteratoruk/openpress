@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.15.54.13;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.05.22.56.35;	author miles;	state Exp;
@@ -15,16 +20,19 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
-sends the LaTeX source, bibliography and figures of a paper to a
-journal; a reader who is not signed in is sent to sign in and back
-again.  The page of a work is shown only to its submitter and its
-journal's editors, and the page of an account lists its submissions.
-The letters submission-received and submission-arrived.  Uploads are
-kept in /var/lib/openpress/uploads, ten million bytes at most.  The
-first paper of the Stubbs Review is the test of it.
+@The revised paper (note REVISE-1).  The author of a work sends it
+again when the editors have asked for revision, with a reply to them
+that is shown first and sent only as shown, or when its proof would
+not typeset, without one; at no other time.  The reply is an assertion
+of the kind 'reply' and a row of op_reply (change 011), one to a
+decision.  A paper that answers a decision is 'revised' and open
+again for a decision and for reviews; somebody asked before may be
+asked again.  Letters to the author and to the editors of the work.
+Whoever agreed to review and was told no review was needed sees the
+work no longer; whoever returned a review still does.  The fields of
+a paper's form are PaperForm, for Submit and ReviseWork alike.
 @
 text
 @/*
@@ -47,26 +55,17 @@ text
  */
 package org.openpress.web;
 
-import java.io.ByteArrayOutputStream;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.StringTokenizer;
 
 import com.iterator.template.Templates;
 import com.iterator.web.Action;
 import com.iterator.web.Form;
 import com.iterator.web.Request;
 import com.iterator.web.Response;
-import com.iterator.web.Upload;
 
 import org.openpress.account.Account;
 import org.openpress.account.Accounts;
-import org.openpress.files.FileStore;
 import org.openpress.journal.Journals;
 import org.openpress.journal.Submissions;
 import org.openpress.work.Manuscript;
@@ -82,12 +81,6 @@ public class Submit implements Action {
         "journal", "title", "abstract", "byline",
         "paper", "bibliography", "figure1", "figure2", "figure3"
     };
-
-    private static final String[] FIGURES = { "figure1", "figure2",
-                                              "figure3" };
-
-    private static final int LONGEST_TITLE = 500;
-    private static final int LONGEST_ABSTRACT = 4000;
 
     private Submissions submissions;
     private Journals journals;
@@ -112,7 +105,7 @@ public class Submit implements Action {
         if (posted) {
             Manuscript manuscript = new Manuscript();
             texts(form, manuscript);
-            files(request, form, manuscript);
+            PaperForm.files(request, form, manuscript);
             if (form.isAcceptable()) {
                 Work work = submissions.submit(account,
                         form.getText("journal"), manuscript);
@@ -133,12 +126,59 @@ public class Submit implements Action {
         return Response.html(templates.render("work/submit.html", values));
     }
 
-    /** The journal, title, abstract and byline (4.2). */
+    /** The journal, and the title, abstract and byline (4.2). */
     private void texts(Form form, Manuscript manuscript) {
         String code = form.getText("journal");
         if (code == null || journals.named(code) == null) {
             form.refuse("journal", "Please choose one of the journals.");
         }
+        PaperForm.texts(form, manuscript);
+    }
+}
+@
+
+
+1.1
+log
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
+@
+text
+@a20 5
+import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+a21 1
+import java.util.List;
+a22 1
+import java.util.StringTokenizer;
+a28 1
+import com.iterator.web.Upload;
+a31 1
+import org.openpress.files.FileStore;
+a47 6
+    private static final String[] FIGURES = { "figure1", "figure2",
+                                              "figure3" };
+
+    private static final int LONGEST_TITLE = 500;
+    private static final int LONGEST_ABSTRACT = 4000;
+
+d71 1
+a71 1
+            files(request, form, manuscript);
+d92 1
+a92 1
+    /** The journal, title, abstract and byline (4.2). */
+d98 1
+a98 138
         String title = trimmed(form.getText("title"));
         if (title == null) {
             form.refuse("title", "Please give the title of the paper.");
@@ -277,6 +317,5 @@ public class Submit implements Action {
             return null;
         }
         return text.trim();
-    }
-}
 @
+

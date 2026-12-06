@@ -1,9 +1,14 @@
-head	1.3;
+head	1.4;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.06.15.54.13;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.06.14.45.11;	author miles;	state Exp;
@@ -25,19 +30,19 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@The editors' decision (note DECISION-1).  Any editor of a work decides
-on its latest revision: accept, revise or reject, with words to the
-author, shown first and signed as shown.  Kept as an assertion of the
-kind 'decision' and a row of op_decision (change 010); one decision to
-a revision, never changed.  Each is an event of the work and sets its
-state (Works.record).  Letters to the author, to the reviewers whose
-reviews are in, and to those still asked.  A decision closes the
-requests made before it, by their numbers and not by the clock, and
-nobody is asked while a work is not open.  The author and the editors
-read the decision with the reports, which carry no names.  The list of
-requests is one template for the two pages that show it.
+@The revised paper (note REVISE-1).  The author of a work sends it
+again when the editors have asked for revision, with a reply to them
+that is shown first and sent only as shown, or when its proof would
+not typeset, without one; at no other time.  The reply is an assertion
+of the kind 'reply' and a row of op_reply (change 011), one to a
+decision.  A paper that answers a decision is 'revised' and open
+again for a decision and for reviews; somebody asked before may be
+asked again.  Letters to the author and to the editors of the work.
+Whoever agreed to review and was told no review was needed sees the
+work no longer; whoever returned a review still does.  The fields of
+a paper's form are PaperForm, for Submit and ReviseWork alike.
 @
 text
 @-- The statements of asking for reviews (note REVIEW-1).  Times are
@@ -79,13 +84,17 @@ select r.request_no, r.work_no, w.handle, r.asked_by,
 
 -- name: request.standing
 -- How many requests of the work to the address have been agreed to,
--- or wait for an answer within their time (3.5).
+-- or wait for an answer within their time (3.5), leaving out those
+-- that a decision has closed (REVISE-1, 6.2).
 select count(*) as asked
-  from op_review_request
- where work_no = :workNo
-   and address_key = :addressKey
-   and (answer = 'agreed'
-        or (answer is null and expires_at > 'now'::datetime));
+  from op_review_request r
+ where r.work_no = :workNo
+   and r.address_key = :addressKey
+   and (r.answer = 'agreed'
+        or (r.answer is null and r.expires_at > 'now'::datetime))
+   and not exists (select 1 from op_decision d
+                    where d.work_no = r.work_no
+                      and d.last_request_no >= r.request_no);
 
 -- name: request.answer
 -- Only one that is unanswered and within its time, so that whoever
@@ -99,22 +108,34 @@ update op_review_request
 
 -- name: request.reviewer
 -- Whether the person is a reviewer of the work: how many requests of
--- it they have agreed to.
+-- it they have agreed to that no decision has closed or that a review
+-- of theirs answers (REVISE-1, 8.1).
 select count(*) as asked
-  from op_review_request
- where work_no = :workNo
-   and person_no = :personNo
-   and answer = 'agreed';
+  from op_review_request r
+ where r.work_no = :workNo
+   and r.person_no = :personNo
+   and r.answer = 'agreed'
+   and (exists (select 1 from op_review v
+                 where v.request_no = r.request_no)
+        or not exists (select 1 from op_decision d
+                        where d.work_no = r.work_no
+                          and d.last_request_no >= r.request_no));
 
 -- name: request.ofReviewer
--- What a person has agreed to review, the latest agreed first, with
--- the title of the latest revision of each work.
+-- What a person has agreed to review and still sees (REVISE-1, 8.2),
+-- the latest agreed first, with the title of the latest revision of
+-- each work.
 select r.request_no, r.work_no, w.handle, v.title,
        j.title as journal_title, r.answer, r.answered_at
   from op_review_request r, op_work w, op_revision v, op_submission s,
        op_journal j
  where r.person_no = :personNo
    and r.answer = 'agreed'
+   and (exists (select 1 from op_review y
+                 where y.request_no = r.request_no)
+        or not exists (select 1 from op_decision d
+                        where d.work_no = r.work_no
+                          and d.last_request_no >= r.request_no))
    and w.work_no = r.work_no
    and v.work_no = r.work_no
    and v.revision_no = (select max(x.revision_no) from op_revision x
@@ -186,6 +207,48 @@ select r.request_no
    and exists (select 1 from op_decision d
                 where d.work_no = r.work_no
                   and d.last_request_no >= r.request_no);
+@
+
+
+1.3
+log
+@The editors' decision (note DECISION-1).  Any editor of a work decides
+on its latest revision: accept, revise or reject, with words to the
+author, shown first and signed as shown.  Kept as an assertion of the
+kind 'decision' and a row of op_decision (change 010); one decision to
+a revision, never changed.  Each is an event of the work and sets its
+state (Works.record).  Letters to the author, to the reviewers whose
+reviews are in, and to those still asked.  A decision closes the
+requests made before it, by their numbers and not by the clock, and
+nobody is asked while a work is not open.  The author and the editors
+read the decision with the reports, which carry no names.  The list of
+requests is one template for the two pages that show it.
+@
+text
+@d40 2
+a41 1
+-- or wait for an answer within their time (3.5).
+d43 8
+a50 5
+  from op_review_request
+ where work_no = :workNo
+   and address_key = :addressKey
+   and (answer = 'agreed'
+        or (answer is null and expires_at > 'now'::datetime));
+d64 2
+a65 1
+-- it they have agreed to.
+d67 9
+a75 4
+  from op_review_request
+ where work_no = :workNo
+   and person_no = :personNo
+   and answer = 'agreed';
+d78 3
+a80 2
+-- What a person has agreed to review, the latest agreed first, with
+-- the title of the latest revision of each work.
+d87 5
 @
 
 

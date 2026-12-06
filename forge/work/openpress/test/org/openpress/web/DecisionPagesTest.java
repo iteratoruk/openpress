@@ -102,13 +102,13 @@ public class DecisionPagesTest extends TestCase {
                     new Binder(PostgresConverters.registry()));
             decisions = new Decisions(scratch.database());
             decideWork = new DecideWork(works, submissions, reviews,
-                                        decisions, accounts, templates);
-            showDecision = new ShowDecision(works, decisions, accounts,
-                                            templates);
+                    decisions, new org.openpress.journal.Revisions(scratch.database(), works), accounts, templates);
+            showDecision = new ShowDecision(works, decisions,
+                    new org.openpress.journal.Revisions(scratch.database(), works), accounts, templates);
             askReviewers = new AskReviewers(works, reviews,
                     decisions, accounts, templates);
             showWork = new ShowWork(works, submissions, reviews,
-                    decisions, accounts,
+                    decisions, new org.openpress.journal.Revisions(scratch.database(), works), accounts,
                     new Typesettings(scratch.database(), works), templates);
             journals.found("stubbs", "The Stubbs Review");
             miles = JournalsTest.open(scratch, accounts, "Miles McCarthy",

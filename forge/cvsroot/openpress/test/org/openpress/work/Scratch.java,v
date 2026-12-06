@@ -1,10 +1,15 @@
-head	1.12;
+head	1.13;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.13
+date	2026.12.06.15.54.13;	author miles;	state Exp;
+branches;
+next	1.12;
 
 1.12
 date	2026.12.06.14.45.11;	author miles;	state Exp;
@@ -77,19 +82,19 @@ desc
 @@
 
 
-1.12
+1.13
 log
-@The editors' decision (note DECISION-1).  Any editor of a work decides
-on its latest revision: accept, revise or reject, with words to the
-author, shown first and signed as shown.  Kept as an assertion of the
-kind 'decision' and a row of op_decision (change 010); one decision to
-a revision, never changed.  Each is an event of the work and sets its
-state (Works.record).  Letters to the author, to the reviewers whose
-reviews are in, and to those still asked.  A decision closes the
-requests made before it, by their numbers and not by the clock, and
-nobody is asked while a work is not open.  The author and the editors
-read the decision with the reports, which carry no names.  The list of
-requests is one template for the two pages that show it.
+@The revised paper (note REVISE-1).  The author of a work sends it
+again when the editors have asked for revision, with a reply to them
+that is shown first and sent only as shown, or when its proof would
+not typeset, without one; at no other time.  The reply is an assertion
+of the kind 'reply' and a row of op_reply (change 011), one to a
+decision.  A paper that answers a decision is 'revised' and open
+again for a decision and for reviews; somebody asked before may be
+asked again.  Letters to the author and to the editors of the work.
+Whoever agreed to review and was told no review was needed sees the
+work no longer; whoever returned a review still does.  The fields of
+a paper's form are PaperForm, for Submit and ReviseWork alike.
 @
 text
 @/*
@@ -150,7 +155,7 @@ public class Scratch {
         "op_journal", "op_journal_editor", "op_submission",
         "op_typesetting", "op_review_request",
         "op_assertion", "op_assertion_text", "op_review",
-        "op_decision",
+        "op_decision", "op_reply",
         "op_refusal", "job", "schema_change"
     };
 
@@ -194,6 +199,7 @@ public class Scratch {
                     org.openpress.journal.Reviews.statements(),
                     org.openpress.assertion.Assertions.statements(),
                     org.openpress.journal.Decisions.statements(),
+                    org.openpress.journal.Revisions.statements(),
                     org.openpress.typeset.Typesettings.statements(),
                     JobQueue.statements(),
                 },
@@ -288,6 +294,28 @@ public class Scratch {
         }
     }
 }
+@
+
+
+1.12
+log
+@The editors' decision (note DECISION-1).  Any editor of a work decides
+on its latest revision: accept, revise or reject, with words to the
+author, shown first and signed as shown.  Kept as an assertion of the
+kind 'decision' and a row of op_decision (change 010); one decision to
+a revision, never changed.  Each is an event of the work and sets its
+state (Works.record).  Letters to the author, to the reviewers whose
+reviews are in, and to those still asked.  A decision closes the
+requests made before it, by their numbers and not by the clock, and
+nobody is asked while a work is not open.  The author and the editors
+read the decision with the reports, which carry no names.  The list of
+requests is one template for the two pages that show it.
+@
+text
+@d59 1
+a59 1
+        "op_decision",
+d103 1
 @
 
 

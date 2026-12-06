@@ -1,0 +1,24 @@
+Subject: We have your revised paper
+
+Dear ${letter.name},
+
+Your paper for ${letter.journal} has reached us again:
+
+    ${letter.title}
+
+#if letter.occasion == "decision"
+It is now revision ${letter.revision} of ${letter.handle}.  The editors have
+been told of it and of your reply, and will write to you when they
+have decided.
+#else
+It is now revision ${letter.revision} of ${letter.handle}, and is being typeset.
+Its page will say within a few minutes whether it could be this time.
+The editors have been told.
+#end
+
+Its page, while you are signed in, is
+
+${site}/works/${letter.handle}
+
+Open Press
+${site}

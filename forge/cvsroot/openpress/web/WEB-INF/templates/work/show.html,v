@@ -1,9 +1,14 @@
-head	1.7;
+head	1.8;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.8
+date	2026.12.06.15.54.13;	author miles;	state Exp;
+branches;
+next	1.7;
 
 1.7
 date	2026.12.06.14.45.11;	author miles;	state Exp;
@@ -45,19 +50,19 @@ desc
 @@
 
 
-1.7
+1.8
 log
-@The editors' decision (note DECISION-1).  Any editor of a work decides
-on its latest revision: accept, revise or reject, with words to the
-author, shown first and signed as shown.  Kept as an assertion of the
-kind 'decision' and a row of op_decision (change 010); one decision to
-a revision, never changed.  Each is an event of the work and sets its
-state (Works.record).  Letters to the author, to the reviewers whose
-reviews are in, and to those still asked.  A decision closes the
-requests made before it, by their numbers and not by the clock, and
-nobody is asked while a work is not open.  The author and the editors
-read the decision with the reports, which carry no names.  The list of
-requests is one template for the two pages that show it.
+@The revised paper (note REVISE-1).  The author of a work sends it
+again when the editors have asked for revision, with a reply to them
+that is shown first and sent only as shown, or when its proof would
+not typeset, without one; at no other time.  The reply is an assertion
+of the kind 'reply' and a row of op_reply (change 011), one to a
+decision.  A paper that answers a decision is 'revised' and open
+again for a decision and for reviews; somebody asked before may be
+asked again.  Letters to the author and to the editors of the work.
+Whoever agreed to review and was told no review was needed sees the
+work no longer; whoever returned a review still does.  The fields of
+a paper's form are PaperForm, for Submit and ReviseWork alike.
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -98,9 +103,23 @@ this paper</a>, and the way to ask another.</p>
 <p><a href="/works/${work.handle}/decision">Decide on this paper</a>.</p>
 
 #end
-#each decision in decisions
-<p><a href="/works/${work.handle}/decisions/${decision.assertionNo}">The editors' decision
-of ${decision.assertedAt}</a> on revision ${decision.revisionNo}: ${decision.decision}.</p>
+#each entry in record
+#if entry.kind == "decision"
+<p><a href="/works/${work.handle}/decisions/${entry.it.assertionNo}">The editors' decision
+of ${entry.it.assertedAt}</a> on revision ${entry.it.revisionNo}: ${entry.it.decision}.</p>
+#else
+<p><a href="/works/${work.handle}/replies/${entry.it.assertionNo}">The author's reply
+of ${entry.it.assertedAt}</a>, sent with revision ${entry.it.revisionNo}.</p>
+#end
+
+#end
+#if occasion == "decision"
+<p>The editors have asked for this paper to be revised.
+<a href="/works/${work.handle}/revision">Send the revised paper</a>.</p>
+
+#elseif occasion == "proof"
+<p>This paper could not be typeset as it was sent.
+<a href="/works/${work.handle}/revision">Send it again, mended</a>.</p>
 
 #end
 #if awaited
@@ -155,6 +174,29 @@ says more.</p>
 #include site/foot.html
 </body>
 </html>
+@
+
+
+1.7
+log
+@The editors' decision (note DECISION-1).  Any editor of a work decides
+on its latest revision: accept, revise or reject, with words to the
+author, shown first and signed as shown.  Kept as an assertion of the
+kind 'decision' and a row of op_decision (change 010); one decision to
+a revision, never changed.  Each is an event of the work and sets its
+state (Works.record).  Letters to the author, to the reviewers whose
+reviews are in, and to those still asked.  A decision closes the
+requests made before it, by their numbers and not by the clock, and
+nobody is asked while a work is not open.  The author and the editors
+read the decision with the reports, which carry no names.  The list of
+requests is one template for the two pages that show it.
+@
+text
+@d39 17
+a55 3
+#each decision in decisions
+<p><a href="/works/${work.handle}/decisions/${decision.assertionNo}">The editors' decision
+of ${decision.assertedAt}</a> on revision ${decision.revisionNo}: ${decision.decision}.</p>
 @
 
 

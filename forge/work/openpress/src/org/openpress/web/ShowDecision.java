@@ -32,6 +32,7 @@ import org.openpress.account.Account;
 import org.openpress.account.Accounts;
 import org.openpress.journal.Decision;
 import org.openpress.journal.Decisions;
+import org.openpress.journal.Revisions;
 import org.openpress.work.Work;
 import org.openpress.work.Works;
 
@@ -46,11 +47,14 @@ public class ShowDecision implements Action {
 
     private Works works;
     private Decisions decisions;
+    private Revisions revisions;
     private Accounts accounts;
     private Templates templates;
 
-    public ShowDecision(Works works, Decisions decisions, Accounts accounts,
+    public ShowDecision(Works works, Decisions decisions,
+                        Revisions revisions, Accounts accounts,
                         Templates templates) {
+        this.revisions = revisions;
         this.works = works;
         this.decisions = decisions;
         this.accounts = accounts;
@@ -95,6 +99,14 @@ public class ShowDecision implements Action {
         values.put("decided", WriteReview.words(decision.getDecision()));
         values.put("wordsHtml", WriteReview.rendered(decision.getWords(), 3));
         values.put("reports", reports);
+        // The way to answer it, for the author while it is the
+        // decision the work awaits a revised paper for (REVISE-1, 4.1).
+        List made = decisions.ofWork(work.getWorkNo());
+        values.put("mayRevise", new Boolean(
+                Revisions.DECISION.equals(
+                        this.revisions.occasion(reader, work))
+                && ((Decision) made.get(made.size() - 1)).getAssertionNo()
+                   == decision.getAssertionNo()));
         return Response.html(templates.render("work/decision.html", values));
     }
 }

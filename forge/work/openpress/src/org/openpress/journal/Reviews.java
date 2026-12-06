@@ -18,6 +18,7 @@
  */
 package org.openpress.journal;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -316,8 +317,21 @@ public class Reviews {
         asked.setPersonNo(new Integer(personNo));
         return (List) database.transact(new com.iterator.sql.Work() {
             public Object run(DatabaseSession session) {
-                return session.query("request.ofReviewer", asked,
-                                     ReviewRequest.class);
+                // A work reviewed twice is listed once, by the
+                // request agreed to last.
+                List agreed = session.query("request.ofReviewer", asked,
+                                            ReviewRequest.class);
+                List works = new ArrayList();
+                List listed = new ArrayList();
+                for (int i = 0; i < agreed.size(); i++) {
+                    ReviewRequest request = (ReviewRequest) agreed.get(i);
+                    Integer workNo = new Integer(request.getWorkNo());
+                    if (!works.contains(workNo)) {
+                        works.add(workNo);
+                        listed.add(request);
+                    }
+                }
+                return listed;
             }
         });
     }

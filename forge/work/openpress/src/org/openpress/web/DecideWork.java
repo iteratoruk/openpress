@@ -34,9 +34,11 @@ import org.openpress.account.Account;
 import org.openpress.account.Accounts;
 import org.openpress.journal.Decision;
 import org.openpress.journal.Decisions;
+import org.openpress.journal.Reply;
 import org.openpress.journal.Review;
 import org.openpress.journal.ReviewRequest;
 import org.openpress.journal.Reviews;
+import org.openpress.journal.Revisions;
 import org.openpress.journal.Submissions;
 import org.openpress.work.Work;
 import org.openpress.work.Works;
@@ -59,12 +61,14 @@ public class DecideWork implements Action {
     private Submissions submissions;
     private Reviews reviews;
     private Decisions decisions;
+    private Revisions revisions;
     private Accounts accounts;
     private Templates templates;
 
     public DecideWork(Works works, Submissions submissions, Reviews reviews,
-                      Decisions decisions, Accounts accounts,
-                      Templates templates) {
+                      Decisions decisions, Revisions revisions,
+                      Accounts accounts, Templates templates) {
+        this.revisions = revisions;
         this.works = works;
         this.submissions = submissions;
         this.reviews = reviews;
@@ -171,6 +175,14 @@ public class DecideWork implements Action {
         values.put("current", revisions.get(revisions.size() - 1));
         values.put("submission", submissions.ofWork(work.getWorkNo()));
         values.put("requests", requests);
+        // The reply that came with the revision now to be decided on
+        // (REVISE-1, 7.4).
+        List replies = this.revisions.ofWork(work.getWorkNo());
+        Reply reply = replies.isEmpty() ? null
+                : (Reply) replies.get(replies.size() - 1);
+        values.put("reply", reply != null && reply.getRevisionNo()
+                == work.getRevisions().size()
+                ? reply : null);
         values.put("checked", checked);
         return Response.html(templates.render("work/decide.html", values));
     }

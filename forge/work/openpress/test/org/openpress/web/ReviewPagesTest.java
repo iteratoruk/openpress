@@ -95,7 +95,8 @@ public class ReviewPagesTest extends TestCase {
             answerRequest = new AnswerRequest(reviews, works, submissions,
                                               accounts, templates);
             showWork = new ShowWork(works, submissions, reviews,
-                    new org.openpress.journal.Decisions(scratch.database()), accounts,
+                    new org.openpress.journal.Decisions(scratch.database()),
+                    new org.openpress.journal.Revisions(scratch.database(), works), accounts,
                     new Typesettings(scratch.database(), works), templates);
             showAccount = new ShowAccount(accounts, submissions, journals,
                                           reviews, templates);

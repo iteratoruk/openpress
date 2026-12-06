@@ -33,6 +33,11 @@ $!{report.html}
 <p>No report on the paper had been returned when this was decided.</p>
 
 #end
+#if mayRevise
+<p><a href="/works/${work.handle}/revision">Send the revised paper</a>,
+with your reply to the editors.</p>
+
+#end
 <p>This page is shown to the person who submitted the paper and to its
 editors, and to nobody else.</p>
 #include site/foot.html

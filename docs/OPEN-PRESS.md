@@ -345,8 +345,25 @@ reviewer who returned a review is told the outcome by letter and no more,
 and cannot read the decision; whoever had agreed or not yet answered is
 told that no review is needed. A decision closes every request made before
 it, and nobody can be asked to review a paper that is accepted, rejected or
-waiting for revision. How the author sends the revised paper is the next
-piece.
+waiting for revision.
+
+Decided 6 December 2026 (note REVISE-1): a submitted paper is sent again on
+two occasions and no others. When the editors have asked for revision, its
+author sends the whole paper again (title, abstract and byline come filled
+in and may be changed; every file is sent again, since a revision is the
+manuscript entire) with a required reply to the editors, which is shown
+before it is sent and kept as the third kind of assertion, answering that
+decision. When the latest version would not typeset, its author sends it
+again without a reply and without waiting for an editor, and the state of
+the work does not change. A revised paper that answers a decision puts the
+work in the state `revised` and opens it again for a decision and for
+reviews; people asked in the round before may be asked again. The reply is
+read by the editors of the work and its author; whether the reviewers of
+the revised paper read it is left to the second round. The same decision
+narrowed who sees an unpublished paper as its reviewer: someone who agreed
+keeps sight of it while their request is open, and for good once they have
+returned a review, later versions included; someone released without
+returning one loses it unless asked again.
 
 Text is UTF-8 everywhere (decided 6 December 2026; notes SQL-7 and WEB-1
 3.3). Pages were already sent as UTF-8, so browsers send what is typed in

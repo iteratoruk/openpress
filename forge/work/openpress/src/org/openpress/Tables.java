@@ -54,6 +54,7 @@ public final class Tables {
             SchemaChange.beside(Assertions.class, "008-assertions.sql"),
             SchemaChange.beside(Journals.class, "009-reviews-returned.sql"),
             SchemaChange.beside(Journals.class, "010-decisions.sql"),
+            SchemaChange.beside(Journals.class, "011-replies.sql"),
         };
     }
 

@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.15.54.13;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.14.45.11;	author miles;	state Exp;
@@ -15,19 +20,19 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The editors' decision (note DECISION-1).  Any editor of a work decides
-on its latest revision: accept, revise or reject, with words to the
-author, shown first and signed as shown.  Kept as an assertion of the
-kind 'decision' and a row of op_decision (change 010); one decision to
-a revision, never changed.  Each is an event of the work and sets its
-state (Works.record).  Letters to the author, to the reviewers whose
-reviews are in, and to those still asked.  A decision closes the
-requests made before it, by their numbers and not by the clock, and
-nobody is asked while a work is not open.  The author and the editors
-read the decision with the reports, which carry no names.  The list of
-requests is one template for the two pages that show it.
+@The revised paper (note REVISE-1).  The author of a work sends it
+again when the editors have asked for revision, with a reply to them
+that is shown first and sent only as shown, or when its proof would
+not typeset, without one; at no other time.  The reply is an assertion
+of the kind 'reply' and a row of op_reply (change 011), one to a
+decision.  A paper that answers a decision is 'revised' and open
+again for a decision and for reviews; somebody asked before may be
+asked again.  Letters to the author and to the editors of the work.
+Whoever agreed to review and was told no review was needed sees the
+work no longer; whoever returned a review still does.  The fields of
+a paper's form are PaperForm, for Submit and ReviseWork alike.
 @
 text
 @/*
@@ -66,9 +71,11 @@ import org.openpress.account.Account;
 import org.openpress.account.Accounts;
 import org.openpress.journal.Decision;
 import org.openpress.journal.Decisions;
+import org.openpress.journal.Reply;
 import org.openpress.journal.Review;
 import org.openpress.journal.ReviewRequest;
 import org.openpress.journal.Reviews;
+import org.openpress.journal.Revisions;
 import org.openpress.journal.Submissions;
 import org.openpress.work.Work;
 import org.openpress.work.Works;
@@ -91,12 +98,14 @@ public class DecideWork implements Action {
     private Submissions submissions;
     private Reviews reviews;
     private Decisions decisions;
+    private Revisions revisions;
     private Accounts accounts;
     private Templates templates;
 
     public DecideWork(Works works, Submissions submissions, Reviews reviews,
-                      Decisions decisions, Accounts accounts,
-                      Templates templates) {
+                      Decisions decisions, Revisions revisions,
+                      Accounts accounts, Templates templates) {
+        this.revisions = revisions;
         this.works = works;
         this.submissions = submissions;
         this.reviews = reviews;
@@ -203,6 +212,14 @@ public class DecideWork implements Action {
         values.put("current", revisions.get(revisions.size() - 1));
         values.put("submission", submissions.ofWork(work.getWorkNo()));
         values.put("requests", requests);
+        // The reply that came with the revision now to be decided on
+        // (REVISE-1, 7.4).
+        List replies = this.revisions.ofWork(work.getWorkNo());
+        Reply reply = replies.isEmpty() ? null
+                : (Reply) replies.get(replies.size() - 1);
+        values.put("reply", reply != null && reply.getRevisionNo()
+                == work.getRevisions().size()
+                ? reply : null);
         values.put("checked", checked);
         return Response.html(templates.render("work/decide.html", values));
     }
@@ -218,3 +235,30 @@ public class DecideWork implements Action {
     }
 }
 @
+
+
+1.1
+log
+@The editors' decision (note DECISION-1).  Any editor of a work decides
+on its latest revision: accept, revise or reject, with words to the
+author, shown first and signed as shown.  Kept as an assertion of the
+kind 'decision' and a row of op_decision (change 010); one decision to
+a revision, never changed.  Each is an event of the work and sets its
+state (Works.record).  Letters to the author, to the reviewers whose
+reviews are in, and to those still asked.  A decision closes the
+requests made before it, by their numbers and not by the clock, and
+nobody is asked while a work is not open.  The author and the editors
+read the decision with the reports, which carry no names.  The list of
+requests is one template for the two pages that show it.
+@
+text
+@d37 1
+d41 1
+d64 1
+d69 3
+a71 2
+                      Decisions decisions, Accounts accounts,
+                      Templates templates) {
+d178 8
+@
+

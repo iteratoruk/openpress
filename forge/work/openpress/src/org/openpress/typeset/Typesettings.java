@@ -155,4 +155,14 @@ public class Typesettings {
             }
         });
     }
+
+    /** The same, within a transaction of the caller's. */
+    public static Typesetting latest(DatabaseSession session, int workNo,
+                                     int revisionNo) {
+        Typesetting asked = new Typesetting();
+        asked.setWorkNo(workNo);
+        asked.setRevisionNo(revisionNo);
+        return (Typesetting) session.queryOne("typesetting.latest", asked,
+                                              Typesetting.class);
+    }
 }

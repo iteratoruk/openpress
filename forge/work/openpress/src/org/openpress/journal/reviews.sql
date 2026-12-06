@@ -37,13 +37,17 @@ select r.request_no, r.work_no, w.handle, r.asked_by,
 
 -- name: request.standing
 -- How many requests of the work to the address have been agreed to,
--- or wait for an answer within their time (3.5).
+-- or wait for an answer within their time (3.5), leaving out those
+-- that a decision has closed (REVISE-1, 6.2).
 select count(*) as asked
-  from op_review_request
- where work_no = :workNo
-   and address_key = :addressKey
-   and (answer = 'agreed'
-        or (answer is null and expires_at > 'now'::datetime));
+  from op_review_request r
+ where r.work_no = :workNo
+   and r.address_key = :addressKey
+   and (r.answer = 'agreed'
+        or (r.answer is null and r.expires_at > 'now'::datetime))
+   and not exists (select 1 from op_decision d
+                    where d.work_no = r.work_no
+                      and d.last_request_no >= r.request_no);
 
 -- name: request.answer
 -- Only one that is unanswered and within its time, so that whoever
@@ -57,22 +61,34 @@ update op_review_request
 
 -- name: request.reviewer
 -- Whether the person is a reviewer of the work: how many requests of
--- it they have agreed to.
+-- it they have agreed to that no decision has closed or that a review
+-- of theirs answers (REVISE-1, 8.1).
 select count(*) as asked
-  from op_review_request
- where work_no = :workNo
-   and person_no = :personNo
-   and answer = 'agreed';
+  from op_review_request r
+ where r.work_no = :workNo
+   and r.person_no = :personNo
+   and r.answer = 'agreed'
+   and (exists (select 1 from op_review v
+                 where v.request_no = r.request_no)
+        or not exists (select 1 from op_decision d
+                        where d.work_no = r.work_no
+                          and d.last_request_no >= r.request_no));
 
 -- name: request.ofReviewer
--- What a person has agreed to review, the latest agreed first, with
--- the title of the latest revision of each work.
+-- What a person has agreed to review and still sees (REVISE-1, 8.2),
+-- the latest agreed first, with the title of the latest revision of
+-- each work.
 select r.request_no, r.work_no, w.handle, v.title,
        j.title as journal_title, r.answer, r.answered_at
   from op_review_request r, op_work w, op_revision v, op_submission s,
        op_journal j
  where r.person_no = :personNo
    and r.answer = 'agreed'
+   and (exists (select 1 from op_review y
+                 where y.request_no = r.request_no)
+        or not exists (select 1 from op_decision d
+                        where d.work_no = r.work_no
+                          and d.last_request_no >= r.request_no))
    and w.work_no = r.work_no
    and v.work_no = r.work_no
    and v.revision_no = (select max(x.revision_no) from op_revision x

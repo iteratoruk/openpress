@@ -59,48 +59,7 @@ is published.</p>
 
 <h2>The files</h2>
 
-#if posted
-<p><strong class="refusal">If you were sending files, please choose the files again:
-a browser cannot be asked to keep them.</strong></p>
-#end
-<p>Each file keeps its name, which must be the one the LaTeX source
-uses for it.  Names may have letters, digits, full stops, hyphens and
-underlines.</p>
-
-<p><label for="paper">The LaTeX source (.tex)</label><br>
-<input type="file" name="paper" id="paper" size="40">
-#if form.refusals.paper
-<br><strong class="refusal">${form.refusals.paper}</strong>
-#end
-</p>
-
-<p><label for="bibliography">The bibliography (BibTeX, .bib)</label><br>
-<input type="file" name="bibliography" id="bibliography" size="40">
-#if form.refusals.bibliography
-<br><strong class="refusal">${form.refusals.bibliography}</strong>
-#end
-</p>
-
-<p><label for="figure1">A figure (PostScript, .eps or .ps)</label><br>
-<input type="file" name="figure1" id="figure1" size="40">
-#if form.refusals.figure1
-<br><strong class="refusal">${form.refusals.figure1}</strong>
-#end
-</p>
-
-<p><label for="figure2">Another figure</label><br>
-<input type="file" name="figure2" id="figure2" size="40">
-#if form.refusals.figure2
-<br><strong class="refusal">${form.refusals.figure2}</strong>
-#end
-</p>
-
-<p><label for="figure3">Another figure</label><br>
-<input type="file" name="figure3" id="figure3" size="40">
-#if form.refusals.figure3
-<br><strong class="refusal">${form.refusals.figure3}</strong>
-#end
-</p>
+#include work/files.html
 
 <p><input type="submit" value="Submit the paper"></p>
 </form>

@@ -160,7 +160,9 @@ Status of this Note
          TYPESET-1, 6.4).  They see who wrote it and who submitted
          it: the reviewer is hidden from the author, not the author
          from the reviewer (decided January 2000; the other way
-         needs manuscripts without their authors' names).
+         needs manuscripts without their authors' names).  For how
+         long somebody remains a reviewer in this sense once the
+         editors have decided, see REVISE-1, 8.
 
    6.2.  The page of one's account lists, under "Papers you are
          reviewing", each work one is a reviewer of, the latest

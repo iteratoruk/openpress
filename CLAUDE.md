@@ -1021,12 +1021,54 @@ Update this section as the project moves. Last updated 6 December 2026.
   the author's revised paper (a new revision leaves the state `awaiting
   revision` though the work is open again), a second round, publication.
   In the installed database Hannah Whitcombe's decision on `1999.1/0001`
-  is assertion 2 (revise), at `/works/1999.1/0001/decisions/2`; the work
-  is `awaiting revision`.
+  is assertion 2 (revise), at `/works/1999.1/0001/decisions/2`.
+- **The revised paper** (note `openpress/doc/revision.txt`, REVISE-1,
+  6 December 2026). `Revisions(database, works)`: `occasion(account,
+  work)` is `decision` (the submitter, while the work is `awaiting
+  revision`), `proof` (the submitter, while the work is neither accepted
+  nor rejected and **the latest typesetting of its latest revision
+  failed**) or null: a revised paper is taken at no other time.
+  `objections(occasion, reply)` (a reply is required on `decision`, at
+  most 10,000 characters; none on `proof`), `revise(author, work,
+  manuscript, reply)` (null when none would be taken; stores the next
+  revision through `Works.revise(session, held, manuscript, state,
+  personNo)`, event `revised` by the author, **state `revised` when it
+  answers a decision and unchanged when it mends a proof**; queues the
+  typesetting and the letters `revision-received` to the author and
+  `revision-arrived` to each editor of the work), `read(reader, work, n)`
+  (the editors of the work and the author only), `ofWork`. A reply is an
+  assertion of kind `reply` about the new revision plus a row of
+  `op_reply` (change `011-replies.sql`: the decision answered, one reply a
+  decision, never changed). Pages: `ReviseWork` at
+  `/works/PREFIX/NUMBER/revision` (GET, POST multipart; 404 unless a
+  revised paper would be taken from the reader; fields as submission
+  without the journal, filled in from the latest revision, **every file
+  sent again**; on `decision` the reply is shown first by button `show`,
+  which looks at no file, and button `send` appears only then and takes
+  the paper only with the reply as shown, hidden field `shown`; on `proof`
+  only `send`), `ShowReply` at `/works/PREFIX/NUMBER/replies/N` (a
+  stranger is sent to sign in and back). The work page lists decisions and
+  replies in order (`record`) and offers the submitter the way to revise;
+  so does the decision's page; the page of deciding links the reply that
+  came with the revision. `ShowWork`, `ShowDecision` and `DecideWork` take
+  `revisions`. `PaperForm` holds the fields and file checks shared by
+  `Submit` and `ReviseWork`; `work/files.html` is the file fields. **Who
+  sees a work as its reviewer is narrower** (REVISE-1, 8): whoever agreed
+  to a request no decision has closed, or returned a review; someone
+  released without one sees it no longer, and `/account` leaves it out.
+  A closed request does not stop the same address being asked again.
+  `HouseStyleTest` has 57 pages. Step 99's check looks for the table
+  `op_reply` and `ReviseWork` in the wiring. Not done: the second round
+  as such (what new reviewers see of old reports and the reply), a date
+  for the revision, withdrawal. In the installed database Miles's revised
+  paper is revision 2 of `1999.1/0001` (typesetting 2), his reply is
+  assertion 3 at `/works/1999.1/0001/replies/3`, and the work is
+  `revised`, open for a decision.
 - A session of many builds bloats `openpress_test` by about 45 MB a build
   (measured 6 December 2026), faster than the hourly vacuum mends, and
   6.5's vacuum does not shrink the catalogue's indexes: recreate it when
-  test classes take over half a minute each. Not automated.
+  test classes take over half a minute each. Not automated: in a
+  session of many builds, drop and create it before each full build.
 - `iterator-web` sends files (note `doc/web-4.txt`, WEB-4):
   `Response.file(type, file)` (no text; `getFile()`), sent a piece at a
   time with no character set, though Tomcat 3.0 adds `charset=iso-8859-1`

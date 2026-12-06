@@ -1425,3 +1425,106 @@ Not tried through Apache: accept and reject, a decision with nobody asked,
 the letter `review-not-needed` (no request was open), and two editors
 signing at once. The tests cover the first three; the last rests on the
 lock and the unique index and has no test.
+
+## 6 December 2026, evening: authors send a revised paper
+
+The author of a submitted paper can now send it again (note
+`openpress/doc/revision.txt`, REVISE-1). The user decided four things: a
+revised paper is taken when the editors have asked for one and also while
+the latest version has failed to typeset, and at no other time; a paper that
+answers a decision comes with a required reply, kept as an assertion; the
+whole paper is sent again, not only what changed; and of those who agreed to
+review, only those who returned a review keep sight of the paper after a
+decision. Taken as following from those and said so: a paper that mends a
+proof has no reply, and who beyond the editors and the author reads a reply
+is left to the second round.
+
+### Choices taken on our own recommendation
+
+The form sends files, and a browser cannot be made to choose a file again,
+so a reply cannot be previewed on the same submission as the files without
+losing them. The reply is therefore shown first and the files chosen after:
+the button that shows looks at no file and keeps none, the button that sends
+appears only beside a reply that has been shown, and the paper is taken only
+if the reply is the one shown (the same hidden SHA-1 as a review and a
+decision). The alternative was to keep the uploaded files between the two
+requests, which means files on disk that belong to nothing yet and something
+to clear them away. A paper that mends a proof has one button.
+
+A reply is the third kind of assertion, about the new revision, with
+`op_reply` beside it naming the decision it answers (change
+`011-replies.sql`); a unique index on the decision makes one reply to a
+decision. Of two revised papers sent at once the second waits on the work's
+row and finds that none would be taken.
+
+On which occasion a revised paper would be taken is one function,
+`Revisions.occasion`, asked by the page, by the pages that link to it and
+again inside the transaction that stores the revision. "Failed to typeset"
+means the latest typesetting of the latest revision failed, so a revision
+typeset again from the shell with success is no longer mended, and a
+revision that has not been typeset yet takes no replacement.
+
+`Works.revise` gained a form that runs in the caller's transaction and
+takes the state and the person, as `submit` already had. A revision that
+answers a decision sets the state `revised`; one that mends a proof leaves
+it. That settles what the last entry left open: the work no longer says
+`awaiting revision` once the revised paper is in.
+
+The narrower sight is two statements changed (`request.reviewer`,
+`request.ofReviewer`): agreed, and either not closed by a decision or
+answered by a review. `request.standing` leaves closed requests out, so
+somebody asked in one round may be asked in the next. A reviewer who reviews
+twice is listed once on their account page. That much of a second round
+works because the revised paper makes it reachable; the round as such (what
+the new reviewers are shown of the old reports and the reply) is not built.
+
+The fields and file checks of submission moved from `Submit` into
+`PaperForm`, shared with `ReviseWork`, and the file fields into the template
+`work/files.html`. The work page lists decisions and replies together in the
+order they were signed.
+
+### Red before green
+
+The sixteen tests of the domain all failed against a do-nothing `Revisions`
+and all passed with the first implementation. Of the seventeen page tests
+fifteen failed against do-nothing pages (the two that passed assert a 404
+and the narrower sight, which the domain already gave), with three letter
+tests and six of the house style test's; all passed with the first
+implementation after two compile errors (a local list named `revisions`
+shadowing the new field in two pages). The build that should have shown the
+domain green was cut off at ten minutes by the bloated test database; the
+class was run alone to see it pass, and the database is now recreated
+before every full build of a session.
+
+### The trial, through Apache from the host
+
+The install check was given a probe for the table `op_reply` and for
+`ReviseWork` in the wiring, and `scripts/provision.sh` reinstalled step 99.
+
+Miles McCarthy answered the decision on `1999.1/0001`. The work page and the
+decision's page offered him the way; the form came filled in with the title,
+abstract and byline of revision 1; his reply, with an em dash in it, was
+shown as it would read; sent with the reply changed, nothing was taken; sent
+as shown but without the source, nothing was taken; sent as shown with
+`manias.tex` (one comment line longer), `manias.bib` and `mania.eps`, it
+became revision 2. The history has `revised` by him, the state is `revised`,
+the reply is assertion 3 answering decision 2 at
+`/works/1999.1/0001/replies/3`, and the typesetting worker made typesetting
+2, three pages. He was written to ("We have your revised paper") and Hannah
+Whitcombe was ("A revised paper for The Stubbs Review", with the address of
+the reply and nothing of it). She reads the reply; Robert Kellaway, who
+reviewed revision 1, gets 404 for it and still sees the paper; a stranger is
+sent to sign in. The paper is open for a decision again, the page of
+deciding leads to the reply, and the reviewers' page has its form back.
+Hannah and Kellaway get 404 for the page of revising, and so does Miles once
+the paper is sent.
+
+The trial showed two faults in the letters that no test had: the author's
+letter ran two paragraphs together, and both letters broke their lines
+badly once the handle was filled in. The templates were reflowed and the
+test given an assertion for the paragraph.
+
+Not tried through Apache: mending a proof (the installed paper typesets),
+asking a reviewer a second time, and two revised papers sent at once. The
+tests cover the first two; the third rests on the lock and the unique index
+and has no test.

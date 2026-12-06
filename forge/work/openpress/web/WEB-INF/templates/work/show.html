@@ -36,9 +36,23 @@ this paper</a>, and the way to ask another.</p>
 <p><a href="/works/${work.handle}/decision">Decide on this paper</a>.</p>
 
 #end
-#each decision in decisions
-<p><a href="/works/${work.handle}/decisions/${decision.assertionNo}">The editors' decision
-of ${decision.assertedAt}</a> on revision ${decision.revisionNo}: ${decision.decision}.</p>
+#each entry in record
+#if entry.kind == "decision"
+<p><a href="/works/${work.handle}/decisions/${entry.it.assertionNo}">The editors' decision
+of ${entry.it.assertedAt}</a> on revision ${entry.it.revisionNo}: ${entry.it.decision}.</p>
+#else
+<p><a href="/works/${work.handle}/replies/${entry.it.assertionNo}">The author's reply
+of ${entry.it.assertedAt}</a>, sent with revision ${entry.it.revisionNo}.</p>
+#end
+
+#end
+#if occasion == "decision"
+<p>The editors have asked for this paper to be revised.
+<a href="/works/${work.handle}/revision">Send the revised paper</a>.</p>
+
+#elseif occasion == "proof"
+<p>This paper could not be typeset as it was sent.
+<a href="/works/${work.handle}/revision">Send it again, mended</a>.</p>
 
 #end
 #if awaited

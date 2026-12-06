@@ -1,0 +1,261 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.06.15.54.13;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The revised paper (note REVISE-1).  The author of a work sends it
+again when the editors have asked for revision, with a reply to them
+that is shown first and sent only as shown, or when its proof would
+not typeset, without one; at no other time.  The reply is an assertion
+of the kind 'reply' and a row of op_reply (change 011), one to a
+decision.  A paper that answers a decision is 'revised' and open
+again for a decision and for reviews; somebody asked before may be
+asked again.  Letters to the author and to the editors of the work.
+Whoever agreed to review and was told no review was needed sees the
+work no longer; whoever returned a review still does.  The fields of
+a paper's form are PaperForm, for Submit and ReviseWork alike.
+@
+text
+@Open Press                                                      Miles
+Note: REVISE-1                                           January 2000
+
+
+                           The Revised Paper
+
+
+Status of this Note
+
+   This note says when the author of a submitted paper may send it
+   again, what they send, what they write to the editors with it, and
+   what becomes of the work and of those who reviewed it.  A second
+   round of review as such is for a later note.  Comments to the
+   author.
+
+1.  Purpose
+
+   A paper comes back to its author for one of two reasons.  The
+   editors have read it, and the reports on it, and ask for it to be
+   revised (DECISION-1); or it has never been read at all, because
+   what was sent would not typeset on our machine (TYPESET-1).
+
+   In the first case the author sends the paper as revised and, with
+   it, a reply: what was changed, and what was not and why.  An
+   editor does not read a paper a second time without being told
+   what is different, and the reply belongs to the record of the
+   paper as much as the reports it answers.  It is the third kind
+   of assertion (REVIEW-2, 2).
+
+   In the second case there is nothing to reply to.  A missing
+   figure is not an editorial matter, and its author should not
+   have to wait for an editor before putting it right.
+
+   At no other time is a submitted paper replaced: what the
+   reviewers are reading does not move beneath them (decided
+   January 2000).
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   revised paper  A manuscript stored as the next revision of a work
+                 that was submitted (WORK-1, 4.1).
+
+   to answer a decision  To send a revised paper while the work
+                 awaits revision (DECISION-1, 5.5).
+
+   to mend a proof  To send a revised paper because the latest
+                 revision could not be typeset.
+
+   occasion      Which of the two it is: "decision" or "proof".
+
+   reply         An assertion of the kind "reply": the author's
+                 words to the editors with a revised paper that
+                 answers a decision.
+
+3.  When a Revised Paper Is Taken
+
+   3.1.  Only from the person who submitted the work.
+
+   3.2.  While the work awaits revision: the occasion is "decision".
+
+   3.3.  While the work is neither accepted nor rejected and the
+         latest typesetting of its latest revision failed: the
+         occasion is "proof".  A revision that has not been typeset
+         yet, or was typeset, is not mended.  3.2 comes first: a
+         paper that awaits revision and also failed to typeset
+         answers the decision.
+
+   3.4.  At no other time, and from nobody else.
+
+4.  The Form
+
+   4.1.  The page is
+
+            /works/1999.1/0001/revision
+
+         To anybody from whom no revised paper would be taken (3)
+         the answer is 404.  The page of the work gives its
+         submitter the way there while one would be taken, and so
+         does the page of the decision that asked for it.
+
+   4.2.  The form is that of SUBMIT-1, 4.2 without the journal, sent
+         as multipart/form-data with the token of WEB-2, 6.  The
+         title, the abstract and the byline come filled in from the
+         latest revision and MAY be changed (WORK-1, 4.3).
+
+   4.3.  Every file is sent again, whether or not it has changed: a
+         revision is the manuscript entire as it was handed in
+         (WORK-1, 4.1), and a figure carried over unseen is how a
+         stale one comes to be printed.  The page says so.  What
+         SUBMIT-1, 4.3 to 4.5 and 4.7 say of the files holds here.
+
+   4.4.  When the occasion is "decision" the form has a further
+         field:
+
+            reply         required; at most 10,000 characters
+
+         typed in the conventions of TEXT-1, as the page says
+         briefly.  The page says who will read it (7.2) and that it
+         cannot be changed once sent.  When the occasion is "proof"
+         there is no reply.
+
+   4.5.  A reply is shown before it is sent.  The form has a button
+         that shows the reply as it will read, above the form, which
+         keeps what was typed.  Nothing is stored by it, and no file
+         sent with it is kept or looked at: a browser cannot be made
+         to choose a file again (SUBMIT-1, 4.5), so the page tells
+         the author to have the reply shown first and to choose the
+         files afterwards.
+
+   4.6.  The button that sends is offered only beside a reply so
+         shown, and a revised paper is taken only with the reply as
+         it was shown: the page carries the SHA-1 of what it showed
+         (REVIEW-2, 4.5), and when the form holds another reply it
+         is shown again, with words that say so, and nothing is
+         taken.  When the occasion is "proof" the button that sends
+         is always there.
+
+   4.7.  What is wrong is said beside its field, whichever button
+         was pressed.
+
+5.  Taking It
+
+   5.1.  In one transaction:
+
+         the manuscript is stored as the next revision of the work;
+
+         the history of the work records "revised" and who did it.
+         A paper that answers a decision is then in the state
+         "revised"; one that mends a proof stays in the state it
+         was in;
+
+         when it answers a decision, the reply is stored as an
+         assertion of the kind "reply", about the new revision, by
+         the person signed in under their name as it then is, with
+         the decision it answers;
+
+         the new revision is queued to be typeset (TYPESET-1, 3.1);
+
+         and letters are queued (5.4).
+
+   5.2.  A decision is answered by one reply.  Of two revised papers
+         sent at once the second finds that none would be taken (3)
+         and nothing of it is stored.
+
+   5.3.  A reply is never changed and never removed.
+
+   5.4.  The author is sent "revision-received".  Each editor of the
+         work (REVIEW-1, 3.1) is sent "revision-arrived": whose
+         paper, which revision, on which occasion, and where the
+         reply is to be read (7.1) or, when a proof was mended, the
+         address of the work.  No letter carries the reply.
+
+   5.5.  The browser is sent to the page of the work.
+
+6.  What Follows
+
+   6.1.  The work is open again (DECISION-1, 2): its latest revision
+         has no decision.  Its editors may decide on it, and may ask
+         for reviews of it.
+
+   6.2.  Somebody asked before may be asked again.  A request that a
+         decision has closed (DECISION-1, 6.1) does not stand in the
+         way of another to the same address (REVIEW-1, 3.5).
+
+   6.3.  A review is about the latest revision when it is signed
+         (REVIEW-2, 5.1).  A paper mended while somebody is reviewing
+         it is reviewed as mended; until it was mended there was no
+         proof of it to read.
+
+7.  Reading a Reply
+
+   7.1.  A reply is at
+
+            /works/1999.1/0001/replies/31
+
+         where 31 is the number of its assertion.
+
+   7.2.  It is shown to the editors of the work and to the person
+         who signed it.  To anybody else who is signed in the answer
+         is 404, as it is for a number that is no reply of that
+         work.  A reader who is not signed in is sent to sign in and
+         from there back, whatever the address (REVIEW-2, 6.2): the
+         editor comes here from a letter.
+
+         Whether those who review the revised paper are to read the
+         reply is left to the note on the second round.
+
+   7.3.  The page gives who signed it and when, the revision it came
+         with, the decision it answers, as a link, and the reply
+         rendered.
+
+   7.4.  The page of the work lists its replies, for its editors and
+         its submitter.  The page on which an editor decides
+         (DECISION-1, 3.2) leads to the latest.
+
+8.  Who Still Sees the Paper
+
+   8.1.  REVIEW-1, 6.1 let whoever had agreed to review a work see
+         it, and its proof, for good.  That is now narrower (decided
+         January 2000).  A person sees a work as its reviewer while
+         they have agreed to a request that no decision has closed,
+         and ever after once they have returned a review of it,
+         later revisions included: whoever reported on a paper is
+         owed the sequel.
+
+   8.2.  Somebody who agreed and was told that no review was needed
+         (DECISION-1, 5.6) therefore sees the work no longer, unless
+         they are asked again and agree.  The list of papers one is
+         reviewing, on the page of an account, leaves such a work
+         out.
+
+9.  What Is Kept
+
+   A reply is a row beside its assertion: the number of the decision
+   it answers.  No two replies answer one decision, and the database
+   itself refuses a second (5.2).
+
+10. Not Yet Covered
+
+   A date by which the revised paper is wanted, and reminding.  An
+   author who withdraws.  The reviewers of the revised paper reading
+   the reply, or the reports of the round before.  Asking those who
+   reviewed before in one step.  Showing what changed between two
+   revisions.  A reply with a paper that mends a proof.  The
+   revised paper in the editors' list of submissions (EDITOR-1).
+@

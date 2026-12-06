@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.15.54.13;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.05.22.56.35;	author miles;	state Exp;
@@ -15,16 +20,19 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
-sends the LaTeX source, bibliography and figures of a paper to a
-journal; a reader who is not signed in is sent to sign in and back
-again.  The page of a work is shown only to its submitter and its
-journal's editors, and the page of an account lists its submissions.
-The letters submission-received and submission-arrived.  Uploads are
-kept in /var/lib/openpress/uploads, ten million bytes at most.  The
-first paper of the Stubbs Review is the test of it.
+@The revised paper (note REVISE-1).  The author of a work sends it
+again when the editors have asked for revision, with a reply to them
+that is shown first and sent only as shown, or when its proof would
+not typeset, without one; at no other time.  The reply is an assertion
+of the kind 'reply' and a row of op_reply (change 011), one to a
+decision.  A paper that answers a decision is 'revised' and open
+again for a decision and for reviews; somebody asked before may be
+asked again.  Letters to the author and to the editors of the work.
+Whoever agreed to review and was told no review was needed sees the
+work no longer; whoever returned a review still does.  The fields of
+a paper's form are PaperForm, for Submit and ReviseWork alike.
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -88,6 +96,33 @@ is published.</p>
 
 <h2>The files</h2>
 
+#include work/files.html
+
+<p><input type="submit" value="Submit the paper"></p>
+</form>
+
+<p>Sending files needs Netscape Navigator or Internet Explorer, version
+3 or later.  All of it together may be at most ten million bytes.</p>
+#include site/foot.html
+</body>
+</html>
+@
+
+
+1.1
+log
+@The page for submitting a paper (SUBMIT-1, 4 to 6): a signed-in author
+sends the LaTeX source, bibliography and figures of a paper to a
+journal; a reader who is not signed in is sent to sign in and back
+again.  The page of a work is shown only to its submitter and its
+journal's editors, and the page of an account lists its submissions.
+The letters submission-received and submission-arrived.  Uploads are
+kept in /var/lib/openpress/uploads, ten million bytes at most.  The
+first paper of the Stubbs Review is the test of it.
+@
+text
+@d62 1
+a62 42
 #if posted
 <p><strong class="refusal">If you were sending files, please choose the files again:
 a browser cannot be asked to keep them.</strong></p>
@@ -130,13 +165,5 @@ underlines.</p>
 <br><strong class="refusal">${form.refusals.figure3}</strong>
 #end
 </p>
-
-<p><input type="submit" value="Submit the paper"></p>
-</form>
-
-<p>Sending files needs Netscape Navigator or Internet Explorer, version
-3 or later.  All of it together may be at most ten million bytes.</p>
-#include site/foot.html
-</body>
-</html>
 @
+

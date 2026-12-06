@@ -215,8 +215,8 @@ Status of this Note
 
 9.  Not Yet Covered
 
-   The author's revised paper: sending it, and the state it leaves
-   the work in.  A second round of review.  One editor in charge of
+   The author's revised paper is the subject of REVISE-1.  A second
+   round of review.  One editor in charge of
    a paper.  An appeal; an author who withdraws.  Telling the other
    editors.  The decision in the editors' list of submissions
    (EDITOR-1).  What acceptance sets going: typesetting for

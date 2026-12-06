@@ -503,4 +503,91 @@ public class LettersTest extends TestCase {
         assert(text, text.indexOf("accepted") < 0);
         assertReadsWellInPine(letter);
     }
+
+    private Job revised(String kind, String to, String name,
+                        String occasion) {
+        Map body = new HashMap();
+        body.put("message", kind);
+        body.put("to", to);
+        body.put("name", name);
+        body.put("journal", "The Stubbs Review");
+        body.put("title", "The Speculative Public: Who Bought Railway"
+                          + " Shares in 1845?");
+        body.put("handle", "1999.1/0001");
+        body.put("revision", new Integer(2));
+        body.put("occasion", occasion);
+        if ("revision-arrived".equals(kind)) {
+            body.put("submitter", "Miles McCarthy");
+            if ("decision".equals(occasion)) {
+                body.put("reply", new Integer(31));
+            }
+        }
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** REVISE-1, 5.4 */
+    public void testTheAuthorIsToldTheRevisedPaperHasCome() throws Exception {
+        Message letter = letter(revised("revision-received",
+                "Miles.McCarthy@example.ac.uk", "Miles McCarthy",
+                "decision"));
+        assertEquals("Miles.McCarthy@example.ac.uk",
+                     letter.getTo()[0].getAddress());
+        assertEquals("We have your revised paper", letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.startsWith("Dear Miles McCarthy,\n"));
+        assert(text, text.indexOf("The Stubbs Review") >= 0);
+        assert(text, text.indexOf("The Speculative Public") >= 0);
+        assert(text, text.indexOf("revision 2") >= 0);
+        assert(text, text.indexOf("your reply") >= 0);
+        // A paragraph of its own.
+        assert(text, text.indexOf("decided.\n\nIts page, while you are"
+                                  + " signed in, is\n\n") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001"));
+        assertReadsWellInPine(letter);
+
+        sent.clear();
+        text = letter(revised("revision-received",
+                "Miles.McCarthy@example.ac.uk", "Miles McCarthy",
+                "proof")).getText();
+        assert(text, text.indexOf("revision 2") >= 0);
+        assert(text, text.indexOf("your reply") < 0);
+        assert(text, text.indexOf("typeset") >= 0);
+    }
+
+    /** REVISE-1, 5.4 */
+    public void testAnEditorIsToldOfARevisedPaperAndWhereItsReplyIs()
+            throws Exception {
+        Message letter = letter(revised("revision-arrived",
+                "Helen.Cam@example.ac.uk", "Helen Cam", "decision"));
+        assertEquals("Helen.Cam@example.ac.uk",
+                     letter.getTo()[0].getAddress());
+        assertEquals("A revised paper for The Stubbs Review",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.startsWith("Dear Helen Cam,\n"));
+        assert(text, text.indexOf("Miles McCarthy") >= 0);
+        assert(text, text.indexOf("The Speculative Public") >= 0);
+        assert(text, text.indexOf("revision 2") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001/replies/31"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** REVISE-1, 5.4 */
+    public void testAnEditorIsToldOfAProofThatWasMended() throws Exception {
+        Message letter = letter(revised("revision-arrived",
+                "Helen.Cam@example.ac.uk", "Helen Cam", "proof"));
+        assertEquals("A revised paper for The Stubbs Review",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("could not be typeset") >= 0);
+        assert(text, text.indexOf("/replies/") < 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001"));
+        assertReadsWellInPine(letter);
+    }
 }
