@@ -174,7 +174,9 @@ Status of this Note
          sent as files (WEB-4) to whoever may see the work
          (SUBMIT-1, 6.1), and to anybody else the 404 of a missing
          work.  Apache does not serve them from the disk, because it
-         cannot tell who asks.
+         cannot tell who asks.  The proof that was passed for press
+         is, once the work is published, the article, and is sent to
+         anybody (PUBLISH-1, 5.3).
 
 7.  Not Yet Covered
 

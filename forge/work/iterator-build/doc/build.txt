@@ -61,7 +61,12 @@ Status of this Note
    3.3.  Building a module MUST then run, with JUnit's text runner,
          every class under test whose name ends in "Test".  JUnit 2's
          runner exits with status 0 whatever happened; a class has
-         passed only if the runner printed "OK".
+         passed only if the runner printed "OK".  Each class is run
+         by a Java machine of its own with a heap of 128 megabytes,
+         twice what the machine takes unasked: JUnit keeps every
+         test of a class, with whatever its setUp made, until the
+         class has been run, and a class of twenty tests that each
+         open a database and a set of pages needs the room.
 
    3.4.  Before a module is built, every module it depends on MUST
          have been built in the same run, and each once only.

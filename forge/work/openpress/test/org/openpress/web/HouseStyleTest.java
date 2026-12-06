@@ -126,7 +126,9 @@ public class HouseStyleTest extends TestCase {
         SignIn signIn = new SignIn(new SignIns(scratch.database(), 5, 900),
                                    templates);
 
-        page("home", new ShowPage(templates, "home.html").answer(
+        // Before any journal is founded (PUBLISH-1, 6.1).
+        page("home", new ShowHome(new Journals(scratch.database()),
+                                  templates).answer(
                 new Request("r", "GET", "/", null)));
 
         Request browser = new Request("r", "POST", "/", null);
@@ -212,7 +214,8 @@ public class HouseStyleTest extends TestCase {
         ShowWork showWork = new ShowWork(works, submissions, reviews,
                 new org.openpress.journal.Decisions(scratch.database()),
                 new org.openpress.journal.Revisions(scratch.database(), works),
-                    new org.openpress.journal.Rounds(scratch.database()), accounts,
+                    new org.openpress.journal.Rounds(scratch.database()),
+                    new org.openpress.journal.Publications(scratch.database()), accounts,
                 typesettings, templates);
         page("work", showWork.answer(browser.with(named)));
         Typesetting typesetting = new Typesetting();
@@ -471,6 +474,52 @@ public class HouseStyleTest extends TestCase {
                       proof.getTypesettingNo());
         page("passed", passForPress.answer(looking));
         page("work, passed", showWork.answer(authorLooking));
+
+        // Publication (PUBLISH-1).  Grace Hopper opens the first issue
+        // of the journal and publishes the paper in it; then anybody
+        // reads.
+        org.openpress.journal.Issues issues =
+                new org.openpress.journal.Issues(scratch.database());
+        org.openpress.journal.Publications publications =
+                new org.openpress.journal.Publications(scratch.database());
+        OpenIssue openIssue = new OpenIssue(journals, issues, accounts,
+                                            templates);
+        ShowJournal showJournal = new ShowJournal(journals, issues, accounts,
+                                                  templates);
+        ShowIssue showIssue = new ShowIssue(issues, publications, templates);
+        PublishWork publishWork = new PublishWork(works, submissions,
+                publications, passings, accounts, templates);
+        Map atJournal = fields(new String[] { "journal", "stubbs" });
+        Map atIssue = fields(new String[] { "journal", "stubbs",
+                                            "volume", "1", "issue", "1" });
+        Request anybody = new Request("r", "GET", "/", atJournal);
+        Request opening = new Request("r", "POST", "/", atJournal);
+        SignedIn.signIn(opening.beginSession(), grace);
+        Request openingLooking = new Request("r", "GET", "/", atJournal);
+        SignedIn.signIn(openingLooking.beginSession(), grace);
+        page("journal, no issue", showJournal.answer(anybody));
+        page("publish, no issue", publishWork.answer(looking));
+        page("issues, first", openIssue.answer(openingLooking));
+        page("issues, refused", openIssue.answer(opening.with(fields(
+                new String[] { "token", token(openIssue.answer(opening)),
+                               "year", "<MM>" }))));
+        issues.open(grace, journals.named("stubbs"), null, "2000");
+        page("issues", openIssue.answer(openingLooking));
+        page("issue, empty", showIssue.answer(
+                new Request("r", "GET", "/", atIssue)));
+        page("publish", publishWork.answer(looking));
+        publications.publish(grace, works.find("1999.1/0001"));
+        page("work, published", showWork.answer(
+                new Request("r", "GET", "/", named)));
+        page("work, published, for its author",
+             showWork.answer(authorLooking));
+        page("issue", showIssue.answer(new Request("r", "GET", "/", atIssue)));
+        page("journal", showJournal.answer(anybody));
+        page("journal, for an editor", showJournal.answer(openingLooking));
+        page("passed, published", passForPress.answer(
+                new Request("r", "GET", "/", named)));
+        page("home, with journals", new ShowHome(journals, templates).answer(
+                new Request("r", "GET", "/", null)));
     }
 
     private Manuscript paper() {
@@ -521,7 +570,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(66, names.size());
+        assertEquals(80, names.size());
     }
 
     /** 3.1 */
@@ -646,7 +695,8 @@ public class HouseStyleTest extends TestCase {
                              "write review, changed", "decide, refused",
                              "decide, changed", "revise, refused",
                              "revise, changed", "press, no proof",
-                             "press, refused" };
+                             "press, refused", "publish, no issue",
+                             "issues, refused" };
         for (int i = 0; i < refused.length; i++) {
             String text = text(refused[i]);
             assert(refused[i] + " shows no refusal",

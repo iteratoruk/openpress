@@ -217,3 +217,29 @@ def test_a_test_is_told_where_its_module_is():
     finally:
         remove(tree)
         remove(area)
+
+
+ROOMY_TEST = """package one;
+import junit.framework.TestCase;
+public class RoomyTest extends TestCase {
+    private byte[][] kept = new byte[80][];
+    public RoomyTest(String name) { super(name); }
+    public void testEightyMegabytesAreKept() {
+        for (int i = 0; i < kept.length; i++) {
+            kept[i] = new byte[1024 * 1024];
+        }
+    }
+}
+"""
+
+
+def test_a_test_class_has_room_for_what_junit_keeps():
+    # 3.3: more than the 64 megabytes a Java machine takes unasked.
+    tree = tree_of({'one': ""})
+    write_files(tree, {'one/test/one/RoomyTest.java': ROOMY_TEST})
+    area = tempfile.mktemp()
+    try:
+        ibuild.build(tree, area, ['one'], Quiet())
+    finally:
+        remove(tree)
+        remove(area)

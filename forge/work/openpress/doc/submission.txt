@@ -153,7 +153,8 @@ Status of this Note
          latest first, each with its title, journal and date, as a
          link to the work.
 
-   6.4.  Nothing is published yet, so no work's page is public.
+   6.4.  A work is published as PUBLISH-1 says, and its page is
+         then anybody's (PUBLISH-1, 5).
 
 7.  Who Did Each Thing
 

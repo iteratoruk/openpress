@@ -1093,6 +1093,31 @@ Update this section as the project moves. Last updated 6 December 2026.
   between revisions. In the installed database Kellaway was asked again
   (request 2), agreed, and returned review 4 (accept) on revision 2;
   `1999.1/0001` is open for a second decision.
+- **Passing for press** (note `openpress/doc/press.txt`, PRESS-1,
+  6 December 2026). Acceptance publishes nothing. `Revisions.occasion` has
+  a third value, `final`: the submitter of an accepted work not yet passed
+  may send the whole paper again as its **final copy**, as often as they
+  like (event `revised`, state stays `accepted`, letters say final copy);
+  no decision is made on it (`Decisions.finished(state)`: accepted,
+  rejected, passed and published works are not open). `Passings(database)`:
+  `terms()` (the terms of publication, **one text, `terms.txt` beside the
+  classes**: copyright stays the authors', leave to the press to publish and
+  preserve for good and not exclusively, leave to every reader to copy whole
+  and attributed), `awaited(account, work)`, `typesetting(work)` (the latest
+  of the latest revision), `objections(agreed)`, `pass(author, work,
+  typesettingNo)` (null unless awaited and that is the current proof;
+  assertion of kind `passing` **whose text is the terms as signed**, a row
+  of `op_passing` naming the typesetting, change `012-passings.sql`, one a
+  work, never changed; state and event `passed for press`; letter
+  `passed-for-press` to each editor of the work), `read(reader, work)` (the
+  signer and the editors of the work until publication), `ofWork`. Page:
+  `PassForPress` at `/works/PREFIX/NUMBER/press` (GET, POST; a stranger is
+  sent to sign in; the submitter's form shows proof, terms and the box
+  `agreed`, with hidden `shown` = SHA-1 of the proof's number and the terms;
+  once passed, the same address shows what was signed). **A label must fit
+  one line of Lynx** (the house style test looks for it whole): say the long
+  thing in a paragraph. `HouseStyleTest` has 66 pages. Step 99's check looks
+  for the table `op_passing` and `PassForPress` in the wiring.
 - A session of many builds bloats `openpress_test` by about 45 MB a build
   (measured 6 December 2026), faster than the hourly vacuum mends, and
   6.5's vacuum does not shrink the catalogue's indexes: recreate it when

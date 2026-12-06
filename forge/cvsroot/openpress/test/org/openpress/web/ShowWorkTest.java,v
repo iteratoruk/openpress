@@ -1,9 +1,14 @@
-head	1.9;
+head	1.10;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.10
+date	2026.12.06.21.28.19;	author miles;	state Exp;
+branches;
+next	1.9;
 
 1.9
 date	2026.12.06.17.24.54;	author miles;	state Exp;
@@ -55,16 +60,16 @@ desc
 @@
 
 
-1.9
+1.10
 log
-@The second round (note ROUND-1).  Whoever agrees to review a revised
-paper reads the reports on the earlier version, as its author was shown
-them, and the author's reply, on a page of the earlier rounds; not the
-editors' words.  The editors read it too.  The reviewers' page asks an
-earlier reviewer again with one button, by an ordinary request, and the
-letter says which revision it is and whether they have reviewed the paper
-before.  The page of a work gives the proof of each revision.  The form of
-revision and the page of writing a review say who else will read.
+@Publication (note PUBLISH-1).  The editors of a journal open its
+issues, one after another; an editor of a paper that its author has
+passed for press publishes it with one button, into the open issue,
+with the next number in the volume.  The article is then anybody's
+to read at the address the paper always had, with its citation, the
+PDF that was passed and the terms; the record of its review stays
+with those who had it.  The first page lists the journals, a journal
+its issues, an issue its articles.  The author is written to.
 @
 text
 @/*
@@ -145,6 +150,7 @@ public class ShowWorkTest extends TestCase {
                               new org.openpress.journal.Decisions(scratch.database()),
                               new org.openpress.journal.Revisions(scratch.database(), works),
                     new org.openpress.journal.Rounds(scratch.database()),
+                    new org.openpress.journal.Publications(scratch.database()),
                               accounts, typesettings,
                               new Templates(templates,
                                   new Binder(PostgresConverters.registry())));
@@ -296,6 +302,22 @@ public class ShowWorkTest extends TestCase {
         assert(response.getText().indexOf("paper.pdf") < 0);
     }
 }
+@
+
+
+1.9
+log
+@The second round (note ROUND-1).  Whoever agrees to review a revised
+paper reads the reports on the earlier version, as its author was shown
+them, and the author's reply, on a page of the earlier rounds; not the
+editors' words.  The editors read it too.  The reviewers' page asks an
+earlier reviewer again with one button, by an ordinary request, and the
+letter says which revision it is and whether they have reviewed the paper
+before.  The page of a work gives the proof of each revision.  The form of
+revision and the page of writing a review say who else will read.
+@
+text
+@d79 1
 @
 
 

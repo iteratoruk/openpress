@@ -19,8 +19,13 @@ with it, for all the authors of the paper.</p>
 $!{termsHtml}
 </div>
 
+#if published
+<p>The paper is published on these terms:
+<a href="/works/${work.handle}">the article</a>.</p>
+#else
 <p>This page is shown to the person who submitted the paper and to its
 editors, and to nobody else.</p>
+#end
 #include site/foot.html
 </body>
 </html>

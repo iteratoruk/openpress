@@ -73,6 +73,11 @@ case "$passings" in
 esac
 grep "org.openpress.web.ShowRounds" /etc/openpress/web >/dev/null || { echo "the wiring has no page of the earlier rounds"; exit 1; }
 grep "org.openpress.web.PassForPress" /etc/openpress/web >/dev/null || { echo "the wiring has no page for passing a proof for press"; exit 1; }
+articles=`PGUSER=openpress PGHOST=127.0.0.1 psql -t -q -d openpress -c "select count(*) from op_article" 2>&1`
+case "$articles" in
+  *ERROR*|"") echo "no table of articles: $articles"; exit 1;;
+esac
+grep "org.openpress.web.PublishWork" /etc/openpress/web >/dev/null || { echo "the wiring has no page for publishing a paper"; exit 1; }
 grep "^press:" /etc/aliases >/dev/null || { echo "no alias for press"; exit 1; }
 
 n=0

@@ -1,0 +1,20 @@
+Subject: Your article in ${letter.journal} is published
+
+Dear ${letter.name},
+
+Your paper
+
+    ${letter.title}
+
+was published today.  It is cited as
+
+    ${letter.citation}
+
+and anybody may now read it at
+
+${site}/works/${letter.handle}
+
+That address is the article's for good.
+
+Open Press
+${site}

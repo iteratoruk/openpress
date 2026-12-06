@@ -238,7 +238,8 @@ public class Passings {
     /**
      * The passing of a work, with the terms as they were signed, if
      * the holder of the account may read it: the person who signed
-     * it and the editors of the work (6.2).
+     * it and the editors of the work, and anybody once the work is
+     * published (6.2; PUBLISH-1, 5.5).
      *
      * @param reader null for nobody signed in
      * @return null if there is none for them
@@ -247,9 +248,19 @@ public class Passings {
         return (Passing) database.transact(new com.iterator.sql.Work() {
             public Object run(DatabaseSession session) {
                 Passing passing = ofWork(session, work.getWorkNo());
-                if (passing == null || reader == null
+                if (passing == null) {
+                    return null;
+                }
+                // It is the statement on which the article is
+                // published (PUBLISH-1, 5.5).
+                Decision asked = new Decision();
+                asked.setWorkNo(work.getWorkNo());
+                boolean published = Work.PUBLISHED.equals(((Work)
+                        session.queryOne("decision.state", asked,
+                                         Work.class)).getState());
+                if (!published && (reader == null
                         || (passing.getPersonNo() != reader.getPersonNo()
-                            && !Reviews.mayAsk(session, reader, work))) {
+                            && !Reviews.mayAsk(session, reader, work)))) {
                     return null;
                 }
                 passing.setWords(Assertions.text(session,

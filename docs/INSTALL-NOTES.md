@@ -1624,11 +1624,10 @@ The tests cover all four.
 
 ## 6 December 2026, night: publication
 
-What acceptance sets going is being built in two parts with a note each:
+What acceptance sets going is built in two parts with a note each:
 `openpress/doc/press.txt` (PRESS-1), the final copy and passing for press,
-which is built, tested and committed but not yet installed or tried through
-Apache; and PUBLISH-1, issues, publishing and what the public reads, which
-is designed and not yet in the working copy. The user decided four things. After acceptance the
+and `openpress/doc/publication.txt` (PUBLISH-1), issues, publishing and
+what the public reads. The user decided four things. After acceptance the
 author may send the whole paper again as its final copy, and nothing is
 published until the author has passed its proof for press. An article is
 published the moment an editor publishes it, into the journal's open issue,
@@ -1672,3 +1671,56 @@ The label of the box is short, "I pass this proof for press on these
 terms", and the paragraph above it says what ticking means. The first
 wording put the whole statement in the label, and the house style's Lynx
 test refused it: a label must be found on one line of a text browser.
+
+### Choices taken on our own recommendation, part two
+
+Articles are numbered through the volume, not the issue, because the
+citation the user chose has no issue in it: `The Stubbs Review 1 (2000),
+no. 3`. The number is the count of the volume's articles plus one, taken
+while the journal's row is held `for update` (statement `issue.hold`), so
+that two editors publishing at once get two numbers. The journal and the
+volume are written again in `op_article` so that a unique index can refuse a
+number used twice; 6.5 has no index across tables.
+
+There is no column that says an issue is open. Issues are rows that are
+never changed, and the open issue of a journal is its latest; opening the
+next one is what closes it. The editor chooses only between the next issue
+of the same volume and the first of the next volume, so no number can be
+skipped, and types the year the issue bears, which the clock would get wrong
+for an issue published in January for the year before.
+
+The article has no address of its own: it is the page of the work, at the
+address the work has had since it was submitted, which the author has been
+sent in every letter and which carries the handle. The same template shows
+the article to anybody and, beneath it, the record to those who could see
+it before; a reader who is not one of them is given none of the values the
+record needs, so nothing of it can be rendered for them by mistake. The PDF
+is the passed proof at the address it had as a proof; `ShowTypeset` sends
+that one file of that one typesetting to anybody and everything else as
+before. The passing becomes public with the article, since its text is the
+terms a reader is given.
+
+`ShowHome` replaces the `ShowPage` that rendered the home page, which now
+lists the journals. The page of a journal is public and gives its editors
+the ways to the submissions and the issues, which until now were reached
+only from the account page.
+
+Publishing has no preview and no words: it is one button on a page that
+says what will be published, where, and that it cannot be undone. Anybody
+signed in who comes to that address after publication is sent to the
+article.
+
+### The heap of a test class
+
+With the pages of publication in place an older class, `DecisionPagesTest`,
+failed in its seventeenth test with `OutOfMemoryError` in `setUp`. JUnit 2
+makes one object for every test of a class and keeps them all until the
+class has been run, so whatever each `setUp` built (a database with its
+mapper and statement files, the pages, their templates) stays reachable:
+`-verbosegc` showed about 2 MB more in use after each test and the heap at
+53 MB when it gave out. Nothing leaks in the application, which makes these
+things once. `iterator-build` now runs each test class with `-Xmx128m`
+(BUILD 3.3), with a test of its own that keeps 80 megabytes, seen to fail
+first. The alternative, setting every field to null in every `tearDown`,
+is forty classes of chore and fails silently for the class that forgets.
+What the 2 MB of a fixture consists of was not measured.

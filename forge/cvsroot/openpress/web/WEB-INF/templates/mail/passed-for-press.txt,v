@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.21.28.19;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.18.21.51;	author miles;	state Exp;
@@ -13,6 +18,40 @@ next	;
 
 desc
 @@
+
+
+1.2
+log
+@Publication (note PUBLISH-1).  The editors of a journal open its
+issues, one after another; an editor of a paper that its author has
+passed for press publishes it with one button, into the open issue,
+with the next number in the volume.  The article is then anybody's
+to read at the address the paper always had, with its citation, the
+PDF that was passed and the terms; the record of its review stays
+with those who had it.  The first page lists the journals, a journal
+its issues, an issue its articles.  The author is written to.
+@
+text
+@Subject: A paper for ${letter.journal} is passed for press
+
+Dear ${letter.name},
+
+${letter.author} has read the proof of
+
+    ${letter.title}
+
+and passed it for press: revision ${letter.revision} of ${letter.handle} may
+be published as it stands.  Any editor of the paper can now publish
+it, at
+
+${site}/works/${letter.handle}/publication
+
+where you will be asked to sign in.  That page leads to what was
+signed, and to the terms of publication that were agreed to.
+
+Open Press
+${site}
+@
 
 
 1.1
@@ -25,22 +64,15 @@ the proof that was shown.  The editors are written to.  No decision
 is made on a final copy.
 @
 text
-@Subject: A paper for ${letter.journal} is passed for press
-
-Dear ${letter.name},
-
-${letter.author} has read the proof of
-
-    ${letter.title}
-
-and passed it for press: revision ${letter.revision} of ${letter.handle} may
+@d10 2
+a11 2
 be published as it stands.  What was signed, with the terms of
 publication that were agreed to, is at
-
+d13 1
+a13 1
 ${site}/works/${letter.handle}/press
-
+d15 2
+a16 1
 where you will be asked to sign in.
-
-Open Press
-${site}
 @
+

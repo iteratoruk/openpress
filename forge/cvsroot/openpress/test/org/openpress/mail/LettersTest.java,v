@@ -1,9 +1,14 @@
-head	1.9;
+head	1.10;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.10
+date	2026.12.06.21.28.19;	author miles;	state Exp;
+branches;
+next	1.9;
 
 1.9
 date	2026.12.06.18.21.51;	author miles;	state Exp;
@@ -55,14 +60,16 @@ desc
 @@
 
 
-1.9
+1.10
 log
-@Passing for press (note PRESS-1).  The author of an accepted paper
-may send it again as its final copy, and passes its proof for press
-on the terms of publication, once and for good; the passing is the
-fourth kind of assertion and keeps the terms as they were signed and
-the proof that was shown.  The editors are written to.  No decision
-is made on a final copy.
+@Publication (note PUBLISH-1).  The editors of a journal open its
+issues, one after another; an editor of a paper that its author has
+passed for press publishes it with one button, into the open issue,
+with the next number in the volume.  The article is then anybody's
+to read at the address the paper always had, with its citation, the
+PDF that was passed and the terms; the record of its review stays
+with those who had it.  The first page lists the journals, a journal
+its issues, an issue its articles.  The author is written to.
 @
 text
 @/*
@@ -765,11 +772,54 @@ public class LettersTest extends TestCase {
         assert(text, text.indexOf("Dear Helen Cam,") >= 0);
         assert(text, text.indexOf("Miles McCarthy has read the proof") >= 0);
         assert(text, text.indexOf("revision 3 of 1999.1/0001") >= 0);
+        // Where to publish it (PUBLISH-1, 4.1).
         assert(text, hasLine(text, "http://www.openpress.example.org"
-                                   + "/works/1999.1/0001/press"));
+                                   + "/works/1999.1/0001/publication"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** PUBLISH-1, 4.4 */
+    public void testAnAuthorIsToldTheArticleIsPublished() throws Exception {
+        Map body = new HashMap();
+        body.put("message", "article-published");
+        body.put("to", "Miles.McCarthy@@example.ac.uk");
+        body.put("name", "Miles McCarthy");
+        body.put("journal", "The Stubbs Review");
+        body.put("title", "The Speculative Public: Who Bought Railway"
+                          + " Shares in 1845?");
+        body.put("handle", "1999.1/0001");
+        body.put("citation", "The Stubbs Review 1 (2000), no. 1");
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        Message letter = letter(job);
+        assertEquals("Your article in The Stubbs Review is published",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Miles McCarthy,") >= 0);
+        assert(text, hasLine(text, "    The Stubbs Review 1 (2000), no. 1"));
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001"));
         assertReadsWellInPine(letter);
     }
 }
+@
+
+
+1.9
+log
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
+@
+text
+@d701 1
+d703 26
+a728 1
+                                   + "/works/1999.1/0001/press"));
 @
 
 

@@ -63,13 +63,17 @@ public class PassForPress implements Action {
 
     public Response answer(Request request) throws Exception {
         Account reader = SignedIn.account(request, accounts);
-        if (reader == null) {
+        Work work = works.find(request.getParameter("prefix") + "/"
+                               + request.getParameter("number"));
+        // The passing of a published work is anybody's to read
+        // (PUBLISH-1, 5.5).
+        boolean published = work != null
+                && Work.PUBLISHED.equals(work.getState());
+        if (reader == null && !published) {
             // Whatever the address: an editor comes here from a
             // letter (6.2).
             return SignedIn.signInFirst(request, request.getPath());
         }
-        Work work = works.find(request.getParameter("prefix") + "/"
-                               + request.getParameter("number"));
         if (work == null) {
             return Response.notFound();
         }
@@ -83,6 +87,7 @@ public class PassForPress implements Action {
         Passing passing = passings.read(reader, work);
         if (passing != null) {
             values.put("passing", passing);
+            values.put("published", new Boolean(published));
             values.put("termsHtml",
                        WriteReview.rendered(passing.getWords(), 2));
             return Response.html(templates.render("work/passed.html",

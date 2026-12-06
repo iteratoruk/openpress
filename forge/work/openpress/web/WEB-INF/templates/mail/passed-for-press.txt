@@ -7,12 +7,13 @@ ${letter.author} has read the proof of
     ${letter.title}
 
 and passed it for press: revision ${letter.revision} of ${letter.handle} may
-be published as it stands.  What was signed, with the terms of
-publication that were agreed to, is at
+be published as it stands.  Any editor of the paper can now publish
+it, at
 
-${site}/works/${letter.handle}/press
+${site}/works/${letter.handle}/publication
 
-where you will be asked to sign in.
+where you will be asked to sign in.  That page leads to what was
+signed, and to the terms of publication that were agreed to.
 
 Open Press
 ${site}

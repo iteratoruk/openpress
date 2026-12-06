@@ -1,0 +1,38 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>${journal.title} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>${journal.title}</h1>
+
+#if mayOpen
+<p>You are one of its editors:
+<a href="/journals/${journal.code}/submissions">the papers submitted to it</a>;
+<a href="/journals/${journal.code}/issues">its issues, and the way to open the next</a>.</p>
+
+#end
+#if issues
+<h2>Issues</h2>
+
+<ul>
+#each issue in issues
+#if issue.open
+<li><a href="/journals/${journal.code}/${issue.volume}/${issue.issue}">Volume ${issue.volume}, issue ${issue.issue} (${issue.year})</a>.
+Articles: ${issue.articles}.  This is the open issue: articles are added
+to it as they are published.</li>
+#else
+<li><a href="/journals/${journal.code}/${issue.volume}/${issue.issue}">Volume ${issue.volume}, issue ${issue.issue} (${issue.year})</a>.
+Articles: ${issue.articles}.</li>
+#end
+#end
+</ul>
+#else
+<p>No issue of ${journal.title} has been published yet.</p>
+#end
+#include site/foot.html
+</body>
+</html>

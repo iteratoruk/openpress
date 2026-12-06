@@ -24,6 +24,8 @@ import com.iterator.web.Response;
 
 import org.openpress.account.Accounts;
 import org.openpress.files.FileStore;
+import org.openpress.journal.Article;
+import org.openpress.journal.Publications;
 import org.openpress.journal.Submissions;
 import org.openpress.typeset.Typesetting;
 import org.openpress.typeset.Typesettings;
@@ -42,13 +44,15 @@ public class ShowTypeset implements Action {
 
     private Works works;
     private Submissions submissions;
+    private Publications publications;
     private Accounts accounts;
     private Typesettings typesettings;
     private FileStore store;
 
     public ShowTypeset(Works works, Submissions submissions,
-                       Accounts accounts, Typesettings typesettings,
-                       FileStore store) {
+                       Publications publications, Accounts accounts,
+                       Typesettings typesettings, FileStore store) {
+        this.publications = publications;
         this.works = works;
         this.submissions = submissions;
         this.accounts = accounts;
@@ -59,8 +63,15 @@ public class ShowTypeset implements Action {
     public Response answer(Request request) {
         Work work = works.find(request.getParameter("prefix") + "/"
                                + request.getParameter("number"));
-        if (work == null || !submissions.maySee(
-                SignedIn.account(request, accounts), work)) {
+        if (work == null) {
+            return Response.notFound();
+        }
+        // The PDF of an article is anybody's; the rest is for those
+        // who may see the record of the work (PUBLISH-1, 5.3).
+        boolean privy = submissions.maySee(
+                SignedIn.account(request, accounts), work);
+        Article article = publications.ofWork(work.getWorkNo());
+        if (!privy && article == null) {
             return Response.notFound();
         }
         Typesetting typesetting = numbered(request.getParameter("typesetting"));
@@ -69,6 +80,11 @@ public class ShowTypeset implements Action {
             return Response.notFound();
         }
         String name = request.getParameter("name");
+        if (!privy && (article.getTypesettingNo()
+                       != typesetting.getTypesettingNo()
+                       || LOG.equals(name))) {
+            return Response.notFound();
+        }
         String kept = "typeset/" + typesetting.getTypesettingNo() + "/";
         if (LOG.equals(name)) {
             return Response.file("text/plain", store.file(kept + LOG));

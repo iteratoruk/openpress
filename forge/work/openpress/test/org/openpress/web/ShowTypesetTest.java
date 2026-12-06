@@ -64,8 +64,9 @@ public class ShowTypesetTest extends TestCase {
             Submissions submissions = new Submissions(scratch.database(),
                                                       works);
             typesettings = new Typesettings(scratch.database(), works);
-            action = new ShowTypeset(works, submissions, accounts,
-                                     typesettings, store);
+            action = new ShowTypeset(works, submissions,
+                    new org.openpress.journal.Publications(scratch.database()),
+                    accounts, typesettings, store);
             new Journals(scratch.database()).found("stubbs",
                                                    "The Stubbs Review");
             author = JournalsTest.open(scratch, accounts, "Eileen Power",

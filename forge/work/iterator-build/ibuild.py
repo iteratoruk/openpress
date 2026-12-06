@@ -183,7 +183,10 @@ def _build_java(tree, area, name, log):
             continue
         test_class = string.join(string.split(path[len(test) + 1:-5], os.sep),
                                  '.')
-        output, succeeded = _run('java -classpath %s -Dmodule.directory=%s '
+        # JUnit keeps every test of a class, with whatever its setUp
+        # made, until the class has been run: doc/build.txt, 3.3.
+        output, succeeded = _run('java -Xmx128m -classpath %s '
+                                 '-Dmodule.directory=%s '
                                  'junit.textui.TestRunner %s'
                                  % (classpath, os.path.join(tree, name),
                                     test_class), log)

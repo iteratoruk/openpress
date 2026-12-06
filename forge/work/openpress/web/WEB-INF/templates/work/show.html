@@ -19,13 +19,54 @@
 #end
 </ul>
 
+#if article
+<p><a href="/journals/${article.journalCode}">${article.journalTitle}</a>,
+volume ${article.volume} (${article.year}),
+<a href="/journals/${article.journalCode}/${article.volume}/${article.issue}">issue ${article.issue}</a>,
+no. ${article.article}.</p>
+
+#if article.pages == 1
+<p><a href="/works/${work.handle}/typeset/${article.typesettingNo}/${article.proof}">Read the article as PDF, 1 page</a>.</p>
+#else
+<p><a href="/works/${work.handle}/typeset/${article.typesettingNo}/${article.proof}">Read the article as PDF, ${article.pages} pages</a>.</p>
+#end
+
+<h2>Abstract</h2>
+<p>${current.abstract}</p>
+
+<h2>About this article</h2>
+
+<p>Cite it as: ${article.authors}, <cite>${current.title}</cite>,
+${article.citation}.<br>
+Handle: ${work.handle}<br>
+Received ${days.received}, accepted ${days.accepted}, published ${days.published}.</p>
+
+<p>Copyright &copy; ${article.year} its authors.  Anybody may copy this
+article and pass copies on, provided that each copy is the whole
+article, unaltered, with the names of its authors and with where it
+was published.  These are
+<a href="/works/${work.handle}/press">the terms on which it is published</a>.</p>
+
+#end
+#if privy
+#if article
+<h2>The record of the paper</h2>
+
+<p>What follows is shown to the person who submitted the paper, to its
+editors and to those who reviewed it, and to nobody else.</p>
+
+#end
 #if submission
 <p>Submitted to ${submission.journalTitle} by ${submission.submitter}
 on ${submission.submittedAt}.</p>
 
 #end
+#if article
+<p>State: ${work.state}</p>
+#else
 <p>Handle: ${work.handle}<br>
 State: ${work.state}</p>
+#end
 
 #if mayAsk
 <p><a href="/works/${work.handle}/reviewers">Who has been asked to review
@@ -61,6 +102,11 @@ Then <a href="/works/${work.handle}/press">read its proof and pass it for press<
 it is not published until you have.</p>
 
 #end
+#if mayPublish
+<p>Its author has passed it for press.
+<a href="/works/${work.handle}/publication">Publish this paper</a>.</p>
+
+#end
 #if passed
 <p><a href="/works/${work.handle}/press">Passed for press by its author</a>,
 on the terms of publication.</p>
@@ -81,9 +127,11 @@ paper</a>, signed on ${returned.assertedAt}.</p>
 this paper, and what its author wrote in reply</a>.</p>
 
 #end
+#if not article
 <h2>Abstract</h2>
 <p>${current.abstract}</p>
 
+#end
 <h2>The paper</h2>
 #if typesetting
 #if typesetting.outcome == "typeset"
@@ -123,6 +171,7 @@ says more.</p>
 #end
 </table>
 
+#end
 #include site/foot.html
 </body>
 </html>

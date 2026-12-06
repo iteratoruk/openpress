@@ -75,5 +75,6 @@ Status of this Note
 5.  Not Yet Covered
 
    The states of review, and so any division of the list by them.
-   Dividing a long list into pages.  A list of the journals for
-   anybody else.  Ending an appointment (SUBMIT-1, 8).
+   Dividing a long list into pages.  Ending an appointment
+   (SUBMIT-1, 8).  The list of the journals for anybody is PUBLISH-1,
+   6.1.

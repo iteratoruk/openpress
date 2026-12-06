@@ -1,0 +1,57 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>The issues of ${journal.title} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>The issues of ${journal.title}</h1>
+
+#if current
+<p>The open issue of <a href="/journals/${journal.code}">${journal.title}</a>
+is volume ${current.volume}, issue ${current.issue} (${current.year}), with
+${current.articles} of its articles so far.  Articles are added to it as
+they are published.</p>
+
+<p>Opening the next issue closes this one.  A closed issue takes no
+more articles and is not opened again.</p>
+#else
+<p><a href="/journals/${journal.code}">${journal.title}</a> has no issue
+yet, and until it has one nothing can be published in it.  Its first
+will be issue 1 of volume 1.</p>
+#end
+
+<h2>Open the next issue</h2>
+
+<form method="post" action="/journals/${journal.code}/issues">
+<div><input type="hidden" name="token" value="${form.token}"></div>
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+
+#if current
+<p><input type="radio" name="next" id="issue" value="issue"$!{checked.issue}>
+<label for="issue">Issue ${nextIssue} of volume ${current.volume}</label><br>
+<input type="radio" name="next" id="volume" value="volume"$!{checked.volume}>
+<label for="volume">Issue 1 of volume ${nextVolume}</label>
+#if form.refusals.next
+<br><strong class="refusal">${form.refusals.next}</strong>
+#end
+</p>
+
+#end
+<p><label for="year">The year it bears</label><br>
+<input type="text" name="year" id="year" size="4" maxlength="4"
+       value="${form.texts.year}">
+#if form.refusals.year
+<br><strong class="refusal">${form.refusals.year}</strong>
+#end
+</p>
+
+<p><input type="submit" value="Open it"></p>
+</form>
+#include site/foot.html
+</body>
+</html>

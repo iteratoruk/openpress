@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.21.28.19;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.05.23.41.39;	author miles;	state Exp;
@@ -15,11 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The page of a work shows the proof of its latest revision, why it could
-not be typeset, or that it waits (TYPESET-1, 6.3); ShowTypeset sends the
-proof and the log as files to the submitter and the editors (6.4).
+@Publication (note PUBLISH-1).  The editors of a journal open its
+issues, one after another; an editor of a paper that its author has
+passed for press publishes it with one button, into the open issue,
+with the next number in the volume.  The article is then anybody's
+to read at the address the paper always had, with its citation, the
+PDF that was passed and the terms; the record of its review stays
+with those who had it.  The first page lists the journals, a journal
+its issues, an issue its articles.  The author is written to.
 @
 text
 @/*
@@ -48,6 +58,8 @@ import com.iterator.web.Response;
 
 import org.openpress.account.Accounts;
 import org.openpress.files.FileStore;
+import org.openpress.journal.Article;
+import org.openpress.journal.Publications;
 import org.openpress.journal.Submissions;
 import org.openpress.typeset.Typesetting;
 import org.openpress.typeset.Typesettings;
@@ -66,13 +78,15 @@ public class ShowTypeset implements Action {
 
     private Works works;
     private Submissions submissions;
+    private Publications publications;
     private Accounts accounts;
     private Typesettings typesettings;
     private FileStore store;
 
     public ShowTypeset(Works works, Submissions submissions,
-                       Accounts accounts, Typesettings typesettings,
-                       FileStore store) {
+                       Publications publications, Accounts accounts,
+                       Typesettings typesettings, FileStore store) {
+        this.publications = publications;
         this.works = works;
         this.submissions = submissions;
         this.accounts = accounts;
@@ -83,8 +97,15 @@ public class ShowTypeset implements Action {
     public Response answer(Request request) {
         Work work = works.find(request.getParameter("prefix") + "/"
                                + request.getParameter("number"));
-        if (work == null || !submissions.maySee(
-                SignedIn.account(request, accounts), work)) {
+        if (work == null) {
+            return Response.notFound();
+        }
+        // The PDF of an article is anybody's; the rest is for those
+        // who may see the record of the work (PUBLISH-1, 5.3).
+        boolean privy = submissions.maySee(
+                SignedIn.account(request, accounts), work);
+        Article article = publications.ofWork(work.getWorkNo());
+        if (!privy && article == null) {
             return Response.notFound();
         }
         Typesetting typesetting = numbered(request.getParameter("typesetting"));
@@ -93,6 +114,11 @@ public class ShowTypeset implements Action {
             return Response.notFound();
         }
         String name = request.getParameter("name");
+        if (!privy && (article.getTypesettingNo()
+                       != typesetting.getTypesettingNo()
+                       || LOG.equals(name))) {
+            return Response.notFound();
+        }
         String kept = "typeset/" + typesetting.getTypesettingNo() + "/";
         if (LOG.equals(name)) {
             return Response.file("text/plain", store.file(kept + LOG));
@@ -117,3 +143,25 @@ public class ShowTypeset implements Action {
     }
 }
 @
+
+
+1.1
+log
+@The page of a work shows the proof of its latest revision, why it could
+not be typeset, or that it waits (TYPESET-1, 6.3); ShowTypeset sends the
+proof and the log as files to the submitter and the editors (6.4).
+@
+text
+@d27 2
+d47 1
+d53 3
+a55 2
+                       Accounts accounts, Typesettings typesettings,
+                       FileStore store) {
+d66 9
+a74 2
+        if (work == null || !submissions.maySee(
+                SignedIn.account(request, accounts), work)) {
+d83 5
+@
+

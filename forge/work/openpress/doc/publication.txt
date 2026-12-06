@@ -1,0 +1,209 @@
+Open Press                                                      Miles
+Note: PUBLISH-1                                          January 2000
+
+
+                             Publication
+
+
+Status of this Note
+
+   This note says how a paper that has been passed for press is
+   published: the issues of a journal, the article and how it is
+   cited, and the pages on which anybody may read it.  Comments to
+   the author.
+
+1.  Purpose
+
+   Everything before this was done behind a door: a paper was the
+   business of its author, its editors and its reviewers, and to
+   anybody else it was not there.  Publication opens the door, and
+   it is never shut again (WORK-1).
+
+   A printed journal makes its readers wait for an issue because a
+   printer must be paid for one.  We have no printer.  An article is
+   published on the day an editor publishes it, and the issue is the
+   shelf it is put on: the open issue of its journal, which the
+   editors close by opening the next.  Volume and issue are kept
+   because a citation is expected to have them and a library files
+   by them (decided January 2000).
+
+   For the same reason no article waits on another for its page
+   numbers.  Each begins at page 1 and is cited by its number in the
+   volume, as the electronic journals of physics and of mathematics
+   already do; and so the PDF that is published is the very proof
+   its author passed for press (decided January 2000).
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   issue         A part of a volume of a journal, with the year it
+                 bears.  Volumes and the issues of a volume are
+                 numbered from 1.
+
+   open issue    The latest issue of a journal.  A journal has at
+                 most one open issue; the others are closed.
+
+   article       A work published in an issue: the work, the
+                 revision and the proof that were passed for press
+                 (PRESS-1), and its number.
+
+   number        The place of an article among those of its volume,
+                 from 1, in the order in which they were published.
+
+   citation      The title of the journal, the volume, the year of
+                 the issue in brackets, and the number:
+
+                    The Stubbs Review 1 (2000), no. 3
+
+   to publish    To make an article of a work that has been passed
+                 for press.
+
+3.  Issues
+
+   3.1.  An editor of a journal, and nobody else, opens its issues,
+         at
+
+            /journals/stubbs/issues
+
+         To anybody else the answer is 404.  The author of a paper
+         is no editor of that paper (REVIEW-1, 3.1), but an issue is
+         the journal's, and any of its editors may open one.
+
+   3.2.  The first issue of a journal is issue 1 of volume 1.  After
+         it the editor chooses one of two: the next issue of the
+         same volume, or issue 1 of the next volume.  Nothing else
+         can be opened, so no number is skipped or used twice.
+
+   3.3.  The editor gives the year the issue bears: four digits, not
+         earlier than the year of the issue before it.
+
+   3.4.  Opening an issue closes the one before it.  A closed issue
+         takes no more articles and is never opened again.  An issue
+         is never changed and never removed.
+
+   3.5.  The form has the token of WEB-2, 6.  The browser is then
+         sent to the page of the journal (6.2).
+
+4.  Publishing
+
+   4.1.  A work is published by one of the editors of the work
+         (REVIEW-1, 3.1), once it has been passed for press, at
+
+            /works/1999.1/0001/publication
+
+         To anybody else who is signed in, and for a work in any
+         other state, the answer is 404; but once the work is
+         published the browser is sent to its page.  A reader who is
+         not signed in is sent to sign in and from there back,
+         whatever the address: the editors come here from the letter
+         "passed-for-press" (PRESS-1, 5.5), which gives this address.
+
+   4.2.  The page says what will be published and where: the proof
+         that was passed, as a link, who passed it and when, and the
+         open issue of the journal.  It says that publication cannot
+         be undone.  It has one button and the token of WEB-2, 6.
+
+   4.3.  While the journal has no open issue nothing is published:
+         the page says so, leads to 3.1 and has no button.
+
+   4.4.  In one transaction, the work being held (DECISION-1, 6.1):
+
+         the article is stored: the work, the open issue, the next
+         number in the volume, the revision and the typesetting that
+         were passed, when and by whom;
+
+         the history of the work records "published" and who did it,
+         and that is then its state;
+
+         and the submitter is sent "article-published", with the
+         citation and the address of the article.
+
+   4.5.  A work is published once.  An article is never changed and
+         never removed, and the database itself refuses a second
+         article of one work or a second of one number in a volume.
+         A published work is not open (PRESS-1, 3.3), takes no
+         revised paper, and nothing more is passed.
+
+   4.6.  The browser is sent to the page of the work, which is now
+         that of the article.
+
+5.  The Article
+
+   5.1.  The address of an article is the address its work always
+         had:
+
+            /works/1999.1/0001
+
+         Once published it is shown to anybody, signed in or not.
+
+   5.2.  The page gives: the title and the authors, as the revision
+         that was published has them; the journal, the volume, the
+         year, the issue and the number, the journal and the issue
+         as links; the citation; the handle; the days on which the
+         paper was received, accepted and published; the article
+         itself, as a link to the PDF, with the number of its pages;
+         the abstract; and that the copyright is the authors' and
+         what a reader may do, with a link to the terms as they were
+         agreed (5.5).
+
+   5.3.  The PDF is the proof that was passed for press, at the
+         address it had as a proof (TYPESET-1, 6.4), and is sent to
+         anybody.  The log of the typesetting and the proofs of the
+         earlier revisions are not: they stay with those who could
+         see them before (SUBMIT-1, 6.1; REVISE-1, 8).
+
+   5.4.  Nothing else of the record is shown to the public: not who
+         submitted the paper, its earlier revisions, its files, its
+         history, its reviews, its decisions or the replies to them.
+         To those who could see these before, the same page gives
+         them beneath the article, as before.
+
+   5.5.  The passing for press (PRESS-1, 6.1) of a published work is
+         shown to anybody: it is the statement on which the article
+         is published, and the terms in it are what a reader is
+         given.  This settles PRESS-1, 6.2.
+
+   5.6.  The page MUST be readable in Lynx (STYLE-1).
+
+6.  The Journal and Its Issues
+
+   6.1.  The first page of the site lists the journals, each a link.
+
+   6.2.  A journal is at
+
+            /journals/stubbs
+
+         and its page is shown to anybody.  It lists the issues, the
+         latest first, each with its volume, number and year and how
+         many articles it has, as a link; and says which is open.
+         To the editors of the journal it also gives the way to the
+         submissions (EDITOR-1) and to 3.1.
+
+   6.3.  An issue is at
+
+            /journals/stubbs/1/2
+
+         volume 1, issue 2, and its page is shown to anybody.  It
+         lists the articles in the order of their numbers: number,
+         title as a link to the article, authors, pages.  An issue
+         that is none, or of a journal that is none, is 404.
+
+7.  What Is Kept
+
+   An issue is a row: journal, volume, issue, year, when it was
+   opened and by whom.  An article is a row: work, issue, journal,
+   volume, number, revision, typesetting, when it was published and
+   by whom.  The journal and the volume are written again in the
+   article so that the database can refuse a number used twice.
+
+8.  Not Yet Covered
+
+   A correction published beside an article.  Search.  Export of the
+   citation for BibTeX.  A resolver for handles.  An issue with a
+   name or an editorial of its own.  A journal that begins at a
+   later volume because it was printed before.  Telling the
+   reviewers and the other editors that an article is out.  Withdrawal.
+   A description of the article in the head of its page for the
+   indexing programs.

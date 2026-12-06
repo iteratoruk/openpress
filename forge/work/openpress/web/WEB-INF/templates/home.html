@@ -12,6 +12,18 @@
 <p>Open Press publishes scholarly journals on the web.  Everything in
 them is free to read, by anybody, with any browser.</p>
 
+<h2>The journals</h2>
+
+#if journals
+<ul>
+#each journal in journals
+<li><a href="/journals/${journal.code}">${journal.title}</a></li>
+#end
+</ul>
+#else
+<p>No journal is open yet.</p>
+#end
+
 <h2>What is here</h2>
 
 <ul>
@@ -19,8 +31,6 @@ them is free to read, by anybody, with any browser.</p>
 <a href="/register">ask for an account</a>.</li>
 <li>If you have one, <a href="/sign-in">sign in</a>.</li>
 </ul>
-
-<p>The journals themselves are not yet open.</p>
 #include site/foot.html
 </body>
 </html>

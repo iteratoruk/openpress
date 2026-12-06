@@ -57,6 +57,7 @@ public class Scratch {
         "op_typesetting", "op_review_request",
         "op_assertion", "op_assertion_text", "op_review",
         "op_decision", "op_reply", "op_passing",
+        "op_issue", "op_article",
         "op_refusal", "job", "schema_change"
     };
 
@@ -67,7 +68,7 @@ public class Scratch {
         "op_registration_number", "op_sign_in_number",
         "op_password_reset_number", "op_journal_number",
         "op_typesetting_number", "op_review_request_number",
-        "op_assertion_number",
+        "op_assertion_number", "op_issue_number",
         "job_sequence_seq"
     };
 
@@ -102,6 +103,7 @@ public class Scratch {
                     org.openpress.journal.Decisions.statements(),
                     org.openpress.journal.Revisions.statements(),
                     org.openpress.journal.Passings.statements(),
+                    org.openpress.journal.Issues.statements(),
                     org.openpress.typeset.Typesettings.statements(),
                     JobQueue.statements(),
                 },

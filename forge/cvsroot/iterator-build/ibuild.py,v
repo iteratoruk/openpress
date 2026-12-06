@@ -1,10 +1,15 @@
-head	1.4;
+head	1.5;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.06.21.28.08;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.03.13.34.21;	author miles;	state Exp;
@@ -37,11 +42,12 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@A module may be a web application (webapp), made in the build area
-laid out for a servlet engine; engine_jars are jars the engine has
-already; a test is told where its module is (BUILD-1, 3.13 to 3.15).
+@Each test class is run with a heap of 128 megabytes (BUILD 3.3).
+JUnit keeps every test of a class, with what its setUp made, until
+the class has been run, and a class of seventeen tests that each
+open a database and a set of pages ran out of the 64 it had.
 @
 text
 @# The Iterator build.  doc/build.txt says what it is required to do.
@@ -229,7 +235,10 @@ def _build_java(tree, area, name, log):
             continue
         test_class = string.join(string.split(path[len(test) + 1:-5], os.sep),
                                  '.')
-        output, succeeded = _run('java -classpath %s -Dmodule.directory=%s '
+        # JUnit keeps every test of a class, with whatever its setUp
+        # made, until the class has been run: doc/build.txt, 3.3.
+        output, succeeded = _run('java -Xmx128m -classpath %s '
+                                 '-Dmodule.directory=%s '
                                  'junit.textui.TestRunner %s'
                                  % (classpath, os.path.join(tree, name),
                                     test_class), log)
@@ -269,6 +278,19 @@ def main(names, tree, area, log):
     for name in build_order(tree, names):
         log.write('built %s\n' % name)
     return 0
+@
+
+
+1.4
+log
+@A module may be a web application (webapp), made in the build area
+laid out for a servlet engine; engine_jars are jars the engine has
+already; a test is told where its module is (BUILD-1, 3.13 to 3.15).
+@
+text
+@d186 4
+a189 1
+        output, succeeded = _run('java -classpath %s -Dmodule.directory=%s '
 @
 
 

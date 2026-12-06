@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.21.28.19;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.04.14.59.09;	author miles;	state Exp;
@@ -15,9 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The house style (note STYLE-1): every page is valid HTML 4.01 Strict, readable in Lynx, and meets the priority 1 and 2 checkpoints of the W3C's accessibility guidelines.  One style sheet, served by Apache; a banner and foot shared by every page; a home page at /.  HouseStyleTest holds each page to the note with nsgmls and lynx.
+@Publication (note PUBLISH-1).  The editors of a journal open its
+issues, one after another; an editor of a paper that its author has
+passed for press publishes it with one button, into the open issue,
+with the next number in the volume.  The article is then anybody's
+to read at the address the paper always had, with its citation, the
+PDF that was passed and the terms; the record of its review stays
+with those who had it.  The first page lists the journals, a journal
+its issues, an issue its articles.  The author is written to.
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -34,6 +46,18 @@ text
 <p>Open Press publishes scholarly journals on the web.  Everything in
 them is free to read, by anybody, with any browser.</p>
 
+<h2>The journals</h2>
+
+#if journals
+<ul>
+#each journal in journals
+<li><a href="/journals/${journal.code}">${journal.title}</a></li>
+#end
+</ul>
+#else
+<p>No journal is open yet.</p>
+#end
+
 <h2>What is here</h2>
 
 <ul>
@@ -41,9 +65,20 @@ them is free to read, by anybody, with any browser.</p>
 <a href="/register">ask for an account</a>.</li>
 <li>If you have one, <a href="/sign-in">sign in</a>.</li>
 </ul>
-
-<p>The journals themselves are not yet open.</p>
 #include site/foot.html
 </body>
 </html>
 @
+
+
+1.1
+log
+@The house style (note STYLE-1): every page is valid HTML 4.01 Strict, readable in Lynx, and meets the priority 1 and 2 checkpoints of the W3C's accessibility guidelines.  One style sheet, served by Apache; a banner and foot shared by every page; a home page at /.  HouseStyleTest holds each page to the note with nsgmls and lynx.
+@
+text
+@d15 12
+a33 2
+
+<p>The journals themselves are not yet open.</p>
+@
+

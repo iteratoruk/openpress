@@ -1,10 +1,15 @@
-head	1.4;
+head	1.5;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.06.21.28.08;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.03.13.34.21;	author miles;	state Exp;
@@ -37,11 +42,12 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@A module may be a web application (webapp), made in the build area
-laid out for a servlet engine; engine_jars are jars the engine has
-already; a test is told where its module is (BUILD-1, 3.13 to 3.15).
+@Each test class is run with a heap of 128 megabytes (BUILD 3.3).
+JUnit keeps every test of a class, with what its setUp made, until
+the class has been run, and a class of seventeen tests that each
+open a database and a set of pages ran out of the 64 it had.
 @
 text
 @Iterator Ltd.                                                   Miles
@@ -107,7 +113,12 @@ Status of this Note
    3.3.  Building a module MUST then run, with JUnit's text runner,
          every class under test whose name ends in "Test".  JUnit 2's
          runner exits with status 0 whatever happened; a class has
-         passed only if the runner printed "OK".
+         passed only if the runner printed "OK".  Each class is run
+         by a Java machine of its own with a heap of 128 megabytes,
+         twice what the machine takes unasked: JUnit keeps every
+         test of a class, with whatever its setUp made, until the
+         class has been run, and a class of twenty tests that each
+         open a database and a set of pages needs the room.
 
    3.4.  Before a module is built, every module it depends on MUST
          have been built in the same run, and each once only.
@@ -208,6 +219,19 @@ Status of this Note
 
    A declaration is a program and is run by whoever runs the build.
    Build only trees whose modules you would be willing to run.
+@
+
+
+1.4
+log
+@A module may be a web application (webapp), made in the build area
+laid out for a servlet engine; engine_jars are jars the engine has
+already; a test is told where its module is (BUILD-1, 3.13 to 3.15).
+@
+text
+@d64 6
+a69 1
+         passed only if the runner printed "OK".
 @
 
 

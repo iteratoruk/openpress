@@ -173,8 +173,8 @@ Status of this Note
    6.2.  It is shown to the submitter and to the editors of the
          work.  A reader who is not signed in is sent to sign in and
          from there back, whatever the address (REVIEW-2, 6.2): an
-         editor comes here from a letter.  Who reads it once the
-         article is published is for the note on publication.
+         editor comes here from a letter.  Once the article is
+         published it is shown to anybody (PUBLISH-1, 5.5).
 
    6.3.  The page of the work leads there for those who may read
          it.
@@ -187,8 +187,8 @@ Status of this Note
 
 8.  Not Yet Covered
 
-   Publication.  An editor who finds the final copy wanting, other
-   than by not publishing it.  An author who does not pass a proof,
-   and reminding.  Each author signing for themselves.  A passing
-   withdrawn before publication.  Terms that differ from one journal
-   to another.
+   Publication is the subject of PUBLISH-1.  An editor who finds
+   the final copy wanting, other than by not publishing it.  An
+   author who does not pass a proof, and reminding.  Each author
+   signing for themselves.  A passing withdrawn before publication.
+   Terms that differ from one journal to another.

@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.21.28.19;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.18.21.51;	author miles;	state Exp;
@@ -15,14 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Passing for press (note PRESS-1).  The author of an accepted paper
-may send it again as its final copy, and passes its proof for press
-on the terms of publication, once and for good; the passing is the
-fourth kind of assertion and keeps the terms as they were signed and
-the proof that was shown.  The editors are written to.  No decision
-is made on a final copy.
+@Publication (note PUBLISH-1).  The editors of a journal open its
+issues, one after another; an editor of a paper that its author has
+passed for press publishes it with one button, into the open issue,
+with the next number in the volume.  The article is then anybody's
+to read at the address the paper always had, with its citation, the
+PDF that was passed and the terms; the record of its review stays
+with those who had it.  The first page lists the journals, a journal
+its issues, an issue its articles.  The author is written to.
 @
 text
 @/*
@@ -265,7 +272,8 @@ public class Passings {
     /**
      * The passing of a work, with the terms as they were signed, if
      * the holder of the account may read it: the person who signed
-     * it and the editors of the work (6.2).
+     * it and the editors of the work, and anybody once the work is
+     * published (6.2; PUBLISH-1, 5.5).
      *
      * @@param reader null for nobody signed in
      * @@return null if there is none for them
@@ -274,9 +282,19 @@ public class Passings {
         return (Passing) database.transact(new com.iterator.sql.Work() {
             public Object run(DatabaseSession session) {
                 Passing passing = ofWork(session, work.getWorkNo());
-                if (passing == null || reader == null
+                if (passing == null) {
+                    return null;
+                }
+                // It is the statement on which the article is
+                // published (PUBLISH-1, 5.5).
+                Decision asked = new Decision();
+                asked.setWorkNo(work.getWorkNo());
+                boolean published = Work.PUBLISHED.equals(((Work)
+                        session.queryOne("decision.state", asked,
+                                         Work.class)).getState());
+                if (!published && (reader == null
                         || (passing.getPersonNo() != reader.getPersonNo()
-                            && !Reviews.mayAsk(session, reader, work))) {
+                            && !Reviews.mayAsk(session, reader, work)))) {
                     return null;
                 }
                 passing.setWords(Assertions.text(session,
@@ -327,3 +345,26 @@ public class Passings {
     }
 }
 @
+
+
+1.1
+log
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
+@
+text
+@d241 2
+a242 1
+     * it and the editors of the work (6.2).
+d251 11
+a261 1
+                if (passing == null || reader == null
+d263 1
+a263 1
+                            && !Reviews.mayAsk(session, reader, work))) {
+@
+

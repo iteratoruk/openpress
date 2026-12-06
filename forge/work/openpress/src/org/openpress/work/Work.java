@@ -83,4 +83,7 @@ public class Work {
 
     /** Its proof passed for press by its author (PRESS-1, 5.5). */
     public static final String PASSED = "passed for press";
+
+    /** Published as an article (PUBLISH-1, 4.4). */
+    public static final String PUBLISHED = "published";
 }

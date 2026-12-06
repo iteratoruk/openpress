@@ -698,8 +698,34 @@ public class LettersTest extends TestCase {
         assert(text, text.indexOf("Dear Helen Cam,") >= 0);
         assert(text, text.indexOf("Miles McCarthy has read the proof") >= 0);
         assert(text, text.indexOf("revision 3 of 1999.1/0001") >= 0);
+        // Where to publish it (PUBLISH-1, 4.1).
         assert(text, hasLine(text, "http://www.openpress.example.org"
-                                   + "/works/1999.1/0001/press"));
+                                   + "/works/1999.1/0001/publication"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** PUBLISH-1, 4.4 */
+    public void testAnAuthorIsToldTheArticleIsPublished() throws Exception {
+        Map body = new HashMap();
+        body.put("message", "article-published");
+        body.put("to", "Miles.McCarthy@example.ac.uk");
+        body.put("name", "Miles McCarthy");
+        body.put("journal", "The Stubbs Review");
+        body.put("title", "The Speculative Public: Who Bought Railway"
+                          + " Shares in 1845?");
+        body.put("handle", "1999.1/0001");
+        body.put("citation", "The Stubbs Review 1 (2000), no. 1");
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        Message letter = letter(job);
+        assertEquals("Your article in The Stubbs Review is published",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Miles McCarthy,") >= 0);
+        assert(text, hasLine(text, "    The Stubbs Review 1 (2000), no. 1"));
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001"));
         assertReadsWellInPine(letter);
     }
 }

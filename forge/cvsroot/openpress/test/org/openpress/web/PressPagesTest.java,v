@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.21.28.19;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.18.21.51;	author miles;	state Exp;
@@ -15,14 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Passing for press (note PRESS-1).  The author of an accepted paper
-may send it again as its final copy, and passes its proof for press
-on the terms of publication, once and for good; the passing is the
-fourth kind of assertion and keeps the terms as they were signed and
-the proof that was shown.  The editors are written to.  No decision
-is made on a final copy.
+@Publication (note PUBLISH-1).  The editors of a journal open its
+issues, one after another; an editor of a paper that its author has
+passed for press publishes it with one button, into the open issue,
+with the next number in the volume.  The article is then anybody's
+to read at the address the paper always had, with its citation, the
+PDF that was passed and the terms; the record of its review stays
+with those who had it.  The first page lists the journals, a journal
+its issues, an issue its articles.  The author is written to.
 @
 text
 @/*
@@ -158,6 +165,7 @@ public class PressPagesTest extends TestCase {
                     decisions, accounts, templates);
             showWork = new ShowWork(works, submissions, reviews,
                     decisions, revisions, new org.openpress.journal.Rounds(scratch.database()),
+                    new org.openpress.journal.Publications(scratch.database()),
                     accounts, typesettings, templates);
             journals.found("stubbs", "The Stubbs Review");
             miles = JournalsTest.open(scratch, accounts, "Miles McCarthy",
@@ -580,3 +588,18 @@ public class PressPagesTest extends TestCase {
     }
 }
 @
+
+
+1.1
+log
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
+@
+text
+@d134 1
+@
+

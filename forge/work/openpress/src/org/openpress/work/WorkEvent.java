@@ -101,4 +101,7 @@ public class WorkEvent {
 
     /** Its author passed its proof for press (PRESS-1, 5.5). */
     public static final String PASSED = "passed for press";
+
+    /** An editor published it as an article (PUBLISH-1, 4.4). */
+    public static final String PUBLISHED = "published";
 }

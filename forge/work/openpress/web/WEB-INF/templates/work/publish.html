@@ -1,0 +1,44 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Publish ${current.title} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Publish ${current.title}</h1>
+
+<p>On ${passing.assertedAt} ${passing.signedAs} passed revision ${passing.revisionNo}
+of <a href="/works/${work.handle}">${work.handle}</a> for press.
+<a href="/works/${work.handle}/typeset/${passing.typesettingNo}/${passing.proof}">Its proof, ${passing.pages} pages</a>,
+is what will be published, on
+<a href="/works/${work.handle}/press">the terms that were agreed to</a>.</p>
+
+#if issue
+<p>It will be an article of
+${issue.journalTitle}, volume ${issue.volume} (${issue.year}), issue ${issue.issue},
+with the next number in the volume, and from that moment anybody may
+read it.</p>
+
+<p>Publication cannot be undone: an article that has been published is
+not altered and is not taken away.</p>
+
+<form method="post" action="/works/${work.handle}/publication">
+<div><input type="hidden" name="token" value="${form.token}"></div>
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+
+<p><input type="submit" value="Publish it"></p>
+</form>
+#else
+<p><strong class="refusal">${submission.journalTitle} has no issue open, so
+nothing can be published in it yet.</strong></p>
+
+<p><a href="/journals/${submission.journalCode}/issues">Open its first issue</a>,
+and come back to this page.</p>
+#end
+#include site/foot.html
+</body>
+</html>

@@ -1,10 +1,15 @@
-head	1.4;
+head	1.5;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.06.21.28.08;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.03.13.34.21;	author miles;	state Exp;
@@ -37,11 +42,12 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@A module may be a web application (webapp), made in the build area
-laid out for a servlet engine; engine_jars are jars the engine has
-already; a test is told where its module is (BUILD-1, 3.13 to 3.15).
+@Each test class is run with a heap of 128 megabytes (BUILD 3.3).
+JUnit keeps every test of a class, with what its setUp made, until
+the class has been run, and a class of seventeen tests that each
+open a database and a set of pages ran out of the 64 it had.
 @
 text
 @# Tests of building modules written in Java.  doc/build.txt, 3.2, 3.3
@@ -263,6 +269,43 @@ def test_a_test_is_told_where_its_module_is():
     finally:
         remove(tree)
         remove(area)
+
+
+ROOMY_TEST = """package one;
+import junit.framework.TestCase;
+public class RoomyTest extends TestCase {
+    private byte[][] kept = new byte[80][];
+    public RoomyTest(String name) { super(name); }
+    public void testEightyMegabytesAreKept() {
+        for (int i = 0; i < kept.length; i++) {
+            kept[i] = new byte[1024 * 1024];
+        }
+    }
+}
+"""
+
+
+def test_a_test_class_has_room_for_what_junit_keeps():
+    # 3.3: more than the 64 megabytes a Java machine takes unasked.
+    tree = tree_of({'one': ""})
+    write_files(tree, {'one/test/one/RoomyTest.java': ROOMY_TEST})
+    area = tempfile.mktemp()
+    try:
+        ibuild.build(tree, area, ['one'], Quiet())
+    finally:
+        remove(tree)
+        remove(area)
+@
+
+
+1.4
+log
+@A module may be a web application (webapp), made in the build area
+laid out for a servlet engine; engine_jars are jars the engine has
+already; a test is told where its module is (BUILD-1, 3.13 to 3.15).
+@
+text
+@d220 26
 @
 
 

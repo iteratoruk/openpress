@@ -1,9 +1,14 @@
-head	1.15;
+head	1.16;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.16
+date	2026.12.06.21.28.19;	author miles;	state Exp;
+branches;
+next	1.15;
 
 1.15
 date	2026.12.06.18.21.51;	author miles;	state Exp;
@@ -85,14 +90,16 @@ desc
 @@
 
 
-1.15
+1.16
 log
-@Passing for press (note PRESS-1).  The author of an accepted paper
-may send it again as its final copy, and passes its proof for press
-on the terms of publication, once and for good; the passing is the
-fourth kind of assertion and keeps the terms as they were signed and
-the proof that was shown.  The editors are written to.  No decision
-is made on a final copy.
+@Publication (note PUBLISH-1).  The editors of a journal open its
+issues, one after another; an editor of a paper that its author has
+passed for press publishes it with one button, into the open issue,
+with the next number in the volume.  The article is then anybody's
+to read at the address the paper always had, with its citation, the
+PDF that was passed and the terms; the record of its review stays
+with those who had it.  The first page lists the journals, a journal
+its issues, an issue its articles.  The author is written to.
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -129,6 +136,8 @@ text
                     { class: "org.openpress.journal.Revisions",
                       method: "statements" },
                     { class: "org.openpress.journal.Passings",
+                      method: "statements" },
+                    { class: "org.openpress.journal.Issues",
                       method: "statements" },
                     { class: "org.openpress.assertion.Assertions",
                       method: "statements" },
@@ -204,6 +213,13 @@ text
   passings: { class: "org.openpress.journal.Passings",
               args: [{ ref: "database" }] },
 
+  // The issues of the journals and the articles published in them
+  // (note PUBLISH-1).
+  issues: { class: "org.openpress.journal.Issues",
+            args: [{ ref: "database" }] },
+  publications: { class: "org.openpress.journal.Publications",
+                  args: [{ ref: "database" }] },
+
   // The record of typesettings; the typesetting itself is done by the
   // worker of /etc/openpress/typeset (note TYPESET-1).  A revision is
   // typeset again from the shell:
@@ -246,14 +262,14 @@ text
                           "web"] }]] },
 
   // The pages.
-  home: { class: "org.openpress.web.ShowPage",
-          args: [{ ref: "templates" }, "home.html"] },
+  home: { class: "org.openpress.web.ShowHome",
+          args: [{ ref: "journals" }, { ref: "templates" }] },
   showWork: { class: "org.openpress.web.ShowWork",
               args: [{ ref: "works" }, { ref: "submissions" },
                      { ref: "reviews" }, { ref: "decisions" },
                      { ref: "revisions" }, { ref: "rounds" },
-                     { ref: "accounts" }, { ref: "typesettings" },
-                     { ref: "templates" }] },
+                     { ref: "publications" }, { ref: "accounts" },
+                     { ref: "typesettings" }, { ref: "templates" }] },
   askReviewers: { class: "org.openpress.web.AskReviewers",
                   args: [{ ref: "works" }, { ref: "reviews" },
                          { ref: "decisions" }, { ref: "accounts" },
@@ -282,6 +298,19 @@ text
                  args: [{ ref: "works" }, { ref: "reviews" },
                         { ref: "rounds" }, { ref: "accounts" },
                         { ref: "templates" }] },
+  publishWork: { class: "org.openpress.web.PublishWork",
+                 args: [{ ref: "works" }, { ref: "submissions" },
+                        { ref: "publications" }, { ref: "passings" },
+                        { ref: "accounts" }, { ref: "templates" }] },
+  openIssue: { class: "org.openpress.web.OpenIssue",
+               args: [{ ref: "journals" }, { ref: "issues" },
+                      { ref: "accounts" }, { ref: "templates" }] },
+  showJournal: { class: "org.openpress.web.ShowJournal",
+                 args: [{ ref: "journals" }, { ref: "issues" },
+                        { ref: "accounts" }, { ref: "templates" }] },
+  showIssue: { class: "org.openpress.web.ShowIssue",
+               args: [{ ref: "issues" }, { ref: "publications" },
+                      { ref: "templates" }] },
   passForPress: { class: "org.openpress.web.PassForPress",
                   args: [{ ref: "works" }, { ref: "passings" },
                          { ref: "accounts" }, { ref: "templates" }] },
@@ -295,8 +324,8 @@ text
                     args: [{ ref: "templates" }, "review/declined.html"] },
   showTypeset: { class: "org.openpress.web.ShowTypeset",
                  args: [{ ref: "works" }, { ref: "submissions" },
-                        { ref: "accounts" }, { ref: "typesettings" },
-                        { ref: "store" }] },
+                        { ref: "publications" }, { ref: "accounts" },
+                        { ref: "typesettings" }, { ref: "store" }] },
   showSubmissions: { class: "org.openpress.web.ShowSubmissions",
                      args: [{ ref: "journals" }, { ref: "submissions" },
                             { ref: "accounts" }, { ref: "typesettings" },
@@ -366,6 +395,14 @@ text
                                  "/works/:prefix/:number/decisions/:decision",
                                  { ref: "showDecision" }] },
                         { class: "com.iterator.web.Route",
+                          args: ["GET",
+                                 "/works/:prefix/:number/publication",
+                                 { ref: "publishWork" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST",
+                                 "/works/:prefix/:number/publication",
+                                 { ref: "publishWork" }] },
+                        { class: "com.iterator.web.Route",
                           args: ["GET", "/works/:prefix/:number/press",
                                  { ref: "passForPress" }] },
                         { class: "com.iterator.web.Route",
@@ -398,6 +435,18 @@ text
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/journals/:journal/submissions",
                                  { ref: "showSubmissions" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/journals/:journal/issues",
+                                 { ref: "openIssue" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/journals/:journal/issues",
+                                 { ref: "openIssue" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/journals/:journal",
+                                 { ref: "showJournal" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/journals/:journal/:volume/:issue",
+                                 { ref: "showIssue" }] },
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/submit", { ref: "submit" }] },
                         { class: "com.iterator.web.Route",
@@ -437,6 +486,36 @@ text
                           args: ["POST", "/reset/:reset", { ref: "reset" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }
+@
+
+
+1.15
+log
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
+@
+text
+@d36 2
+d112 7
+d161 2
+a162 2
+  home: { class: "org.openpress.web.ShowPage",
+          args: [{ ref: "templates" }, "home.html"] },
+d167 2
+a168 2
+                     { ref: "accounts" }, { ref: "typesettings" },
+                     { ref: "templates" }] },
+d197 13
+d223 2
+a224 2
+                        { ref: "accounts" }, { ref: "typesettings" },
+                        { ref: "store" }] },
+d294 8
+d334 12
 @
 
 

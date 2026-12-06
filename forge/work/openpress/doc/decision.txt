@@ -217,6 +217,6 @@ Status of this Note
 
    The author's revised paper is the subject of REVISE-1, the second
    round of review of ROUND-1, and what acceptance sets going of
-   PRESS-1.  One editor in charge of a paper.  An appeal; an author
-   who withdraws.  Telling the other editors.  The decision in the
-   editors' list of submissions (EDITOR-1).
+   PRESS-1 and PUBLISH-1.  One editor in charge of a paper.  An
+   appeal; an author who withdraws.  Telling the other editors.  The
+   decision in the editors' list of submissions (EDITOR-1).

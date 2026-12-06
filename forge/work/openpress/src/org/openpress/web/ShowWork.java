@@ -18,11 +18,14 @@
  */
 package org.openpress.web;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.TimeZone;
 
 import com.iterator.template.Templates;
 import com.iterator.web.Action;
@@ -31,17 +34,20 @@ import com.iterator.web.Request;
 
 import org.openpress.account.Account;
 import org.openpress.account.Accounts;
+import org.openpress.journal.Article;
 import org.openpress.journal.Decision;
 import org.openpress.journal.Decisions;
 import org.openpress.journal.Reply;
 import org.openpress.journal.Reviews;
 import org.openpress.journal.Revisions;
+import org.openpress.journal.Publications;
 import org.openpress.journal.Rounds;
 import org.openpress.journal.Submissions;
 import org.openpress.typeset.Typesetting;
 import org.openpress.typeset.Typesettings;
 import org.openpress.work.Revision;
 import org.openpress.work.Work;
+import org.openpress.work.WorkEvent;
 import org.openpress.work.Works;
 
 /**
@@ -57,14 +63,17 @@ public class ShowWork implements Action {
     private Decisions decisions;
     private Revisions revisions;
     private Rounds rounds;
+    private Publications publications;
     private Accounts accounts;
     private Typesettings typesettings;
     private Templates templates;
 
     public ShowWork(Works works, Submissions submissions, Reviews reviews,
                     Decisions decisions, Revisions revisions,
-                    Rounds rounds, Accounts accounts,
-                    Typesettings typesettings, Templates templates) {
+                    Rounds rounds, Publications publications,
+                    Accounts accounts, Typesettings typesettings,
+                    Templates templates) {
+        this.publications = publications;
         this.rounds = rounds;
         this.revisions = revisions;
         this.works = works;
@@ -81,9 +90,14 @@ public class ShowWork implements Action {
                                + request.getParameter("number"));
         // Until it is published, a work is the business of its
         // submitter, its editors and its reviewers; to anybody else it
-        // is not there (SUBMIT-1, 6.1; REVIEW-1, 6.1).
+        // is not there (SUBMIT-1, 6.1; REVIEW-1, 6.1).  Once it is
+        // published the article is anybody's, and the record beneath
+        // it is theirs still (PUBLISH-1, 5.1, 5.4).
         Account reader = SignedIn.account(request, accounts);
-        if (work == null || !submissions.maySee(reader, work)) {
+        Article article = work == null ? null
+                : publications.ofWork(work.getWorkNo());
+        boolean privy = work != null && submissions.maySee(reader, work);
+        if (work == null || (article == null && !privy)) {
             return Response.notFound();
         }
         List latestFirst = new ArrayList(work.getRevisions());
@@ -92,6 +106,43 @@ public class ShowWork implements Action {
         values.put("work", work);
         Revision current = (Revision) latestFirst.get(0);
         values.put("current", current);
+        values.put("article", article);
+        values.put("days", article == null ? null : days(work, article));
+        values.put("privy", new Boolean(privy));
+        if (privy) {
+            record(values, reader, work, latestFirst);
+        }
+        return Response.html(templates.render("work/show.html", values));
+    }
+
+    /**
+     * The days on which a published work was received, accepted and
+     * published, as an article gives them (PUBLISH-1, 5.2).
+     */
+    private static Map days(Work work, Article article) {
+        SimpleDateFormat day = new SimpleDateFormat("d MMMM yyyy",
+                                                    Locale.UK);
+        day.setTimeZone(TimeZone.getTimeZone("GMT"));
+        Map days = new HashMap();
+        days.put("received", "");
+        days.put("accepted", "");
+        List history = work.getHistory();
+        for (int i = 0; i < history.size(); i++) {
+            WorkEvent event = (WorkEvent) history.get(i);
+            if (WorkEvent.SUBMITTED.equals(event.getEvent())) {
+                days.put("received", day.format(event.getHappenedAt()));
+            } else if (WorkEvent.ACCEPTED.equals(event.getEvent())) {
+                days.put("accepted", day.format(event.getHappenedAt()));
+            }
+        }
+        days.put("published", day.format(article.getPublishedAt()));
+        return days;
+    }
+
+    /** What the page gives those who may see the record of the work. */
+    private void record(Map values, Account reader, Work work,
+                        List latestFirst) {
+        Revision current = (Revision) latestFirst.get(0);
         // The proof of the latest revision, or why there is none
         // (TYPESET-1, 6.3).
         values.put("typesetting", typesettings.latest(work.getWorkNo(),
@@ -119,8 +170,6 @@ public class ShowWork implements Action {
         // The way to its reviewers, for its editors alone (REVIEW-1,
         // 3.2).
         values.put("mayAsk", new Boolean(reviews.mayAsk(reader, work)));
-        // The way to write a review, for whoever one is awaited of,
-        // and to the review they returned (REVIEW-2, 3.3).
         // The way to decide, for its editors while it is open, and to
         // its decisions, for them and its submitter (DECISION-1, 3.2,
         // 7.4).
@@ -152,12 +201,18 @@ public class ShowWork implements Action {
         values.put("occasion", occasion == null ? "" : occasion);
         // The way to its passing for press, for those who may read
         // it (PRESS-1, 6.3).
-        values.put("passed", new Boolean(Work.PASSED.equals(work.getState())
+        values.put("passed", new Boolean(
+                (Work.PASSED.equals(work.getState())
+                 || Work.PUBLISHED.equals(work.getState()))
                 && decisions.mayRead(reader, work)));
+        // The way to publish it, for its editors once it is passed
+        // (PUBLISH-1, 4.1).
+        values.put("mayPublish",
+                   new Boolean(publications.mayPublish(reader, work)));
+        // The way to write a review, for whoever one is awaited of,
+        // and to the review they returned (REVIEW-2, 3.3).
         values.put("awaited",
                    new Boolean(reviews.awaited(reader, work) != null));
-        values.put("returned", reader == null ? null
-                               : reviews.returnedBy(reader, work));
-        return Response.html(templates.render("work/show.html", values));
+        values.put("returned", reviews.returnedBy(reader, work));
     }
 }

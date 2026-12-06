@@ -275,7 +275,7 @@ public class Decisions {
      */
     static boolean finished(String state) {
         return Work.ACCEPTED.equals(state) || Work.REJECTED.equals(state)
-               || Work.PASSED.equals(state);
+               || Work.PASSED.equals(state) || Work.PUBLISHED.equals(state);
     }
 
     static boolean isOpen(DatabaseSession session, int workNo) {

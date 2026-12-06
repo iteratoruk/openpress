@@ -1,0 +1,68 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.06.21.28.19;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Publication (note PUBLISH-1).  The editors of a journal open its
+issues, one after another; an editor of a paper that its author has
+passed for press publishes it with one button, into the open issue,
+with the next number in the volume.  The article is then anybody's
+to read at the address the paper always had, with its citation, the
+PDF that was passed and the terms; the record of its review stays
+with those who had it.  The first page lists the journals, a journal
+its issues, an issue its articles.  The author is written to.
+@
+text
+@<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>${issue.journalTitle}, volume ${issue.volume}, issue ${issue.issue} (${issue.year}) - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>${issue.journalTitle}, volume ${issue.volume}, issue ${issue.issue} (${issue.year})</h1>
+
+<p>An issue of <a href="/journals/${issue.journalCode}">${issue.journalTitle}</a>.</p>
+
+#if issue.open
+<p>This is the open issue of the journal: articles are added to it as
+they are published.</p>
+
+#end
+#if articles
+<ul>
+#each article in articles
+#if article.pages == 1
+<li>No. ${article.article}:
+<a href="/works/${article.handle}">${article.title}</a>,
+by ${article.authors}.  1 page.</li>
+#else
+<li>No. ${article.article}:
+<a href="/works/${article.handle}">${article.title}</a>,
+by ${article.authors}.  ${article.pages} pages.</li>
+#end
+#end
+</ul>
+#else
+<p>Nothing has been published in this issue yet.</p>
+#end
+#include site/foot.html
+</body>
+</html>
+@
