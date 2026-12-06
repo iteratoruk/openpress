@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.21.59.04;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.21.28.19;	author miles;	state Exp;
@@ -15,16 +20,12 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Publication (note PUBLISH-1).  The editors of a journal open its
-issues, one after another; an editor of a paper that its author has
-passed for press publishes it with one button, into the open issue,
-with the next number in the volume.  The article is then anybody's
-to read at the address the paper always had, with its citation, the
-PDF that was passed and the terms; the record of its review stays
-with those who had it.  The first page lists the journals, a journal
-its issues, an issue its articles.  The author is written to.
+@The form of the final copy is headed as one and speaks of the final
+copy, not of a revised paper; the page of issues counts the open
+issue's articles in plain words.  PUBLISH-1 is cited where the
+earlier notes left publication open.
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -40,9 +41,9 @@ text
 
 #if current
 <p>The open issue of <a href="/journals/${journal.code}">${journal.title}</a>
-is volume ${current.volume}, issue ${current.issue} (${current.year}), with
-${current.articles} of its articles so far.  Articles are added to it as
-they are published.</p>
+is volume ${current.volume}, issue ${current.issue} (${current.year}).
+Articles in it so far: ${current.articles}.  They are added to it as they
+are published.</p>
 
 <p>Opening the next issue closes this one.  A closed issue takes no
 more articles and is not opened again.</p>
@@ -85,3 +86,24 @@ will be issue 1 of volume 1.</p>
 </body>
 </html>
 @
+
+
+1.1
+log
+@Publication (note PUBLISH-1).  The editors of a journal open its
+issues, one after another; an editor of a paper that its author has
+passed for press publishes it with one button, into the open issue,
+with the next number in the volume.  The article is then anybody's
+to read at the address the paper always had, with its citation, the
+PDF that was passed and the terms; the record of its review stays
+with those who had it.  The first page lists the journals, a journal
+its issues, an issue its articles.  The author is written to.
+@
+text
+@d14 3
+a16 3
+is volume ${current.volume}, issue ${current.issue} (${current.year}), with
+${current.articles} of its articles so far.  Articles are added to it as
+they are published.</p>
+@
+

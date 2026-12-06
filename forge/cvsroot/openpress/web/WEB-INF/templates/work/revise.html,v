@@ -1,9 +1,14 @@
-head	1.3;
+head	1.4;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.06.21.59.04;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.06.18.21.51;	author miles;	state Exp;
@@ -25,26 +30,32 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@Passing for press (note PRESS-1).  The author of an accepted paper
-may send it again as its final copy, and passes its proof for press
-on the terms of publication, once and for good; the passing is the
-fourth kind of assertion and keeps the terms as they were signed and
-the proof that was shown.  The editors are written to.  No decision
-is made on a final copy.
+@The form of the final copy is headed as one and speaks of the final
+copy, not of a revised paper; the page of issues counts the open
+issue's articles in plain words.  PUBLISH-1 is cited where the
+earlier notes left publication open.
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
         "http://www.w3.org/TR/html4/strict.dtd">
 <html lang="en">
 <head>
+#if occasion == "final"
+<title>The final copy of ${current.title} - Open Press</title>
+#else
 <title>Revise ${current.title} - Open Press</title>
+#end
 #include site/head.html
 </head>
 <body>
 #include site/banner.html
+#if occasion == "final"
+<h1>The final copy of ${current.title}</h1>
+#else
 <h1>Revise ${current.title}</h1>
+#end
 
 #if occasion == "decision"
 <p>The editors of ${submission.journalTitle} have asked you to revise
@@ -138,8 +149,13 @@ sent, it cannot be changed.</p>
 #end
 <h2>The files</h2>
 
+#if occasion == "final"
+<p>Every file must be sent again, whether or not it has changed:
+the final copy is what you send now and nothing else.</p>
+#else
 <p>Every file must be sent again, whether or not it has changed: the
 revised paper is what you send now and nothing else.</p>
+#end
 
 #if not sendable
 <p>Have your reply shown to you first, and choose the files after
@@ -167,6 +183,25 @@ that: a browser cannot be asked to keep them meanwhile.</p>
 #include site/foot.html
 </body>
 </html>
+@
+
+
+1.3
+log
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
+@
+text
+@d5 3
+d9 1
+d14 3
+d18 1
+d112 4
+d118 1
 @
 
 

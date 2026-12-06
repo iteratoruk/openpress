@@ -2,12 +2,20 @@
         "http://www.w3.org/TR/html4/strict.dtd">
 <html lang="en">
 <head>
+#if occasion == "final"
+<title>The final copy of ${current.title} - Open Press</title>
+#else
 <title>Revise ${current.title} - Open Press</title>
+#end
 #include site/head.html
 </head>
 <body>
 #include site/banner.html
+#if occasion == "final"
+<h1>The final copy of ${current.title}</h1>
+#else
 <h1>Revise ${current.title}</h1>
+#end
 
 #if occasion == "decision"
 <p>The editors of ${submission.journalTitle} have asked you to revise
@@ -101,8 +109,13 @@ sent, it cannot be changed.</p>
 #end
 <h2>The files</h2>
 
+#if occasion == "final"
+<p>Every file must be sent again, whether or not it has changed:
+the final copy is what you send now and nothing else.</p>
+#else
 <p>Every file must be sent again, whether or not it has changed: the
 revised paper is what you send now and nothing else.</p>
+#end
 
 #if not sendable
 <p>Have your reply shown to you first, and choose the files after

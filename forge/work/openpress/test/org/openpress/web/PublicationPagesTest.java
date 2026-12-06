@@ -502,6 +502,7 @@ public class PublicationPagesTest extends TestCase {
         issues.open(helen, stubbs, null, "2000");
         Response page = opening(helen, "stubbs");
         assertShows(page, "volume 1, issue 1 (2000)");
+        assertShows(page, "Articles in it so far: 0.");
         assertShows(page, "<input type=\"radio\" name=\"next\" id=\"issue\""
                           + " value=\"issue\">");
         assertShows(page, "<label for=\"issue\">Issue 2 of volume 1</label>");

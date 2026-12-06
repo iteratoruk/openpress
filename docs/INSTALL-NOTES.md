@@ -1724,3 +1724,85 @@ things once. `iterator-build` now runs each test class with `-Xmx128m`
 first. The alternative, setting every field to null in every `tearDown`,
 is forty classes of chore and fails silently for the class that forgets.
 What the 2 MB of a fixture consists of was not measured.
+
+### Red before green
+
+Part one: the eleven tests of `PassingsTest` all failed against a
+do-nothing `Passings` (five failures, six errors) and passed with the first
+implementation; the eleven of `PressPagesTest`, three new letter tests and
+six of the house style test's thirteen failed against a do-nothing page.
+With the pages in, two things were still wrong and were found by the tests:
+a letter broke "pass it for press" across two lines, and the label of the
+box was too long for Lynx. The assertions on `getProof` and `getPages` in
+`PassingsTest` were added with their code and never seen to fail.
+
+Part two: the twelve tests of `IssuesTest` all failed against do-nothing
+`Issues` and `Publications` (nine failures, three errors) and passed with
+the first implementation, 73 classes. The sixteen of `PublicationPagesTest`
+all failed against do-nothing pages, with the two new letter assertions and
+six of the house style test's thirteen; all passed with the first
+implementation of the pages, and the build then stopped at
+`DecisionPagesTest` for want of heap (above). 74 test classes on a fresh
+test database. The house style test renders 80 pages.
+
+### The trial, through Apache from the host
+
+`scripts/provision.sh` reinstalled step 99, whose check now looks for the
+tables `op_passing` and `op_article` and for `PassForPress` and
+`PublishWork` in the wiring (the build took 641 seconds).
+
+Hannah Whitcombe got 404 at `/works/1999.1/0001/publication` while the
+paper was only revised, accepted it (decision 5, shown and signed), and
+got 404 there still. Miles McCarthy's page of the paper then offered both
+ways: send a final copy, or read the proof and pass it for press; the page
+of passing showed the proof of revision 2, the five terms and the box. He
+sent a final copy, the three files with an acknowledgement added to the
+source: revision 3, state still `accepted`, typeset within half a minute
+as typesetting 3. The two letters say "the final copy" in their text; their
+subjects are those of any revised paper. The page of passing now showed
+the proof of revision 3. Sent without the box ticked it answered "Nothing
+is passed for press until this box is ticked" and passed nothing; ticked,
+it sent him to the paper, now `passed for press`, and the same address
+showed what he had signed with the terms in full. The form of the final
+copy was then 404 for him. Before publication a stranger at the passing was
+sent to sign in, Robert Kellaway got 404 there, and a stranger got 404 for
+the paper. Hannah's letter gave the address of publication.
+
+There the page said The Stubbs Review had no issue open and had no button.
+Miles, as an editor of the journal, could see the page of issues, and got
+404 for the publication of his own paper. Hannah's year "MM" was refused;
+"2000" opened volume 1, issue 1. The page of publication then named the
+proof, the terms and the issue, and its one button published the paper:
+article no. 1 of volume 1. The address of publication now sends everybody
+to the article, and Miles was written to with the citation.
+
+A stranger then read, without signing in: the home page, which lists The
+Stubbs Review; the journal, with its one issue marked as the open one; the
+issue, with the article; the article at `/works/1999.1/0001`, with "The
+Stubbs Review 1 (2000), no. 1", the handle, the three days, the abstract
+and the copyright paragraph; the passing with the terms; and the PDF,
+67,671 bytes beginning `%PDF-1.2`, from `/works/1999.1/0001/typeset/3/manias.pdf`.
+The same stranger got 404 for the log of that typesetting, for the proofs
+of revisions 1 and 2, for the rounds, the reviewers and the forms, and was
+sent to sign in at a decision, a reply and a review, as before. Miles sees
+the article with the record of the paper beneath it; so does Kellaway, with
+his review. `lynx -dump` in the guest reads the article and the issue
+properly.
+
+Two wordings seen in the trial were mended afterwards, each with an
+assertion seen to fail first: the form of the final copy was headed
+"Revise ..." and spoke of "the revised paper" (it is now "The final copy
+of ..."), and the page of issues said "0 of its articles so far".
+
+Left as they are and worth knowing. The article says "volume 1 (2000)" and
+"Copyright 2000" beside "Received 5 December 2026", because the editor
+typed the year of the story and the guest's clock runs on real time, the
+known departure. The subjects of the letters about a final copy do not say
+it is one. A stranger asking for a decision, reply or review of any paper
+is sent to sign in, as since REVIEW-2, and a published paper has not
+changed that.
+
+Not tried through Apache: a second issue, the next volume, a second article
+and its number, two editors publishing at once, a typesetting made between
+the showing of the proof and the passing. The tests cover all but the two
+editors at once, which rests on the row held `for update`.

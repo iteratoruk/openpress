@@ -269,7 +269,8 @@ downloads) instead of leaving them for later.
 
 ## Current state
 
-Update this section as the project moves. Last updated 6 December 2026.
+Update this section as the project moves. Last updated 6 December 2026
+(publication).
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
@@ -1118,6 +1119,56 @@ Update this section as the project moves. Last updated 6 December 2026.
   one line of Lynx** (the house style test looks for it whole): say the long
   thing in a paragraph. `HouseStyleTest` has 66 pages. Step 99's check looks
   for the table `op_passing` and `PassForPress` in the wiring.
+- **Publication** (note `openpress/doc/publication.txt`, PUBLISH-1,
+  6 December 2026; classes in `org.openpress.journal`). Change
+  `013-issues.sql`: `op_issue` (journal, volume, issue, year, opened at and
+  by) and `op_article` (work, issue, journal, volume, `article` the number
+  in the volume, revision, typesetting, published at and by); neither is
+  ever changed. `Issues(database)`: `mayOpen(account, journal)` (its
+  editors), `current(journalNo)` (**the open issue is the latest; there is
+  no flag, and opening the next closes it**), `ofJournal` (latest first,
+  each with `articles` and `open`), `numbered(code, volume, issue)`,
+  `objections(journal, next, year)`, `open(editor, journal, next, year)`
+  (the first is volume 1 issue 1; then `Issues.NEXT_ISSUE` or
+  `NEXT_VOLUME`; the year is typed, four digits, not before the last).
+  `Publications(database)`: `mayPublish(account, work)` (an editor of the
+  work, state `passed for press`), `destination(work)` (the open issue or
+  null), `publish(editor, work)` (null unless it may be and an issue is
+  open; holds the work and the journal's row, statement `issue.hold`;
+  **numbered through the volume**, the count plus one; state and event
+  `published`; letter `article-published` to the submitter), `ofWork`,
+  `ofIssue`. `Article.getCitation()` is `The Stubbs Review 1 (2000), no.
+  3`. Pages: `OpenIssue` at `/journals/CODE/issues` (GET, POST; 404 to all
+  but the journal's editors), `PublishWork` at
+  `/works/PREFIX/NUMBER/publication` (GET, POST, one button; a stranger is
+  sent to sign in; no button while no issue is open; once published
+  everybody is sent to the work), `ShowJournal` at `/journals/CODE` and
+  `ShowIssue` at `/journals/CODE/VOLUME/ISSUE` (anybody), `ShowHome` at
+  `/` (lists the journals; it replaced the `ShowPage` of `home.html`).
+  **A published work's page is anybody's**: `ShowWork` (which takes
+  `publications`) shows the article (journal, issue, number, citation,
+  handle, days received, accepted and published, the PDF, abstract, the
+  terms) and, beneath it and only to those `Submissions.maySee` admits, the
+  record as before (`#if privy` in `work/show.html`; nobody else is given
+  its values). `ShowTypeset` (takes `publications`) sends **the passed
+  proof, and nothing else, to anybody** once published; `PassForPress`
+  shows the passing to anybody then. `HouseStyleTest` has 80 pages. Step
+  99's check looks for the table `op_article` and `PublishWork` in the
+  wiring. Not done: corrections, withdrawal, search, telling reviewers and
+  other editors, a description for indexing programs.
+- **The installed database holds the first article** (trial of 6 December
+  2026). Hannah Whitcombe accepted `1999.1/0001` (decision, assertion 5);
+  Miles McCarthy sent a final copy (revision 3, typesetting 3) and passed
+  its proof for press (assertion 6); Whitcombe opened volume 1, issue 1
+  (2000) of The Stubbs Review and published it: The Stubbs Review 1 (2000),
+  no. 1, public at `http://127.0.0.1:8080/works/1999.1/0001`, the journal
+  at `/journals/stubbs`, the issue at `/journals/stubbs/1/1`, the PDF at
+  `/works/1999.1/0001/typeset/3/manias.pdf`.
+- `iterator-build` runs each test class with `-Xmx128m` (BUILD 3.3,
+  6 December 2026): JUnit 2 keeps every test object of a class, with what
+  its `setUp` made, until the class is done, about 2 MB a test in
+  `openpress`'s page tests, and a class of seventeen ran out of the default
+  heap. A whole build is now 74 test classes and takes about twelve minutes.
 - A session of many builds bloats `openpress_test` by about 45 MB a build
   (measured 6 December 2026), faster than the hourly vacuum mends, and
   6.5's vacuum does not shrink the catalogue's indexes: recreate it when

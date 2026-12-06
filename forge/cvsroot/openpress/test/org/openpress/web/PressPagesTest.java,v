@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.06.21.59.04;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.06.21.28.19;	author miles;	state Exp;
@@ -20,16 +25,12 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Publication (note PUBLISH-1).  The editors of a journal open its
-issues, one after another; an editor of a paper that its author has
-passed for press publishes it with one button, into the open issue,
-with the next number in the volume.  The article is then anybody's
-to read at the address the paper always had, with its citation, the
-PDF that was passed and the terms; the record of its review stays
-with those who had it.  The first page lists the journals, a journal
-its issues, an issue its articles.  The author is written to.
+@The form of the final copy is headed as one and speaks of the final
+copy, not of a revised paper; the page of issues counts the open
+issue's articles in plain words.  PUBLISH-1 is cited where the
+earlier notes left publication open.
 @
 text
 @/*
@@ -570,7 +571,10 @@ public class PressPagesTest extends TestCase {
         accepted();
         Response form = revising(miles, "0001");
         assertEquals(200, form.getStatus());
+        assertShows(form, "<h1>The final copy of The Speculative Public"
+                          + "</h1>");
         assertShows(form, "this is its final copy");
+        assertShows(form, "the final copy is what you send now");
         assertShows(form, "value=\"Send the final copy\"");
         assertHides(form, "name=\"reply\"");
         assertNotFound(revising(helen, "0001"));
@@ -587,6 +591,23 @@ public class PressPagesTest extends TestCase {
         assertNotFound(revising(miles, "0001"));
     }
 }
+@
+
+
+1.2
+log
+@Publication (note PUBLISH-1).  The editors of a journal open its
+issues, one after another; an editor of a paper that its author has
+passed for press publishes it with one button, into the open issue,
+with the next number in the volume.  The article is then anybody's
+to read at the address the paper always had, with its citation, the
+PDF that was passed and the terms; the record of its review stays
+with those who had it.  The first page lists the journals, a journal
+its issues, an issue its articles.  The author is written to.
+@
+text
+@d539 2
+d542 1
 @
 
 

@@ -536,7 +536,10 @@ public class PressPagesTest extends TestCase {
         accepted();
         Response form = revising(miles, "0001");
         assertEquals(200, form.getStatus());
+        assertShows(form, "<h1>The final copy of The Speculative Public"
+                          + "</h1>");
         assertShows(form, "this is its final copy");
+        assertShows(form, "the final copy is what you send now");
         assertShows(form, "value=\"Send the final copy\"");
         assertHides(form, "name=\"reply\"");
         assertNotFound(revising(helen, "0001"));
