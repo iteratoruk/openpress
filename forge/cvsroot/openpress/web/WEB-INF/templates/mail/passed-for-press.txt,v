@@ -1,0 +1,46 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.06.18.21.51;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
+@
+text
+@Subject: A paper for ${letter.journal} is passed for press
+
+Dear ${letter.name},
+
+${letter.author} has read the proof of
+
+    ${letter.title}
+
+and passed it for press: revision ${letter.revision} of ${letter.handle} may
+be published as it stands.  What was signed, with the terms of
+publication that were agreed to, is at
+
+${site}/works/${letter.handle}/press
+
+where you will be asked to sign in.
+
+Open Press
+${site}
+@

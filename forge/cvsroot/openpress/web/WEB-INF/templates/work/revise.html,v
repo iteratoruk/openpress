@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.06.18.21.51;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.06.17.24.54;	author miles;	state Exp;
@@ -20,16 +25,14 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@The second round (note ROUND-1).  Whoever agrees to review a revised
-paper reads the reports on the earlier version, as its author was shown
-them, and the author's reply, on a page of the earlier rounds; not the
-editors' words.  The editors read it too.  The reviewers' page asks an
-earlier reviewer again with one button, by an ordinary request, and the
-letter says which revision it is and whether they have reviewed the paper
-before.  The page of a work gives the proof of each revision.  The form of
-revision and the page of writing a review say who else will read.
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -49,6 +52,12 @@ text
 <a href="/works/${work.handle}/decisions/${decision.assertionNo}">Their decision
 and the reports</a> say what they ask.  Send the paper here as you have
 revised it, with a reply to the editors.</p>
+#elseif occasion == "final"
+<p>The editors of ${submission.journalTitle} have accepted
+<a href="/works/${work.handle}">${work.handle}</a>.  If anything in it is to be
+corrected before it is published, send it here as it should be
+printed: this is its final copy.  When it has been typeset, read the
+proof and <a href="/works/${work.handle}/press">pass it for press</a>.</p>
 #else
 <p>Revision ${current.revisionNo} of <a href="/works/${work.handle}">${work.handle}</a>
 could not be typeset, so nobody has been able to read it.  Its page has
@@ -146,6 +155,8 @@ that: a browser cannot be asked to keep them meanwhile.</p>
 #else
 <p><input type="submit" name="show" value="Show me how my reply will read"></p>
 #end
+#elseif occasion == "final"
+<p><input type="submit" name="send" value="Send the final copy"></p>
 #else
 <p><input type="submit" name="send" value="Send the revised paper"></p>
 #end
@@ -156,6 +167,23 @@ that: a browser cannot be asked to keep them meanwhile.</p>
 #include site/foot.html
 </body>
 </html>
+@
+
+
+1.2
+log
+@The second round (note ROUND-1).  Whoever agrees to review a revised
+paper reads the reports on the earlier version, as its author was shown
+them, and the author's reply, on a page of the earlier rounds; not the
+editors' words.  The editors read it too.  The reviewers' page asks an
+earlier reviewer again with one button, by an ordinary request, and the
+letter says which revision it is and whether they have reviewed the paper
+before.  The page of a work gives the proof of each revision.  The form of
+revision and the page of writing a review say who else will read.
+@
+text
+@d18 6
+d121 2
 @
 
 

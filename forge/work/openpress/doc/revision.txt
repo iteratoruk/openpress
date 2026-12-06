@@ -68,7 +68,9 @@ Status of this Note
          paper that awaits revision and also failed to typeset
          answers the decision.
 
-   3.4.  At no other time, and from nobody else.
+   3.4.  At no other time, and from nobody else; but for the final
+         copy of a paper that has been accepted, which is a third
+         occasion and the subject of PRESS-1, 3.
 
 4.  The Form
 

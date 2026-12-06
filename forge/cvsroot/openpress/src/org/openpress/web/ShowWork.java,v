@@ -1,9 +1,14 @@
-head	1.9;
+head	1.10;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.10
+date	2026.12.06.18.21.51;	author miles;	state Exp;
+branches;
+next	1.9;
 
 1.9
 date	2026.12.06.17.24.54;	author miles;	state Exp;
@@ -55,16 +60,14 @@ desc
 @@
 
 
-1.9
+1.10
 log
-@The second round (note ROUND-1).  Whoever agrees to review a revised
-paper reads the reports on the earlier version, as its author was shown
-them, and the author's reply, on a page of the earlier rounds; not the
-editors' words.  The editors read it too.  The reviewers' page asks an
-earlier reviewer again with one button, by an ordinary request, and the
-letter says which revision it is and whether they have reviewed the paper
-before.  The page of a work gives the proof of each revision.  The form of
-revision and the page of writing a review say who else will read.
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
 @
 text
 @/*
@@ -219,6 +222,10 @@ public class ShowWork implements Action {
         // paper would be taken (REVISE-1, 4.1).
         String occasion = revisions.occasion(reader, work);
         values.put("occasion", occasion == null ? "" : occasion);
+        // The way to its passing for press, for those who may read
+        // it (PRESS-1, 6.3).
+        values.put("passed", new Boolean(Work.PASSED.equals(work.getState())
+                && decisions.mayRead(reader, work)));
         values.put("awaited",
                    new Boolean(reviews.awaited(reader, work) != null));
         values.put("returned", reader == null ? null
@@ -226,6 +233,22 @@ public class ShowWork implements Action {
         return Response.html(templates.render("work/show.html", values));
     }
 }
+@
+
+
+1.9
+log
+@The second round (note ROUND-1).  Whoever agrees to review a revised
+paper reads the reports on the earlier version, as its author was shown
+them, and the author's reply, on a page of the earlier rounds; not the
+editors' words.  The editors read it too.  The reviewers' page asks an
+earlier reviewer again with one button, by an ordinary request, and the
+letter says which revision it is and whether they have reviewed the paper
+before.  The page of a work gives the proof of each revision.  The form of
+revision and the page of writing a review say who else will read.
+@
+text
+@d153 4
 @
 
 

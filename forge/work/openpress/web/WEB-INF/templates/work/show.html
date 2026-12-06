@@ -54,6 +54,17 @@ of ${entry.it.assertedAt}</a>, sent with revision ${entry.it.revisionNo}.</p>
 <p>This paper could not be typeset as it was sent.
 <a href="/works/${work.handle}/revision">Send it again, mended</a>.</p>
 
+#elseif occasion == "final"
+<p>The editors have accepted this paper.  If anything in it is to be
+corrected first, <a href="/works/${work.handle}/revision">send its final copy</a>.
+Then <a href="/works/${work.handle}/press">read its proof and pass it for press</a>:
+it is not published until you have.</p>
+
+#end
+#if passed
+<p><a href="/works/${work.handle}/press">Passed for press by its author</a>,
+on the terms of publication.</p>
+
 #end
 #if awaited
 <p><a href="/works/${work.handle}/review">Write your review of this

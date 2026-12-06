@@ -1,0 +1,66 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Pass ${current.title} for press - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Pass ${current.title} for press</h1>
+
+<p>The editors have accepted
+<a href="/works/${work.handle}">${work.handle}</a>.  It is published once you
+have read its proof and passed it for press here, and an editor has
+then published it.</p>
+
+#if proof
+<h2>The proof</h2>
+
+<p><a href="/works/${work.handle}/typeset/${typesetting.typesettingNo}/${typesetting.proof}">Read the proof as PDF, ${typesetting.pages} pages</a>,
+typeset from revision ${typesetting.revisionNo} on ${typesetting.typesetAt}.
+This is the paper as it will be published, to the letter.  If anything
+in it is wrong, <a href="/works/${work.handle}/revision">send the final copy</a>
+again first, and come back when that has been typeset.</p>
+
+$!{termsHtml}
+
+<h2>Passing it</h2>
+
+<p>Ticking the box below says three things.  You have read this proof.
+It may be published as it stands.  And you agree to the terms of
+publication above, for all the authors of the paper.</p>
+
+<p>What is passed for press cannot be undone: an article that has been
+published is not altered and is not taken away.</p>
+
+<form method="post" action="/works/${work.handle}/press">
+<div><input type="hidden" name="token" value="${form.token}">
+<input type="hidden" name="shown" value="${digest}"></div>
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+
+<p><input type="checkbox" name="agreed" id="agreed" value="yes">
+<label for="agreed">I pass this proof for press on these terms</label>
+#if form.refusals.agreed
+<br><strong class="refusal">${form.refusals.agreed}</strong>
+#end
+</p>
+
+<p><input type="submit" value="Pass it for press"></p>
+</form>
+#elseif typesetting
+<p>Revision ${typesetting.revisionNo} could not be typeset, so there is no
+proof of it to pass:
+<strong class="refusal">${typesetting.reason}</strong></p>
+
+<p><a href="/works/${work.handle}/revision">Send the final copy</a> again,
+mended; the page of the paper has TeX's log, which says more.</p>
+#else
+<p>Revision ${current.revisionNo} is waiting to be typeset.  Come back to
+this page in a few minutes.</p>
+#end
+#include site/foot.html
+</body>
+</html>

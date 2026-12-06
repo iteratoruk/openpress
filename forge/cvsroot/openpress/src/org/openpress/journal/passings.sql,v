@@ -1,0 +1,43 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.06.18.21.51;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
+@
+text
+@-- The statements of passing for press (note PRESS-1).  Passings also
+-- uses those of the decisions (decisions.sql).
+
+-- name: passing.insert
+insert into op_passing (assertion_no, work_no, typesetting_no)
+values (:assertionNo, :workNo, :typesettingNo);
+
+-- name: passing.ofWork
+-- The passing of a work, without its text.
+select p.assertion_no, p.work_no, p.typesetting_no, a.revision_no,
+       a.person_no, a.signed_as, a.asserted_at, t.proof, t.pages
+  from op_passing p, op_assertion a, op_typesetting t
+ where p.work_no = :workNo
+   and a.assertion_no = p.assertion_no
+   and t.typesetting_no = p.typesetting_no;
+@

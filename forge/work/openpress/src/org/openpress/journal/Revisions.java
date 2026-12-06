@@ -61,6 +61,9 @@ public class Revisions {
     /** The occasion of a paper that mends a proof (2). */
     public static final String PROOF = "proof";
 
+    /** The occasion of the final copy of an accepted paper (PRESS-1, 2). */
+    public static final String FINAL = "final";
+
     private static final int LONGEST_REPLY = 10000;
 
     private Database database;
@@ -82,8 +85,8 @@ public class Revisions {
 
     /**
      * On what occasion a revised paper would now be taken from the
-     * holder of the account: DECISION, PROOF, or null if none would
-     * be (3).
+     * holder of the account: DECISION, PROOF, FINAL, or null if none
+     * would be (3; PRESS-1, 3.1).
      *
      * @param account null for nobody signed in
      */
@@ -284,7 +287,11 @@ public class Revisions {
         if (Work.AWAITING_REVISION.equals(state)) {
             return DECISION;
         }
-        if (Work.ACCEPTED.equals(state) || Work.REJECTED.equals(state)) {
+        if (Work.ACCEPTED.equals(state)) {
+            // Until it is passed for press (PRESS-1, 3.1).
+            return FINAL;
+        }
+        if (Decisions.finished(state)) {
             return null;
         }
         int latest = ((Decision) session.queryOne("decision.latestRevision",

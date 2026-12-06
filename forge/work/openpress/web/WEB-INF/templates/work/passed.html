@@ -1,0 +1,26 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>${current.title}: passed for press - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>${current.title}: passed for press</h1>
+
+<p>On ${passing.assertedAt} ${passing.signedAs} passed revision ${passing.revisionNo}
+of <a href="/works/${work.handle}">${work.handle}</a> for press:
+<a href="/works/${work.handle}/typeset/${passing.typesettingNo}/${passing.proof}">its proof, ${passing.pages} pages</a>,
+may be published as it stands.  These are the terms that were agreed to
+with it, for all the authors of the paper.</p>
+
+<div class="report">
+$!{termsHtml}
+</div>
+
+<p>This page is shown to the person who submitted the paper and to its
+editors, and to nobody else.</p>
+#include site/foot.html
+</body>
+</html>

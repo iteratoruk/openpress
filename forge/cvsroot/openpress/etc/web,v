@@ -1,9 +1,14 @@
-head	1.14;
+head	1.15;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.15
+date	2026.12.06.18.21.51;	author miles;	state Exp;
+branches;
+next	1.14;
 
 1.14
 date	2026.12.06.17.24.54;	author miles;	state Exp;
@@ -80,16 +85,14 @@ desc
 @@
 
 
-1.14
+1.15
 log
-@The second round (note ROUND-1).  Whoever agrees to review a revised
-paper reads the reports on the earlier version, as its author was shown
-them, and the author's reply, on a page of the earlier rounds; not the
-editors' words.  The editors read it too.  The reviewers' page asks an
-earlier reviewer again with one button, by an ordinary request, and the
-letter says which revision it is and whether they have reviewed the paper
-before.  The page of a work gives the proof of each revision.  The form of
-revision and the page of writing a review say who else will read.
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -124,6 +127,8 @@ text
                     { class: "org.openpress.journal.Decisions",
                       method: "statements" },
                     { class: "org.openpress.journal.Revisions",
+                      method: "statements" },
+                    { class: "org.openpress.journal.Passings",
                       method: "statements" },
                     { class: "org.openpress.assertion.Assertions",
                       method: "statements" },
@@ -194,6 +199,10 @@ text
   // Revised papers and their authors' replies (note REVISE-1).
   revisions: { class: "org.openpress.journal.Revisions",
                args: [{ ref: "database" }, { ref: "works" }] },
+
+  // Final copy passed for press by its author (note PRESS-1).
+  passings: { class: "org.openpress.journal.Passings",
+              args: [{ ref: "database" }] },
 
   // The record of typesettings; the typesetting itself is done by the
   // worker of /etc/openpress/typeset (note TYPESET-1).  A revision is
@@ -273,6 +282,9 @@ text
                  args: [{ ref: "works" }, { ref: "reviews" },
                         { ref: "rounds" }, { ref: "accounts" },
                         { ref: "templates" }] },
+  passForPress: { class: "org.openpress.web.PassForPress",
+                  args: [{ ref: "works" }, { ref: "passings" },
+                         { ref: "accounts" }, { ref: "templates" }] },
   showRounds: { class: "org.openpress.web.ShowRounds",
                 args: [{ ref: "works" }, { ref: "rounds" },
                        { ref: "accounts" }, { ref: "templates" }] },
@@ -354,6 +366,12 @@ text
                                  "/works/:prefix/:number/decisions/:decision",
                                  { ref: "showDecision" }] },
                         { class: "com.iterator.web.Route",
+                          args: ["GET", "/works/:prefix/:number/press",
+                                 { ref: "passForPress" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/works/:prefix/:number/press",
+                                 { ref: "passForPress" }] },
+                        { class: "com.iterator.web.Route",
                           args: ["GET", "/works/:prefix/:number/rounds",
                                  { ref: "showRounds" }] },
                         { class: "com.iterator.web.Route",
@@ -419,6 +437,25 @@ text
                           args: ["POST", "/reset/:reset", { ref: "reset" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }
+@
+
+
+1.14
+log
+@The second round (note ROUND-1).  Whoever agrees to review a revised
+paper reads the reports on the earlier version, as its author was shown
+them, and the author's reply, on a page of the earlier rounds; not the
+editors' words.  The editors read it too.  The reviewers' page asks an
+earlier reviewer again with one button, by an ordinary request, and the
+letter says which revision it is and whether they have reviewed the paper
+before.  The page of a work gives the proof of each revision.  The form of
+revision and the page of writing a review say who else will read.
+@
+text
+@d34 2
+d106 4
+d188 3
+d271 6
 @
 
 

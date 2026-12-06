@@ -1,10 +1,15 @@
-head	1.3;
+head	1.4;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.06.18.21.51;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.06.14.45.11;	author miles;	state Exp;
@@ -32,19 +37,14 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@The editors' decision (note DECISION-1).  Any editor of a work decides
-on its latest revision: accept, revise or reject, with words to the
-author, shown first and signed as shown.  Kept as an assertion of the
-kind 'decision' and a row of op_decision (change 010); one decision to
-a revision, never changed.  Each is an event of the work and sets its
-state (Works.record).  Letters to the author, to the reviewers whose
-reviews are in, and to those still asked.  A decision closes the
-requests made before it, by their numbers and not by the clock, and
-nobody is asked while a work is not open.  The author and the editors
-read the decision with the reports, which carry no names.  The list of
-requests is one template for the two pages that show it.
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
 @
 text
 @/*
@@ -147,7 +147,29 @@ public class WorkEvent {
     public static final String ACCEPTED = "accepted";
     public static final String REVISION_ASKED = "revision asked";
     public static final String REJECTED = "rejected";
+
+    /** Its author passed its proof for press (PRESS-1, 5.5). */
+    public static final String PASSED = "passed for press";
 }
+@
+
+
+1.3
+log
+@The editors' decision (note DECISION-1).  Any editor of a work decides
+on its latest revision: accept, revise or reject, with words to the
+author, shown first and signed as shown.  Kept as an assertion of the
+kind 'decision' and a row of op_decision (change 010); one decision to
+a revision, never changed.  Each is an event of the work and sets its
+state (Works.record).  Letters to the author, to the reviewers whose
+reviews are in, and to those still asked.  A decision closes the
+requests made before it, by their numbers and not by the clock, and
+nobody is asked while a work is not open.  The author and the editors
+read the decision with the reports, which carry no names.  The list of
+requests is one template for the two pages that show it.
+@
+text
+@d101 3
 @
 
 

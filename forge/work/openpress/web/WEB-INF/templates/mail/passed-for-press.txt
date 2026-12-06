@@ -1,0 +1,18 @@
+Subject: A paper for ${letter.journal} is passed for press
+
+Dear ${letter.name},
+
+${letter.author} has read the proof of
+
+    ${letter.title}
+
+and passed it for press: revision ${letter.revision} of ${letter.handle} may
+be published as it stands.  What was signed, with the terms of
+publication that were agreed to, is at
+
+${site}/works/${letter.handle}/press
+
+where you will be asked to sign in.
+
+Open Press
+${site}

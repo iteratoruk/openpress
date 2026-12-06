@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.18.21.51;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.15.54.13;	author miles;	state Exp;
@@ -13,6 +18,52 @@ next	;
 
 desc
 @@
+
+
+1.2
+log
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
+@
+text
+@Subject: We have your revised paper
+
+Dear ${letter.name},
+
+Your paper for ${letter.journal} has reached us again:
+
+    ${letter.title}
+
+#if letter.occasion == "decision"
+It is now revision ${letter.revision} of ${letter.handle}.  The editors have
+been told of it and of your reply, and will write to you when they
+have decided.
+#elseif letter.occasion == "final"
+It is now revision ${letter.revision} of ${letter.handle}, the final copy, and is
+being typeset.  When that is done, read the proof at the address
+below and pass it for press there: nothing is published until you
+have.
+
+${site}/works/${letter.handle}/press
+
+The editors have been told.
+#else
+It is now revision ${letter.revision} of ${letter.handle}, and is being typeset.
+Its page will say within a few minutes whether it could be this time.
+The editors have been told.
+#end
+
+Its page, while you are signed in, is
+
+${site}/works/${letter.handle}
+
+Open Press
+${site}
+@
 
 
 1.1
@@ -30,28 +81,6 @@ work no longer; whoever returned a review still does.  The fields of
 a paper's form are PaperForm, for Submit and ReviseWork alike.
 @
 text
-@Subject: We have your revised paper
-
-Dear ${letter.name},
-
-Your paper for ${letter.journal} has reached us again:
-
-    ${letter.title}
-
-#if letter.occasion == "decision"
-It is now revision ${letter.revision} of ${letter.handle}.  The editors have
-been told of it and of your reply, and will write to you when they
-have decided.
-#else
-It is now revision ${letter.revision} of ${letter.handle}, and is being typeset.
-Its page will say within a few minutes whether it could be this time.
-The editors have been told.
-#end
-
-Its page, while you are signed in, is
-
-${site}/works/${letter.handle}
-
-Open Press
-${site}
+@d13 9
 @
+

@@ -36,6 +36,9 @@ public class Assertion {
     /** The kind of an author's reply (note REVISE-1). */
     public static final String REPLY = "reply";
 
+    /** The kind of an author's passing for press (note PRESS-1). */
+    public static final String PASSING = "passing";
+
     private int assertionNo;
     private String kind;
     private int workNo;

@@ -634,4 +634,72 @@ public class LettersTest extends TestCase {
                                    + "/works/1999.1/0001"));
         assertReadsWellInPine(letter);
     }
+
+    private Job revisionLetter(String message, String occasion) {
+        Map body = new HashMap();
+        body.put("message", message);
+        body.put("to", "Miles.McCarthy@example.ac.uk");
+        body.put("name", "Miles McCarthy");
+        body.put("submitter", "Miles McCarthy");
+        body.put("journal", "The Stubbs Review");
+        body.put("title", "The Speculative Public: Who Bought Railway"
+                          + " Shares in 1845?");
+        body.put("handle", "1999.1/0001");
+        body.put("revision", new Integer(3));
+        body.put("occasion", occasion);
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** PRESS-1, 3.2 */
+    public void testAFinalCopyIsAcknowledgedAsOne() throws Exception {
+        Message letter = letter(revisionLetter("revision-received", "final"));
+        String text = letter.getText();
+        assert(text, text.indexOf("the final copy") >= 0);
+        assert(text, text.indexOf("pass it for press") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001/press"));
+        assert(text, text.indexOf("could be this time") < 0);
+        assertReadsWellInPine(letter);
+    }
+
+    /** PRESS-1, 3.2 */
+    public void testTheEditorsAreToldOfAFinalCopy() throws Exception {
+        Message letter = letter(revisionLetter("revision-arrived", "final"));
+        String text = letter.getText();
+        assert(text, text.indexOf("the final copy") >= 0);
+        assert(text, text.indexOf("passed for press") >= 0);
+        assert(text, text.indexOf("could not be typeset") < 0);
+        assertReadsWellInPine(letter);
+    }
+
+    /** PRESS-1, 5.5 */
+    public void testTheEditorsAreToldAPaperIsPassedForPress()
+            throws Exception {
+        Map body = new HashMap();
+        body.put("message", "passed-for-press");
+        body.put("to", "Helen.Cam@example.ac.uk");
+        body.put("name", "Helen Cam");
+        body.put("author", "Miles McCarthy");
+        body.put("journal", "The Stubbs Review");
+        body.put("title", "The Speculative Public: Who Bought Railway"
+                          + " Shares in 1845?");
+        body.put("handle", "1999.1/0001");
+        body.put("revision", new Integer(3));
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        Message letter = letter(job);
+        assertEquals("A paper for The Stubbs Review is passed for press",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Helen Cam,") >= 0);
+        assert(text, text.indexOf("Miles McCarthy has read the proof") >= 0);
+        assert(text, text.indexOf("revision 3 of 1999.1/0001") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001/press"));
+        assertReadsWellInPine(letter);
+    }
 }

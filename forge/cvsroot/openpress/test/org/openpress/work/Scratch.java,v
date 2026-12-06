@@ -1,10 +1,15 @@
-head	1.13;
+head	1.14;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.14
+date	2026.12.06.18.21.51;	author miles;	state Exp;
+branches;
+next	1.13;
 
 1.13
 date	2026.12.06.15.54.13;	author miles;	state Exp;
@@ -82,19 +87,14 @@ desc
 @@
 
 
-1.13
+1.14
 log
-@The revised paper (note REVISE-1).  The author of a work sends it
-again when the editors have asked for revision, with a reply to them
-that is shown first and sent only as shown, or when its proof would
-not typeset, without one; at no other time.  The reply is an assertion
-of the kind 'reply' and a row of op_reply (change 011), one to a
-decision.  A paper that answers a decision is 'revised' and open
-again for a decision and for reviews; somebody asked before may be
-asked again.  Letters to the author and to the editors of the work.
-Whoever agreed to review and was told no review was needed sees the
-work no longer; whoever returned a review still does.  The fields of
-a paper's form are PaperForm, for Submit and ReviseWork alike.
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
 @
 text
 @/*
@@ -155,7 +155,7 @@ public class Scratch {
         "op_journal", "op_journal_editor", "op_submission",
         "op_typesetting", "op_review_request",
         "op_assertion", "op_assertion_text", "op_review",
-        "op_decision", "op_reply",
+        "op_decision", "op_reply", "op_passing",
         "op_refusal", "job", "schema_change"
     };
 
@@ -200,6 +200,7 @@ public class Scratch {
                     org.openpress.assertion.Assertions.statements(),
                     org.openpress.journal.Decisions.statements(),
                     org.openpress.journal.Revisions.statements(),
+                    org.openpress.journal.Passings.statements(),
                     org.openpress.typeset.Typesettings.statements(),
                     JobQueue.statements(),
                 },
@@ -294,6 +295,28 @@ public class Scratch {
         }
     }
 }
+@
+
+
+1.13
+log
+@The revised paper (note REVISE-1).  The author of a work sends it
+again when the editors have asked for revision, with a reply to them
+that is shown first and sent only as shown, or when its proof would
+not typeset, without one; at no other time.  The reply is an assertion
+of the kind 'reply' and a row of op_reply (change 011), one to a
+decision.  A paper that answers a decision is 'revised' and open
+again for a decision and for reviews; somebody asked before may be
+asked again.  Letters to the author and to the editors of the work.
+Whoever agreed to review and was told no review was needed sees the
+work no longer; whoever returned a review still does.  The fields of
+a paper's form are PaperForm, for Submit and ReviseWork alike.
+@
+text
+@d59 1
+a59 1
+        "op_decision", "op_reply",
+d104 1
 @
 
 

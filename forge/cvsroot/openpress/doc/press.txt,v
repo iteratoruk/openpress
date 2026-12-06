@@ -1,0 +1,222 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.06.18.21.51;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
+@
+text
+@Open Press                                                      Miles
+Note: PRESS-1                                            January 2000
+
+
+                          Passing for Press
+
+
+Status of this Note
+
+   This note says what happens to a paper between the editors'
+   acceptance of it and its publication: the final copy its author
+   may send, the terms on which it is published, and the author's
+   passing of the proof for press.  Publication itself is for the
+   note after this one.  Comments to the author.
+
+1.  Purpose
+
+   A paper is accepted as its reviewers read it, which is seldom as
+   it should be printed: the reports that say "accept" also say that
+   the third table has a column too many.  And a paper, once
+   published, is never altered (WORK-1).  So there is one more
+   version, the final copy, and it is the author's to send: we have
+   no copy editors and do not touch an author's source.
+
+   What is published must be something that somebody has said may be
+   published.  A printer does not go to press until the proof comes
+   back marked "press"; with us the author typesets the paper on our
+   machine, reads the proof it makes, and passes it.  That statement
+   is signed and kept: it is the fourth kind of assertion
+   (REVIEW-2, 2).
+
+   The same statement carries the terms of publication.  The author
+   keeps the copyright; the press is given what it needs to publish
+   the paper and to keep it readable for good; and every reader is
+   given leave to copy it whole (decided January 2000).  Nothing is
+   published whose author has not agreed to that in so many words.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   final copy    A revised paper (REVISE-1, 2) sent while the work is
+                 accepted.  The occasion is "final".
+
+   proof         The PDF made by the latest typesetting of the latest
+                 revision of a work, if that typesetting made one
+                 (TYPESET-1).
+
+   terms of publication  The text of section 4.
+
+   to pass for press  To sign, as the submitter of an accepted work,
+                 that its proof may be published as it stands, on the
+                 terms of publication.
+
+   passing       An assertion of the kind "passing": that statement,
+                 whose text is the terms as they were signed.
+
+3.  The Final Copy
+
+   3.1.  While a work is accepted and has not been passed for press,
+         its submitter MAY send it again, and nobody else may.  This
+         is a third occasion beside the two of REVISE-1, 3, and the
+         form is that of REVISE-1, 4, at the same address, without a
+         reply: every file again.
+
+   3.2.  It is stored as the next revision of the work and queued to
+         be typeset.  The history records "revised" and who did it;
+         the work stays accepted.  The author is sent
+         "revision-received" and each editor of the work
+         "revision-arrived", which say that it is the final copy.
+
+   3.3.  No decision is made on a final copy.  A work that has been
+         accepted or rejected is not open (DECISION-1, 2), whatever
+         revisions follow; nor is one that has been passed for press
+         or published.
+
+   3.4.  A final copy MAY be sent more than once, until the work is
+         passed for press.  An author with nothing to correct sends
+         none.
+
+4.  The Terms of Publication
+
+   4.1.  The terms are one text, kept with the program, in the
+         conventions of TEXT-1 and in lines that a letter can carry.
+         They say:
+
+         that the copyright stays with the authors;
+
+         that the authors give the press leave, for good, to publish
+         the article, to keep it published without charge and to
+         preserve it, which includes copying it and putting it into
+         other forms;
+
+         that the authors give every reader leave to copy the article
+         and pass it on, whole, unaltered and with its authors' names
+         and its place of publication;
+
+         that the article is the authors' own to publish;
+
+         that a published article is not altered or taken away;
+
+         and that whoever signs for several authors has the agreement
+         of them all.
+
+   4.2.  The text that was signed is kept with the passing.  Terms
+         changed in a later release of the program change nothing
+         that was agreed before.
+
+5.  Passing for Press
+
+   5.1.  The page is
+
+            /works/1999.1/0001/press
+
+         While the work is accepted and has not been passed, it is
+         for its submitter alone, and to anybody else the answer is
+         404.  The page of the work and the page of the decision
+         that accepted it give the submitter the way there, beside
+         the way to send the final copy.
+
+   5.2.  While the latest revision has no proof, the page says so
+         and has no form: either the revision waits to be typeset,
+         or it could not be, and the final copy must be sent again
+         (3.4).
+
+   5.3.  Otherwise the page gives the proof to read, with the number
+         of its pages and of the revision it was made from; the
+         terms of publication, in full; and a form with the token of
+         WEB-2, 6 and one box to tick:
+
+            agreed        required; "yes"
+
+         The page says what ticking it means: that the author has
+         read the proof, that it may be published as it stands, and
+         that they agree to the terms for all its authors; and that
+         this cannot be undone.  The label of the box itself is
+         short enough for one line of a text browser (STYLE-1).
+
+   5.4.  Only what was shown is passed.  The page carries the SHA-1
+         of the number of the proof and the terms it showed
+         (REVIEW-2, 4.5).  When the form comes back and either is no
+         longer the same (a final copy has been typeset since, in
+         another window), nothing is passed and the page is shown
+         again with words that say so.
+
+   5.5.  In one transaction, the work being held (DECISION-1, 6.1):
+
+         the passing is stored, an assertion of the kind "passing"
+         about the latest revision, by the person signed in under
+         their name as it then is, whose text is the terms; and with
+         it which typesetting made the proof;
+
+         the history of the work records "passed for press" and who
+         did it, and that is then its state;
+
+         and each editor of the work (REVIEW-1, 3.1) is sent
+         "passed-for-press": whose paper, which revision, and where
+         to go next.
+
+   5.6.  A work is passed once.  A passing is never changed and
+         never removed, and after it no final copy is taken (3.1).
+         Of two sent at once the second finds nothing awaited.
+
+   5.7.  The browser is sent to the page of the work.
+
+6.  Reading a Passing
+
+   6.1.  Once the work is passed, the address of 5.1 gives the
+         passing: who signed it and when, the revision and the proof
+         it is about, and the terms as they were signed.
+
+   6.2.  It is shown to the submitter and to the editors of the
+         work.  A reader who is not signed in is sent to sign in and
+         from there back, whatever the address (REVIEW-2, 6.2): an
+         editor comes here from a letter.  Who reads it once the
+         article is published is for the note on publication.
+
+   6.3.  The page of the work leads there for those who may read
+         it.
+
+7.  What Is Kept
+
+   A passing is a row beside its assertion: the work and the number
+   of the typesetting.  No work has two, and the database itself
+   refuses a second.
+
+8.  Not Yet Covered
+
+   Publication.  An editor who finds the final copy wanting, other
+   than by not publishing it.  An author who does not pass a proof,
+   and reminding.  Each author signing for themselves.  A passing
+   withdrawn before publication.  Terms that differ from one journal
+   to another.
+@

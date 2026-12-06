@@ -14,6 +14,13 @@ ${site}/works/${letter.handle}/replies/${letter.reply}
 
 where you will be asked to sign in.  The paper is open again for a
 decision, and for reviews if you wish to ask for them.
+#elseif letter.occasion == "final"
+It is revision ${letter.revision} of ${letter.handle}, the final copy of a paper
+that the editors have accepted.  You will be told when its author has
+passed for press the proof that is made from it.  Its page, with its
+files, is the following; you will need to be signed in to see it.
+
+${site}/works/${letter.handle}
 #else
 It is revision ${letter.revision} of ${letter.handle}.  The one before it
 could not be typeset, and this is sent to mend that.  Its page, with

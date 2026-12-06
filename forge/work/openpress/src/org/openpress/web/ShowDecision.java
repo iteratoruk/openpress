@@ -107,6 +107,10 @@ public class ShowDecision implements Action {
                         this.revisions.occasion(reader, work))
                 && ((Decision) made.get(made.size() - 1)).getAssertionNo()
                    == decision.getAssertionNo()));
+        // What follows acceptance, for the author until the paper is
+        // passed for press (PRESS-1, 5.1).
+        values.put("mayFinish", new Boolean(Revisions.FINAL.equals(
+                this.revisions.occasion(reader, work))));
         return Response.html(templates.render("work/decision.html", values));
     }
 }

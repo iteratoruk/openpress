@@ -274,8 +274,8 @@ public class RevisionsTest extends TestCase {
         assert("from an editor", revisions.occasion(helen, his) == null);
         assert("from another", revisions.occasion(frank, his) == null);
         assert("from nobody", revisions.occasion(null, his) == null);
-        decided(hers, Decision.ACCEPT);
-        assert("when accepted", revisions.occasion(eileen, hers) == null);
+        decided(hers, Decision.REJECT);
+        assert("when rejected", revisions.occasion(eileen, hers) == null);
     }
 
     /** 3.3 */
@@ -497,7 +497,9 @@ public class RevisionsTest extends TestCase {
                                            WORDS);
         assertEquals(2, second.getRevisionNo());
         assertEquals("accepted", now(his).getState());
-        assert(revisions.occasion(miles, his) == null);
+        // What is taken of an accepted paper is its final copy
+        // (PRESS-1, 3.1).
+        assertEquals("final", revisions.occasion(miles, his));
     }
 
     /** 6.2; DECISION-1, 5.6, 7.3 */

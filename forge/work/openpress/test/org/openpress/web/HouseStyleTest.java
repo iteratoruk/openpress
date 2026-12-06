@@ -443,6 +443,34 @@ public class HouseStyleTest extends TestCase {
         page("rounds", new ShowRounds(works,
                 new org.openpress.journal.Rounds(scratch.database()),
                 accounts, templates).answer(looking));
+
+        // Passing for press (PRESS-1).  The paper is accepted while
+        // its latest revision has no proof; then it has one.
+        org.openpress.journal.Passings passings =
+                new org.openpress.journal.Passings(scratch.database());
+        PassForPress passForPress = new PassForPress(works, passings,
+                                                     accounts, templates);
+        decisions.decide(grace, works.find("1999.1/0001"), "accept",
+                         "We shall be <glad> to publish it.");
+        page("revise, final copy", reviseWork.answer(authorLooking));
+        page("work, accepted", showWork.answer(authorLooking));
+        page("press, no proof", passForPress.answer(authorLooking));
+        Typesetting proof = new Typesetting();
+        proof.setTypesettingNo(typesettings.next());
+        proof.setWorkNo(work.getWorkNo());
+        proof.setRevisionNo(2);
+        proof.setOutcome(Typesetting.TYPESET);
+        proof.setProof("paper.pdf");
+        proof.setPages(new Integer(12));
+        typesettings.record(proof);
+        page("press", passForPress.answer(authorLooking));
+        page("press, refused", passForPress.answer(author.with(fields(
+                new String[] { "token", token(passForPress.answer(author)),
+                               "shown", "0123" }))));
+        passings.pass(ada, works.find("1999.1/0001"),
+                      proof.getTypesettingNo());
+        page("passed", passForPress.answer(looking));
+        page("work, passed", showWork.answer(authorLooking));
     }
 
     private Manuscript paper() {
@@ -493,7 +521,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(59, names.size());
+        assertEquals(66, names.size());
     }
 
     /** 3.1 */
@@ -617,7 +645,8 @@ public class HouseStyleTest extends TestCase {
                              "review, refused", "write review, refused",
                              "write review, changed", "decide, refused",
                              "decide, changed", "revise, refused",
-                             "revise, changed" };
+                             "revise, changed", "press, no proof",
+                             "press, refused" };
         for (int i = 0; i < refused.length; i++) {
             String text = text(refused[i]);
             assert(refused[i] + " shows no refusal",

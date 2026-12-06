@@ -384,6 +384,43 @@ that typeset, for everyone who may see the paper, so that a reviewer has the
 version the earlier reports were written on. Each decision's page still
 carries only the reports of its own round.
 
+Decided 6 December 2026 (notes PRESS-1, which is built, and PUBLISH-1,
+which is not yet): what acceptance sets going. Acceptance publishes nothing. The author of an accepted paper may
+send the whole paper again as its final copy, as often as they like; each
+is typeset as any version is, and no decision is made on it. The author
+then reads the proof and passes it for press, on a page that shows the
+proof, the terms of publication and one box to tick. Passing is the fourth
+kind of assertion: its text is the terms as they stood when signed, and it
+names the typesetting that was shown, so that what the author approved and
+what they agreed to are both kept. It happens once and is not undone; after
+it there is no further final copy. The terms leave copyright with the
+authors, give the press leave to publish the article, keep it published
+without charge and preserve it, for good and not exclusively, and give
+every reader leave to copy it whole, unaltered and attributed. The reasons
+are the period's own: the physicists' preprint archive of 1991 and Harnad's
+proposal of 1994 that authors keep and post their own papers, the electronic
+journals that already left copyright with their authors, and a librarian's
+need to copy an article in order to keep it.
+
+Only then may an editor of the paper publish it, with one button. An
+article joins the journal's open issue at the moment it is published;
+there is no gathering of an issue beforehand, because nothing is printed
+and a finished paper gains nothing by waiting. The editors open the first
+issue (volume 1, issue 1) and each next one when they choose, saying the
+year it bears; opening one closes the one before, and a closed issue is
+not reopened. Volume and issue are labels for citation. Each article is
+paged from 1 and is cited by its number in the volume, `The Stubbs Review
+1 (2000), no. 3`, with its handle, as the electronic-only journals of the
+time were; the proof the author passed is the PDF published, byte for
+byte, so nothing is typeset after the author has seen it. A published
+article is shown to anybody at the address the work always had, with its
+abstract, citation, the days it was received, accepted and published, the
+PDF and the terms; the reviews, decisions, replies, earlier versions and
+the typesetting log stay with those who could read them before. The home
+page lists the journals, a journal its issues and an issue its articles.
+An article is not altered or withdrawn once published; corrections and
+retraction are not designed yet.
+
 Text is UTF-8 everywhere (decided 6 December 2026; notes SQL-7 and WEB-1
 3.3). Pages were already sent as UTF-8, so browsers send what is typed in
 UTF-8; but the 6.5 JDBC driver and the Servlet 2.2 engine both treat text as

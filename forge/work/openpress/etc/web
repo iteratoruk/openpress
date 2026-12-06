@@ -31,6 +31,8 @@
                       method: "statements" },
                     { class: "org.openpress.journal.Revisions",
                       method: "statements" },
+                    { class: "org.openpress.journal.Passings",
+                      method: "statements" },
                     { class: "org.openpress.assertion.Assertions",
                       method: "statements" },
                     { class: "org.openpress.typeset.Typesettings",
@@ -100,6 +102,10 @@
   // Revised papers and their authors' replies (note REVISE-1).
   revisions: { class: "org.openpress.journal.Revisions",
                args: [{ ref: "database" }, { ref: "works" }] },
+
+  // Final copy passed for press by its author (note PRESS-1).
+  passings: { class: "org.openpress.journal.Passings",
+              args: [{ ref: "database" }] },
 
   // The record of typesettings; the typesetting itself is done by the
   // worker of /etc/openpress/typeset (note TYPESET-1).  A revision is
@@ -179,6 +185,9 @@
                  args: [{ ref: "works" }, { ref: "reviews" },
                         { ref: "rounds" }, { ref: "accounts" },
                         { ref: "templates" }] },
+  passForPress: { class: "org.openpress.web.PassForPress",
+                  args: [{ ref: "works" }, { ref: "passings" },
+                         { ref: "accounts" }, { ref: "templates" }] },
   showRounds: { class: "org.openpress.web.ShowRounds",
                 args: [{ ref: "works" }, { ref: "rounds" },
                        { ref: "accounts" }, { ref: "templates" }] },
@@ -259,6 +268,12 @@
                           args: ["GET",
                                  "/works/:prefix/:number/decisions/:decision",
                                  { ref: "showDecision" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/works/:prefix/:number/press",
+                                 { ref: "passForPress" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/works/:prefix/:number/press",
+                                 { ref: "passForPress" }] },
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/works/:prefix/:number/rounds",
                                  { ref: "showRounds" }] },

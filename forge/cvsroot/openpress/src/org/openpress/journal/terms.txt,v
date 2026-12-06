@@ -1,0 +1,50 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.06.18.21.51;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
+@
+text
+@The Terms of Publication
+========================
+
+1. The article remains its authors'.  The copyright in it is theirs
+   and stays theirs.
+2. The authors give Open Press leave to publish the article, to keep
+   it published without charge to those who read it, and to preserve
+   it: which includes copying it, and putting it into such other
+   forms as are needed for it to stay readable.  This leave is given
+   for good and cannot be taken back.  It does not prevent the
+   authors from publishing the article elsewhere as well.
+3. The authors give every reader leave to copy the article and to
+   pass copies on, by any means, provided that each copy is the whole
+   article, unaltered, with the names of its authors and with where
+   it was published.
+4. The authors say that the article is their own work, that they are
+   free to give this leave, and that its publication wrongs nobody.
+5. An article that has been published is not altered and is not
+   taken away.  A correction is published beside it.
+
+Whoever agrees to these terms for an article that has more than one
+author says that every author of it has agreed to them.
+@

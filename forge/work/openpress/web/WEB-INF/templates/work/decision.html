@@ -38,6 +38,13 @@ $!{report.html}
 with your reply to the editors.</p>
 
 #end
+#if mayFinish
+<p>Before the paper is published you may
+<a href="/works/${work.handle}/revision">send its final copy</a>, if anything in
+it is to be corrected, and you must
+<a href="/works/${work.handle}/press">read its proof and pass it for press</a>.</p>
+
+#end
 <p>This page is shown to the person who submitted the paper and to its
 editors, and to nobody else.</p>
 #include site/foot.html

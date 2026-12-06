@@ -80,4 +80,7 @@ public class Work {
 
     /** Sent again in answer to a decision (REVISE-1, 5.1). */
     public static final String REVISED = "revised";
+
+    /** Its proof passed for press by its author (PRESS-1, 5.5). */
+    public static final String PASSED = "passed for press";
 }

@@ -1621,3 +1621,54 @@ Not tried through Apache: a reviewer new to the paper reading the first
 round, an earlier reviewer declining, the new sentence on the form of
 revision (the installed paper is not awaiting revision) and a third round.
 The tests cover all four.
+
+## 6 December 2026, night: publication
+
+What acceptance sets going is being built in two parts with a note each:
+`openpress/doc/press.txt` (PRESS-1), the final copy and passing for press,
+which is built, tested and committed but not yet installed or tried through
+Apache; and PUBLISH-1, issues, publishing and what the public reads, which
+is designed and not yet in the working copy. The user decided four things. After acceptance the
+author may send the whole paper again as its final copy, and nothing is
+published until the author has passed its proof for press. An article is
+published the moment an editor publishes it, into the journal's open issue,
+which the editors close and follow with the next when they choose. Each
+article is paged from 1 and cited by its number, `The Stubbs Review 1
+(2000), no. 3`, with its handle, and the proof the author passed is the PDF
+published, byte for byte. The author keeps copyright; on passing for press
+they give the press leave to publish and preserve the article for good, not
+exclusively, and every reader leave to copy it whole and attributed.
+
+### Choices taken on our own recommendation, part one
+
+The terms of publication are one text, `terms.txt` beside the classes, in
+the mail conventions that `iterator-text` renders. Passing for press is the
+fourth kind of assertion, and its text is the terms as they stood when the
+author ticked the box, so that a later change of the terms leaves every
+earlier agreement readable as it was made. The row of `op_passing` names
+the typesetting that was on the page.
+
+Only the proof that was shown can be passed. The form carries the SHA-1 of
+the proof's number and the terms in the hidden field `shown`, as the forms
+of review and decision carry the digest of what was previewed; if the paper
+has been typeset again meanwhile, or the terms have changed, the page is
+shown again as it now is and nothing is passed.
+
+A work is passed once (a unique index on the work), the passing is never
+withdrawn, and after it no final copy is taken. Before it the author may
+send a final copy as often as they like; its event is `revised` and the
+state stays `accepted`. A final copy never reopens the paper for a
+decision: `Decisions.finished(state)` is true of accepted, rejected, passed
+and published works, and both `Decisions.isOpen` and `Revisions.occasion`
+ask it. Two older tests of `RevisionsTest` asserted that nothing is taken
+from the author of an accepted paper; they were changed with REVISE-1 3.4.
+
+Until the article is published the passing is read by its signer and the
+editors of the work, not by reviewers, and the page of the paper links it
+for them only. A stranger who follows the address is sent to sign in,
+because an editor arrives there from a letter.
+
+The label of the box is short, "I pass this proof for press on these
+terms", and the paragraph above it says what ticking means. The first
+wording put the whole statement in the label, and the house style's Lynx
+test refused it: a label must be found on one line of a text browser.

@@ -1,9 +1,14 @@
-head	1.12;
+head	1.13;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.13
+date	2026.12.06.18.21.51;	author miles;	state Exp;
+branches;
+next	1.12;
 
 1.12
 date	2026.12.06.17.24.54;	author miles;	state Exp;
@@ -70,16 +75,14 @@ desc
 @@
 
 
-1.12
+1.13
 log
-@The second round (note ROUND-1).  Whoever agrees to review a revised
-paper reads the reports on the earlier version, as its author was shown
-them, and the author's reply, on a page of the earlier rounds; not the
-editors' words.  The editors read it too.  The reviewers' page asks an
-earlier reviewer again with one button, by an ordinary request, and the
-letter says which revision it is and whether they have reviewed the paper
-before.  The page of a work gives the proof of each revision.  The form of
-revision and the page of writing a review say who else will read.
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
 @
 text
 @/*
@@ -527,6 +530,34 @@ public class HouseStyleTest extends TestCase {
         page("rounds", new ShowRounds(works,
                 new org.openpress.journal.Rounds(scratch.database()),
                 accounts, templates).answer(looking));
+
+        // Passing for press (PRESS-1).  The paper is accepted while
+        // its latest revision has no proof; then it has one.
+        org.openpress.journal.Passings passings =
+                new org.openpress.journal.Passings(scratch.database());
+        PassForPress passForPress = new PassForPress(works, passings,
+                                                     accounts, templates);
+        decisions.decide(grace, works.find("1999.1/0001"), "accept",
+                         "We shall be <glad> to publish it.");
+        page("revise, final copy", reviseWork.answer(authorLooking));
+        page("work, accepted", showWork.answer(authorLooking));
+        page("press, no proof", passForPress.answer(authorLooking));
+        Typesetting proof = new Typesetting();
+        proof.setTypesettingNo(typesettings.next());
+        proof.setWorkNo(work.getWorkNo());
+        proof.setRevisionNo(2);
+        proof.setOutcome(Typesetting.TYPESET);
+        proof.setProof("paper.pdf");
+        proof.setPages(new Integer(12));
+        typesettings.record(proof);
+        page("press", passForPress.answer(authorLooking));
+        page("press, refused", passForPress.answer(author.with(fields(
+                new String[] { "token", token(passForPress.answer(author)),
+                               "shown", "0123" }))));
+        passings.pass(ada, works.find("1999.1/0001"),
+                      proof.getTypesettingNo());
+        page("passed", passForPress.answer(looking));
+        page("work, passed", showWork.answer(authorLooking));
     }
 
     private Manuscript paper() {
@@ -577,7 +608,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(59, names.size());
+        assertEquals(66, names.size());
     }
 
     /** 3.1 */
@@ -701,7 +732,8 @@ public class HouseStyleTest extends TestCase {
                              "review, refused", "write review, refused",
                              "write review, changed", "decide, refused",
                              "decide, changed", "revise, refused",
-                             "revise, changed" };
+                             "revise, changed", "press, no proof",
+                             "press, refused" };
         for (int i = 0; i < refused.length; i++) {
             String text = text(refused[i]);
             assert(refused[i] + " shows no refusal",
@@ -813,6 +845,28 @@ public class HouseStyleTest extends TestCase {
         }
     }
 }
+@
+
+
+1.12
+log
+@The second round (note ROUND-1).  Whoever agrees to review a revised
+paper reads the reports on the earlier version, as its author was shown
+them, and the author's reply, on a page of the earlier rounds; not the
+editors' words.  The editors read it too.  The reviewers' page asks an
+earlier reviewer again with one button, by an ordinary request, and the
+letter says which revision it is and whether they have reviewed the paper
+before.  The page of a work gives the proof of each revision.  The form of
+revision and the page of writing a review say who else will read.
+@
+text
+@d446 28
+d524 1
+a524 1
+        assertEquals(59, names.size());
+d648 2
+a649 1
+                             "revise, changed" };
 @
 
 

@@ -15,6 +15,12 @@
 <a href="/works/${work.handle}/decisions/${decision.assertionNo}">Their decision
 and the reports</a> say what they ask.  Send the paper here as you have
 revised it, with a reply to the editors.</p>
+#elseif occasion == "final"
+<p>The editors of ${submission.journalTitle} have accepted
+<a href="/works/${work.handle}">${work.handle}</a>.  If anything in it is to be
+corrected before it is published, send it here as it should be
+printed: this is its final copy.  When it has been typeset, read the
+proof and <a href="/works/${work.handle}/press">pass it for press</a>.</p>
 #else
 <p>Revision ${current.revisionNo} of <a href="/works/${work.handle}">${work.handle}</a>
 could not be typeset, so nobody has been able to read it.  Its page has
@@ -112,6 +118,8 @@ that: a browser cannot be asked to keep them meanwhile.</p>
 #else
 <p><input type="submit" name="show" value="Show me how my reply will read"></p>
 #end
+#elseif occasion == "final"
+<p><input type="submit" name="send" value="Send the final copy"></p>
 #else
 <p><input type="submit" name="send" value="Send the revised paper"></p>
 #end

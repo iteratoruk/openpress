@@ -268,13 +268,22 @@ public class Decisions {
 
     // Within a transaction of the caller's.
 
+    /**
+     * Whether the editors have finished with a work in that state:
+     * it has been accepted or rejected, whatever has followed
+     * (PRESS-1, 3.3).
+     */
+    static boolean finished(String state) {
+        return Work.ACCEPTED.equals(state) || Work.REJECTED.equals(state)
+               || Work.PASSED.equals(state);
+    }
+
     static boolean isOpen(DatabaseSession session, int workNo) {
         Decision asked = new Decision();
         asked.setWorkNo(workNo);
         Work work = (Work) session.queryOne("decision.state", asked,
                                             Work.class);
-        if (work == null || Work.ACCEPTED.equals(work.getState())
-                || Work.REJECTED.equals(work.getState())) {
+        if (work == null || finished(work.getState())) {
             return false;
         }
         Decision latest = (Decision) session.queryOne("decision.ofLatest",

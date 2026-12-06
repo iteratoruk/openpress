@@ -150,6 +150,10 @@ public class ShowWork implements Action {
         // paper would be taken (REVISE-1, 4.1).
         String occasion = revisions.occasion(reader, work);
         values.put("occasion", occasion == null ? "" : occasion);
+        // The way to its passing for press, for those who may read
+        // it (PRESS-1, 6.3).
+        values.put("passed", new Boolean(Work.PASSED.equals(work.getState())
+                && decisions.mayRead(reader, work)));
         values.put("awaited",
                    new Boolean(reviews.awaited(reader, work) != null));
         values.put("returned", reader == null ? null

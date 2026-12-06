@@ -98,4 +98,7 @@ public class WorkEvent {
     public static final String ACCEPTED = "accepted";
     public static final String REVISION_ASKED = "revision asked";
     public static final String REJECTED = "rejected";
+
+    /** Its author passed its proof for press (PRESS-1, 5.5). */
+    public static final String PASSED = "passed for press";
 }

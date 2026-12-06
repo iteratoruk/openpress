@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.06.18.21.51;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.06.15.54.13;	author miles;	state Exp;
@@ -20,19 +25,14 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@The revised paper (note REVISE-1).  The author of a work sends it
-again when the editors have asked for revision, with a reply to them
-that is shown first and sent only as shown, or when its proof would
-not typeset, without one; at no other time.  The reply is an assertion
-of the kind 'reply' and a row of op_reply (change 011), one to a
-decision.  A paper that answers a decision is 'revised' and open
-again for a decision and for reviews; somebody asked before may be
-asked again.  Letters to the author and to the editors of the work.
-Whoever agreed to review and was told no review was needed sees the
-work no longer; whoever returned a review still does.  The fields of
-a paper's form are PaperForm, for Submit and ReviseWork alike.
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
 @
 text
 @/*
@@ -144,9 +144,32 @@ public class ShowDecision implements Action {
                         this.revisions.occasion(reader, work))
                 && ((Decision) made.get(made.size() - 1)).getAssertionNo()
                    == decision.getAssertionNo()));
+        // What follows acceptance, for the author until the paper is
+        // passed for press (PRESS-1, 5.1).
+        values.put("mayFinish", new Boolean(Revisions.FINAL.equals(
+                this.revisions.occasion(reader, work))));
         return Response.html(templates.render("work/decision.html", values));
     }
 }
+@
+
+
+1.2
+log
+@The revised paper (note REVISE-1).  The author of a work sends it
+again when the editors have asked for revision, with a reply to them
+that is shown first and sent only as shown, or when its proof would
+not typeset, without one; at no other time.  The reply is an assertion
+of the kind 'reply' and a row of op_reply (change 011), one to a
+decision.  A paper that answers a decision is 'revised' and open
+again for a decision and for reviews; somebody asked before may be
+asked again.  Letters to the author and to the editors of the work.
+Whoever agreed to review and was told no review was needed sees the
+work no longer; whoever returned a review still does.  The fields of
+a paper's form are PaperForm, for Submit and ReviseWork alike.
+@
+text
+@d110 4
 @
 
 

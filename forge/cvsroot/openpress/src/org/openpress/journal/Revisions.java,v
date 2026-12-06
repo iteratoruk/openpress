@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.06.18.21.51;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.15.54.13;	author miles;	state Exp;
@@ -15,19 +20,14 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The revised paper (note REVISE-1).  The author of a work sends it
-again when the editors have asked for revision, with a reply to them
-that is shown first and sent only as shown, or when its proof would
-not typeset, without one; at no other time.  The reply is an assertion
-of the kind 'reply' and a row of op_reply (change 011), one to a
-decision.  A paper that answers a decision is 'revised' and open
-again for a decision and for reviews; somebody asked before may be
-asked again.  Letters to the author and to the editors of the work.
-Whoever agreed to review and was told no review was needed sees the
-work no longer; whoever returned a review still does.  The fields of
-a paper's form are PaperForm, for Submit and ReviseWork alike.
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
 @
 text
 @/*
@@ -93,6 +93,9 @@ public class Revisions {
     /** The occasion of a paper that mends a proof (2). */
     public static final String PROOF = "proof";
 
+    /** The occasion of the final copy of an accepted paper (PRESS-1, 2). */
+    public static final String FINAL = "final";
+
     private static final int LONGEST_REPLY = 10000;
 
     private Database database;
@@ -114,8 +117,8 @@ public class Revisions {
 
     /**
      * On what occasion a revised paper would now be taken from the
-     * holder of the account: DECISION, PROOF, or null if none would
-     * be (3).
+     * holder of the account: DECISION, PROOF, FINAL, or null if none
+     * would be (3; PRESS-1, 3.1).
      *
      * @@param account null for nobody signed in
      */
@@ -316,7 +319,11 @@ public class Revisions {
         if (Work.AWAITING_REVISION.equals(state)) {
             return DECISION;
         }
-        if (Work.ACCEPTED.equals(state) || Work.REJECTED.equals(state)) {
+        if (Work.ACCEPTED.equals(state)) {
+            // Until it is passed for press (PRESS-1, 3.1).
+            return FINAL;
+        }
+        if (Decisions.finished(state)) {
             return null;
         }
         int latest = ((Decision) session.queryOne("decision.latestRevision",
@@ -347,3 +354,30 @@ public class Revisions {
     }
 }
 @
+
+
+1.1
+log
+@The revised paper (note REVISE-1).  The author of a work sends it
+again when the editors have asked for revision, with a reply to them
+that is shown first and sent only as shown, or when its proof would
+not typeset, without one; at no other time.  The reply is an assertion
+of the kind 'reply' and a row of op_reply (change 011), one to a
+decision.  A paper that answers a decision is 'revised' and open
+again for a decision and for reviews; somebody asked before may be
+asked again.  Letters to the author and to the editors of the work.
+Whoever agreed to review and was told no review was needed sees the
+work no longer; whoever returned a review still does.  The fields of
+a paper's form are PaperForm, for Submit and ReviseWork alike.
+@
+text
+@d64 3
+d88 2
+a89 2
+     * holder of the account: DECISION, PROOF, or null if none would
+     * be (3).
+d290 5
+a294 1
+        if (Work.ACCEPTED.equals(state) || Work.REJECTED.equals(state)) {
+@
+
