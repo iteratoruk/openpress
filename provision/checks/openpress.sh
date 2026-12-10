@@ -78,6 +78,11 @@ case "$articles" in
   *ERROR*|"") echo "no table of articles: $articles"; exit 1;;
 esac
 grep "org.openpress.web.PublishWork" /etc/openpress/web >/dev/null || { echo "the wiring has no page for publishing a paper"; exit 1; }
+corrections=`PGUSER=openpress PGHOST=127.0.0.1 psql -t -q -d openpress -c "select count(*) from op_correction_outcome" 2>&1`
+case "$corrections" in
+  *ERROR*|"") echo "no table of corrections: $corrections"; exit 1;;
+esac
+grep "org.openpress.web.ProposeCorrection" /etc/openpress/web >/dev/null || { echo "the wiring has no page for correcting an article"; exit 1; }
 grep "^press:" /etc/aliases >/dev/null || { echo "no alias for press"; exit 1; }
 
 n=0

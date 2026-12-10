@@ -1,9 +1,14 @@
-head	1.11;
+head	1.12;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.12
+date	2026.12.10.18.53.44;	author miles;	state Exp;
+branches;
+next	1.11;
 
 1.11
 date	2026.12.06.21.28.19;	author miles;	state Exp;
@@ -65,16 +70,20 @@ desc
 @@
 
 
-1.11
+1.12
 log
-@Publication (note PUBLISH-1).  The editors of a journal open its
-issues, one after another; an editor of a paper that its author has
-passed for press publishes it with one button, into the open issue,
-with the next number in the volume.  The article is then anybody's
-to read at the address the paper always had, with its citation, the
-PDF that was passed and the terms; the record of its review stays
-with those who had it.  The first page lists the journals, a journal
-its issues, an issue its articles.  The author is written to.
+@Corrections of articles (note CORRECT-1).  A published article is
+never altered: what is wrong with it is said in a correction, a signed
+statement published beside it.  Its author proposes one and an editor
+of the work publishes it as it stands or declines it with words to the
+author; an editor may sign one for the editors, published as it is
+signed.  Change 14: op_correction and op_correction_outcome, neither
+ever changed.  Pages /works/P/N/correction (shown, then signed) and
+/works/P/N/corrections/N (anybody's once published; the editors'
+answer).  The article says at its head that it has been corrected and
+gives each correction in full; the issue marks it.  Letters
+correction-proposed, correction-published and correction-declined.
+WORK-1 6.1 and PUBLISH-1 8 amended.
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -104,6 +113,17 @@ volume ${article.volume} (${article.year}),
 <a href="/journals/${article.journalCode}/${article.volume}/${article.issue}">issue ${article.issue}</a>,
 no. ${article.article}.</p>
 
+#if article.corrections == 1
+<p><strong>This article has been corrected.</strong>
+<a href="#corrections">One correction</a> was published on ${corrected}.
+The PDF is the article as it was first published and does not have the correction in it.</p>
+
+#elseif article.corrections > 1
+<p><strong>This article has been corrected.</strong>
+<a href="#corrections">${article.corrections} corrections</a> have been published, the last on ${corrected}.
+The PDF is the article as it was first published and does not have the corrections in it.</p>
+
+#end
 #if article.pages == 1
 <p><a href="/works/${work.handle}/typeset/${article.typesettingNo}/${article.proof}">Read the article as PDF, 1 page</a>.</p>
 #else
@@ -126,6 +146,22 @@ article, unaltered, with the names of its authors and with where it
 was published.  These are
 <a href="/works/${work.handle}/press">the terms on which it is published</a>.</p>
 
+#if beside
+<h2><a name="corrections">Corrections</a></h2>
+
+#each entry in beside
+<h3><a href="/works/${work.handle}/corrections/${entry.it.assertionNo}">Correction ${entry.it.number}</a>, ${entry.day}</h3>
+<div class="report">
+$!{entry.html}
+</div>
+#if entry.it.fromEditor
+<p>Signed by ${entry.it.signedAs}, for the editors of ${article.journalTitle}.</p>
+#else
+<p>Signed by ${entry.it.signedAs}, the author of the article.</p>
+#end
+
+#end
+#end
 #end
 #if privy
 #if article
@@ -191,6 +227,30 @@ it is not published until you have.</p>
 on the terms of publication.</p>
 
 #end
+#each correction in corrections
+#if correction.standing == "published"
+<p><a href="/works/${work.handle}/corrections/${correction.assertionNo}">The correction signed by ${correction.signedAs}
+on ${correction.assertedAt}</a>: it was published as correction ${correction.number}.</p>
+#elseif correction.standing == "declined"
+<p><a href="/works/${work.handle}/corrections/${correction.assertionNo}">The correction signed by ${correction.signedAs}
+on ${correction.assertedAt}</a>: it was declined.</p>
+#else
+<p><a href="/works/${work.handle}/corrections/${correction.assertionNo}">The correction signed by ${correction.signedAs}
+on ${correction.assertedAt}</a>: it awaits its answer.</p>
+#end
+
+#end
+#if mayCorrect == "author"
+<p>If something in the article is wrong,
+<a href="/works/${work.handle}/correction">propose a correction</a>.
+The article is not altered: the correction is published beside it,
+once an editor has read it.</p>
+
+#elseif mayCorrect == "editor"
+<p><a href="/works/${work.handle}/correction">Publish a correction of this article</a>,
+for a fault of the press or where its author cannot.</p>
+
+#end
 #if awaited
 <p><a href="/works/${work.handle}/review">Write your review of this
 paper</a>.</p>
@@ -254,6 +314,24 @@ says more.</p>
 #include site/foot.html
 </body>
 </html>
+@
+
+
+1.11
+log
+@Publication (note PUBLISH-1).  The editors of a journal open its
+issues, one after another; an editor of a paper that its author has
+passed for press publishes it with one button, into the open issue,
+with the next number in the volume.  The article is then anybody's
+to read at the address the paper always had, with its citation, the
+PDF that was passed and the terms; the record of its review stays
+with those who had it.  The first page lists the journals, a journal
+its issues, an issue its articles.  The author is written to.
+@
+text
+@d28 11
+d61 16
+d140 24
 @
 
 

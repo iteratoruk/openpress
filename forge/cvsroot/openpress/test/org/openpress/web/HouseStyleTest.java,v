@@ -1,9 +1,14 @@
-head	1.14;
+head	1.15;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.15
+date	2026.12.10.18.53.44;	author miles;	state Exp;
+branches;
+next	1.14;
 
 1.14
 date	2026.12.06.21.28.19;	author miles;	state Exp;
@@ -80,16 +85,20 @@ desc
 @@
 
 
-1.14
+1.15
 log
-@Publication (note PUBLISH-1).  The editors of a journal open its
-issues, one after another; an editor of a paper that its author has
-passed for press publishes it with one button, into the open issue,
-with the next number in the volume.  The article is then anybody's
-to read at the address the paper always had, with its citation, the
-PDF that was passed and the terms; the record of its review stays
-with those who had it.  The first page lists the journals, a journal
-its issues, an issue its articles.  The author is written to.
+@Corrections of articles (note CORRECT-1).  A published article is
+never altered: what is wrong with it is said in a correction, a signed
+statement published beside it.  Its author proposes one and an editor
+of the work publishes it as it stands or declines it with words to the
+author; an editor may sign one for the editors, published as it is
+signed.  Change 14: op_correction and op_correction_outcome, neither
+ever changed.  Pages /works/P/N/correction (shown, then signed) and
+/works/P/N/corrections/N (anybody's once published; the editors'
+answer).  The article says at its head that it has been corrected and
+gives each correction in full; the issue marks it.  Letters
+correction-proposed, correction-published and correction-declined.
+WORK-1 6.1 and PUBLISH-1 8 amended.
 @
 text
 @/*
@@ -309,7 +318,8 @@ public class HouseStyleTest extends TestCase {
                 new org.openpress.journal.Decisions(scratch.database()),
                 new org.openpress.journal.Revisions(scratch.database(), works),
                     new org.openpress.journal.Rounds(scratch.database()),
-                    new org.openpress.journal.Publications(scratch.database()), accounts,
+                    new org.openpress.journal.Publications(scratch.database()), new org.openpress.journal.Corrections(scratch.database()),
+                    accounts,
                 typesettings, templates);
         page("work", showWork.answer(browser.with(named)));
         Typesetting typesetting = new Typesetting();
@@ -614,6 +624,72 @@ public class HouseStyleTest extends TestCase {
                 new Request("r", "GET", "/", named)));
         page("home, with journals", new ShowHome(journals, templates).answer(
                 new Request("r", "GET", "/", null)));
+
+        // Corrections (CORRECT-1).  Ada Lovelace proposes one, which
+        // Grace Hopper declines; then another, which she publishes;
+        // and Grace Hopper signs one of the editors' own.
+        org.openpress.journal.Corrections corrections =
+                new org.openpress.journal.Corrections(scratch.database());
+        ProposeCorrection proposeCorrection = new ProposeCorrection(works,
+                corrections, publications, accounts, templates);
+        ShowCorrection showCorrection = new ShowCorrection(works,
+                corrections, publications, accounts, templates);
+        page("correct", proposeCorrection.answer(authorLooking));
+        page("correct, for an editor", proposeCorrection.answer(looking));
+        page("correct, refused", proposeCorrection.answer(author.with(fields(
+                new String[] { "token",
+                               token(proposeCorrection.answer(author)),
+                               "show", "pressed", "words", "" }))));
+        String wrong = "In <Table 2> the figure is 412 & not *421*.\n\n>"
+                       + " must add up\n\nIt does now.";
+        page("correct, shown", proposeCorrection.answer(author.with(fields(
+                new String[] { "token",
+                               token(proposeCorrection.answer(author)),
+                               "show", "pressed", "words", wrong }))));
+        page("correct, changed", proposeCorrection.answer(author.with(fields(
+                new String[] { "token",
+                               token(proposeCorrection.answer(author)),
+                               "sign", "pressed", "shown", "0123",
+                               "words", wrong }))));
+        Work article = works.find("1999.1/0001");
+        int first = corrections.propose(ada, article, wrong)
+                               .getAssertionNo();
+        page("correct, waiting", proposeCorrection.answer(authorLooking));
+        Map numberedCorrection = new HashMap(named);
+        numberedCorrection.put("correction", String.valueOf(first));
+        Request answering = new Request("r", "POST", "/", numberedCorrection);
+        SignedIn.signIn(answering.beginSession(), grace);
+        Request answeringLooking = new Request("r", "GET", "/",
+                                               numberedCorrection);
+        SignedIn.signIn(answeringLooking.beginSession(), grace);
+        Request proposer = new Request("r", "GET", "/", numberedCorrection);
+        SignedIn.signIn(proposer.beginSession(), ada);
+        page("correction, for an editor",
+             showCorrection.answer(answeringLooking));
+        page("correction, for its author", showCorrection.answer(proposer));
+        page("correction, refused", showCorrection.answer(answering.with(
+                fields(new String[] { "token",
+                        token(showCorrection.answer(answering)),
+                        "answer", "decline", "reason", "" }))));
+        page("work, correction proposed", showWork.answer(authorLooking));
+        corrections.decline(grace, article, first,
+                            "This <changes> the *argument* & more.");
+        page("correction, declined", showCorrection.answer(proposer));
+        int second = corrections.propose(ada, article, wrong)
+                                .getAssertionNo();
+        corrections.publish(grace, article, second);
+        corrections.correct(grace, article, "The <running> head was wrong.");
+        Map publishedCorrection = new HashMap(named);
+        publishedCorrection.put("correction", String.valueOf(second));
+        page("correction, published", showCorrection.answer(
+                new Request("r", "GET", "/", publishedCorrection)));
+        page("work, corrected", showWork.answer(
+                new Request("r", "GET", "/", named)));
+        page("work, corrected, for its author",
+             showWork.answer(authorLooking));
+        page("work, corrected, for an editor", showWork.answer(looking));
+        page("issue, corrected", showIssue.answer(
+                new Request("r", "GET", "/", atIssue)));
     }
 
     private Manuscript paper() {
@@ -664,7 +740,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(80, names.size());
+        assertEquals(96, names.size());
     }
 
     /** 3.1 */
@@ -790,7 +866,8 @@ public class HouseStyleTest extends TestCase {
                              "decide, changed", "revise, refused",
                              "revise, changed", "press, no proof",
                              "press, refused", "publish, no issue",
-                             "issues, refused" };
+                             "issues, refused", "correct, refused",
+                             "correct, changed", "correction, refused" };
         for (int i = 0; i < refused.length; i++) {
             String text = text(refused[i]);
             assert(refused[i] + " shows no refusal",
@@ -902,6 +979,31 @@ public class HouseStyleTest extends TestCase {
         }
     }
 }
+@
+
+
+1.14
+log
+@Publication (note PUBLISH-1).  The editors of a journal open its
+issues, one after another; an editor of a paper that its author has
+passed for press publishes it with one button, into the open issue,
+with the next number in the volume.  The article is then anybody's
+to read at the address the paper always had, with its citation, the
+PDF that was passed and the terms; the record of its review stays
+with those who had it.  The first page lists the journals, a journal
+its issues, an issue its articles.  The author is written to.
+@
+text
+@d218 2
+a219 1
+                    new org.openpress.journal.Publications(scratch.database()), accounts,
+d524 66
+d640 1
+a640 1
+        assertEquals(80, names.size());
+d766 2
+a767 1
+                             "issues, refused" };
 @
 
 

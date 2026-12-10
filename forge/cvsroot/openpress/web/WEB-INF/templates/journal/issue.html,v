@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.10.18.53.44;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.21.28.19;	author miles;	state Exp;
@@ -15,16 +20,20 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Publication (note PUBLISH-1).  The editors of a journal open its
-issues, one after another; an editor of a paper that its author has
-passed for press publishes it with one button, into the open issue,
-with the next number in the volume.  The article is then anybody's
-to read at the address the paper always had, with its citation, the
-PDF that was passed and the terms; the record of its review stays
-with those who had it.  The first page lists the journals, a journal
-its issues, an issue its articles.  The author is written to.
+@Corrections of articles (note CORRECT-1).  A published article is
+never altered: what is wrong with it is said in a correction, a signed
+statement published beside it.  Its author proposes one and an editor
+of the work publishes it as it stands or declines it with words to the
+author; an editor may sign one for the editors, published as it is
+signed.  Change 14: op_correction and op_correction_outcome, neither
+ever changed.  Pages /works/P/N/correction (shown, then signed) and
+/works/P/N/corrections/N (anybody's once published; the editors'
+answer).  The article says at its head that it has been corrected and
+gives each correction in full; the issue marks it.  Letters
+correction-proposed, correction-published and correction-declined.
+WORK-1 6.1 and PUBLISH-1 8 amended.
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -51,12 +60,16 @@ they are published.</p>
 #if article.pages == 1
 <li>No. ${article.article}:
 <a href="/works/${article.handle}">${article.title}</a>,
-by ${article.authors}.  1 page.</li>
+by ${article.authors}.  1 page.
 #else
 <li>No. ${article.article}:
 <a href="/works/${article.handle}">${article.title}</a>,
-by ${article.authors}.  ${article.pages} pages.</li>
+by ${article.authors}.  ${article.pages} pages.
 #end
+#if article.corrections > 0
+Corrected since it was published.
+#end
+</li>
 #end
 </ul>
 #else
@@ -66,3 +79,26 @@ by ${article.authors}.  ${article.pages} pages.</li>
 </body>
 </html>
 @
+
+
+1.1
+log
+@Publication (note PUBLISH-1).  The editors of a journal open its
+issues, one after another; an editor of a paper that its author has
+passed for press publishes it with one button, into the open issue,
+with the next number in the volume.  The article is then anybody's
+to read at the address the paper always had, with its citation, the
+PDF that was passed and the terms; the record of its review stays
+with those who had it.  The first page lists the journals, a journal
+its issues, an issue its articles.  The author is written to.
+@
+text
+@d25 1
+a25 1
+by ${article.authors}.  1 page.</li>
+d29 1
+a29 1
+by ${article.authors}.  ${article.pages} pages.</li>
+d31 4
+@
+

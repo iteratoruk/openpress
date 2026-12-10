@@ -25,6 +25,17 @@ volume ${article.volume} (${article.year}),
 <a href="/journals/${article.journalCode}/${article.volume}/${article.issue}">issue ${article.issue}</a>,
 no. ${article.article}.</p>
 
+#if article.corrections == 1
+<p><strong>This article has been corrected.</strong>
+<a href="#corrections">One correction</a> was published on ${corrected}.
+The PDF is the article as it was first published and does not have the correction in it.</p>
+
+#elseif article.corrections > 1
+<p><strong>This article has been corrected.</strong>
+<a href="#corrections">${article.corrections} corrections</a> have been published, the last on ${corrected}.
+The PDF is the article as it was first published and does not have the corrections in it.</p>
+
+#end
 #if article.pages == 1
 <p><a href="/works/${work.handle}/typeset/${article.typesettingNo}/${article.proof}">Read the article as PDF, 1 page</a>.</p>
 #else
@@ -47,6 +58,22 @@ article, unaltered, with the names of its authors and with where it
 was published.  These are
 <a href="/works/${work.handle}/press">the terms on which it is published</a>.</p>
 
+#if beside
+<h2><a name="corrections">Corrections</a></h2>
+
+#each entry in beside
+<h3><a href="/works/${work.handle}/corrections/${entry.it.assertionNo}">Correction ${entry.it.number}</a>, ${entry.day}</h3>
+<div class="report">
+$!{entry.html}
+</div>
+#if entry.it.fromEditor
+<p>Signed by ${entry.it.signedAs}, for the editors of ${article.journalTitle}.</p>
+#else
+<p>Signed by ${entry.it.signedAs}, the author of the article.</p>
+#end
+
+#end
+#end
 #end
 #if privy
 #if article
@@ -110,6 +137,30 @@ it is not published until you have.</p>
 #if passed
 <p><a href="/works/${work.handle}/press">Passed for press by its author</a>,
 on the terms of publication.</p>
+
+#end
+#each correction in corrections
+#if correction.standing == "published"
+<p><a href="/works/${work.handle}/corrections/${correction.assertionNo}">The correction signed by ${correction.signedAs}
+on ${correction.assertedAt}</a>: it was published as correction ${correction.number}.</p>
+#elseif correction.standing == "declined"
+<p><a href="/works/${work.handle}/corrections/${correction.assertionNo}">The correction signed by ${correction.signedAs}
+on ${correction.assertedAt}</a>: it was declined.</p>
+#else
+<p><a href="/works/${work.handle}/corrections/${correction.assertionNo}">The correction signed by ${correction.signedAs}
+on ${correction.assertedAt}</a>: it awaits its answer.</p>
+#end
+
+#end
+#if mayCorrect == "author"
+<p>If something in the article is wrong,
+<a href="/works/${work.handle}/correction">propose a correction</a>.
+The article is not altered: the correction is published beside it,
+once an editor has read it.</p>
+
+#elseif mayCorrect == "editor"
+<p><a href="/works/${work.handle}/correction">Publish a correction of this article</a>,
+for a fault of the press or where its author cannot.</p>
 
 #end
 #if awaited

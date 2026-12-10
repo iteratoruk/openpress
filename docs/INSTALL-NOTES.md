@@ -1806,3 +1806,121 @@ Not tried through Apache: a second issue, the next volume, a second article
 and its number, two editors publishing at once, a typesetting made between
 the showing of the proof and the passing. The tests cover all but the two
 editors at once, which rests on the row held `for update`.
+
+## 10 December 2026: corrections
+
+Corrections and withdrawal were asked for together, and the user decided
+four things before anything was built. A mistake in a published article is
+put right by a notice beside it; the article and its PDF never change, and
+the guide's third principle was reworded to say so. The author writes a
+correction and an editor of the paper publishes or declines it; an editor
+may also write one for a fault of the press, and the author is told. An
+author withdraws a paper alone, by one signed act, at any time before
+passing its proof for press; after that the author can only ask, and an
+editor may release the paper instead of publishing it. Editors retract an
+article with a signed notice and the article stays readable, marked; and
+the press itself, from the shell, can withhold the text for legal cause,
+for which term 5 of the terms of publication gains "unless the law
+requires". The work is taken as three stories with a note each. This entry
+is the first, `openpress/doc/correction.txt` (CORRECT-1).
+
+### Choices taken on our own recommendation
+
+A correction is the fifth kind of assertion, about the revision that was
+published, and its text is the correction. What became of it is a row of a
+second table, `op_correction_outcome`, written once: `published` with the
+next number of the article, or `declined` with the editor's words. Nothing
+is updated, so both tables carry the rules that refuse `UPDATE` and
+`DELETE`, and a correction's standing (proposed, published, declined) is
+read from whether it has an outcome and which.
+
+One proposal of the author's waits at a time. A second sent while the
+first is unanswered would give the editors two texts to reconcile, and the
+author can say everything in one; an editor's own correction does not wait
+on it. Published corrections are numbered per article from 1, in the order
+of publication, which is not always the order of signing. The number is the
+count of the article's published corrections plus one, taken while the work
+is held (`Works.lock`), and a unique index on work and number backs it.
+
+An editor cannot alter a correction, only publish it as signed or decline
+it with words (required, at most 2,000 characters). The letter that tells
+the author of a decline carries the address and not the words, as the
+letter of a decision does. A published correction is an event of the work,
+`corrected`, by the editor who published it; the state stays `published`. A
+proposal and a decline are no events: the history of a work is what
+happened to the article, and neither changed it.
+
+The author of a correction is the person who submitted the paper, as
+everywhere else. The editors of the work are the journal's editors except
+its submitter, so an editor who is the author proposes like any author and
+cannot publish their own.
+
+The article's page says at its head that it has been corrected, how often
+and when last, and that the PDF does not have the corrections in it; the
+corrections follow the article in full, each with the day and who signed
+it, and each has an address of its own. The anchor is `<a name>`, not an
+`id`, because Netscape 4 follows only the former. The issue's page marks a
+corrected article. Reviewers are shown nothing of a correction that is not
+published, though they still see the record of the paper.
+
+Alternatives passed over: a new revision typeset and published in place of
+the old (the user's first decision rules it out); a correction listed among
+the contents of the open issue as a printed erratum is (left for later,
+CORRECT-1 section 7); letting an editor edit the author's words (it would
+no longer be the author's signed statement).
+
+### Two things PostgreSQL 6.5 taught
+
+One `CHECK` constraint that said the whole rule of an outcome (published
+with a number and no words, or declined with words and no number) was
+refused when the table was made: "Tuple is too big: size 11064". 6.5 keeps
+each constraint, parsed, in one row of its catalogue, and a row holds about
+8,000 bytes. The rule is three small constraints instead. A trial in the
+scratch database before that showed that a unique index on `(work_no,
+number)` admits any number of rows whose number is null and refuses a
+number used twice, which is what lets one table hold both outcomes.
+
+The test database was dropped a few seconds after the guest booted, while
+the boot's own vacuum (`/etc/rc2.d/S92openpress-vacuum`, which keeps trying
+for five minutes) was running on it. A backend died ("BufferAlloc: cannot
+write block ... pg_attribute_relid_attnam_index", "mdblindwrt: oid of db
+openpress_test is not ..."), the postmaster reinitialised, and afterwards
+`pg_database` still listed a database whose directory was gone: it could be
+neither created nor connected to. Dropping it once more and creating it
+mended that; the database `openpress` was untouched (its event count and
+the published article were checked). The rule now is to look for the
+vacuum (`ps ax | grep "[o]penpress-vacuum"`) before dropping. Also learnt:
+6.5's `psql` runs only the last of several `-c` options; use `-f`.
+
+### Red before green
+
+The domain tests (`CorrectionsTest`, 12) were run against a `Corrections`
+whose methods answered no, nothing and nobody. The first run was red for
+the wrong reason, the constraint above failing in every `setUp`; with that
+mended it was 3 failures and 9 errors, each for the missing behaviour, and
+green with the real class. The page tests were run against pages that
+answered 404 and without the templates: `CorrectionPagesTest` 10 of 10
+failed, the three letter tests had no template, and `HouseStyleTest` failed
+6 of 13. With the pages they passed, except one letter test of mine that
+asked its fixture for two letters where the helper allows one; it became
+two tests. `HouseStyleTest` has 96 pages.
+
+### The hourly vacuum met a build
+
+The first whole build stopped at its 67th test class,
+`ReturnReviewPagesTest`: nine `setUp`s in a row failed with "Relation
+'op_issue' already exists", beginning as the clock passed 18:37. That is
+the minute at which cron vacuums `openpress_test` (step `87-vacuum`). The
+scratch database's catalogue was left inconsistent, `pg_class` saying that
+`op_issue` had two CHECK constraints and `pg_relcheck` holding neither
+("RelCheckFetch: 2 record not found for rel op_issue"), so the table could
+be neither read nor dropped, and every later `setUp` failed on it. 6.5's
+`VACUUM` and a `CREATE TABLE` in another backend had met in the catalogue.
+Only the scratch database was touched; it was dropped and created, and the
+build was run again clear of minute 37.
+
+This had not been seen before, in several dozen builds of ten minutes and
+more, some of which must have spanned that minute. Why now is not known;
+it may only be that the two seldom touch the same catalogue rows at once. Until it is decided what to do about
+the hourly vacuum, a whole build is started so as not to span minute 37
+of the hour.

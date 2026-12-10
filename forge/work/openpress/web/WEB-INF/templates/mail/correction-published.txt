@@ -1,0 +1,25 @@
+Subject: A correction of your article in ${letter.journal} is published
+
+Dear ${letter.name},
+
+#if letter.by == "author"
+${letter.editor} has published the correction you proposed of
+#else
+${letter.editor}, one of the editors, has published a correction of
+your article
+#end
+
+    ${letter.title}
+
+#if letter.by == "editor"
+The editors wrote it themselves, and it bears that name.
+#end
+It is correction ${letter.number} of the article, and anybody may now read it
+beside the article at
+
+${site}/works/${letter.handle}
+
+The article itself is as it was.
+
+Open Press
+${site}

@@ -90,6 +90,7 @@ public class SubmitTest extends TestCase {
                     new org.openpress.journal.Revisions(scratch.database(), works),
                     new org.openpress.journal.Rounds(scratch.database()),
                     new org.openpress.journal.Publications(scratch.database()),
+                    new org.openpress.journal.Corrections(scratch.database()),
                     accounts,
                     new org.openpress.typeset.Typesettings(scratch.database(),
                                                            works),

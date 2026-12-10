@@ -1,9 +1,14 @@
-head	1.4;
+head	1.5;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.10.18.53.44;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.06.18.21.51;	author miles;	state Exp;
@@ -30,14 +35,20 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@Passing for press (note PRESS-1).  The author of an accepted paper
-may send it again as its final copy, and passes its proof for press
-on the terms of publication, once and for good; the passing is the
-fourth kind of assertion and keeps the terms as they were signed and
-the proof that was shown.  The editors are written to.  No decision
-is made on a final copy.
+@Corrections of articles (note CORRECT-1).  A published article is
+never altered: what is wrong with it is said in a correction, a signed
+statement published beside it.  Its author proposes one and an editor
+of the work publishes it as it stands or declines it with words to the
+author; an editor may sign one for the editors, published as it is
+signed.  Change 14: op_correction and op_correction_outcome, neither
+ever changed.  Pages /works/P/N/correction (shown, then signed) and
+/works/P/N/corrections/N (anybody's once published; the editors'
+answer).  The article says at its head that it has been corrected and
+gives each correction in full; the issue marks it.  Letters
+correction-proposed, correction-published and correction-declined.
+WORK-1 6.1 and PUBLISH-1 8 amended.
 @
 text
 @/*
@@ -80,6 +91,9 @@ public class Assertion {
 
     /** The kind of an author's passing for press (note PRESS-1). */
     public static final String PASSING = "passing";
+
+    /** The kind of a correction of an article (note CORRECT-1). */
+    public static final String CORRECTION = "correction";
 
     private int assertionNo;
     private String kind;
@@ -154,6 +168,20 @@ public class Assertion {
         this.body = body;
     }
 }
+@
+
+
+1.4
+log
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
+@
+text
+@d42 3
 @
 
 

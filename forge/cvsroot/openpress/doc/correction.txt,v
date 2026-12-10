@@ -1,0 +1,229 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.10.18.53.44;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Corrections of articles (note CORRECT-1).  A published article is
+never altered: what is wrong with it is said in a correction, a signed
+statement published beside it.  Its author proposes one and an editor
+of the work publishes it as it stands or declines it with words to the
+author; an editor may sign one for the editors, published as it is
+signed.  Change 14: op_correction and op_correction_outcome, neither
+ever changed.  Pages /works/P/N/correction (shown, then signed) and
+/works/P/N/corrections/N (anybody's once published; the editors'
+answer).  The article says at its head that it has been corrected and
+gives each correction in full; the issue marks it.  Letters
+correction-proposed, correction-published and correction-declined.
+WORK-1 6.1 and PUBLISH-1 8 amended.
+@
+text
+@Open Press                                                      Miles
+Note: CORRECT-1                                          January 2000
+
+
+                      Correcting an Article
+
+
+Status of this Note
+
+   This note says how a mistake in an article that has been
+   published is put right: by a signed statement published beside
+   the article, which itself is never altered.  Comments to the
+   author.
+
+1.  Purpose
+
+   The terms on which an article is published (PRESS-1, 4) say that
+   it is not altered and that a correction is published beside it.
+   This note is how that promise is kept.
+
+   A printed journal cannot alter an article, and prints an erratum.
+   We could alter one, and do not.  A reader may have copied the
+   article, as the terms invite, and that copy cannot be changed; a
+   citation must lead to the words that were cited; and a library
+   that keeps the article must know that what it keeps is the
+   article.  So there is one text of an article for good, and what
+   is wrong with it is said beside it, signed and dated (decided
+   January 2000).
+
+   WORK-1, 6.1, says that a correction is a new revision.  That is
+   so of a paper until it is published, and the final copy is the
+   last of them (PRESS-1, 3).  After publication there are no more
+   revisions, and a correction is what this note says.
+
+   Nothing is put beside a reviewed article that the editors have
+   not read: the author proposes a correction and an editor
+   publishes it, or declines it (decided January 2000).
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   correction    A signed statement about an article, saying what in
+                 it is wrong and what is to be read in its place.
+                 An assertion of the kind "correction" (REVIEW-2, 2)
+                 about the revision that was published, whose text
+                 is the statement.
+
+   author        Here, as in PRESS-1, the person who submitted the
+                 work.
+
+   to propose    Of the author: to sign a correction and put it
+                 before the editors of the work.
+
+   to publish    Of an editor of the work: to put a correction
+                 beside the article, where anybody reads it.
+
+   to decline    Of an editor of the work: to refuse a correction
+                 that was proposed, with words to its author.
+
+   standing      Of a correction: "proposed" until it is answered,
+                 then "published" or "declined".
+
+   number        The place of a correction among those published of
+                 its article, from 1, in the order in which they
+                 were published.
+
+3.  Writing a Correction
+
+   3.1.  A correction is made of a published work and of no other,
+         at
+
+            /works/1999.1/0001/correction
+
+         by its author, who proposes one, or by one of the editors
+         of the work (REVIEW-1, 3.1), who writes one for a fault of
+         the press or where the author cannot.  To anybody else the
+         answer is 404.
+
+   3.2.  The text is written in the conventions of TEXT-1.  It MUST
+         be given and MUST NOT be longer than 10,000 characters.  It
+         is kept as a report is (REVIEW-2, 4.2).
+
+   3.3.  It is shown to its writer as it will read before it is
+         signed, and is signed only as it was shown: the form
+         carries the SHA-1 of what was shown in the hidden field
+         "shown", as the form of a review does (REVIEW-2, 4.4).  The
+         form has the token of WEB-2, 6.
+
+   3.4.  While a correction proposed by the author awaits its
+         answer, no other is taken from the author: the page says
+         so and leads to the one that waits.
+
+   3.5.  A correction proposed is stored, and each editor of the
+         work is sent the letter "correction-proposed", which gives
+         its address (4.1).  It is no event of the work.  The
+         browser is sent to the correction.
+
+   3.6.  A correction signed by an editor of the work is published
+         as it is signed (4.3), and the author is sent
+         "correction-published".  The browser is sent to the
+         article.
+
+4.  The Editors' Answer
+
+   4.1.  A correction is at
+
+            /works/1999.1/0001/corrections/7
+
+         where 7 is the number of its assertion.  Until it is
+         published it is shown to the author and to the editors of
+         the work, with its standing; a reader who is not signed in
+         is sent to sign in and from there back, whatever the
+         address (REVIEW-2, 6.2), because an editor comes here from
+         a letter; to anybody else the answer is 404.
+
+   4.2.  While it is proposed the page gives an editor of the work a
+         form: publish it or decline it, and words to the author
+         in the conventions of TEXT-1, which MUST be given when it
+         is declined and MUST NOT be longer than 2,000 characters.
+         They are read on this page by the author and the editors
+         of the work, and by nobody else.  The form has the token
+         of WEB-2, 6.
+
+   4.3.  An editor does not alter a correction: it is its author's
+         statement, signed.  One that will not do is declined, and
+         the words say what would.
+
+   4.4.  Published, in one transaction, the work being held
+         (DECISION-1, 6.1): the outcome is stored with the next
+         number; the history of the work records "corrected" and
+         who published it, and its state remains "published"; and
+         the author is sent "correction-published".
+
+   4.5.  Declined: the outcome is stored with the editor's words,
+         and the author is sent "correction-declined", which does
+         not carry the words but the address at which they are
+         read.  It is no event of the work.
+
+   4.6.  A correction is answered once.  A correction and its
+         outcome are never changed and never removed.  A published
+         correction that is itself wrong is corrected by another.
+
+5.  What Readers See
+
+   5.1.  A published correction is anybody's to read, signed in or
+         not.
+
+   5.2.  The page of the article (PUBLISH-1, 5) says at its head
+         that the article has been corrected, how often, and when
+         last; and that the PDF is as it was first published and
+         does not have the corrections in it.
+
+   5.3.  The same page gives every published correction in full,
+         in the order of their numbers, each with its number, the
+         day it was published and who signed it: the author, or an
+         editor for the editors of the journal.  Each leads to its
+         own address (4.1), by which it may be cited.
+
+   5.4.  The page of a published correction (4.1) gives the same of
+         that one, and leads to the article.
+
+   5.5.  The page of an issue (PUBLISH-1, 6.3) says of an article
+         that has been corrected that it has.
+
+   5.6.  The citation of the article is not changed.
+
+   5.7.  Beneath the article, to the author and the editors of the
+         work alone, the record of the paper (PUBLISH-1, 5.4) lists
+         every correction with its standing, and gives the way to
+         3.1.  A reviewer is shown nothing of a correction that is
+         not published.
+
+   5.8.  These pages MUST be readable in Lynx (STYLE-1).
+
+6.  What Is Kept
+
+   The assertion, whose text is the correction.  A row for the
+   correction: the assertion and the work.  A row for its outcome:
+   the assertion, the work, "published" or "declined", the number if
+   it was published, the editor's words if it was declined, who
+   answered and when.  The database refuses a second outcome of one
+   correction and a second correction of one number of an article.
+
+7.  Not Yet Covered
+
+   A mark in the PDF itself.  A mistake in the title, a name or the
+   abstract: the page goes on showing them as they were published,
+   with the correction beside.  A correction listed among the
+   contents of the issue that is open when it is published, as a
+   printed journal lists its errata.  An author other than the one
+   who submitted the paper.  Telling the other editors and the
+   reviewers.  Withdrawing a proposal before it is answered.  A
+   reminder to editors who do not answer.
+@

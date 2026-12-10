@@ -1,0 +1,17 @@
+Subject: A correction is proposed to an article in ${letter.journal}
+
+Dear ${letter.name},
+
+${letter.author} proposes a correction of the article
+
+    ${letter.title}
+
+Nothing is put beside the article until one of its editors has read
+the correction.  Please read it, and publish it or decline it, at
+
+${site}/works/${letter.handle}/corrections/${letter.number}
+
+where you will be asked to sign in.
+
+Open Press
+${site}

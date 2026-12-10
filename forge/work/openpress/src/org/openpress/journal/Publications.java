@@ -208,9 +208,14 @@ public class Publications {
                && Reviews.mayAsk(session, account, held);
     }
 
-    /** The article with its authors in one line: A, B and C. */
+    /**
+     * The article with its authors in one line, A, B and C, and with
+     * how often it has been corrected (CORRECT-1, 5.5).
+     */
     private static Article withAuthors(DatabaseSession session,
                                        Article article) {
+        article.setCorrections(Corrections.published(session,
+                                                     article.getWorkNo()));
         List byline = session.query("article.authors", article,
                                     BylineEntry.class);
         StringBuffer authors = new StringBuffer();

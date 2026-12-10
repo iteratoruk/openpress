@@ -22,12 +22,16 @@ they are published.</p>
 #if article.pages == 1
 <li>No. ${article.article}:
 <a href="/works/${article.handle}">${article.title}</a>,
-by ${article.authors}.  1 page.</li>
+by ${article.authors}.  1 page.
 #else
 <li>No. ${article.article}:
 <a href="/works/${article.handle}">${article.title}</a>,
-by ${article.authors}.  ${article.pages} pages.</li>
+by ${article.authors}.  ${article.pages} pages.
 #end
+#if article.corrections > 0
+Corrected since it was published.
+#end
+</li>
 #end
 </ul>
 #else

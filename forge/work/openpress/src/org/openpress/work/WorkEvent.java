@@ -104,4 +104,7 @@ public class WorkEvent {
 
     /** An editor published it as an article (PUBLISH-1, 4.4). */
     public static final String PUBLISHED = "published";
+
+    /** A correction was published beside it (CORRECT-1, 4.4). */
+    public static final String CORRECTED = "corrected";
 }

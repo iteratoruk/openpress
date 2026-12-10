@@ -45,6 +45,7 @@ public class Article {
     private int publishedBy;
     private String title;
     private String authors;
+    private int corrections;
 
     public int getWorkNo() {
         return workNo;
@@ -197,6 +198,15 @@ public class Article {
 
     public void setAuthors(String authors) {
         this.authors = authors;
+    }
+
+    /** How many corrections have been published beside it (CORRECT-1). */
+    public int getCorrections() {
+        return corrections;
+    }
+
+    public void setCorrections(int corrections) {
+        this.corrections = corrections;
     }
 
     /** How it is cited: The Stubbs Review 1 (2000), no. 3. */

@@ -1,0 +1,51 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.10.18.53.44;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Corrections of articles (note CORRECT-1).  A published article is
+never altered: what is wrong with it is said in a correction, a signed
+statement published beside it.  Its author proposes one and an editor
+of the work publishes it as it stands or declines it with words to the
+author; an editor may sign one for the editors, published as it is
+signed.  Change 14: op_correction and op_correction_outcome, neither
+ever changed.  Pages /works/P/N/correction (shown, then signed) and
+/works/P/N/corrections/N (anybody's once published; the editors'
+answer).  The article says at its head that it has been corrected and
+gives each correction in full; the issue marks it.  Letters
+correction-proposed, correction-published and correction-declined.
+WORK-1 6.1 and PUBLISH-1 8 amended.
+@
+text
+@Subject: The correction you proposed in ${letter.journal} is declined
+
+Dear ${letter.name},
+
+${letter.editor} has read the correction you proposed of
+
+    ${letter.title}
+
+and has not published it.  What the editor wrote to you about it is
+with the correction at
+
+${site}/works/${letter.handle}/corrections/${letter.number}
+
+where you will be asked to sign in.  You may propose another.
+
+Open Press
+${site}
+@

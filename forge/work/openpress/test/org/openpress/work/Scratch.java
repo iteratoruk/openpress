@@ -58,6 +58,7 @@ public class Scratch {
         "op_assertion", "op_assertion_text", "op_review",
         "op_decision", "op_reply", "op_passing",
         "op_issue", "op_article",
+        "op_correction", "op_correction_outcome",
         "op_refusal", "job", "schema_change"
     };
 
@@ -104,6 +105,7 @@ public class Scratch {
                     org.openpress.journal.Revisions.statements(),
                     org.openpress.journal.Passings.statements(),
                     org.openpress.journal.Issues.statements(),
+                    org.openpress.journal.Corrections.statements(),
                     org.openpress.typeset.Typesettings.statements(),
                     JobQueue.statements(),
                 },

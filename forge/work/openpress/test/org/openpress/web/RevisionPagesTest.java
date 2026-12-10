@@ -126,6 +126,7 @@ public class RevisionPagesTest extends TestCase {
             showWork = new ShowWork(works, submissions, reviews,
                     decisions, revisions, new org.openpress.journal.Rounds(scratch.database()),
                     new org.openpress.journal.Publications(scratch.database()),
+                    new org.openpress.journal.Corrections(scratch.database()),
                     accounts, typesettings, templates);
             journals.found("stubbs", "The Stubbs Review");
             miles = JournalsTest.open(scratch, accounts, "Miles McCarthy",

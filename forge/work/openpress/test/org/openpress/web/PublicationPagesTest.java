@@ -157,6 +157,7 @@ public class PublicationPagesTest extends TestCase {
             showWork = new ShowWork(works, submissions, reviews,
                     decisions, revisions, new org.openpress.journal.Rounds(scratch.database()),
                     publications,
+                    new org.openpress.journal.Corrections(scratch.database()),
                     accounts, typesettings, templates);
             journals.found("stubbs", "The Stubbs Review");
             stubbs = journals.named("stubbs");

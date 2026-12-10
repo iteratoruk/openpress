@@ -1,9 +1,14 @@
-head	1.11;
+head	1.12;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.12
+date	2026.12.10.18.53.44;	author miles;	state Exp;
+branches;
+next	1.11;
 
 1.11
 date	2026.12.06.21.28.19;	author miles;	state Exp;
@@ -65,16 +70,20 @@ desc
 @@
 
 
-1.11
+1.12
 log
-@Publication (note PUBLISH-1).  The editors of a journal open its
-issues, one after another; an editor of a paper that its author has
-passed for press publishes it with one button, into the open issue,
-with the next number in the volume.  The article is then anybody's
-to read at the address the paper always had, with its citation, the
-PDF that was passed and the terms; the record of its review stays
-with those who had it.  The first page lists the journals, a journal
-its issues, an issue its articles.  The author is written to.
+@Corrections of articles (note CORRECT-1).  A published article is
+never altered: what is wrong with it is said in a correction, a signed
+statement published beside it.  Its author proposes one and an editor
+of the work publishes it as it stands or declines it with words to the
+author; an editor may sign one for the editors, published as it is
+signed.  Change 14: op_correction and op_correction_outcome, neither
+ever changed.  Pages /works/P/N/correction (shown, then signed) and
+/works/P/N/corrections/N (anybody's once published; the editors'
+answer).  The article says at its head that it has been corrected and
+gives each correction in full; the issue marks it.  Letters
+correction-proposed, correction-published and correction-declined.
+WORK-1 6.1 and PUBLISH-1 8 amended.
 @
 text
 @/*
@@ -114,6 +123,8 @@ import com.iterator.web.Request;
 import org.openpress.account.Account;
 import org.openpress.account.Accounts;
 import org.openpress.journal.Article;
+import org.openpress.journal.Correction;
+import org.openpress.journal.Corrections;
 import org.openpress.journal.Decision;
 import org.openpress.journal.Decisions;
 import org.openpress.journal.Reply;
@@ -143,6 +154,7 @@ public class ShowWork implements Action {
     private Revisions revisions;
     private Rounds rounds;
     private Publications publications;
+    private Corrections corrections;
     private Accounts accounts;
     private Typesettings typesettings;
     private Templates templates;
@@ -150,8 +162,9 @@ public class ShowWork implements Action {
     public ShowWork(Works works, Submissions submissions, Reviews reviews,
                     Decisions decisions, Revisions revisions,
                     Rounds rounds, Publications publications,
-                    Accounts accounts, Typesettings typesettings,
-                    Templates templates) {
+                    Corrections corrections, Accounts accounts,
+                    Typesettings typesettings, Templates templates) {
+        this.corrections = corrections;
         this.publications = publications;
         this.rounds = rounds;
         this.revisions = revisions;
@@ -187,6 +200,25 @@ public class ShowWork implements Action {
         values.put("current", current);
         values.put("article", article);
         values.put("days", article == null ? null : days(work, article));
+        // The corrections published beside the article, in full, for
+        // anybody, and the day of the last (CORRECT-1, 5.2, 5.3).
+        List beside = new ArrayList();
+        String corrected = null;
+        if (article != null) {
+            List published = corrections.published(work.getWorkNo());
+            for (int i = 0; i < published.size(); i++) {
+                Correction correction = (Correction) published.get(i);
+                corrected = ShowCorrection.day(correction.getAnsweredAt());
+                Map entry = new HashMap();
+                entry.put("it", correction);
+                entry.put("html",
+                          WriteReview.rendered(correction.getWords(), 4));
+                entry.put("day", corrected);
+                beside.add(entry);
+            }
+        }
+        values.put("beside", beside);
+        values.put("corrected", corrected);
         values.put("privy", new Boolean(privy));
         if (privy) {
             record(values, reader, work, latestFirst);
@@ -288,6 +320,13 @@ public class ShowWork implements Action {
         // (PUBLISH-1, 4.1).
         values.put("mayPublish",
                    new Boolean(publications.mayPublish(reader, work)));
+        // Every correction with its standing, and the way to make
+        // one, for the author and the editors of the work alone
+        // (CORRECT-1, 5.7).
+        values.put("corrections", corrections.ofWork(reader, work));
+        values.put("mayCorrect", corrections.mayPublish(reader, work)
+                ? "editor"
+                : corrections.mayPropose(reader, work) ? "author" : "");
         // The way to write a review, for whoever one is awaited of,
         // and to the review they returned (REVIEW-2, 3.3).
         values.put("awaited",
@@ -295,6 +334,29 @@ public class ShowWork implements Action {
         values.put("returned", reviews.returnedBy(reader, work));
     }
 }
+@
+
+
+1.11
+log
+@Publication (note PUBLISH-1).  The editors of a journal open its
+issues, one after another; an editor of a paper that its author has
+passed for press publishes it with one button, into the open issue,
+with the next number in the volume.  The article is then anybody's
+to read at the address the paper always had, with its citation, the
+PDF that was passed and the terms; the record of its review stays
+with those who had it.  The first page lists the journals, a journal
+its issues, an issue its articles.  The author is written to.
+@
+text
+@d38 2
+d69 1
+d77 3
+a79 2
+                    Accounts accounts, Typesettings typesettings,
+                    Templates templates) {
+d115 19
+d235 7
 @
 
 

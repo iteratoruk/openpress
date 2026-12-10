@@ -1,9 +1,14 @@
-head	1.16;
+head	1.17;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.17
+date	2026.12.10.18.53.44;	author miles;	state Exp;
+branches;
+next	1.16;
 
 1.16
 date	2026.12.06.21.28.19;	author miles;	state Exp;
@@ -90,16 +95,20 @@ desc
 @@
 
 
-1.16
+1.17
 log
-@Publication (note PUBLISH-1).  The editors of a journal open its
-issues, one after another; an editor of a paper that its author has
-passed for press publishes it with one button, into the open issue,
-with the next number in the volume.  The article is then anybody's
-to read at the address the paper always had, with its citation, the
-PDF that was passed and the terms; the record of its review stays
-with those who had it.  The first page lists the journals, a journal
-its issues, an issue its articles.  The author is written to.
+@Corrections of articles (note CORRECT-1).  A published article is
+never altered: what is wrong with it is said in a correction, a signed
+statement published beside it.  Its author proposes one and an editor
+of the work publishes it as it stands or declines it with words to the
+author; an editor may sign one for the editors, published as it is
+signed.  Change 14: op_correction and op_correction_outcome, neither
+ever changed.  Pages /works/P/N/correction (shown, then signed) and
+/works/P/N/corrections/N (anybody's once published; the editors'
+answer).  The article says at its head that it has been corrected and
+gives each correction in full; the issue marks it.  Letters
+correction-proposed, correction-published and correction-declined.
+WORK-1 6.1 and PUBLISH-1 8 amended.
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -138,6 +147,8 @@ text
                     { class: "org.openpress.journal.Passings",
                       method: "statements" },
                     { class: "org.openpress.journal.Issues",
+                      method: "statements" },
+                    { class: "org.openpress.journal.Corrections",
                       method: "statements" },
                     { class: "org.openpress.assertion.Assertions",
                       method: "statements" },
@@ -220,6 +231,10 @@ text
   publications: { class: "org.openpress.journal.Publications",
                   args: [{ ref: "database" }] },
 
+  // Corrections published beside articles (note CORRECT-1).
+  corrections: { class: "org.openpress.journal.Corrections",
+                 args: [{ ref: "database" }] },
+
   // The record of typesettings; the typesetting itself is done by the
   // worker of /etc/openpress/typeset (note TYPESET-1).  A revision is
   // typeset again from the shell:
@@ -268,8 +283,17 @@ text
               args: [{ ref: "works" }, { ref: "submissions" },
                      { ref: "reviews" }, { ref: "decisions" },
                      { ref: "revisions" }, { ref: "rounds" },
-                     { ref: "publications" }, { ref: "accounts" },
-                     { ref: "typesettings" }, { ref: "templates" }] },
+                     { ref: "publications" }, { ref: "corrections" },
+                     { ref: "accounts" }, { ref: "typesettings" },
+                     { ref: "templates" }] },
+  proposeCorrection: { class: "org.openpress.web.ProposeCorrection",
+                       args: [{ ref: "works" }, { ref: "corrections" },
+                              { ref: "publications" }, { ref: "accounts" },
+                              { ref: "templates" }] },
+  showCorrection: { class: "org.openpress.web.ShowCorrection",
+                    args: [{ ref: "works" }, { ref: "corrections" },
+                           { ref: "publications" }, { ref: "accounts" },
+                           { ref: "templates" }] },
   askReviewers: { class: "org.openpress.web.AskReviewers",
                   args: [{ ref: "works" }, { ref: "reviews" },
                          { ref: "decisions" }, { ref: "accounts" },
@@ -403,6 +427,20 @@ text
                                  "/works/:prefix/:number/publication",
                                  { ref: "publishWork" }] },
                         { class: "com.iterator.web.Route",
+                          args: ["GET", "/works/:prefix/:number/correction",
+                                 { ref: "proposeCorrection" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/works/:prefix/:number/correction",
+                                 { ref: "proposeCorrection" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET",
+                                 "/works/:prefix/:number/corrections/:correction",
+                                 { ref: "showCorrection" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST",
+                                 "/works/:prefix/:number/corrections/:correction",
+                                 { ref: "showCorrection" }] },
+                        { class: "com.iterator.web.Route",
                           args: ["GET", "/works/:prefix/:number/press",
                                  { ref: "passForPress" }] },
                         { class: "com.iterator.web.Route",
@@ -486,6 +524,28 @@ text
                           args: ["POST", "/reset/:reset", { ref: "reset" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }
+@
+
+
+1.16
+log
+@Publication (note PUBLISH-1).  The editors of a journal open its
+issues, one after another; an editor of a paper that its author has
+passed for press publishes it with one button, into the open issue,
+with the next number in the volume.  The article is then anybody's
+to read at the address the paper always had, with its citation, the
+PDF that was passed and the terms; the record of its review stays
+with those who had it.  The first page lists the journals, a journal
+its issues, an issue its articles.  The author is written to.
+@
+text
+@d38 2
+d121 4
+d173 11
+a183 2
+                     { ref: "publications" }, { ref: "accounts" },
+                     { ref: "typesettings" }, { ref: "templates" }] },
+d316 14
 @
 
 

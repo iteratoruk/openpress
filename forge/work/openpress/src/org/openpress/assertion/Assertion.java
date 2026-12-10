@@ -39,6 +39,9 @@ public class Assertion {
     /** The kind of an author's passing for press (note PRESS-1). */
     public static final String PASSING = "passing";
 
+    /** The kind of a correction of an article (note CORRECT-1). */
+    public static final String CORRECTION = "correction";
+
     private int assertionNo;
     private String kind;
     private int workNo;

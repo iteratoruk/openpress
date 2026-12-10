@@ -35,6 +35,8 @@ import com.iterator.web.Request;
 import org.openpress.account.Account;
 import org.openpress.account.Accounts;
 import org.openpress.journal.Article;
+import org.openpress.journal.Correction;
+import org.openpress.journal.Corrections;
 import org.openpress.journal.Decision;
 import org.openpress.journal.Decisions;
 import org.openpress.journal.Reply;
@@ -64,6 +66,7 @@ public class ShowWork implements Action {
     private Revisions revisions;
     private Rounds rounds;
     private Publications publications;
+    private Corrections corrections;
     private Accounts accounts;
     private Typesettings typesettings;
     private Templates templates;
@@ -71,8 +74,9 @@ public class ShowWork implements Action {
     public ShowWork(Works works, Submissions submissions, Reviews reviews,
                     Decisions decisions, Revisions revisions,
                     Rounds rounds, Publications publications,
-                    Accounts accounts, Typesettings typesettings,
-                    Templates templates) {
+                    Corrections corrections, Accounts accounts,
+                    Typesettings typesettings, Templates templates) {
+        this.corrections = corrections;
         this.publications = publications;
         this.rounds = rounds;
         this.revisions = revisions;
@@ -108,6 +112,25 @@ public class ShowWork implements Action {
         values.put("current", current);
         values.put("article", article);
         values.put("days", article == null ? null : days(work, article));
+        // The corrections published beside the article, in full, for
+        // anybody, and the day of the last (CORRECT-1, 5.2, 5.3).
+        List beside = new ArrayList();
+        String corrected = null;
+        if (article != null) {
+            List published = corrections.published(work.getWorkNo());
+            for (int i = 0; i < published.size(); i++) {
+                Correction correction = (Correction) published.get(i);
+                corrected = ShowCorrection.day(correction.getAnsweredAt());
+                Map entry = new HashMap();
+                entry.put("it", correction);
+                entry.put("html",
+                          WriteReview.rendered(correction.getWords(), 4));
+                entry.put("day", corrected);
+                beside.add(entry);
+            }
+        }
+        values.put("beside", beside);
+        values.put("corrected", corrected);
         values.put("privy", new Boolean(privy));
         if (privy) {
             record(values, reader, work, latestFirst);
@@ -209,6 +232,13 @@ public class ShowWork implements Action {
         // (PUBLISH-1, 4.1).
         values.put("mayPublish",
                    new Boolean(publications.mayPublish(reader, work)));
+        // Every correction with its standing, and the way to make
+        // one, for the author and the editors of the work alone
+        // (CORRECT-1, 5.7).
+        values.put("corrections", corrections.ofWork(reader, work));
+        values.put("mayCorrect", corrections.mayPublish(reader, work)
+                ? "editor"
+                : corrections.mayPropose(reader, work) ? "author" : "");
         // The way to write a review, for whoever one is awaited of,
         // and to the review they returned (REVIEW-2, 3.3).
         values.put("awaited",

@@ -1,0 +1,130 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.10.18.53.44;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Corrections of articles (note CORRECT-1).  A published article is
+never altered: what is wrong with it is said in a correction, a signed
+statement published beside it.  Its author proposes one and an editor
+of the work publishes it as it stands or declines it with words to the
+author; an editor may sign one for the editors, published as it is
+signed.  Change 14: op_correction and op_correction_outcome, neither
+ever changed.  Pages /works/P/N/correction (shown, then signed) and
+/works/P/N/corrections/N (anybody's once published; the editors'
+answer).  The article says at its head that it has been corrected and
+gives each correction in full; the issue marks it.  Letters
+correction-proposed, correction-published and correction-declined.
+WORK-1 6.1 and PUBLISH-1 8 amended.
+@
+text
+@<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Correct ${current.title} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Correct ${current.title}</h1>
+
+<p>A correction of the article
+<a href="/works/${work.handle}">${article.citation}</a>.
+An article that has been published is never altered.  What is wrong
+with it is said in a correction, signed and dated, which is published
+beside the article for anybody to read.  The PDF stays as it is.</p>
+
+#if waiting
+<p>You proposed
+<a href="/works/${work.handle}/corrections/${waiting.assertionNo}">a correction of this article</a>
+on ${waiting.assertedAt}, and the editors have not answered it yet.
+You can propose another when they have.</p>
+#else
+#if byEditor
+<p>You sign this for the editors of ${article.journalTitle}, and it is
+published as soon as you sign it.
+Its author will be written to.  A correction that has been published
+cannot be changed or taken back: one that is itself wrong is corrected
+by another.</p>
+#else
+<p>You propose the correction here.  It is published when
+one of the editors of the article publishes it,
+and they will be written to now.  They cannot alter what you sign:
+they publish it as it stands, or decline it and tell you why.</p>
+#end
+
+#if shown
+<h2>The correction as it will read</h2>
+
+<div class="report">
+$!{wordsHtml}
+</div>
+
+#if byEditor
+<p>Signed by ${signer}, for the editors of ${article.journalTitle}.</p>
+#else
+<p>Signed by ${signer}, the author of the article.</p>
+#end
+
+<p>If that is the correction, sign it with the second button below.  If
+not, change it and have it shown again.</p>
+
+#end
+<form method="post" action="/works/${work.handle}/correction">
+<div><input type="hidden" name="token" value="${form.token}">
+#if shown
+<input type="hidden" name="shown" value="${digest}">
+#end
+</div>
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+
+<h2>What is to be corrected</h2>
+
+<p>Say what in the article is wrong, and where, and what is to be read
+in its place.</p>
+
+<p>Write it as you would a letter in plain text.  Leave an empty line
+between paragraphs.  *Stars* about a word make it strong and
+_underlines_ give it emphasis; a line that begins with * is a point
+in a list, and one that begins with &gt; is a quotation.</p>
+
+<p><label for="words">The correction</label><br>
+<textarea name="words" id="words" rows="12" cols="72">${form.texts.words}</textarea>
+#if form.refusals.words
+<br><strong class="refusal">${form.refusals.words}</strong>
+#end
+</p>
+
+#if shown
+#if byEditor
+<p><input type="submit" name="show" value="Show it to me again">
+<input type="submit" name="sign" value="Sign this correction and publish it"></p>
+#else
+<p><input type="submit" name="show" value="Show it to me again">
+<input type="submit" name="sign" value="Sign this correction and propose it"></p>
+#end
+#else
+<p><input type="submit" name="show" value="Show me how it will read"></p>
+#end
+</form>
+#end
+#include site/foot.html
+</body>
+</html>
+@

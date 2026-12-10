@@ -31,7 +31,9 @@ everything else for later.
    back; a schema change cannot. The schema is conservative and everything
    else is replaceable.
 3. **Nothing is overwritten.** Published material is stored as immutable
-   revisions. A correction is a new revision, never an edit.
+   revisions. A correction is never an edit: before publication it is a new
+   revision, and after publication it is a signed statement published
+   beside the article, whose text and PDF stay as they were.
 4. **Readable with the eyes.** Anything stored or sent between parts of the
    system is text that a person can inspect with `psql`, `grep` or an editor.
 5. **Every choice has a 1999 reason.** Where the design avoids something that
@@ -418,8 +420,24 @@ abstract, citation, the days it was received, accepted and published, the
 PDF and the terms; the reviews, decisions, replies, earlier versions and
 the typesetting log stay with those who could read them before. The home
 page lists the journals, a journal its issues and an issue its articles.
-An article is not altered or withdrawn once published; corrections and
-retraction are not designed yet.
+An article is not altered or withdrawn once published; retraction is not
+designed yet.
+
+Decided 10 December 2026 (note CORRECT-1): a mistake in a published
+article is put right by a correction published beside it, never by
+altering it, because a reader may hold a copy, a citation must lead to the
+words cited, and a library must know that what it keeps is the article.
+The author (the person who submitted the paper) writes the correction and
+signs it; it is published only when one of the editors of the paper has
+read it and publishes it, and an editor who will not publish it declines
+it with words to the author and cannot alter it. An editor may also sign a
+correction for the editors, for a fault of the press or where the author
+cannot, and it is published as it is signed, the author being told.
+Published corrections are numbered per article, shown in full on the
+article's page with a notice at its head, each at an address of its own,
+and marked in the issue; the citation and the PDF do not change. A
+correction is the fifth kind of assertion; it and its outcome are never
+changed, so a wrong correction is corrected by another.
 
 Text is UTF-8 everywhere (decided 6 December 2026; notes SQL-7 and WEB-1
 3.3). Pages were already sent as UTF-8, so browsers send what is typed in

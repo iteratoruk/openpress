@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.10.18.53.44;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.06.21.59.04;	author miles;	state Exp;
@@ -20,12 +25,20 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@The form of the final copy is headed as one and speaks of the final
-copy, not of a revised paper; the page of issues counts the open
-issue's articles in plain words.  PUBLISH-1 is cited where the
-earlier notes left publication open.
+@Corrections of articles (note CORRECT-1).  A published article is
+never altered: what is wrong with it is said in a correction, a signed
+statement published beside it.  Its author proposes one and an editor
+of the work publishes it as it stands or declines it with words to the
+author; an editor may sign one for the editors, published as it is
+signed.  Change 14: op_correction and op_correction_outcome, neither
+ever changed.  Pages /works/P/N/correction (shown, then signed) and
+/works/P/N/corrections/N (anybody's once published; the editors'
+answer).  The article says at its head that it has been corrected and
+gives each correction in full; the issue marks it.  Letters
+correction-proposed, correction-published and correction-declined.
+WORK-1 6.1 and PUBLISH-1 8 amended.
 @
 text
 @/*
@@ -187,6 +200,7 @@ public class PublicationPagesTest extends TestCase {
             showWork = new ShowWork(works, submissions, reviews,
                     decisions, revisions, new org.openpress.journal.Rounds(scratch.database()),
                     publications,
+                    new org.openpress.journal.Corrections(scratch.database()),
                     accounts, typesettings, templates);
             journals.found("stubbs", "The Stubbs Review");
             stubbs = journals.named("stubbs");
@@ -790,6 +804,18 @@ public class PublicationPagesTest extends TestCase {
         assertNotFound(issue("nosuch", "1", "1"));
     }
 }
+@
+
+
+1.2
+log
+@The form of the final copy is headed as one and speaks of the final
+copy, not of a revised paper; the page of issues counts the open
+issue's articles in plain words.  PUBLISH-1 is cited where the
+earlier notes left publication open.
+@
+text
+@d160 1
 @
 
 

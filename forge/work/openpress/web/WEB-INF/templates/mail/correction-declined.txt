@@ -1,0 +1,17 @@
+Subject: The correction you proposed in ${letter.journal} is declined
+
+Dear ${letter.name},
+
+${letter.editor} has read the correction you proposed of
+
+    ${letter.title}
+
+and has not published it.  What the editor wrote to you about it is
+with the correction at
+
+${site}/works/${letter.handle}/corrections/${letter.number}
+
+where you will be asked to sign in.  You may propose another.
+
+Open Press
+${site}

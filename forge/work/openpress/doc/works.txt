@@ -116,8 +116,10 @@ Status of this Note
 6.  Nothing Is Changed
 
    6.1.  A revision, its byline and its files, once stored, MUST
-         NOT be changed or removed.  A correction is a new
-         revision.
+         NOT be changed or removed.  Until a paper is published
+         a correction of it is a new revision; once it is
+         published there are no more revisions, and a correction
+         is a statement published beside the article (CORRECT-1).
 
    6.2.  The program offers no way to do it, and the database
          refuses it of anyone: an UPDATE or DELETE that would touch

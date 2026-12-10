@@ -1,0 +1,141 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.10.18.53.44;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Corrections of articles (note CORRECT-1).  A published article is
+never altered: what is wrong with it is said in a correction, a signed
+statement published beside it.  Its author proposes one and an editor
+of the work publishes it as it stands or declines it with words to the
+author; an editor may sign one for the editors, published as it is
+signed.  Change 14: op_correction and op_correction_outcome, neither
+ever changed.  Pages /works/P/N/correction (shown, then signed) and
+/works/P/N/corrections/N (anybody's once published; the editors'
+answer).  The article says at its head that it has been corrected and
+gives each correction in full; the issue marks it.  Letters
+correction-proposed, correction-published and correction-declined.
+WORK-1 6.1 and PUBLISH-1 8 amended.
+@
+text
+@<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>A correction of ${current.title} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>A correction of ${current.title}</h1>
+
+#if correction.standing == "published"
+<p>Correction ${correction.number} of the article
+<a href="/works/${work.handle}">${article.citation}</a>,
+published on ${day}.  The article itself is not altered, and its PDF
+is as it was first published.</p>
+#elseif correction.standing == "declined"
+<p>A correction of the article
+<a href="/works/${work.handle}">${article.citation}</a>,
+proposed on ${correction.assertedAt}.  It has not been published: the
+editors declined it.</p>
+#else
+<p>A correction of the article
+<a href="/works/${work.handle}">${article.citation}</a>,
+proposed on ${correction.assertedAt}.
+The editors have not answered it yet.
+It is not published until one of them publishes it.</p>
+#end
+
+<div class="report">
+$!{wordsHtml}
+</div>
+
+#if correction.fromEditor
+<p>Signed by ${correction.signedAs}, for the editors of ${article.journalTitle}.</p>
+#else
+<p>Signed by ${correction.signedAs}, the author of the article.</p>
+#end
+
+#if correction.standing == "declined"
+<h2>The editors' answer</h2>
+
+<p>${correction.answeredAs} declined it on ${correction.answeredAt}, and wrote to
+its author:</p>
+
+<div class="report">
+$!{reasonHtml}
+</div>
+
+#if mayPropose
+<p>You may
+<a href="/works/${work.handle}/correction">propose another correction</a>.</p>
+
+#end
+#end
+#if mayAnswer
+<h2>Your answer</h2>
+
+<p>Any one editor of the article answers, and the answer bears that
+editor's name.  You cannot alter the correction: it is its author's
+statement, signed.  If it will not do as it stands, decline it and say
+what would.  A correction that has been published cannot be changed or
+taken back.  The author is written to either way.</p>
+
+<form method="post" action="/works/${work.handle}/corrections/${correction.assertionNo}">
+<div><input type="hidden" name="token" value="${form.token}"></div>
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+
+<p><input type="radio" name="answer" id="publish" value="publish"$!{checked.publish}>
+<label for="publish">Publish it beside the article</label><br>
+<input type="radio" name="answer" id="decline" value="decline"$!{checked.decline}>
+<label for="decline">Decline it</label>
+#if form.refusals.answer
+<br><strong class="refusal">${form.refusals.answer}</strong>
+#end
+</p>
+
+<h2>What you write to the author</h2>
+
+<p>This is needed only if you decline the correction, and only its
+author and the editors will read it.</p>
+
+<p>Write it as you would a letter in plain text.  Leave an empty line
+between paragraphs.  *Stars* about a word make it strong and
+_underlines_ give it emphasis; a line that begins with * is a point
+in a list, and one that begins with &gt; is a quotation.</p>
+
+<p><label for="reason">Your words to the author</label><br>
+<textarea name="reason" id="reason" rows="8" cols="72">${form.texts.reason}</textarea>
+#if form.refusals.reason
+<br><strong class="refusal">${form.refusals.reason}</strong>
+#end
+</p>
+
+<p><input type="submit" value="Send this answer"></p>
+</form>
+
+#end
+#if correction.standing != "published"
+<p>This page is shown to the author of the article and to its editors,
+and to nobody else.</p>
+#end
+#include site/foot.html
+</body>
+</html>
+@

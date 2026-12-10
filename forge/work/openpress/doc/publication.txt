@@ -200,8 +200,8 @@ Status of this Note
 
 8.  Not Yet Covered
 
-   A correction published beside an article.  Search.  Export of the
-   citation for BibTeX.  A resolver for handles.  An issue with a
+   (A correction published beside an article is CORRECT-1.)  Search.
+   Export of the citation for BibTeX.  A resolver for handles.  An issue with a
    name or an editorial of its own.  A journal that begins at a
    later volume because it was printed before.  Telling the
    reviewers and the other editors that an article is out.  Withdrawal.

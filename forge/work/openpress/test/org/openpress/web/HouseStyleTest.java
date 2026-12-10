@@ -215,7 +215,8 @@ public class HouseStyleTest extends TestCase {
                 new org.openpress.journal.Decisions(scratch.database()),
                 new org.openpress.journal.Revisions(scratch.database(), works),
                     new org.openpress.journal.Rounds(scratch.database()),
-                    new org.openpress.journal.Publications(scratch.database()), accounts,
+                    new org.openpress.journal.Publications(scratch.database()), new org.openpress.journal.Corrections(scratch.database()),
+                    accounts,
                 typesettings, templates);
         page("work", showWork.answer(browser.with(named)));
         Typesetting typesetting = new Typesetting();
@@ -520,6 +521,72 @@ public class HouseStyleTest extends TestCase {
                 new Request("r", "GET", "/", named)));
         page("home, with journals", new ShowHome(journals, templates).answer(
                 new Request("r", "GET", "/", null)));
+
+        // Corrections (CORRECT-1).  Ada Lovelace proposes one, which
+        // Grace Hopper declines; then another, which she publishes;
+        // and Grace Hopper signs one of the editors' own.
+        org.openpress.journal.Corrections corrections =
+                new org.openpress.journal.Corrections(scratch.database());
+        ProposeCorrection proposeCorrection = new ProposeCorrection(works,
+                corrections, publications, accounts, templates);
+        ShowCorrection showCorrection = new ShowCorrection(works,
+                corrections, publications, accounts, templates);
+        page("correct", proposeCorrection.answer(authorLooking));
+        page("correct, for an editor", proposeCorrection.answer(looking));
+        page("correct, refused", proposeCorrection.answer(author.with(fields(
+                new String[] { "token",
+                               token(proposeCorrection.answer(author)),
+                               "show", "pressed", "words", "" }))));
+        String wrong = "In <Table 2> the figure is 412 & not *421*.\n\n>"
+                       + " must add up\n\nIt does now.";
+        page("correct, shown", proposeCorrection.answer(author.with(fields(
+                new String[] { "token",
+                               token(proposeCorrection.answer(author)),
+                               "show", "pressed", "words", wrong }))));
+        page("correct, changed", proposeCorrection.answer(author.with(fields(
+                new String[] { "token",
+                               token(proposeCorrection.answer(author)),
+                               "sign", "pressed", "shown", "0123",
+                               "words", wrong }))));
+        Work article = works.find("1999.1/0001");
+        int first = corrections.propose(ada, article, wrong)
+                               .getAssertionNo();
+        page("correct, waiting", proposeCorrection.answer(authorLooking));
+        Map numberedCorrection = new HashMap(named);
+        numberedCorrection.put("correction", String.valueOf(first));
+        Request answering = new Request("r", "POST", "/", numberedCorrection);
+        SignedIn.signIn(answering.beginSession(), grace);
+        Request answeringLooking = new Request("r", "GET", "/",
+                                               numberedCorrection);
+        SignedIn.signIn(answeringLooking.beginSession(), grace);
+        Request proposer = new Request("r", "GET", "/", numberedCorrection);
+        SignedIn.signIn(proposer.beginSession(), ada);
+        page("correction, for an editor",
+             showCorrection.answer(answeringLooking));
+        page("correction, for its author", showCorrection.answer(proposer));
+        page("correction, refused", showCorrection.answer(answering.with(
+                fields(new String[] { "token",
+                        token(showCorrection.answer(answering)),
+                        "answer", "decline", "reason", "" }))));
+        page("work, correction proposed", showWork.answer(authorLooking));
+        corrections.decline(grace, article, first,
+                            "This <changes> the *argument* & more.");
+        page("correction, declined", showCorrection.answer(proposer));
+        int second = corrections.propose(ada, article, wrong)
+                                .getAssertionNo();
+        corrections.publish(grace, article, second);
+        corrections.correct(grace, article, "The <running> head was wrong.");
+        Map publishedCorrection = new HashMap(named);
+        publishedCorrection.put("correction", String.valueOf(second));
+        page("correction, published", showCorrection.answer(
+                new Request("r", "GET", "/", publishedCorrection)));
+        page("work, corrected", showWork.answer(
+                new Request("r", "GET", "/", named)));
+        page("work, corrected, for its author",
+             showWork.answer(authorLooking));
+        page("work, corrected, for an editor", showWork.answer(looking));
+        page("issue, corrected", showIssue.answer(
+                new Request("r", "GET", "/", atIssue)));
     }
 
     private Manuscript paper() {
@@ -570,7 +637,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(80, names.size());
+        assertEquals(96, names.size());
     }
 
     /** 3.1 */
@@ -696,7 +763,8 @@ public class HouseStyleTest extends TestCase {
                              "decide, changed", "revise, refused",
                              "revise, changed", "press, no proof",
                              "press, refused", "publish, no issue",
-                             "issues, refused" };
+                             "issues, refused", "correct, refused",
+                             "correct, changed", "correction, refused" };
         for (int i = 0; i < refused.length; i++) {
             String text = text(refused[i]);
             assert(refused[i] + " shows no refusal",

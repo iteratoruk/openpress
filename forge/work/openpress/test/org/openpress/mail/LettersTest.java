@@ -728,4 +728,94 @@ public class LettersTest extends TestCase {
                                    + "/works/1999.1/0001"));
         assertReadsWellInPine(letter);
     }
+
+    /** @param by who wrote it, for the letter that says; else null */
+    private Job aboutACorrection(String kind, String to, String name,
+                                 String by) {
+        Map body = new HashMap();
+        if (by != null) {
+            body.put("by", by);
+        }
+        body.put("message", kind);
+        body.put("to", to);
+        body.put("name", name);
+        body.put("journal", "The Stubbs Review");
+        body.put("title", "The Speculative Public: Who Bought Railway"
+                          + " Shares in 1845?");
+        body.put("handle", "1999.1/0001");
+        body.put("editor", "Helen Cam");
+        body.put("author", "Miles McCarthy");
+        body.put("number", new Integer(7));
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** CORRECT-1, 3.5 */
+    public void testTheEditorsAreToldACorrectionIsProposed()
+            throws Exception {
+        Message letter = letter(aboutACorrection("correction-proposed",
+                "Helen.Cam@example.ac.uk", "Helen Cam", null));
+        assertEquals("A correction is proposed to an article in The Stubbs"
+                     + " Review", letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Helen Cam,") >= 0);
+        assert(text, text.indexOf("Miles McCarthy proposes a correction")
+                     >= 0);
+        assert(text, hasLine(text, "    The Speculative Public: Who Bought"
+                                   + " Railway Shares in 1845?"));
+        assert(text, text.indexOf("publish it or decline it") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001/corrections/7"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** CORRECT-1, 4.4 */
+    public void testAnAuthorIsToldACorrectionIsPublished() throws Exception {
+        Message letter = letter(aboutACorrection("correction-published",
+                "Miles.McCarthy@example.ac.uk", "Miles McCarthy", "author"));
+        assertEquals("A correction of your article in The Stubbs Review is"
+                     + " published", letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Miles McCarthy,") >= 0);
+        assert(text, text.indexOf("Helen Cam has published the correction"
+                                  + " you proposed") >= 0);
+        assert(text, text.indexOf("correction 7 of the article") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** CORRECT-1, 3.6 */
+    public void testAnAuthorIsToldOfACorrectionTheEditorsWrote()
+            throws Exception {
+        Message letter = letter(aboutACorrection("correction-published",
+                "Miles.McCarthy@example.ac.uk", "Miles McCarthy", "editor"));
+        assertEquals("A correction of your article in The Stubbs Review is"
+                     + " published", letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("you proposed") < 0);
+        assert(text, text.indexOf("Helen Cam, one of the editors, has"
+                                  + " published a correction") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** CORRECT-1, 4.5 */
+    public void testAnAuthorIsToldACorrectionIsDeclinedAndNotWhy()
+            throws Exception {
+        Message letter = letter(aboutACorrection("correction-declined",
+                "Miles.McCarthy@example.ac.uk", "Miles McCarthy", null));
+        assertEquals("The correction you proposed in The Stubbs Review is"
+                     + " declined", letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Miles McCarthy,") >= 0);
+        assert(text, text.indexOf("Helen Cam has read the correction you"
+                                  + " proposed") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001/corrections/7"));
+        assertReadsWellInPine(letter);
+    }
 }
