@@ -798,6 +798,8 @@ public class LettersTest extends TestCase {
         assert(text, text.indexOf("you proposed") < 0);
         assert(text, text.indexOf("Helen Cam, one of the editors, has"
                                   + " published a correction") >= 0);
+        assert(text, text.indexOf("The editors wrote this one themselves,"
+                                  + " and it is signed for them.") >= 0);
         assert(text, hasLine(text, "http://www.openpress.example.org"
                                    + "/works/1999.1/0001"));
         assertReadsWellInPine(letter);

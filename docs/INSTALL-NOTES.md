@@ -1924,3 +1924,34 @@ more, some of which must have spanned that minute. Why now is not known;
 it may only be that the two seldom touch the same catalogue rows at once. Until it is decided what to do about
 the hourly vacuum, a whole build is started so as not to span minute 37
 of the hour.
+
+### The trial of corrections
+
+Installed by `scripts/provision.sh` (build 855 s) and tried from the host
+through Apache on the first article, `1999.1/0001`. A stranger and the
+reviewer got 404 for the page of correcting. Miles McCarthy proposed a
+correction that was in truth a new finding; it was refused without words,
+shown, refused when signed without having been shown, and taken when signed
+as shown (assertion 7). A stranger who followed its address was sent to
+sign in, the reviewer got 404, and the article said nothing of it; the
+page of correcting told Miles that one was waiting. Hannah Whitcombe could
+not decline it without a word, and declined it with a few; Miles read them
+and the way to propose another. His second (assertion 8), that Francis
+wrote within six years of the mania and not five, she published as
+correction 1; his own attempt to publish it did nothing. She then signed
+one for the editors (assertion 9), which was published as correction 2
+when she signed it. A stranger read both on the article's page under the
+notice at its head, and correction 1 at its own address; the issue marks
+the article; the PDF is the same 67,671 bytes; the author's record lists
+all three and the reviewer's none that is unpublished. The four kinds of
+letter were read with `scripts/guest-mail`, and the article and the issue
+with `lynx -dump` in the guest.
+
+One wording was mended after the trial, test first: the letter about a
+correction the editors wrote said "and it bears that name"; it now says
+"The editors wrote this one themselves, and it is signed for them." The
+installed letter has the old sentence until the next install.
+
+Left as they are: the days on the pages are of 2026 beside a volume of
+2000, as everywhere; a declined correction stays on the author's record
+for good; an editor is not reminded of a proposal that waits.

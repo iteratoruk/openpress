@@ -1,9 +1,14 @@
-head	1.11;
+head	1.12;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.12
+date	2026.12.10.19.10.53;	author miles;	state Exp;
+branches;
+next	1.11;
 
 1.11
 date	2026.12.10.18.53.44;	author miles;	state Exp;
@@ -65,20 +70,10 @@ desc
 @@
 
 
-1.11
+1.12
 log
-@Corrections of articles (note CORRECT-1).  A published article is
-never altered: what is wrong with it is said in a correction, a signed
-statement published beside it.  Its author proposes one and an editor
-of the work publishes it as it stands or declines it with words to the
-author; an editor may sign one for the editors, published as it is
-signed.  Change 14: op_correction and op_correction_outcome, neither
-ever changed.  Pages /works/P/N/correction (shown, then signed) and
-/works/P/N/corrections/N (anybody's once published; the editors'
-answer).  The article says at its head that it has been corrected and
-gives each correction in full; the issue marks it.  Letters
-correction-proposed, correction-published and correction-declined.
-WORK-1 6.1 and PUBLISH-1 8 amended.
+@The letter about a correction the editors wrote says so in plainer
+words.
 @
 text
 @/*
@@ -881,6 +876,8 @@ public class LettersTest extends TestCase {
         assert(text, text.indexOf("you proposed") < 0);
         assert(text, text.indexOf("Helen Cam, one of the editors, has"
                                   + " published a correction") >= 0);
+        assert(text, text.indexOf("The editors wrote this one themselves,"
+                                  + " and it is signed for them.") >= 0);
         assert(text, hasLine(text, "http://www.openpress.example.org"
                                    + "/works/1999.1/0001"));
         assertReadsWellInPine(letter);
@@ -902,6 +899,26 @@ public class LettersTest extends TestCase {
         assertReadsWellInPine(letter);
     }
 }
+@
+
+
+1.11
+log
+@Corrections of articles (note CORRECT-1).  A published article is
+never altered: what is wrong with it is said in a correction, a signed
+statement published beside it.  Its author proposes one and an editor
+of the work publishes it as it stands or declines it with words to the
+author; an editor may sign one for the editors, published as it is
+signed.  Change 14: op_correction and op_correction_outcome, neither
+ever changed.  Pages /works/P/N/correction (shown, then signed) and
+/works/P/N/corrections/N (anybody's once published; the editors'
+answer).  The article says at its head that it has been corrected and
+gives each correction in full; the issue marks it.  Letters
+correction-proposed, correction-published and correction-declined.
+WORK-1 6.1 and PUBLISH-1 8 amended.
+@
+text
+@d801 2
 @
 
 

@@ -1158,3 +1158,5 @@ A6b1af538|miles|<remote>|openpress/web/WEB-INF/templates/mail|1.1|correction-pub
 A6b1af538|miles|<remote>|openpress/web/WEB-INF/templates/work|1.1|correct.html
 A6b1af538|miles|<remote>|openpress/web/WEB-INF/templates/work|1.1|correction.html
 M6b1af538|miles|<remote>|openpress/web/WEB-INF/templates/work|1.12|show.html
+M6b1af93d|miles|<remote>|openpress/test/org/openpress/mail|1.12|LettersTest.java
+M6b1af93d|miles|<remote>|openpress/web/WEB-INF/templates/mail|1.2|correction-published.txt

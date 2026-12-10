@@ -12,7 +12,7 @@ your article
     ${letter.title}
 
 #if letter.by == "editor"
-The editors wrote it themselves, and it bears that name.
+The editors wrote this one themselves, and it is signed for them.
 #end
 It is correction ${letter.number} of the article, and anybody may now read it
 beside the article at

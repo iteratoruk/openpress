@@ -269,8 +269,8 @@ downloads) instead of leaving them for later.
 
 ## Current state
 
-Update this section as the project moves. Last updated 6 December 2026
-(publication).
+Update this section as the project moves. Last updated 10 December 2026
+(corrections).
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
@@ -1164,11 +1164,69 @@ Update this section as the project moves. Last updated 6 December 2026
   no. 1, public at `http://127.0.0.1:8080/works/1999.1/0001`, the journal
   at `/journals/stubbs`, the issue at `/journals/stubbs/1/1`, the PDF at
   `/works/1999.1/0001/typeset/3/manias.pdf`.
+- **Corrections** (note `openpress/doc/correction.txt`, CORRECT-1,
+  10 December 2026; classes in `org.openpress.journal`). A published
+  article is never altered; a correction is an assertion of kind
+  `correction` published beside it. Change `014-corrections.sql`:
+  `op_correction` (assertion, work) and `op_correction_outcome`
+  (assertion, work, `published` with its `number` or `declined` with the
+  editor's `reason`, who answered and when); neither is ever changed, and
+  a correction's standing (proposed, published, declined) is read from its
+  outcome. `Corrections(database)`: `mayPropose(account, work)` (the
+  submitter of a published work), `mayPublish` (an editor of the work),
+  `pending(work)` (**one proposal of the author's waits at a time**),
+  `objections(words)` (required, at most 10,000 characters),
+  `propose(author, work, words)` (letter `correction-proposed` to each
+  editor of the work), `publish(editor, work, assertionNo)` (numbered from
+  1 per article while the work is held; event `corrected`, state stays
+  `published`; letter `correction-published`), `answerObjections(answer,
+  reason)` and `decline(editor, work, assertionNo, reason)` (reason
+  required, at most 2,000; letter `correction-declined`, without the
+  words), `correct(editor, work, words)` (an editor's own, published as it
+  is signed, the author told), `read(reader, work, n)` (anybody once
+  published; else the author and the editors of the work), `published(
+  workNo)` (with words, by number) and `ofWork(reader, work)`.
+  `Article.getCorrections()` is how many are published. Pages:
+  `ProposeCorrection` at `/works/PREFIX/NUMBER/correction` (GET, POST; 404
+  to all but the author and the editors of the work; shown then signed,
+  hidden `shown`; the author's goes to the editors, an editor's is
+  published at once), `ShowCorrection` at
+  `/works/PREFIX/NUMBER/corrections/N` (N the assertion's number; anybody
+  once published; otherwise a stranger is sent to sign in; an editor of the
+  work gets the form `answer` publish/decline with `reason`). The article's
+  page says at its head that it has been corrected and gives each published
+  correction in full; its record lists every correction for the author and
+  the editors of the work only; the issue marks a corrected article.
+  `ShowWork` takes `corrections` after `publications`. `HouseStyleTest` has
+  96 pages. Step 99's check looks for the table `op_correction_outcome`
+  and `ProposeCorrection` in the wiring. Still to build of the same
+  request: withdrawal before publication (WITHDRAW-1) and retraction with
+  withholding by the press (RETRACT-1), both decided (INSTALL-NOTES,
+  10 December 2026).
+- In the installed database (trial of 10 December 2026) `1999.1/0001` has
+  three corrections by assertion number: 7, proposed by Miles McCarthy and
+  declined by Hannah Whitcombe; 8, his, published as correction 1; 9, hers
+  for the editors, correction 2.
+- PostgreSQL 6.5 keeps each CHECK constraint in one row of its catalogue:
+  a long one fails with "Tuple is too big" when the table is made; write
+  several small ones. A unique index admits any number of rows whose
+  indexed column is null. 6.5's `psql` runs only the last of several `-c`
+  options; use `-f`.
+- **Never drop `openpress_test` while a vacuum is running on it**: look
+  with `ps ax | grep "[v]acuum"` first. Dropped during the boot's vacuum
+  (`/etc/rc2.d/S92openpress-vacuum`, up to five minutes after boot), a
+  backend died and the database was left listed without its directory;
+  dropping and creating it again mended that. **And cron's hourly vacuum
+  (minute 37) can wreck a build**: on 10 December 2026 it met a test's
+  `create table`, `pg_relcheck` lost a table's constraints
+  ("RelCheckFetch: 2 record not found"), and every later test failed
+  until the database was recreated. Until that is settled, start a whole
+  build so that it does not span minute 37.
 - `iterator-build` runs each test class with `-Xmx128m` (BUILD 3.3,
   6 December 2026): JUnit 2 keeps every test object of a class, with what
   its `setUp` made, until the class is done, about 2 MB a test in
   `openpress`'s page tests, and a class of seventeen ran out of the default
-  heap. A whole build is now 74 test classes and takes about twelve minutes.
+  heap. A whole build is now 76 test classes and takes about fifteen minutes.
 - A session of many builds bloats `openpress_test` by about 45 MB a build
   (measured 6 December 2026), faster than the hourly vacuum mends, and
   6.5's vacuum does not shrink the catalogue's indexes: recreate it when
