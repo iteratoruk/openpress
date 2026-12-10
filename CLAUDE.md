@@ -1287,7 +1287,10 @@ Update this section as the project moves. Last updated 10 December 2026
   terms, corrections and retraction stay, and nothing is deleted. There
   is no way through the program to send a text again. **Term 5 of
   `terms.txt` now reads "is not altered, and is not taken away unless the
-  law requires it"**; passings signed before keep the old words.
+  law requires it. A correction, or a notice that its editors retract
+  it, is published beside it"** (the retraction clause by the user's
+  decision of 10 December 2026); passings signed before keep the old
+  words.
   `HouseStyleTest` has 119 pages. Step 99's check looks for the table
   `op_withholding` and `Withholdings` in the wiring.
 - In the installed database (trial of 10 December 2026) Robert Kellaway

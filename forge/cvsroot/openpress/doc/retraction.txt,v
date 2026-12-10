@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.10.22.10.25;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.10.20.43.34;	author miles;	state Exp;
@@ -15,12 +20,12 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The new files of the retraction of articles (note RETRACT-1), which
-the commit before this one left out by my mistake: the note, change
-16, the classes Retraction, Retractions and RetractArticle, their
-tests, the two pages and the letter.  The two commits are one change.
+@The fifth of the terms of publication says that a notice that its
+editors retract an article is published beside it, as a correction
+is, so that authors agree to the terms knowing it (RETRACT-1, 1).
+PRESS-1's account of the terms and RETRACT-1 say the same.
 @
 text
 @Open Press                                                      Miles
@@ -58,7 +63,9 @@ Status of this Note
    So a retraction takes nothing away.  It is the third thing that
    can be signed about an article after it is published, beside a
    correction and the passing of its proof, and like them it is
-   never changed.
+   never changed.  The terms of publication (PRESS-1, 4) tell the
+   authors, before they agree to them, that a notice that the
+   editors retract an article is published beside it.
 
    The taking away of an article's text because the law requires it
    is another matter, is not for editors, and is the subject of
@@ -170,3 +177,18 @@ Status of this Note
    services.  A retraction of part of an article.  A list of the
    articles a journal has retracted.
 @
+
+
+1.1
+log
+@The new files of the retraction of articles (note RETRACT-1), which
+the commit before this one left out by my mistake: the note, change
+16, the classes Retraction, Retractions and RetractArticle, their
+tests, the two pages and the letter.  The two commits are one change.
+@
+text
+@d36 3
+a38 1
+   never changed.
+@
+

@@ -468,7 +468,10 @@ any corrections and at an address of its own, and its issue marks it. The
 author and the other editors are written to. The author cannot retract an
 article and is not asked. An article is retracted once, the notice is the
 seventh kind of assertion and is never changed, and a retracted article
-can still be corrected, there being no other way to mend a notice.
+can still be corrected, there being no other way to mend a notice. The
+terms of publication tell authors of it before they agree: their fifth
+clause says that a correction, or a notice that its editors retract it,
+is published beside an article.
 
 Decided 10 December 2026 (note WITHHOLD-1): the press itself, and nobody
 through the web, can stop sending the text of a published article when

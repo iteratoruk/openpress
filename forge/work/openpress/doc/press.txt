@@ -99,7 +99,9 @@ Status of this Note
          that the article is the authors' own to publish;
 
          that a published article is not altered, and is not taken
-         away unless the law requires it (WITHHOLD-1);
+         away unless the law requires it (WITHHOLD-1), a correction
+         (CORRECT-1) or a notice of retraction (RETRACT-1) being
+         published beside it;
 
          and that whoever signs for several authors has the agreement
          of them all.

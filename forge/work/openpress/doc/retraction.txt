@@ -33,7 +33,9 @@ Status of this Note
    So a retraction takes nothing away.  It is the third thing that
    can be signed about an article after it is published, beside a
    correction and the passing of its proof, and like them it is
-   never changed.
+   never changed.  The terms of publication (PRESS-1, 4) tell the
+   authors, before they agree to them, that a notice that the
+   editors retract an article is published beside it.
 
    The taking away of an article's text because the law requires it
    is another matter, is not for editors, and is the subject of

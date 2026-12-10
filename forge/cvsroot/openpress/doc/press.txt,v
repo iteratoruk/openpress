@@ -1,9 +1,14 @@
-head	1.4;
+head	1.5;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.10.22.10.25;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.10.21.14.36;	author miles;	state Exp;
@@ -30,19 +35,12 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@Withholding the text of an article (note WITHHOLD-1).  When the law
-requires it the press, from the shell and by no page, stops sending
-the text of a published article: its abstract and everything typeset
-from it, to anybody.  The article keeps its page, its citation, its
-corrections and its retraction, and a statement by the press stands
-where the text was.  Nothing is deleted.  Change 17: op_withholding,
-one row a work, never changed; the event withheld is nobody's.  Every
-address of a proof of such a work leads to the page of the article.
-Letter article-withheld to the author and the editors of the work.
-The fifth of the terms of publication now says: unless the law
-requires it.
+@The fifth of the terms of publication says that a notice that its
+editors retract an article is published beside it, as a correction
+is, so that authors agree to the terms knowing it (RETRACT-1, 1).
+PRESS-1's account of the terms and RETRACT-1 say the same.
 @
 text
 @Open Press                                                      Miles
@@ -146,7 +144,9 @@ Status of this Note
          that the article is the authors' own to publish;
 
          that a published article is not altered, and is not taken
-         away unless the law requires it (WITHHOLD-1);
+         away unless the law requires it (WITHHOLD-1), a correction
+         (CORRECT-1) or a notice of retraction (RETRACT-1) being
+         published beside it;
 
          and that whoever signs for several authors has the agreement
          of them all.
@@ -241,6 +241,27 @@ Status of this Note
    signing for themselves.  (A paper withdrawn after its proof is
    passed is WITHDRAW-1, 3.2 and 5.)
    Terms that differ from one journal to another.
+@
+
+
+1.4
+log
+@Withholding the text of an article (note WITHHOLD-1).  When the law
+requires it the press, from the shell and by no page, stops sending
+the text of a published article: its abstract and everything typeset
+from it, to anybody.  The article keeps its page, its citation, its
+corrections and its retraction, and a statement by the press stands
+where the text was.  Nothing is deleted.  Change 17: op_withholding,
+one row a work, never changed; the event withheld is nobody's.  Every
+address of a proof of such a work leads to the page of the article.
+Letter article-withheld to the author and the editors of the work.
+The fifth of the terms of publication now says: unless the law
+requires it.
+@
+text
+@d102 3
+a104 1
+         away unless the law requires it (WITHHOLD-1);
 @
 
 

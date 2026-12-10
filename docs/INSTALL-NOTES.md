@@ -2102,8 +2102,9 @@ PDF is not marked, and the page says that it is not.
 A retracted article can still be corrected: the notice cannot be changed,
 so a correction is the only way to mend one.
 
-Left open, and put to the user: the terms of publication say that a
-correction is published beside an article and do not mention retraction.
+Left open at first, and put to the user: the terms of publication said
+that a correction is published beside an article and did not mention
+retraction. Decided the same night (below): they now do.
 
 ### Red before green
 
@@ -2246,3 +2247,15 @@ the log's address did the same for an editor; the author's record offered
 no proofs; the issue said "Retracted. Its text is withheld."; the first
 article was untouched. Letters 121 to 123: the author and both editors.
 The article and the issue were read with `lynx -dump` in the guest.
+
+### The terms say that an article may be retracted
+
+Decided by the user on 10 December 2026, after the three stories: the
+fifth clause of the terms of publication now ends "A correction, or a
+notice that its editors retract it, is published beside it", so that an
+author agrees to the terms knowing that an article can be marked as
+retracted. Test first: the terms' test in `PassingsTest` was given the
+words and failed (1 of 11), then passed with the clause, with
+`PressPagesTest` (11). PRESS-1's summary of the terms and RETRACT-1's
+first section say the same. Passings already signed keep the terms as
+they were signed.

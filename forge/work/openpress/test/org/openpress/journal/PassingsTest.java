@@ -336,6 +336,8 @@ public class PassingsTest extends TestCase {
         assert(terms.indexOf("is not altered") >= 0);
         // WITHHOLD-1, 1.
         assert(terms.indexOf("unless the law requires it") >= 0);
+        // RETRACT-1, 1.
+        assert(terms.indexOf("that its editors retract it") >= 0);
         assert(terms.indexOf("every author of it has agreed") >= 0);
         StringTokenizer lines = new StringTokenizer(terms, "\n");
         while (lines.hasMoreTokens()) {
