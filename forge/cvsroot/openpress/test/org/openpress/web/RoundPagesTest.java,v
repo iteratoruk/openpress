@@ -1,9 +1,14 @@
-head	1.5;
+head	1.6;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.6
+date	2026.12.10.21.14.36;	author miles;	state Exp;
+branches;
+next	1.5;
 
 1.5
 date	2026.12.10.20.43.18;	author miles;	state Exp;
@@ -35,18 +40,19 @@ desc
 @@
 
 
-1.5
+1.6
 log
-@Retracting an article (note RETRACT-1).  An editor of the work signs a
-notice for the editors of the journal, shown before it is signed, and
-it is published beside the article at once.  Nothing is taken away:
-the article keeps its address, its citation and its PDF, and is marked
-as retracted at the head of its page, in its heading and title, and in
-its issue.  One retraction an article, never changed; the state stays
-published and the event is retracted.  Change 16: op_retraction.  Page
-/works/P/N/retraction, the form for the editors of the work and then
-the notice for anybody.  Letter article-retracted to the author and
-the other editors.  A retracted article can still be corrected.
+@Withholding the text of an article (note WITHHOLD-1).  When the law
+requires it the press, from the shell and by no page, stops sending
+the text of a published article: its abstract and everything typeset
+from it, to anybody.  The article keeps its page, its citation, its
+corrections and its retraction, and a statement by the press stands
+where the text was.  Nothing is deleted.  Change 17: op_withholding,
+one row a work, never changed; the event withheld is nobody's.  Every
+address of a proof of such a work leads to the page of the article.
+Letter article-withheld to the author and the editors of the work.
+The fifth of the terms of publication now says: unless the law
+requires it.
 @
 text
 @/*
@@ -188,6 +194,7 @@ public class RoundPagesTest extends TestCase {
                     new org.openpress.journal.Corrections(scratch.database()),
                     new org.openpress.journal.Withdrawals(scratch.database()),
                     new org.openpress.journal.Retractions(scratch.database()),
+                    new org.openpress.journal.Withholdings(scratch.database()),
                     accounts, typesettings, templates);
             journals.found("stubbs", "The Stubbs Review");
             miles = JournalsTest.open(scratch, accounts, "Miles McCarthy",
@@ -609,6 +616,24 @@ public class RoundPagesTest extends TestCase {
         assertShows(work(eileen), "Revision 1 as PDF, 3 pages</a>");
     }
 }
+@
+
+
+1.5
+log
+@Retracting an article (note RETRACT-1).  An editor of the work signs a
+notice for the editors of the journal, shown before it is signed, and
+it is published beside the article at once.  Nothing is taken away:
+the article keeps its address, its citation and its PDF, and is marked
+as retracted at the head of its page, in its heading and title, and in
+its issue.  One retraction an article, never changed; the state stays
+published and the event is retracted.  Change 16: op_retraction.  Page
+/works/P/N/retraction, the form for the editors of the work and then
+the notice for anybody.  Letter article-retracted to the author and
+the other editors.  A retracted article can still be corrected.
+@
+text
+@d140 1
 @
 
 

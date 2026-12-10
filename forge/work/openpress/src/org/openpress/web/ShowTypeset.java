@@ -27,6 +27,7 @@ import org.openpress.files.FileStore;
 import org.openpress.journal.Article;
 import org.openpress.journal.Publications;
 import org.openpress.journal.Submissions;
+import org.openpress.journal.Withholdings;
 import org.openpress.typeset.Typesetting;
 import org.openpress.typeset.Typesettings;
 import org.openpress.work.Work;
@@ -45,13 +46,16 @@ public class ShowTypeset implements Action {
     private Works works;
     private Submissions submissions;
     private Publications publications;
+    private Withholdings withholdings;
     private Accounts accounts;
     private Typesettings typesettings;
     private FileStore store;
 
     public ShowTypeset(Works works, Submissions submissions,
-                       Publications publications, Accounts accounts,
+                       Publications publications,
+                       Withholdings withholdings, Accounts accounts,
                        Typesettings typesettings, FileStore store) {
+        this.withholdings = withholdings;
         this.publications = publications;
         this.works = works;
         this.submissions = submissions;
@@ -65,6 +69,12 @@ public class ShowTypeset implements Action {
                                + request.getParameter("number"));
         if (work == null) {
             return Response.notFound();
+        }
+        // Nothing typeset is sent of a work whose text the press
+        // withholds, to anybody: the page of the article says why
+        // (WITHHOLD-1, 4.1).
+        if (withholdings.ofWork(work.getWorkNo()) != null) {
+            return Response.redirect("/works/" + work.getHandle());
         }
         // The PDF of an article is anybody's; the rest is for those
         // who may see the record of the work (PUBLISH-1, 5.3).

@@ -1,10 +1,15 @@
-head	1.6;
+head	1.7;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.7
+date	2026.12.10.21.14.36;	author miles;	state Exp;
+branches;
+next	1.6;
 
 1.6
 date	2026.12.06.15.54.13;	author miles;	state Exp;
@@ -47,19 +52,19 @@ desc
 @@
 
 
-1.6
+1.7
 log
-@The revised paper (note REVISE-1).  The author of a work sends it
-again when the editors have asked for revision, with a reply to them
-that is shown first and sent only as shown, or when its proof would
-not typeset, without one; at no other time.  The reply is an assertion
-of the kind 'reply' and a row of op_reply (change 011), one to a
-decision.  A paper that answers a decision is 'revised' and open
-again for a decision and for reviews; somebody asked before may be
-asked again.  Letters to the author and to the editors of the work.
-Whoever agreed to review and was told no review was needed sees the
-work no longer; whoever returned a review still does.  The fields of
-a paper's form are PaperForm, for Submit and ReviseWork alike.
+@Withholding the text of an article (note WITHHOLD-1).  When the law
+requires it the press, from the shell and by no page, stops sending
+the text of a published article: its abstract and everything typeset
+from it, to anybody.  The article keeps its page, its citation, its
+corrections and its retraction, and a statement by the press stands
+where the text was.  Nothing is deleted.  Change 17: op_withholding,
+one row a work, never changed; the event withheld is nobody's.  Every
+address of a proof of such a work leads to the page of the article.
+Letter article-withheld to the author and the editors of the work.
+The fifth of the terms of publication now says: unless the law
+requires it.
 @
 text
 @/*
@@ -269,6 +274,15 @@ public class Works {
     }
 
     /**
+     * Records something that was done to a work by the press itself
+     * and by none of its people (WITHHOLD-1, 3.3).
+     */
+    public static void record(DatabaseSession session, Work work,
+                              String event, String state) {
+        happened(session, work, event, state, null);
+    }
+
+    /**
      * Adds to a work's history and sets its state, together: the
      * only place either is written.
      */
@@ -423,6 +437,25 @@ public class Works {
         return digits;
     }
 }
+@
+
+
+1.6
+log
+@The revised paper (note REVISE-1).  The author of a work sends it
+again when the editors have asked for revision, with a reply to them
+that is shown first and sent only as shown, or when its proof would
+not typeset, without one; at no other time.  The reply is an assertion
+of the kind 'reply' and a row of op_reply (change 011), one to a
+decision.  A paper that answers a decision is 'revised' and open
+again for a decision and for reviews; somebody asked before may be
+asked again.  Letters to the author and to the editors of the work.
+Whoever agreed to review and was told no review was needed sees the
+work no longer; whoever returned a review still does.  The fields of
+a paper's form are PaperForm, for Submit and ReviseWork alike.
+@
+text
+@d208 9
 @
 
 

@@ -271,7 +271,7 @@ downloads) instead of leaving them for later.
 ## Current state
 
 Update this section as the project moves. Last updated 10 December 2026
-(corrections).
+(corrections, withdrawal, retraction, withholding).
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
@@ -1261,6 +1261,35 @@ Update this section as the project moves. Last updated 10 December 2026
   `retractions` after `withdrawals`. `HouseStyleTest` has 116 pages. Step
   99's check looks for the table `op_retraction` and `RetractArticle` in
   the wiring.
+- **Withholding by the press** (note `openpress/doc/withholding.txt`,
+  WITHHOLD-1, 10 December 2026). The press, **from the shell only**, stops
+  sending the text of a published article when the law requires it: as
+  root, `su tomcat -s /bin/sh -c "/usr/local/jdk1.2.2/bin/java -classpath
+  /usr/local/openpress/webapp/WEB-INF/classes:/usr/local/lib/postgresql.jar
+  com.iterator.container.Command /etc/openpress/web withholdings withhold
+  1999.1/0004 'The statement ...'"`. `Withholdings(database)`:
+  `withhold(handle, statement)` (refused with words for the shell, as an
+  `IllegalArgumentException`: no such work, not published, withheld
+  already, no statement, over 2,000 characters; else a row of
+  `op_withholding`, change `017-withholdings.sql`, one a work, never
+  changed; event `withheld` **with no person** through the new
+  `Works.record(session, work, event, state)`; state stays `published`;
+  letter `article-withheld` to the author and each editor of the work,
+  `yours` as for a retraction) and `ofWork(workNo)`. It is not an
+  assertion: nobody signs it. `Article.isWithheld()`. **The text is the
+  abstract and everything typeset**: `ShowTypeset` (takes `withholdings`
+  after `publications`) answers every address of a withheld work, for
+  anybody, the log included, with a redirect to the article's page;
+  `ShowWork` (takes `withholdings` after `retractions`) gives the press's
+  statement in place of the abstract and the PDF, drops the sentences
+  about the PDF and the invitation to copy, and offers the record no
+  proofs; the issue says "Its text is withheld." Citation, handle, dates,
+  terms, corrections and retraction stay, and nothing is deleted. There
+  is no way through the program to send a text again. **Term 5 of
+  `terms.txt` now reads "is not altered, and is not taken away unless the
+  law requires it"**; passings signed before keep the old words.
+  `HouseStyleTest` has 119 pages. Step 99's check looks for the table
+  `op_withholding` and `Withholdings` in the wiring.
 - In the installed database (trial of 10 December 2026) Robert Kellaway
   has two withdrawn papers: `1999.1/0002`, which he withdrew himself
   after Grace Hopper (`Grace.Hopper@example.invalid`) had agreed to
@@ -1293,7 +1322,7 @@ Update this section as the project moves. Last updated 10 December 2026
   6 December 2026): JUnit 2 keeps every test object of a class, with what
   its `setUp` made, until the class is done, about 2 MB a test in
   `openpress`'s page tests, and a class of seventeen ran out of the default
-  heap. A whole build is now 76 test classes and takes about fifteen minutes.
+  heap. A whole build is now 82 test classes and takes about twenty minutes.
 - A session of many builds bloats `openpress_test` by about 45 MB a build
   (measured 6 December 2026), and 6.5's vacuum does not shrink the
   catalogue's indexes: recreate it when test classes take over half a
@@ -1306,6 +1335,12 @@ Update this section as the project moves. Last updated 10 December 2026
 - The CVS repository exists in `/var/lib/cvs`, owned by `miles`, served by
   pserver through inetd (provisioning step `60-cvs`). `forge-push`, `forge-mirror`, `forge-attach` and `forge-cvs` work and are tested
   (`tests/forge.test.sh`).
+- **Name new files to `cvs add` one by one, and look at `forge-cvs -n -q
+  update` for `?` lines after every commit.** The host's shell is zsh,
+  which does not split `$NEW` into words: on 10 December 2026 an add of
+  eleven files failed that way, the commit went ahead with only the
+  changed files, and the repository held a state that did not build until
+  a second commit a minute later (INSTALL-NOTES).
 - The host's `cvs` 1.12.13 works against the guest's 1.10.7 pserver: login,
   checkout, import, commit, status and log have all been run. The password
   file is `forge/.cvspass` (ignored by git), not `~/.cvspass`, by decision:

@@ -1,9 +1,14 @@
-head	1.3;
+head	1.4;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.10.21.14.36;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.10.20.43.18;	author miles;	state Exp;
@@ -25,18 +30,19 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@Retracting an article (note RETRACT-1).  An editor of the work signs a
-notice for the editors of the journal, shown before it is signed, and
-it is published beside the article at once.  Nothing is taken away:
-the article keeps its address, its citation and its PDF, and is marked
-as retracted at the head of its page, in its heading and title, and in
-its issue.  One retraction an article, never changed; the state stays
-published and the event is retracted.  Change 16: op_retraction.  Page
-/works/P/N/retraction, the form for the editors of the work and then
-the notice for anybody.  Letter article-retracted to the author and
-the other editors.  A retracted article can still be corrected.
+@Withholding the text of an article (note WITHHOLD-1).  When the law
+requires it the press, from the shell and by no page, stops sending
+the text of a published article: its abstract and everything typeset
+from it, to anybody.  The article keeps its page, its citation, its
+corrections and its retraction, and a statement by the press stands
+where the text was.  Nothing is deleted.  Change 17: op_withholding,
+one row a work, never changed; the event withheld is nobody's.  Every
+address of a proof of such a work leads to the page of the article.
+Letter article-withheld to the author and the editors of the work.
+The fifth of the terms of publication now says: unless the law
+requires it.
 @
 text
 @/*
@@ -252,13 +258,16 @@ public class Publications {
     /**
      * The article with its authors in one line, A, B and C, and with
      * how often it has been corrected (CORRECT-1, 5.5) and whether
-     * it has been retracted (RETRACT-1, 4.4).
+     * it has been retracted (RETRACT-1, 4.4) or its text is
+     * withheld (WITHHOLD-1, 5.2).
      */
     private static Article withAuthors(DatabaseSession session,
                                        Article article) {
         article.setCorrections(Corrections.published(session,
                                                      article.getWorkNo()));
         article.setRetracted(Retractions.ofWork(session,
+                article.getWorkNo()) != null);
+        article.setWithheld(Withholdings.ofWork(session,
                 article.getWorkNo()) != null);
         List byline = session.query("article.authors", article,
                                     BylineEntry.class);
@@ -273,6 +282,27 @@ public class Publications {
         return article;
     }
 }
+@
+
+
+1.3
+log
+@Retracting an article (note RETRACT-1).  An editor of the work signs a
+notice for the editors of the journal, shown before it is signed, and
+it is published beside the article at once.  Nothing is taken away:
+the article keeps its address, its citation and its PDF, and is marked
+as retracted at the head of its page, in its heading and title, and in
+its issue.  One retraction an article, never changed; the state stays
+published and the event is retracted.  Change 16: op_retraction.  Page
+/works/P/N/retraction, the form for the editors of the work and then
+the notice for anybody.  Letter article-retracted to the author and
+the other editors.  A retracted article can still be corrected.
+@
+text
+@d214 2
+a215 1
+     * it has been retracted (RETRACT-1, 4.4).
+d222 2
 @
 
 

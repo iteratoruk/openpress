@@ -41,6 +41,8 @@
                       method: "statements" },
                     { class: "org.openpress.journal.Retractions",
                       method: "statements" },
+                    { class: "org.openpress.journal.Withholdings",
+                      method: "statements" },
                     { class: "org.openpress.assertion.Assertions",
                       method: "statements" },
                     { class: "org.openpress.typeset.Typesettings",
@@ -126,6 +128,12 @@
   withdrawals: { class: "org.openpress.journal.Withdrawals",
                  args: [{ ref: "database" }] },
 
+  // Texts the press withholds because the law requires it (note
+  // WITHHOLD-1).  Done from the shell: withholdings withhold
+  // 1999.1/0001 'what the press says in the place of the text'.
+  withholdings: { class: "org.openpress.journal.Withholdings",
+                  args: [{ ref: "database" }] },
+
   // Articles retracted by their editors (note RETRACT-1).
   retractions: { class: "org.openpress.journal.Retractions",
                  args: [{ ref: "database" }] },
@@ -184,8 +192,8 @@
                      { ref: "revisions" }, { ref: "rounds" },
                      { ref: "publications" }, { ref: "corrections" },
                      { ref: "withdrawals" }, { ref: "retractions" },
-                     { ref: "accounts" }, { ref: "typesettings" },
-                     { ref: "templates" }] },
+                     { ref: "withholdings" }, { ref: "accounts" },
+                     { ref: "typesettings" }, { ref: "templates" }] },
   retractArticle: { class: "org.openpress.web.RetractArticle",
                     args: [{ ref: "works" }, { ref: "retractions" },
                            { ref: "publications" }, { ref: "accounts" },
@@ -257,8 +265,9 @@
                     args: [{ ref: "templates" }, "review/declined.html"] },
   showTypeset: { class: "org.openpress.web.ShowTypeset",
                  args: [{ ref: "works" }, { ref: "submissions" },
-                        { ref: "publications" }, { ref: "accounts" },
-                        { ref: "typesettings" }, { ref: "store" }] },
+                        { ref: "publications" }, { ref: "withholdings" },
+                        { ref: "accounts" }, { ref: "typesettings" },
+                        { ref: "store" }] },
   showSubmissions: { class: "org.openpress.web.ShowSubmissions",
                      args: [{ ref: "journals" }, { ref: "submissions" },
                             { ref: "accounts" }, { ref: "typesettings" },

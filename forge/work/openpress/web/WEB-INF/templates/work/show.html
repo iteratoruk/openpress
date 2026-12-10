@@ -37,21 +37,41 @@ no. ${article.article}.</p>
 <p><strong>This article has been retracted.</strong>
 The editors of ${article.journalTitle} retracted it on ${retractedOn}:
 <a href="#retraction">their notice</a> is below, and should be read first.
+#if withholding
+The article keeps its place here.</p>
+#else
 The article is left here as it was published, so that it can be seen what was retracted.
 The PDF is the article as it was published and does not say that it is retracted.</p>
+#end
 
 #end
 #if article.corrections == 1
 <p><strong>This article has been corrected.</strong>
 <a href="#corrections">One correction</a> was published on ${corrected}.
-The PDF is the article as it was first published and does not have the correction in it.</p>
+#if not withholding
+The PDF is the article as it was first published and does not have the correction in it.
+#end
+</p>
 
 #elseif article.corrections > 1
 <p><strong>This article has been corrected.</strong>
 <a href="#corrections">${article.corrections} corrections</a> have been published, the last on ${corrected}.
-The PDF is the article as it was first published and does not have the corrections in it.</p>
+#if not withholding
+The PDF is the article as it was first published and does not have the corrections in it.
+#end
+</p>
 
 #end
+#if withholding
+<p><strong>The text of this article is withheld by Open Press.</strong>
+Neither the article nor its abstract has been sent to anybody since ${withheldOn}.
+The article keeps its place in the journal, and its citation is below.
+The press says:</p>
+
+<div class="report">
+$!{statementHtml}
+</div>
+#else
 #if article.pages == 1
 <p><a href="/works/${work.handle}/typeset/${article.typesettingNo}/${article.proof}">Read the article as PDF, 1 page</a>.</p>
 #else
@@ -60,6 +80,7 @@ The PDF is the article as it was first published and does not have the correctio
 
 <h2>Abstract</h2>
 <p>${current.abstract}</p>
+#end
 
 <h2>About this article</h2>
 
@@ -68,11 +89,16 @@ ${article.citation}.<br>
 Handle: ${work.handle}<br>
 Received ${days.received}, accepted ${days.accepted}, published ${days.published}.</p>
 
+#if withholding
+<p>Copyright &copy; ${article.year} its authors.  These are
+<a href="/works/${work.handle}/press">the terms on which it was published</a>.</p>
+#else
 <p>Copyright &copy; ${article.year} its authors.  Anybody may copy this
 article and pass copies on, provided that each copy is the whole
 article, unaltered, with the names of its authors and with where it
 was published.  These are
 <a href="/works/${work.handle}/press">the terms on which it is published</a>.</p>
+#end
 
 #if retraction
 <h2><a name="retraction">Retraction</a></h2>
@@ -246,7 +272,9 @@ this paper, and what its author wrote in reply</a>.</p>
 
 #end
 <h2>The paper</h2>
-#if typesetting
+#if withholding
+<p>Its proofs are not sent while its text is withheld.</p>
+#elseif typesetting
 #if typesetting.outcome == "typeset"
 <p><a href="/works/${work.handle}/typeset/${typesetting.typesettingNo}/${typesetting.proof}">Read the paper as PDF, ${typesetting.pages} pages</a>,
 typeset from revision ${typesetting.revisionNo} on ${typesetting.typesetAt}.
@@ -266,7 +294,7 @@ says more.</p>
 #each entry in revisions
 <h3>Revision ${entry.revision.revisionNo}</h3>
 <p>Stored ${entry.revision.storedAt}</p>
-#if entry.proof
+#if entry.proof and not withholding
 <p><a href="/works/${work.handle}/typeset/${entry.proof.typesettingNo}/${entry.proof.proof}">Revision ${entry.revision.revisionNo} as PDF, ${entry.proof.pages} pages</a></p>
 #end
 <ul>

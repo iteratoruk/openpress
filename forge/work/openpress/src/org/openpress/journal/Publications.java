@@ -211,13 +211,16 @@ public class Publications {
     /**
      * The article with its authors in one line, A, B and C, and with
      * how often it has been corrected (CORRECT-1, 5.5) and whether
-     * it has been retracted (RETRACT-1, 4.4).
+     * it has been retracted (RETRACT-1, 4.4) or its text is
+     * withheld (WITHHOLD-1, 5.2).
      */
     private static Article withAuthors(DatabaseSession session,
                                        Article article) {
         article.setCorrections(Corrections.published(session,
                                                      article.getWorkNo()));
         article.setRetracted(Retractions.ofWork(session,
+                article.getWorkNo()) != null);
+        article.setWithheld(Withholdings.ofWork(session,
                 article.getWorkNo()) != null);
         List byline = session.query("article.authors", article,
                                     BylineEntry.class);

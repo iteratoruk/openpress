@@ -113,6 +113,7 @@ public class DecisionPagesTest extends TestCase {
                     new org.openpress.journal.Publications(scratch.database()), new org.openpress.journal.Corrections(scratch.database()),
                     new org.openpress.journal.Withdrawals(scratch.database()),
                     new org.openpress.journal.Retractions(scratch.database()),
+                    new org.openpress.journal.Withholdings(scratch.database()),
                     accounts,
                     new Typesettings(scratch.database(), works), templates);
             journals.found("stubbs", "The Stubbs Review");

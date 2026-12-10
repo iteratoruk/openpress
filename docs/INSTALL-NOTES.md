@@ -2111,3 +2111,102 @@ Against classes that did nothing: `RetractionsTest` 9 failures of 10 (the
 tenth asserts only that nobody else retracts), `RetractionPagesTest` 5 of
 6 (the sixth only that a correction can still be made), two letter tests
 with no template, `HouseStyleTest` 6 of 13.
+
+The whole build with retraction, on a recreated test database: 80 test
+classes green in 1167 s.
+
+### A commit that left its new files out
+
+The first CVS commit of retraction carried only the changed files. The
+new ones had been listed with `cvs -n -q update` into a shell variable
+and handed to `cvs add` as `$NEW`; the host's shell is zsh, which does
+not split a variable into words, so `cvs add` got one argument with line
+ends in it, failed, and the `commit` after it went ahead (the two were
+joined with `;` after a pipe to `tail`, which hid the status). The
+repository then held a state that does not build: `Tables` named a change
+that was not there. A second commit a minute later added the eleven files
+and says in its message that the two are one change. The history was not
+rewritten: that would be a destructive operation on the repository. From
+now on new files are named to `cvs add` one by one on the command line,
+and `cvs -n -q update` is looked at for `?` lines after every commit.
+
+## 10 December 2026, night: withholding
+
+The third story's second half, `openpress/doc/withholding.txt`
+(WITHHOLD-1). The user decided the frame (the press itself, from the
+shell, for legal cause; page, citation and a statement remain; the PDF is
+not sent; nothing is deleted; the terms gain "unless the law requires")
+and, the same evening, the two points left open: the abstract goes with
+the PDF, and nothing typeset is sent to anybody through the web, the
+author, editors and reviewers included.
+
+### Where the 1999 interest groups stood on the two points
+
+On the abstract, the lawyer's position was that a press which has had
+notice and leaves a defamatory sentence up in the abstract has withheld
+nothing, and the sysadmin's that one rule (none of the author's prose is
+served) is easier to run; the editors and the librarian would have kept
+the abstract, since it is what catalogues and citing authors rely on. On
+who is refused, the lawyer's position was that publication to one person
+is publication, and the sysadmin's that one rule in one class has no "who
+is asking" branch to get wrong; the editors would have wanted to read the
+passage complained of from their own browsers, and the preprint
+tradition never locks an author out of their own paper. The stricter
+answer was taken on both, because it is the one that discharges the duty
+the feature exists for; either can be relaxed later without touching the
+schema.
+
+### Choices taken on our own recommendation
+
+A withholding is not an assertion. Nobody of the system's people signs
+it: it is the press's act, done by whoever has the shell, as a journal is
+founded. So it is a row of `op_withholding` (change
+`017-withholdings.sql`: work, statement, time; one a work, never changed)
+and an event `withheld` in the work's history with no person, for which
+`Works.record` gained a form without one. The state stays `published`.
+
+The statement is at most 2,000 characters so that it fits one row of
+6.5 whatever its characters, and is rendered through the same markup as
+every other signed text. `Withholdings.withhold(handle, statement)`
+refuses with words for the person at the shell (`IllegalArgumentException`,
+which `Command` prints): no such work, not published, withheld already,
+no statement, too long.
+
+Every address under `/works/H/typeset/` of a withheld work answers with a
+redirect to the article's page, where the statement stands, whoever asks
+and whatever is named, the log included: TeX's log quotes the text in its
+warnings. A 404 would have told the reader of a citation nothing.
+
+On the article's page the abstract and the way to the PDF give place to
+the statement; the sentences about the PDF in the notices of correction
+and retraction are dropped; and the invitation to copy the article is
+dropped, though the authors' leave to readers stands in the terms as they
+were signed: the press does not go on inviting copies of a text it may
+not send. The record, for those who see it, says that the proofs are not
+sent. The issue says "Its text is withheld." Corrections and a retraction
+stay, and either can still be made of a withheld article.
+
+A withholding is not lifted through the program: there is no method for
+it and the row cannot be deleted. Whoever keeps the machine would have to
+do it by hand, and a later note would have to say how.
+
+The fifth term now reads "is not altered, and is not taken away unless
+the law requires it". Passings already signed keep the terms as they were
+signed, which is what the assertion's text is for.
+
+The author and the editors of the paper are written to
+(`article-withheld`), with the address of the article and none of the
+statement, which is public there.
+
+Left for later (WITHHOLD-1, 7): withholding a title, a name or a
+correction; a paper not yet published; one revision and not another; who
+at the press may decide, and a record of the demand made of it.
+
+### Red before green
+
+Against a class that did nothing: `WithholdingsTest` 8 of 8,
+`WithholdingPagesTest` 5 of 5, the terms' test in `PassingsTest`, two
+letter tests without a template. `HouseStyleTest` was green before and
+after: against the do-nothing class its three new pages were ordinary
+pages, so it was never red for this story and proves only that the
+withheld pages, once they existed, keep the house style.

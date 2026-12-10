@@ -205,6 +205,15 @@ public class Works {
     }
 
     /**
+     * Records something that was done to a work by the press itself
+     * and by none of its people (WITHHOLD-1, 3.3).
+     */
+    public static void record(DatabaseSession session, Work work,
+                              String event, String state) {
+        happened(session, work, event, state, null);
+    }
+
+    /**
      * Adds to a work's history and sets its state, together: the
      * only place either is written.
      */

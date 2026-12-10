@@ -47,6 +47,7 @@ public class Article {
     private String authors;
     private int corrections;
     private boolean retracted;
+    private boolean withheld;
 
     public int getWorkNo() {
         return workNo;
@@ -217,6 +218,15 @@ public class Article {
 
     public void setRetracted(boolean retracted) {
         this.retracted = retracted;
+    }
+
+    /** Whether the press withholds its text (WITHHOLD-1). */
+    public boolean isWithheld() {
+        return withheld;
+    }
+
+    public void setWithheld(boolean withheld) {
+        this.withheld = withheld;
     }
 
     /** How it is cited: The Stubbs Review 1 (2000), no. 3. */

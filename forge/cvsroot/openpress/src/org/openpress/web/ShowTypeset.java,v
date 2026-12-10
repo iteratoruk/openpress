@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.10.21.14.36;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.06.21.28.19;	author miles;	state Exp;
@@ -20,16 +25,19 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Publication (note PUBLISH-1).  The editors of a journal open its
-issues, one after another; an editor of a paper that its author has
-passed for press publishes it with one button, into the open issue,
-with the next number in the volume.  The article is then anybody's
-to read at the address the paper always had, with its citation, the
-PDF that was passed and the terms; the record of its review stays
-with those who had it.  The first page lists the journals, a journal
-its issues, an issue its articles.  The author is written to.
+@Withholding the text of an article (note WITHHOLD-1).  When the law
+requires it the press, from the shell and by no page, stops sending
+the text of a published article: its abstract and everything typeset
+from it, to anybody.  The article keeps its page, its citation, its
+corrections and its retraction, and a statement by the press stands
+where the text was.  Nothing is deleted.  Change 17: op_withholding,
+one row a work, never changed; the event withheld is nobody's.  Every
+address of a proof of such a work leads to the page of the article.
+Letter article-withheld to the author and the editors of the work.
+The fifth of the terms of publication now says: unless the law
+requires it.
 @
 text
 @/*
@@ -61,6 +69,7 @@ import org.openpress.files.FileStore;
 import org.openpress.journal.Article;
 import org.openpress.journal.Publications;
 import org.openpress.journal.Submissions;
+import org.openpress.journal.Withholdings;
 import org.openpress.typeset.Typesetting;
 import org.openpress.typeset.Typesettings;
 import org.openpress.work.Work;
@@ -79,13 +88,16 @@ public class ShowTypeset implements Action {
     private Works works;
     private Submissions submissions;
     private Publications publications;
+    private Withholdings withholdings;
     private Accounts accounts;
     private Typesettings typesettings;
     private FileStore store;
 
     public ShowTypeset(Works works, Submissions submissions,
-                       Publications publications, Accounts accounts,
+                       Publications publications,
+                       Withholdings withholdings, Accounts accounts,
                        Typesettings typesettings, FileStore store) {
+        this.withholdings = withholdings;
         this.publications = publications;
         this.works = works;
         this.submissions = submissions;
@@ -99,6 +111,12 @@ public class ShowTypeset implements Action {
                                + request.getParameter("number"));
         if (work == null) {
             return Response.notFound();
+        }
+        // Nothing typeset is sent of a work whose text the press
+        // withholds, to anybody: the page of the article says why
+        // (WITHHOLD-1, 4.1).
+        if (withholdings.ofWork(work.getWorkNo()) != null) {
+            return Response.redirect("/works/" + work.getHandle());
         }
         // The PDF of an article is anybody's; the rest is for those
         // who may see the record of the work (PUBLISH-1, 5.3).
@@ -142,6 +160,28 @@ public class ShowTypeset implements Action {
         return typesettings.numbered(Integer.parseInt(text));
     }
 }
+@
+
+
+1.2
+log
+@Publication (note PUBLISH-1).  The editors of a journal open its
+issues, one after another; an editor of a paper that its author has
+passed for press publishes it with one button, into the open issue,
+with the next number in the volume.  The article is then anybody's
+to read at the address the paper always had, with its citation, the
+PDF that was passed and the terms; the record of its review stays
+with those who had it.  The first page lists the journals, a journal
+its issues, an issue its articles.  The author is written to.
+@
+text
+@d30 1
+d49 1
+d55 2
+a56 1
+                       Publications publications, Accounts accounts,
+d58 1
+d72 6
 @
 
 

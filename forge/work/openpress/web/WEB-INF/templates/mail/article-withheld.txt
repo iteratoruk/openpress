@@ -1,0 +1,26 @@
+Subject: The text of an article in ${letter.journal} is withheld
+
+Dear ${letter.name},
+
+Open Press has had to stop sending
+#if letter.yours == "yes"
+the text of your article
+#else
+the text of the article
+#end
+
+    ${letter.title}
+
+which was published in ${letter.journal}.  The press has done this
+because the law required it.
+It is not a retraction: the editors of the journal did not decide it.
+
+The article keeps its place in the journal and its citation, and a
+statement by the press now stands where its text was:
+
+${site}/works/${letter.handle}
+
+Nothing has been deleted.
+
+Open Press
+${site}

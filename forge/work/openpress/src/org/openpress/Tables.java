@@ -60,6 +60,7 @@ public final class Tables {
             SchemaChange.beside(Journals.class, "014-corrections.sql"),
             SchemaChange.beside(Journals.class, "015-withdrawals.sql"),
             SchemaChange.beside(Journals.class, "016-retractions.sql"),
+            SchemaChange.beside(Journals.class, "017-withholdings.sql"),
         };
     }
 

@@ -29,7 +29,8 @@ Status of this Note
    paper may be published as it stands (PRESS-1), and they may be
    about to.  From then the author can only ask: an editor releases
    the paper, or publishes it.  Once it is published it is not
-   taken away (PRESS-1, 4), and this note has no more to say.
+   taken away (PRESS-1, 4; WITHHOLD-1 is the law's exception), and
+   this note has no more to say.
 
    Nothing is deleted.  A withdrawn paper, its reviews and its
    decisions stay where they were, for those who could read them

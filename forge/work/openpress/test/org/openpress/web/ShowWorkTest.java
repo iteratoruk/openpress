@@ -80,6 +80,7 @@ public class ShowWorkTest extends TestCase {
                               new org.openpress.journal.Corrections(scratch.database()),
                     new org.openpress.journal.Withdrawals(scratch.database()),
                     new org.openpress.journal.Retractions(scratch.database()),
+                    new org.openpress.journal.Withholdings(scratch.database()),
                     accounts, typesettings,
                               new Templates(templates,
                                   new Binder(PostgresConverters.registry())));

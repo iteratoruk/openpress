@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.10.21.14.36;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.10.20.43.34;	author miles;	state Exp;
@@ -15,12 +20,19 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The new files of the retraction of articles (note RETRACT-1), which
-the commit before this one left out by my mistake: the note, change
-16, the classes Retraction, Retractions and RetractArticle, their
-tests, the two pages and the letter.  The two commits are one change.
+@Withholding the text of an article (note WITHHOLD-1).  When the law
+requires it the press, from the shell and by no page, stops sending
+the text of a published article: its abstract and everything typeset
+from it, to anybody.  The article keeps its page, its citation, its
+corrections and its retraction, and a statement by the press stands
+where the text was.  Nothing is deleted.  Change 17: op_withholding,
+one row a work, never changed; the event withheld is nobody's.  Every
+address of a proof of such a work leads to the page of the article.
+Letter article-withheld to the author and the editors of the work.
+The fifth of the terms of publication now says: unless the law
+requires it.
 @
 text
 @/*
@@ -194,7 +206,8 @@ public class RetractionPagesTest extends TestCase {
                                           passings, new org.openpress.journal.Withdrawals(scratch.database()),
                     accounts, templates);
             showTypeset = new ShowTypeset(works, submissions, publications,
-                                          accounts, typesettings, store);
+                                          new org.openpress.journal.Withholdings(scratch.database()),
+                    accounts, typesettings, store);
             askReviewers = new AskReviewers(works, reviews,
                     decisions, accounts, templates);
             showWork = new ShowWork(works, submissions, reviews,
@@ -203,6 +216,7 @@ public class RetractionPagesTest extends TestCase {
                     corrections,
                     new org.openpress.journal.Withdrawals(scratch.database()),
                     retractions,
+                    new org.openpress.journal.Withholdings(scratch.database()),
                     accounts, typesettings, templates);
             journals.found("stubbs", "The Stubbs Review");
             stubbs = journals.named("stubbs");
@@ -738,3 +752,19 @@ public class RetractionPagesTest extends TestCase {
     }
 }
 @
+
+
+1.1
+log
+@The new files of the retraction of articles (note RETRACT-1), which
+the commit before this one left out by my mistake: the note, change
+16, the classes Retraction, Retractions and RetractArticle, their
+tests, the two pages and the letter.  The two commits are one change.
+@
+text
+@d172 2
+a173 1
+                                          accounts, typesettings, store);
+d182 1
+@
+

@@ -1,9 +1,14 @@
-head	1.14;
+head	1.15;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.15
+date	2026.12.10.21.14.36;	author miles;	state Exp;
+branches;
+next	1.14;
 
 1.14
 date	2026.12.10.20.43.18;	author miles;	state Exp;
@@ -80,18 +85,19 @@ desc
 @@
 
 
-1.14
+1.15
 log
-@Retracting an article (note RETRACT-1).  An editor of the work signs a
-notice for the editors of the journal, shown before it is signed, and
-it is published beside the article at once.  Nothing is taken away:
-the article keeps its address, its citation and its PDF, and is marked
-as retracted at the head of its page, in its heading and title, and in
-its issue.  One retraction an article, never changed; the state stays
-published and the event is retracted.  Change 16: op_retraction.  Page
-/works/P/N/retraction, the form for the editors of the work and then
-the notice for anybody.  Letter article-retracted to the author and
-the other editors.  A retracted article can still be corrected.
+@Withholding the text of an article (note WITHHOLD-1).  When the law
+requires it the press, from the shell and by no page, stops sending
+the text of a published article: its abstract and everything typeset
+from it, to anybody.  The article keeps its page, its citation, its
+corrections and its retraction, and a statement by the press stands
+where the text was.  Nothing is deleted.  Change 17: op_withholding,
+one row a work, never changed; the event withheld is nobody's.  Every
+address of a proof of such a work leads to the page of the article.
+Letter article-withheld to the author and the editors of the work.
+The fifth of the terms of publication now says: unless the law
+requires it.
 @
 text
 @/*
@@ -144,6 +150,8 @@ import org.openpress.journal.Publications;
 import org.openpress.journal.Rounds;
 import org.openpress.journal.Submissions;
 import org.openpress.journal.Withdrawals;
+import org.openpress.journal.Withholding;
+import org.openpress.journal.Withholdings;
 import org.openpress.typeset.Typesetting;
 import org.openpress.typeset.Typesettings;
 import org.openpress.work.Revision;
@@ -168,6 +176,7 @@ public class ShowWork implements Action {
     private Corrections corrections;
     private Withdrawals withdrawals;
     private Retractions retractions;
+    private Withholdings withholdings;
     private Accounts accounts;
     private Typesettings typesettings;
     private Templates templates;
@@ -176,8 +185,10 @@ public class ShowWork implements Action {
                     Decisions decisions, Revisions revisions,
                     Rounds rounds, Publications publications,
                     Corrections corrections, Withdrawals withdrawals,
-                    Retractions retractions, Accounts accounts,
-                    Typesettings typesettings, Templates templates) {
+                    Retractions retractions, Withholdings withholdings,
+                    Accounts accounts, Typesettings typesettings,
+                    Templates templates) {
+        this.withholdings = withholdings;
         this.retractions = retractions;
         this.corrections = corrections;
         this.withdrawals = withdrawals;
@@ -243,6 +254,15 @@ public class ShowWork implements Action {
                 : WriteReview.rendered(retraction.getWords(), 3));
         values.put("retractedOn", retraction == null ? null
                 : ShowCorrection.day(retraction.getAssertedAt()));
+        // What the press says in the place of the text, if it
+        // withholds it (WITHHOLD-1, 4.2).
+        Withholding withholding = article == null ? null
+                : withholdings.ofWork(work.getWorkNo());
+        values.put("withholding", withholding);
+        values.put("statementHtml", withholding == null ? null
+                : WriteReview.rendered(withholding.getStatement(), 3));
+        values.put("withheldOn", withholding == null ? null
+                : ShowCorrection.day(withholding.getWithheldAt()));
         values.put("corrected", corrected);
         values.put("privy", new Boolean(privy));
         if (privy) {
@@ -371,6 +391,30 @@ public class ShowWork implements Action {
         values.put("returned", reviews.returnedBy(reader, work));
     }
 }
+@
+
+
+1.14
+log
+@Retracting an article (note RETRACT-1).  An editor of the work signs a
+notice for the editors of the journal, shown before it is signed, and
+it is published beside the article at once.  Nothing is taken away:
+the article keeps its address, its citation and its PDF, and is marked
+as retracted at the head of its page, in its heading and title, and in
+its issue.  One retraction an article, never changed; the state stays
+published and the event is retracted.  Change 16: op_retraction.  Page
+/works/P/N/retraction, the form for the editors of the work and then
+the notice for anybody.  Letter article-retracted to the author and
+the other editors.  A retracted article can still be corrected.
+@
+text
+@d51 2
+d77 1
+d86 4
+a89 2
+                    Retractions retractions, Accounts accounts,
+                    Typesettings typesettings, Templates templates) {
+d155 9
 @
 
 

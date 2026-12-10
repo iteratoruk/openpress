@@ -1,9 +1,14 @@
-head	1.19;
+head	1.20;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.20
+date	2026.12.10.21.14.36;	author miles;	state Exp;
+branches;
+next	1.19;
 
 1.19
 date	2026.12.10.20.43.18;	author miles;	state Exp;
@@ -105,18 +110,19 @@ desc
 @@
 
 
-1.19
+1.20
 log
-@Retracting an article (note RETRACT-1).  An editor of the work signs a
-notice for the editors of the journal, shown before it is signed, and
-it is published beside the article at once.  Nothing is taken away:
-the article keeps its address, its citation and its PDF, and is marked
-as retracted at the head of its page, in its heading and title, and in
-its issue.  One retraction an article, never changed; the state stays
-published and the event is retracted.  Change 16: op_retraction.  Page
-/works/P/N/retraction, the form for the editors of the work and then
-the notice for anybody.  Letter article-retracted to the author and
-the other editors.  A retracted article can still be corrected.
+@Withholding the text of an article (note WITHHOLD-1).  When the law
+requires it the press, from the shell and by no page, stops sending
+the text of a published article: its abstract and everything typeset
+from it, to anybody.  The article keeps its page, its citation, its
+corrections and its retraction, and a statement by the press stands
+where the text was.  Nothing is deleted.  Change 17: op_withholding,
+one row a work, never changed; the event withheld is nobody's.  Every
+address of a proof of such a work leads to the page of the article.
+Letter article-withheld to the author and the editors of the work.
+The fifth of the terms of publication now says: unless the law
+requires it.
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -161,6 +167,8 @@ text
                     { class: "org.openpress.journal.Withdrawals",
                       method: "statements" },
                     { class: "org.openpress.journal.Retractions",
+                      method: "statements" },
+                    { class: "org.openpress.journal.Withholdings",
                       method: "statements" },
                     { class: "org.openpress.assertion.Assertions",
                       method: "statements" },
@@ -247,6 +255,12 @@ text
   withdrawals: { class: "org.openpress.journal.Withdrawals",
                  args: [{ ref: "database" }] },
 
+  // Texts the press withholds because the law requires it (note
+  // WITHHOLD-1).  Done from the shell: withholdings withhold
+  // 1999.1/0001 'what the press says in the place of the text'.
+  withholdings: { class: "org.openpress.journal.Withholdings",
+                  args: [{ ref: "database" }] },
+
   // Articles retracted by their editors (note RETRACT-1).
   retractions: { class: "org.openpress.journal.Retractions",
                  args: [{ ref: "database" }] },
@@ -305,8 +319,8 @@ text
                      { ref: "revisions" }, { ref: "rounds" },
                      { ref: "publications" }, { ref: "corrections" },
                      { ref: "withdrawals" }, { ref: "retractions" },
-                     { ref: "accounts" }, { ref: "typesettings" },
-                     { ref: "templates" }] },
+                     { ref: "withholdings" }, { ref: "accounts" },
+                     { ref: "typesettings" }, { ref: "templates" }] },
   retractArticle: { class: "org.openpress.web.RetractArticle",
                     args: [{ ref: "works" }, { ref: "retractions" },
                            { ref: "publications" }, { ref: "accounts" },
@@ -378,8 +392,9 @@ text
                     args: [{ ref: "templates" }, "review/declined.html"] },
   showTypeset: { class: "org.openpress.web.ShowTypeset",
                  args: [{ ref: "works" }, { ref: "submissions" },
-                        { ref: "publications" }, { ref: "accounts" },
-                        { ref: "typesettings" }, { ref: "store" }] },
+                        { ref: "publications" }, { ref: "withholdings" },
+                        { ref: "accounts" }, { ref: "typesettings" },
+                        { ref: "store" }] },
   showSubmissions: { class: "org.openpress.web.ShowSubmissions",
                      args: [{ ref: "journals" }, { ref: "submissions" },
                             { ref: "accounts" }, { ref: "typesettings" },
@@ -566,6 +581,33 @@ text
                           args: ["POST", "/reset/:reset", { ref: "reset" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }
+@
+
+
+1.19
+log
+@Retracting an article (note RETRACT-1).  An editor of the work signs a
+notice for the editors of the journal, shown before it is signed, and
+it is published beside the article at once.  Nothing is taken away:
+the article keeps its address, its citation and its PDF, and is marked
+as retracted at the head of its page, in its heading and title, and in
+its issue.  One retraction an article, never changed; the state stays
+published and the event is retracted.  Change 16: op_retraction.  Page
+/works/P/N/retraction, the form for the editors of the work and then
+the notice for anybody.  Letter article-retracted to the author and
+the other editors.  A retracted article can still be corrected.
+@
+text
+@d44 2
+d131 6
+d195 2
+a196 2
+                     { ref: "accounts" }, { ref: "typesettings" },
+                     { ref: "templates" }] },
+d268 3
+a270 2
+                        { ref: "publications" }, { ref: "accounts" },
+                        { ref: "typesettings" }, { ref: "store" }] },
 @
 
 

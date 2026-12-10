@@ -48,6 +48,8 @@ import org.openpress.journal.Publications;
 import org.openpress.journal.Rounds;
 import org.openpress.journal.Submissions;
 import org.openpress.journal.Withdrawals;
+import org.openpress.journal.Withholding;
+import org.openpress.journal.Withholdings;
 import org.openpress.typeset.Typesetting;
 import org.openpress.typeset.Typesettings;
 import org.openpress.work.Revision;
@@ -72,6 +74,7 @@ public class ShowWork implements Action {
     private Corrections corrections;
     private Withdrawals withdrawals;
     private Retractions retractions;
+    private Withholdings withholdings;
     private Accounts accounts;
     private Typesettings typesettings;
     private Templates templates;
@@ -80,8 +83,10 @@ public class ShowWork implements Action {
                     Decisions decisions, Revisions revisions,
                     Rounds rounds, Publications publications,
                     Corrections corrections, Withdrawals withdrawals,
-                    Retractions retractions, Accounts accounts,
-                    Typesettings typesettings, Templates templates) {
+                    Retractions retractions, Withholdings withholdings,
+                    Accounts accounts, Typesettings typesettings,
+                    Templates templates) {
+        this.withholdings = withholdings;
         this.retractions = retractions;
         this.corrections = corrections;
         this.withdrawals = withdrawals;
@@ -147,6 +152,15 @@ public class ShowWork implements Action {
                 : WriteReview.rendered(retraction.getWords(), 3));
         values.put("retractedOn", retraction == null ? null
                 : ShowCorrection.day(retraction.getAssertedAt()));
+        // What the press says in the place of the text, if it
+        // withholds it (WITHHOLD-1, 4.2).
+        Withholding withholding = article == null ? null
+                : withholdings.ofWork(work.getWorkNo());
+        values.put("withholding", withholding);
+        values.put("statementHtml", withholding == null ? null
+                : WriteReview.rendered(withholding.getStatement(), 3));
+        values.put("withheldOn", withholding == null ? null
+                : ShowCorrection.day(withholding.getWithheldAt()));
         values.put("corrected", corrected);
         values.put("privy", new Boolean(privy));
         if (privy) {

@@ -113,4 +113,7 @@ public class WorkEvent {
 
     /** Its editors retracted the article (RETRACT-1, 3.5). */
     public static final String RETRACTED = "retracted";
+
+    /** The press stopped sending its text (WITHHOLD-1, 3.3). */
+    public static final String WITHHELD = "withheld";
 }

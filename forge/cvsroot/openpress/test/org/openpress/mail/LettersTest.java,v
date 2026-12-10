@@ -1,9 +1,14 @@
-head	1.14;
+head	1.15;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.15
+date	2026.12.10.21.14.36;	author miles;	state Exp;
+branches;
+next	1.14;
 
 1.14
 date	2026.12.10.20.43.18;	author miles;	state Exp;
@@ -80,18 +85,19 @@ desc
 @@
 
 
-1.14
+1.15
 log
-@Retracting an article (note RETRACT-1).  An editor of the work signs a
-notice for the editors of the journal, shown before it is signed, and
-it is published beside the article at once.  Nothing is taken away:
-the article keeps its address, its citation and its PDF, and is marked
-as retracted at the head of its page, in its heading and title, and in
-its issue.  One retraction an article, never changed; the state stays
-published and the event is retracted.  Change 16: op_retraction.  Page
-/works/P/N/retraction, the form for the editors of the work and then
-the notice for anybody.  Letter article-retracted to the author and
-the other editors.  A retracted article can still be corrected.
+@Withholding the text of an article (note WITHHOLD-1).  When the law
+requires it the press, from the shell and by no page, stops sending
+the text of a published article: its abstract and everything typeset
+from it, to anybody.  The article keeps its page, its citation, its
+corrections and its retraction, and a statement by the press stands
+where the text was.  Nothing is deleted.  Change 17: op_withholding,
+one row a work, never changed; the event withheld is nobody's.  Every
+address of a proof of such a work leads to the page of the article.
+Letter article-withheld to the author and the editors of the work.
+The fifth of the terms of publication now says: unless the law
+requires it.
 @
 text
 @/*
@@ -1071,7 +1077,75 @@ public class LettersTest extends TestCase {
                                    + "/works/1999.1/0001/retraction"));
         assertReadsWellInPine(letter);
     }
+
+    /** @@param yours "yes" for the author of the article */
+    private Job aboutAWithholding(String to, String name, String yours) {
+        Map body = new HashMap();
+        body.put("message", "article-withheld");
+        body.put("to", to);
+        body.put("name", name);
+        body.put("yours", yours);
+        body.put("journal", "The Stubbs Review");
+        body.put("title", "The Speculative Public: Who Bought Railway"
+                          + " Shares in 1845?");
+        body.put("handle", "1999.1/0001");
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** WITHHOLD-1, 3.4 */
+    public void testAnAuthorIsToldTheTextIsWithheld() throws Exception {
+        Message letter = letter(aboutAWithholding(
+                "Miles.McCarthy@@example.ac.uk", "Miles McCarthy", "yes"));
+        assertEquals("The text of an article in The Stubbs Review is"
+                     + " withheld", letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Miles McCarthy,") >= 0);
+        assert(text, text.indexOf("the text of your article") >= 0);
+        assert(text, hasLine(text, "    The Speculative Public: Who Bought"
+                                   + " Railway Shares in 1845?"));
+        assert(text, text.indexOf("It is not a retraction") >= 0);
+        assert(text, text.indexOf("Nothing has been deleted") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** WITHHOLD-1, 3.4 */
+    public void testTheEditorsAreToldTheTextIsWithheld() throws Exception {
+        Message letter = letter(aboutAWithholding(
+                "Helen.Cam@@example.ac.uk", "Helen Cam", "no"));
+        assertEquals("The text of an article in The Stubbs Review is"
+                     + " withheld", letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Helen Cam,") >= 0);
+        assert(text, text.indexOf("the text of the article") >= 0);
+        assert(text, text.indexOf("your article") < 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001"));
+        assertReadsWellInPine(letter);
+    }
 }
+@
+
+
+1.14
+log
+@Retracting an article (note RETRACT-1).  An editor of the work signs a
+notice for the editors of the journal, shown before it is signed, and
+it is published beside the article at once.  Nothing is taken away:
+the article keeps its address, its citation and its PDF, and is marked
+as retracted at the head of its page, in its heading and title, and in
+its issue.  One retraction an article, never changed; the state stays
+published and the event is retracted.  Change 16: op_retraction.  Page
+/works/P/N/retraction, the form for the editors of the work and then
+the notice for anybody.  Letter article-retracted to the author and
+the other editors.  A retracted article can still be corrected.
+@
+text
+@d978 50
 @
 
 

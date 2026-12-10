@@ -158,7 +158,8 @@ public class WithdrawalPagesTest extends TestCase {
                                           passings, withdrawals,
                     accounts, templates);
             showTypeset = new ShowTypeset(works, submissions, publications,
-                                          accounts, typesettings, store);
+                                          new org.openpress.journal.Withholdings(scratch.database()),
+                    accounts, typesettings, store);
             askReviewers = new AskReviewers(works, reviews,
                     decisions, accounts, templates);
             showWork = new ShowWork(works, submissions, reviews,
@@ -167,6 +168,7 @@ public class WithdrawalPagesTest extends TestCase {
                     new org.openpress.journal.Corrections(scratch.database()),
                     withdrawals,
                     new org.openpress.journal.Retractions(scratch.database()),
+                    new org.openpress.journal.Withholdings(scratch.database()),
                     accounts, typesettings, templates);
             journals.found("stubbs", "The Stubbs Review");
             stubbs = journals.named("stubbs");

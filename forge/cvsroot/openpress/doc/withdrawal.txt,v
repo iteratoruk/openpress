@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.10.21.14.36;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.10.19.54.52;	author miles;	state Exp;
@@ -15,18 +20,19 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Withdrawing a paper (note WITHDRAW-1).  Until its proof is passed for
-press the author withdraws a paper alone, by one signed act: the state
-becomes withdrawn, the editors and whoever is reviewing it are told,
-its requests for review are closed and nothing more is done with it.
-Nothing is deleted.  Once the proof is passed the author can only ask,
-and an editor of the work releases the paper or publishes it.  Change
-15: op_withdrawal and op_release, neither ever changed.  Page
-/works/P/N/withdrawal; the page of publishing says when the author has
-asked.  Letters paper-withdrawn, review-withdrawn, withdrawal-asked
-and paper-released.  The earlier notes point here.
+@Withholding the text of an article (note WITHHOLD-1).  When the law
+requires it the press, from the shell and by no page, stops sending
+the text of a published article: its abstract and everything typeset
+from it, to anybody.  The article keeps its page, its citation, its
+corrections and its retraction, and a statement by the press stands
+where the text was.  Nothing is deleted.  Change 17: op_withholding,
+one row a work, never changed; the event withheld is nobody's.  Every
+address of a proof of such a work leads to the page of the article.
+Letter article-withheld to the author and the editors of the work.
+The fifth of the terms of publication now says: unless the law
+requires it.
 @
 text
 @Open Press                                                      Miles
@@ -60,7 +66,8 @@ Status of this Note
    paper may be published as it stands (PRESS-1), and they may be
    about to.  From then the author can only ask: an editor releases
    the paper, or publishes it.  Once it is published it is not
-   taken away (PRESS-1, 4), and this note has no more to say.
+   taken away (PRESS-1, 4; WITHHOLD-1 is the law's exception), and
+   this note has no more to say.
 
    Nothing is deleted.  A withdrawn paper, its reviews and its
    decisions stay where they were, for those who could read them
@@ -204,3 +211,24 @@ Status of this Note
    author of the paper asking.  A withdrawn paper submitted again
    and joined to its earlier record.
 @
+
+
+1.1
+log
+@Withdrawing a paper (note WITHDRAW-1).  Until its proof is passed for
+press the author withdraws a paper alone, by one signed act: the state
+becomes withdrawn, the editors and whoever is reviewing it are told,
+its requests for review are closed and nothing more is done with it.
+Nothing is deleted.  Once the proof is passed the author can only ask,
+and an editor of the work releases the paper or publishes it.  Change
+15: op_withdrawal and op_release, neither ever changed.  Page
+/works/P/N/withdrawal; the page of publishing says when the author has
+asked.  Letters paper-withdrawn, review-withdrawn, withdrawal-asked
+and paper-released.  The earlier notes point here.
+@
+text
+@d32 2
+a33 1
+   taken away (PRESS-1, 4), and this note has no more to say.
+@
+

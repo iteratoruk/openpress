@@ -975,4 +975,54 @@ public class LettersTest extends TestCase {
                                    + "/works/1999.1/0001/retraction"));
         assertReadsWellInPine(letter);
     }
+
+    /** @param yours "yes" for the author of the article */
+    private Job aboutAWithholding(String to, String name, String yours) {
+        Map body = new HashMap();
+        body.put("message", "article-withheld");
+        body.put("to", to);
+        body.put("name", name);
+        body.put("yours", yours);
+        body.put("journal", "The Stubbs Review");
+        body.put("title", "The Speculative Public: Who Bought Railway"
+                          + " Shares in 1845?");
+        body.put("handle", "1999.1/0001");
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** WITHHOLD-1, 3.4 */
+    public void testAnAuthorIsToldTheTextIsWithheld() throws Exception {
+        Message letter = letter(aboutAWithholding(
+                "Miles.McCarthy@example.ac.uk", "Miles McCarthy", "yes"));
+        assertEquals("The text of an article in The Stubbs Review is"
+                     + " withheld", letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Miles McCarthy,") >= 0);
+        assert(text, text.indexOf("the text of your article") >= 0);
+        assert(text, hasLine(text, "    The Speculative Public: Who Bought"
+                                   + " Railway Shares in 1845?"));
+        assert(text, text.indexOf("It is not a retraction") >= 0);
+        assert(text, text.indexOf("Nothing has been deleted") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** WITHHOLD-1, 3.4 */
+    public void testTheEditorsAreToldTheTextIsWithheld() throws Exception {
+        Message letter = letter(aboutAWithholding(
+                "Helen.Cam@example.ac.uk", "Helen Cam", "no"));
+        assertEquals("The text of an article in The Stubbs Review is"
+                     + " withheld", letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Helen Cam,") >= 0);
+        assert(text, text.indexOf("the text of the article") >= 0);
+        assert(text, text.indexOf("your article") < 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001"));
+        assertReadsWellInPine(letter);
+    }
 }

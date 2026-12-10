@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.10.21.14.36;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.18.21.51;	author miles;	state Exp;
@@ -15,14 +20,19 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Passing for press (note PRESS-1).  The author of an accepted paper
-may send it again as its final copy, and passes its proof for press
-on the terms of publication, once and for good; the passing is the
-fourth kind of assertion and keeps the terms as they were signed and
-the proof that was shown.  The editors are written to.  No decision
-is made on a final copy.
+@Withholding the text of an article (note WITHHOLD-1).  When the law
+requires it the press, from the shell and by no page, stops sending
+the text of a published article: its abstract and everything typeset
+from it, to anybody.  The article keeps its page, its citation, its
+corrections and its retraction, and a statement by the press stands
+where the text was.  Nothing is deleted.  Change 17: op_withholding,
+one row a work, never changed; the event withheld is nobody's.  Every
+address of a proof of such a work leads to the page of the article.
+Letter article-withheld to the author and the editors of the work.
+The fifth of the terms of publication now says: unless the law
+requires it.
 @
 text
 @The Terms of Publication
@@ -42,9 +52,28 @@ text
    it was published.
 4. The authors say that the article is their own work, that they are
    free to give this leave, and that its publication wrongs nobody.
-5. An article that has been published is not altered and is not
-   taken away.  A correction is published beside it.
+5. An article that has been published is not altered, and is not
+   taken away unless the law requires it.  A correction is published
+   beside it.
 
 Whoever agrees to these terms for an article that has more than one
 author says that every author of it has agreed to them.
 @
+
+
+1.1
+log
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
+@
+text
+@d18 3
+a20 2
+5. An article that has been published is not altered and is not
+   taken away.  A correction is published beside it.
+@
+

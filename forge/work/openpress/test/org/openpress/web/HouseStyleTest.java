@@ -218,6 +218,7 @@ public class HouseStyleTest extends TestCase {
                     new org.openpress.journal.Publications(scratch.database()), new org.openpress.journal.Corrections(scratch.database()),
                     new org.openpress.journal.Withdrawals(scratch.database()),
                     new org.openpress.journal.Retractions(scratch.database()),
+                    new org.openpress.journal.Withholdings(scratch.database()),
                     accounts,
                 typesettings, templates);
         page("work", showWork.answer(browser.with(named)));
@@ -686,6 +687,18 @@ public class HouseStyleTest extends TestCase {
         page("work, retracted, for an editor", showWork.answer(looking));
         page("issue, retracted", showIssue.answer(
                 new Request("r", "GET", "/", atIssue)));
+
+        // Withholding (WITHHOLD-1).  The press withholds the text of
+        // the first article.
+        new org.openpress.journal.Withholdings(scratch.database()).withhold(
+                "1999.1/0001", "Withheld on <legal> advice & *not*"
+                               + " retracted.\n\nNothing is deleted.");
+        page("work, withheld", showWork.answer(
+                new Request("r", "GET", "/", named)));
+        page("work, withheld, for its author",
+             showWork.answer(authorLooking));
+        page("issue, withheld", showIssue.answer(
+                new Request("r", "GET", "/", atIssue)));
     }
 
     private Manuscript paper() {
@@ -736,7 +749,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(116, names.size());
+        assertEquals(119, names.size());
     }
 
     /** 3.1 */

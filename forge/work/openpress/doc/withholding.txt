@@ -1,0 +1,144 @@
+Open Press                                                      Miles
+Note: WITHHOLD-1                                         January 2000
+
+
+                 Withholding the Text of an Article
+
+
+Status of this Note
+
+   This note says how the press itself, when the law requires it,
+   stops sending the text of an article that has been published,
+   while the article keeps its place, its citation and a statement
+   of why.  Comments to the author.
+
+1.  Purpose
+
+   The terms of publication (PRESS-1, 4) said that an article that
+   has been published is not taken away.  They now say: unless the
+   law requires it.
+
+   The press cannot promise more.  In March 1999 the High Court held
+   (Godfrey v Demon Internet) that one who goes on carrying a
+   defamatory text after being told of it has no defence of innocent
+   dissemination under the Defamation Act 1996.  A court may order a
+   text taken down; so may the law of copyright, where an author
+   gave leave that was not theirs to give.  A press that had left
+   itself no way to comply would have to break its machine or its
+   word.
+
+   So there is a way, and it is made narrow (decided January 2000):
+
+   o  It is the press that withholds, not the editors.  The editors
+      judge scholarship, and what they do about a bad article is to
+      retract it (RETRACT-1), which takes nothing away.  Withholding
+      is done at the machine, as a journal is founded, by whoever
+      answers for the press in law.
+
+   o  Only the text goes: the PDF and the abstract.  The page of the
+      article stays at its address with its title, its authors,
+      where it was published, its citation and its handle, so that
+      every citation still leads somewhere and the reader who
+      follows one is told what has happened.
+
+   o  The press says why, in a statement that is published in the
+      place of the text.  An article that vanished without a word
+      would be worse than one that was never published.
+
+   o  Nothing is deleted.  The files stay in the store and the rows
+      in the database.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   to withhold   Of the press: to stop sending the text of an
+                 article to anybody.
+
+   text          Of an article: its abstract, and everything typeset
+                 from any revision of its work, which is every proof
+                 and every log of TeX.
+
+   statement     What the press says in the place of the text: that
+                 it is withheld, and as much of the reason as it is
+                 free to give.
+
+3.  Withholding
+
+   3.1.  The text of an article is withheld from the shell of the
+         machine, by the method "withhold" of the component
+         "withholdings" (CONTAINER, 6.5), which is given the handle
+         of the work and the statement:
+
+            java com.iterator.container.Command /etc/openpress/web \
+                withholdings withhold 1999.1/0001 'The text of ...'
+
+         There is no page for it, and no account has the right.
+
+   3.2.  It MUST be refused, with words for the person at the
+         shell, if there is no such work; if the work is not
+         published; if its text is withheld already; if the
+         statement is empty; and if the statement is longer than
+         2,000 characters.  The statement is kept as REVIEW-2, 4.3,
+         keeps a report, and is in the conventions of TEXT-1.
+
+   3.3.  In one transaction: a row of op_withholding is stored, with
+         the statement; and the event "withheld" is added to the
+         history of the work, in nobody's name.  The state of the
+         work remains "published".
+
+   3.4.  In the same transaction the letter "article-withheld" is
+         queued to the author and to each editor of the work.  It
+         gives the address of the article and none of the statement.
+
+   3.5.  A text is withheld once.  There is no way here to send it
+         again: if the law comes to allow it, that is work for
+         whoever keeps the machine, and for a later note.
+
+4.  What Is No Longer Sent
+
+   4.1.  Nothing typeset from the work is sent to anybody: not its
+         author, not its editors, not those who reviewed it.  Every
+         address of TYPESET-1, 6.4, for the work answers by sending
+         the reader to the page of the article.
+
+   4.2.  The page of the article does not give the abstract or the
+         way to the PDF.  It says in strong words in their place
+         that the text is withheld by Open Press, on what day, and
+         gives the statement in full.
+
+   4.3.  The page no longer invites the reader to copy the article.
+
+   4.4.  The record of the paper, for those who may read it, does
+         not offer its proofs.
+
+5.  What Remains
+
+   5.1.  The page of the article, with its title and authors, its
+         journal, issue and number, its citation, its handle and
+         the days on which it was received, accepted and published;
+         the terms on which it was published; its corrections; and
+         its retraction, if it has one.
+
+   5.2.  Its line in its issue, which says that its text is
+         withheld.
+
+   5.3.  What was written about the paper (reviews, decisions,
+         replies), for those who could read it before: none of that
+         was published.
+
+   5.4.  Every file in the store.
+
+6.  What Is Kept
+
+   6.1.  op_withholding: the number of the work, the statement, and
+         when.  One row a work.  A row is never changed or deleted.
+
+7.  Not Yet Covered
+
+   Sending a text again.  Withholding the title or the names of the
+   authors, or a correction.  A paper that is not yet published.
+   Withholding one revision and not another.  Telling the libraries
+   that keep a copy.  Who at the press may decide, and the record of
+   the demand that was made of it.
