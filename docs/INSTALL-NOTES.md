@@ -2210,3 +2210,39 @@ letter tests without a template. `HouseStyleTest` was green before and
 after: against the do-nothing class its three new pages were ordinary
 pages, so it was never red for this story and proves only that the
 withheld pages, once they existed, keep the house style.
+
+The whole build with withholding, on a recreated test database: 82 test
+classes green in 1261 s.
+
+### The trial of retraction and withholding
+
+Installed by `scripts/provision.sh` and tried from the host through
+Apache, and for withholding through the guest's shell, on a fourth
+invented paper so that the first article stays as it was: `1999.1/0004`,
+"A Third Count of the Subscribers" by Robert Kellaway, typeset, accepted
+by Hannah Whitcombe, passed for press and published as The Stubbs Review
+1 (2000), no. 2.
+
+Retraction: a stranger and the author found nothing at `/retraction`
+(404); the paper's page offered the way to Whitcombe and not to Kellaway;
+Miles McCarthy, the other editor, had the form too. A notice without
+words was refused; it was shown as it would read; it was not signed after
+being changed, nor by the author with the form's own fields; signed as
+shown, it was read by a stranger at its address. The article's page then
+had "Retracted: " in its heading, the strong sentence at its head and the
+notice under "Retraction"; the PDF was still sent; the issue marked it;
+nobody could sign another; a correction could still be made. Letters 119
+and 120: the author and the other editor.
+
+Withholding: `Command ... withholdings withhold` refused a work that is
+not there and one that is not published (`1999.1/0003`, withdrawn), each
+with its words and a status other than 0; withheld the text of
+`1999.1/0004` with a statement; and refused a second time ("withheld
+already"). The article's page then gave the statement in place of the
+abstract and the PDF, without the invitation to copy, and kept its
+citation, handle, terms and retraction; the address of the PDF sent a
+stranger, the author and both editors to the article's page (302), and
+the log's address did the same for an editor; the author's record offered
+no proofs; the issue said "Retracted. Its text is withheld."; the first
+article was untouched. Letters 121 to 123: the author and both editors.
+The article and the issue were read with `lynx -dump` in the guest.

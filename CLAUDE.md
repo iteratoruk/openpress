@@ -1294,7 +1294,10 @@ Update this section as the project moves. Last updated 10 December 2026
   has two withdrawn papers: `1999.1/0002`, which he withdrew himself
   after Grace Hopper (`Grace.Hopper@example.invalid`) had agreed to
   review it, and `1999.1/0003`, passed for press, asked for and released
-  by Hannah Whitcombe.
+  by Hannah Whitcombe. His third, `1999.1/0004`, is The Stubbs Review 1
+  (2000), no. 2: published, retracted by Whitcombe (at
+  `/works/1999.1/0004/retraction`), and its text withheld by the press
+  from the shell. The first article is untouched by these trials.
 - In the installed database (trial of 10 December 2026) `1999.1/0001` has
   three corrections by assertion number: 7, proposed by Miles McCarthy and
   declined by Hannah Whitcombe; 8, his, published as correction 1; 9, hers
