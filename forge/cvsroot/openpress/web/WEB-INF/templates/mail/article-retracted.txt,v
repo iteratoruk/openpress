@@ -1,0 +1,48 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.10.20.43.34;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The new files of the retraction of articles (note RETRACT-1), which
+the commit before this one left out by my mistake: the note, change
+16, the classes Retraction, Retractions and RetractArticle, their
+tests, the two pages and the letter.  The two commits are one change.
+@
+text
+@Subject: An article in ${letter.journal} has been retracted
+
+Dear ${letter.name},
+
+For the editors of ${letter.journal},
+#if letter.yours == "yes"
+${letter.editor} has retracted your article
+#else
+${letter.editor} has retracted the article
+#end
+
+    ${letter.title}
+
+The notice of retraction is signed, and is published beside the
+article.  The article stays where it was, as it was published, and
+is marked as retracted for everybody who reaches it.  The notice is
+at
+
+${site}/works/${letter.handle}/retraction
+
+Open Press
+${site}
+@

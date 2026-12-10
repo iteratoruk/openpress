@@ -1,0 +1,40 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.10.20.43.34;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The new files of the retraction of articles (note RETRACT-1), which
+the commit before this one left out by my mistake: the note, change
+16, the classes Retraction, Retractions and RetractArticle, their
+tests, the two pages and the letter.  The two commits are one change.
+@
+text
+@-- The statements of retraction (note RETRACT-1).  Retractions also
+-- uses those of the decisions, the journals and the issues.
+
+-- name: retraction.insert
+insert into op_retraction (assertion_no, work_no)
+values (:assertionNo, :workNo);
+
+-- name: retraction.ofWork
+-- The retraction of a work, without its text.
+select x.assertion_no, x.work_no, a.revision_no, a.person_no,
+       a.signed_as, a.asserted_at
+  from op_retraction x, op_assertion a
+ where x.work_no = :workNo
+   and a.assertion_no = x.assertion_no;
+@
