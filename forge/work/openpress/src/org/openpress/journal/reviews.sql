@@ -70,9 +70,12 @@ select count(*) as asked
    and r.answer = 'agreed'
    and (exists (select 1 from op_review v
                  where v.request_no = r.request_no)
-        or not exists (select 1 from op_decision d
-                        where d.work_no = r.work_no
-                          and d.last_request_no >= r.request_no));
+        or (not exists (select 1 from op_decision d
+                         where d.work_no = r.work_no
+                           and d.last_request_no >= r.request_no)
+            and not exists (select 1 from op_work_event e
+                             where e.work_no = r.work_no
+                               and e.event = 'withdrawn')));
 
 -- name: request.ofReviewer
 -- What a person has agreed to review and still sees (REVISE-1, 8.2),
@@ -86,9 +89,12 @@ select r.request_no, r.work_no, w.handle, v.title,
    and r.answer = 'agreed'
    and (exists (select 1 from op_review y
                  where y.request_no = r.request_no)
-        or not exists (select 1 from op_decision d
-                        where d.work_no = r.work_no
-                          and d.last_request_no >= r.request_no))
+        or (not exists (select 1 from op_decision d
+                         where d.work_no = r.work_no
+                           and d.last_request_no >= r.request_no)
+            and not exists (select 1 from op_work_event e
+                             where e.work_no = r.work_no
+                               and e.event = 'withdrawn')))
    and w.work_no = r.work_no
    and v.work_no = r.work_no
    and v.revision_no = (select max(x.revision_no) from op_revision x
@@ -113,6 +119,9 @@ select r.request_no, r.work_no, w.handle, r.asked_by,
    and not exists (select 1 from op_decision d
                     where d.work_no = r.work_no
                       and d.last_request_no >= r.request_no)
+   and not exists (select 1 from op_work_event e
+                    where e.work_no = r.work_no
+                      and e.event = 'withdrawn')
    and w.work_no = r.work_no
    and p.person_no = r.asked_by
    and a.person_no = r.asked_by
@@ -152,14 +161,18 @@ select v.assertion_no, v.request_no, v.recommendation, v.note,
  order by v.assertion_no desc;
 
 -- name: request.closed
--- The requests of a work that a decision has closed, which is every
--- one made before a decision on the work (DECISION-1, 6.1).
+-- The requests of a work that are closed: every one made before a
+-- decision on the work (DECISION-1, 6.1), and every one of a work
+-- that has been withdrawn (WITHDRAW-1, 7.2).
 select r.request_no
   from op_review_request r
  where r.work_no = :workNo
-   and exists (select 1 from op_decision d
-                where d.work_no = r.work_no
-                  and d.last_request_no >= r.request_no);
+   and (exists (select 1 from op_decision d
+                 where d.work_no = r.work_no
+                   and d.last_request_no >= r.request_no)
+        or exists (select 1 from op_work_event e
+                    where e.work_no = r.work_no
+                      and e.event = 'withdrawn'));
 
 -- name: request.reviewed
 -- How many requests of the work to the address a review answers
@@ -181,7 +194,10 @@ select r.request_no
    and r.answer = 'agreed'
    and (exists (select 1 from op_review v
                  where v.request_no = r.request_no)
-        or not exists (select 1 from op_decision d
-                        where d.work_no = r.work_no
-                          and d.last_request_no >= r.request_no))
+        or (not exists (select 1 from op_decision d
+                         where d.work_no = r.work_no
+                           and d.last_request_no >= r.request_no)
+            and not exists (select 1 from op_work_event e
+                             where e.work_no = r.work_no
+                               and e.event = 'withdrawn')))
  order by r.request_no desc;

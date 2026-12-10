@@ -107,4 +107,7 @@ public class WorkEvent {
 
     /** A correction was published beside it (CORRECT-1, 4.4). */
     public static final String CORRECTED = "corrected";
+
+    /** Its author took it back, or an editor let it go (WITHDRAW-1). */
+    public static final String WITHDRAWN = "withdrawn";
 }

@@ -1,9 +1,14 @@
-head	1.17;
+head	1.18;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.18
+date	2026.12.10.19.54.52;	author miles;	state Exp;
+branches;
+next	1.17;
 
 1.17
 date	2026.12.10.18.53.44;	author miles;	state Exp;
@@ -95,20 +100,18 @@ desc
 @@
 
 
-1.17
+1.18
 log
-@Corrections of articles (note CORRECT-1).  A published article is
-never altered: what is wrong with it is said in a correction, a signed
-statement published beside it.  Its author proposes one and an editor
-of the work publishes it as it stands or declines it with words to the
-author; an editor may sign one for the editors, published as it is
-signed.  Change 14: op_correction and op_correction_outcome, neither
-ever changed.  Pages /works/P/N/correction (shown, then signed) and
-/works/P/N/corrections/N (anybody's once published; the editors'
-answer).  The article says at its head that it has been corrected and
-gives each correction in full; the issue marks it.  Letters
-correction-proposed, correction-published and correction-declined.
-WORK-1 6.1 and PUBLISH-1 8 amended.
+@Withdrawing a paper (note WITHDRAW-1).  Until its proof is passed for
+press the author withdraws a paper alone, by one signed act: the state
+becomes withdrawn, the editors and whoever is reviewing it are told,
+its requests for review are closed and nothing more is done with it.
+Nothing is deleted.  Once the proof is passed the author can only ask,
+and an editor of the work releases the paper or publishes it.  Change
+15: op_withdrawal and op_release, neither ever changed.  Page
+/works/P/N/withdrawal; the page of publishing says when the author has
+asked.  Letters paper-withdrawn, review-withdrawn, withdrawal-asked
+and paper-released.  The earlier notes point here.
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -149,6 +152,8 @@ text
                     { class: "org.openpress.journal.Issues",
                       method: "statements" },
                     { class: "org.openpress.journal.Corrections",
+                      method: "statements" },
+                    { class: "org.openpress.journal.Withdrawals",
                       method: "statements" },
                     { class: "org.openpress.assertion.Assertions",
                       method: "statements" },
@@ -231,6 +236,10 @@ text
   publications: { class: "org.openpress.journal.Publications",
                   args: [{ ref: "database" }] },
 
+  // Papers withdrawn before publication (note WITHDRAW-1).
+  withdrawals: { class: "org.openpress.journal.Withdrawals",
+                 args: [{ ref: "database" }] },
+
   // Corrections published beside articles (note CORRECT-1).
   corrections: { class: "org.openpress.journal.Corrections",
                  args: [{ ref: "database" }] },
@@ -284,8 +293,12 @@ text
                      { ref: "reviews" }, { ref: "decisions" },
                      { ref: "revisions" }, { ref: "rounds" },
                      { ref: "publications" }, { ref: "corrections" },
-                     { ref: "accounts" }, { ref: "typesettings" },
-                     { ref: "templates" }] },
+                     { ref: "withdrawals" }, { ref: "accounts" },
+                     { ref: "typesettings" }, { ref: "templates" }] },
+  withdrawWork: { class: "org.openpress.web.WithdrawWork",
+                  args: [{ ref: "works" }, { ref: "submissions" },
+                         { ref: "withdrawals" }, { ref: "accounts" },
+                         { ref: "templates" }] },
   proposeCorrection: { class: "org.openpress.web.ProposeCorrection",
                        args: [{ ref: "works" }, { ref: "corrections" },
                               { ref: "publications" }, { ref: "accounts" },
@@ -325,7 +338,8 @@ text
   publishWork: { class: "org.openpress.web.PublishWork",
                  args: [{ ref: "works" }, { ref: "submissions" },
                         { ref: "publications" }, { ref: "passings" },
-                        { ref: "accounts" }, { ref: "templates" }] },
+                        { ref: "withdrawals" }, { ref: "accounts" },
+                        { ref: "templates" }] },
   openIssue: { class: "org.openpress.web.OpenIssue",
                args: [{ ref: "journals" }, { ref: "issues" },
                       { ref: "accounts" }, { ref: "templates" }] },
@@ -427,6 +441,12 @@ text
                                  "/works/:prefix/:number/publication",
                                  { ref: "publishWork" }] },
                         { class: "com.iterator.web.Route",
+                          args: ["GET", "/works/:prefix/:number/withdrawal",
+                                 { ref: "withdrawWork" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/works/:prefix/:number/withdrawal",
+                                 { ref: "withdrawWork" }] },
+                        { class: "com.iterator.web.Route",
                           args: ["GET", "/works/:prefix/:number/correction",
                                  { ref: "proposeCorrection" }] },
                         { class: "com.iterator.web.Route",
@@ -524,6 +544,35 @@ text
                           args: ["POST", "/reset/:reset", { ref: "reset" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }
+@
+
+
+1.17
+log
+@Corrections of articles (note CORRECT-1).  A published article is
+never altered: what is wrong with it is said in a correction, a signed
+statement published beside it.  Its author proposes one and an editor
+of the work publishes it as it stands or declines it with words to the
+author; an editor may sign one for the editors, published as it is
+signed.  Change 14: op_correction and op_correction_outcome, neither
+ever changed.  Pages /works/P/N/correction (shown, then signed) and
+/works/P/N/corrections/N (anybody's once published; the editors'
+answer).  The article says at its head that it has been corrected and
+gives each correction in full; the issue marks it.  Letters
+correction-proposed, correction-published and correction-declined.
+WORK-1 6.1 and PUBLISH-1 8 amended.
+@
+text
+@d40 2
+d123 4
+d180 6
+a185 2
+                     { ref: "accounts" }, { ref: "typesettings" },
+                     { ref: "templates" }] },
+d225 2
+a226 1
+                        { ref: "accounts" }, { ref: "templates" }] },
+d327 6
 @
 
 

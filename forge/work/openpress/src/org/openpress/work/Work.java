@@ -86,4 +86,5 @@ public class Work {
 
     /** Published as an article (PUBLISH-1, 4.4). */
     public static final String PUBLISHED = "published";
+    public static final String WITHDRAWN = "withdrawn";
 }

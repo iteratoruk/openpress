@@ -1,0 +1,77 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>The withdrawal of ${current.title} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>The withdrawal of ${current.title}</h1>
+
+#if withdrawal.standing == "withdrawn"
+#if withdrawal.effect == "withdrawn"
+<p>On ${withdrawal.assertedAt}
+${withdrawal.signedAs} withdrew
+<a href="/works/${work.handle}">${work.handle}</a>
+from ${submission.journalTitle}.</p>
+#else
+<p>On ${withdrawal.assertedAt} ${withdrawal.signedAs},
+having passed its proof for press, asked the editors of
+${submission.journalTitle} to release
+<a href="/works/${work.handle}">${work.handle}</a>.
+On ${withdrawal.releasedAt}
+${withdrawal.releasedAs} released it.</p>
+#end
+
+<p>The paper is withdrawn.  It will not be reviewed further, decided
+on or published.  Nothing has been deleted.</p>
+#elseif published
+<p>On ${withdrawal.assertedAt} ${withdrawal.signedAs},
+having passed its proof for press, asked the editors of
+${submission.journalTitle} to release
+<a href="/works/${work.handle}">${work.handle}</a>.
+The editors published the paper instead.</p>
+#else
+<p>On ${withdrawal.assertedAt} ${withdrawal.signedAs},
+having passed its proof for press, asked the editors of
+${submission.journalTitle} to release
+<a href="/works/${work.handle}">${work.handle}</a>.
+The editors have not released it.
+Until one of them does, it may still be published.</p>
+#end
+
+#if wordsHtml
+<h2>What its author wrote to the editors</h2>
+
+<div class="report">
+$!{wordsHtml}
+</div>
+#else
+<p>Its author wrote nothing to the editors with it.</p>
+#end
+
+#if mayRelease
+<h2>Release the paper</h2>
+
+<p>If you release the paper it is withdrawn, and will not be published.
+That cannot be undone, and its author is written to.  If you judge
+that it should be published all the same, for there may be other
+authors to think of,
+<a href="/works/${work.handle}/publication">publish it</a>.</p>
+
+<form method="post" action="/works/${work.handle}/withdrawal">
+<div><input type="hidden" name="token" value="${form.token}"></div>
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+
+<p><input type="submit" value="Release this paper"></p>
+</form>
+
+#end
+<p>This page is shown to the author of the paper and to its editors,
+and to nobody else.</p>
+#include site/foot.html
+</body>
+</html>

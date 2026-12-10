@@ -160,7 +160,8 @@ public class CorrectionPagesTest extends TestCase {
             showIssue = new ShowIssue(issues, publications, templates);
             showHome = new ShowHome(journals, templates);
             publishWork = new PublishWork(works, submissions, publications,
-                                          passings, accounts, templates);
+                                          passings, new org.openpress.journal.Withdrawals(scratch.database()),
+                    accounts, templates);
             showTypeset = new ShowTypeset(works, submissions, publications,
                                           accounts, typesettings, store);
             askReviewers = new AskReviewers(works, reviews,
@@ -169,6 +170,7 @@ public class CorrectionPagesTest extends TestCase {
                     decisions, revisions, new org.openpress.journal.Rounds(scratch.database()),
                     publications,
                     corrections,
+                    new org.openpress.journal.Withdrawals(scratch.database()),
                     accounts, typesettings, templates);
             journals.found("stubbs", "The Stubbs Review");
             stubbs = journals.named("stubbs");

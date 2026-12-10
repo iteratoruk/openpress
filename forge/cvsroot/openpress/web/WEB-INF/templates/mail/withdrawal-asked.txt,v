@@ -1,0 +1,50 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.10.19.54.52;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Withdrawing a paper (note WITHDRAW-1).  Until its proof is passed for
+press the author withdraws a paper alone, by one signed act: the state
+becomes withdrawn, the editors and whoever is reviewing it are told,
+its requests for review are closed and nothing more is done with it.
+Nothing is deleted.  Once the proof is passed the author can only ask,
+and an editor of the work releases the paper or publishes it.  Change
+15: op_withdrawal and op_release, neither ever changed.  Page
+/works/P/N/withdrawal; the page of publishing says when the author has
+asked.  Letters paper-withdrawn, review-withdrawn, withdrawal-asked
+and paper-released.  The earlier notes point here.
+@
+text
+@Subject: An author asks to withdraw a paper from ${letter.journal}
+
+Dear ${letter.name},
+
+${letter.author} has passed the proof of
+
+    ${letter.title}
+
+for press, and now asks to withdraw the paper.  That is for the
+editors to judge: any editor of the paper can release it, or publish it.
+What its author wrote, and the way to release the paper, are at
+
+${site}/works/${letter.handle}/withdrawal
+
+where you will be asked to sign in.
+
+Open Press
+${site}
+@

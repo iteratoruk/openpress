@@ -271,11 +271,13 @@ public class Decisions {
     /**
      * Whether the editors have finished with a work in that state:
      * it has been accepted or rejected, whatever has followed
-     * (PRESS-1, 3.3).
+     * (PRESS-1, 3.3), or its author has withdrawn it (WITHDRAW-1,
+     * 7.1).
      */
     static boolean finished(String state) {
         return Work.ACCEPTED.equals(state) || Work.REJECTED.equals(state)
-               || Work.PASSED.equals(state) || Work.PUBLISHED.equals(state);
+               || Work.PASSED.equals(state) || Work.PUBLISHED.equals(state)
+               || Work.WITHDRAWN.equals(state);
     }
 
     static boolean isOpen(DatabaseSession session, int workNo) {

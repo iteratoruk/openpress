@@ -1,9 +1,14 @@
-head	1.12;
+head	1.13;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.13
+date	2026.12.10.19.54.52;	author miles;	state Exp;
+branches;
+next	1.12;
 
 1.12
 date	2026.12.10.18.53.44;	author miles;	state Exp;
@@ -70,20 +75,18 @@ desc
 @@
 
 
-1.12
+1.13
 log
-@Corrections of articles (note CORRECT-1).  A published article is
-never altered: what is wrong with it is said in a correction, a signed
-statement published beside it.  Its author proposes one and an editor
-of the work publishes it as it stands or declines it with words to the
-author; an editor may sign one for the editors, published as it is
-signed.  Change 14: op_correction and op_correction_outcome, neither
-ever changed.  Pages /works/P/N/correction (shown, then signed) and
-/works/P/N/corrections/N (anybody's once published; the editors'
-answer).  The article says at its head that it has been corrected and
-gives each correction in full; the issue marks it.  Letters
-correction-proposed, correction-published and correction-declined.
-WORK-1 6.1 and PUBLISH-1 8 amended.
+@Withdrawing a paper (note WITHDRAW-1).  Until its proof is passed for
+press the author withdraws a paper alone, by one signed act: the state
+becomes withdrawn, the editors and whoever is reviewing it are told,
+its requests for review are closed and nothing more is done with it.
+Nothing is deleted.  Once the proof is passed the author can only ask,
+and an editor of the work releases the paper or publishes it.  Change
+15: op_withdrawal and op_release, neither ever changed.  Page
+/works/P/N/withdrawal; the page of publishing says when the author has
+asked.  Letters paper-withdrawn, review-withdrawn, withdrawal-asked
+and paper-released.  The earlier notes point here.
 @
 text
 @/*
@@ -133,6 +136,7 @@ import org.openpress.journal.Revisions;
 import org.openpress.journal.Publications;
 import org.openpress.journal.Rounds;
 import org.openpress.journal.Submissions;
+import org.openpress.journal.Withdrawals;
 import org.openpress.typeset.Typesetting;
 import org.openpress.typeset.Typesettings;
 import org.openpress.work.Revision;
@@ -155,6 +159,7 @@ public class ShowWork implements Action {
     private Rounds rounds;
     private Publications publications;
     private Corrections corrections;
+    private Withdrawals withdrawals;
     private Accounts accounts;
     private Typesettings typesettings;
     private Templates templates;
@@ -162,9 +167,11 @@ public class ShowWork implements Action {
     public ShowWork(Works works, Submissions submissions, Reviews reviews,
                     Decisions decisions, Revisions revisions,
                     Rounds rounds, Publications publications,
-                    Corrections corrections, Accounts accounts,
-                    Typesettings typesettings, Templates templates) {
+                    Corrections corrections, Withdrawals withdrawals,
+                    Accounts accounts, Typesettings typesettings,
+                    Templates templates) {
         this.corrections = corrections;
+        this.withdrawals = withdrawals;
         this.publications = publications;
         this.rounds = rounds;
         this.revisions = revisions;
@@ -320,6 +327,14 @@ public class ShowWork implements Action {
         // (PUBLISH-1, 4.1).
         values.put("mayPublish",
                    new Boolean(publications.mayPublish(reader, work)));
+        // The withdrawal of the paper, for its author and editors;
+        // the way to withdraw it or to ask, for its author; and the
+        // way to release it, for its editors (WITHDRAW-1, 4.1, 5.1).
+        values.put("withdrawal", withdrawals.read(reader, work));
+        String withdrawing = withdrawals.occasion(reader, work);
+        values.put("withdrawing", withdrawing == null ? "" : withdrawing);
+        values.put("mayRelease",
+                   new Boolean(withdrawals.mayRelease(reader, work)));
         // Every correction with its standing, and the way to make
         // one, for the author and the editors of the work alone
         // (CORRECT-1, 5.7).
@@ -334,6 +349,33 @@ public class ShowWork implements Action {
         values.put("returned", reviews.returnedBy(reader, work));
     }
 }
+@
+
+
+1.12
+log
+@Corrections of articles (note CORRECT-1).  A published article is
+never altered: what is wrong with it is said in a correction, a signed
+statement published beside it.  Its author proposes one and an editor
+of the work publishes it as it stands or declines it with words to the
+author; an editor may sign one for the editors, published as it is
+signed.  Change 14: op_correction and op_correction_outcome, neither
+ever changed.  Pages /works/P/N/correction (shown, then signed) and
+/works/P/N/corrections/N (anybody's once published; the editors'
+answer).  The article says at its head that it has been corrected and
+gives each correction in full; the issue marks it.  Letters
+correction-proposed, correction-published and correction-declined.
+WORK-1 6.1 and PUBLISH-1 8 amended.
+@
+text
+@d48 1
+d71 1
+d79 3
+a81 2
+                    Corrections corrections, Accounts accounts,
+                    Typesettings typesettings, Templates templates) {
+d83 1
+d239 8
 @
 
 

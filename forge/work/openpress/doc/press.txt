@@ -190,5 +190,6 @@ Status of this Note
    Publication is the subject of PUBLISH-1.  An editor who finds
    the final copy wanting, other than by not publishing it.  An
    author who does not pass a proof, and reminding.  Each author
-   signing for themselves.  A passing withdrawn before publication.
+   signing for themselves.  (A paper withdrawn after its proof is
+   passed is WITHDRAW-1, 3.2 and 5.)
    Terms that differ from one journal to another.

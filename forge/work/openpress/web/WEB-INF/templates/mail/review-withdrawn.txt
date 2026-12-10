@@ -1,0 +1,23 @@
+Subject: A paper you were asked to review has been withdrawn
+
+Dear ${letter.name},
+
+#if letter.reviewed == "yes"
+You reviewed for ${letter.journal} the paper
+#else
+You were asked to review for ${letter.journal} the paper
+#end
+
+    ${letter.title}
+
+#if letter.reviewed == "yes"
+Its author has since withdrawn it from the journal.  The editors
+thank you for your report, which stays with the record of the paper.
+#else
+Its author has since withdrawn it from the journal, so no review of
+it is needed now, and the page to which you were sent can no longer
+be used.  The editors thank you all the same.
+#end
+
+Open Press
+${site}

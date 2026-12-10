@@ -1,9 +1,14 @@
-head	1.12;
+head	1.13;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.13
+date	2026.12.10.19.54.52;	author miles;	state Exp;
+branches;
+next	1.12;
 
 1.12
 date	2026.12.10.18.53.44;	author miles;	state Exp;
@@ -70,20 +75,18 @@ desc
 @@
 
 
-1.12
+1.13
 log
-@Corrections of articles (note CORRECT-1).  A published article is
-never altered: what is wrong with it is said in a correction, a signed
-statement published beside it.  Its author proposes one and an editor
-of the work publishes it as it stands or declines it with words to the
-author; an editor may sign one for the editors, published as it is
-signed.  Change 14: op_correction and op_correction_outcome, neither
-ever changed.  Pages /works/P/N/correction (shown, then signed) and
-/works/P/N/corrections/N (anybody's once published; the editors'
-answer).  The article says at its head that it has been corrected and
-gives each correction in full; the issue marks it.  Letters
-correction-proposed, correction-published and correction-declined.
-WORK-1 6.1 and PUBLISH-1 8 amended.
+@Withdrawing a paper (note WITHDRAW-1).  Until its proof is passed for
+press the author withdraws a paper alone, by one signed act: the state
+becomes withdrawn, the editors and whoever is reviewing it are told,
+its requests for review are closed and nothing more is done with it.
+Nothing is deleted.  Once the proof is passed the author can only ask,
+and an editor of the work releases the paper or publishes it.  Change
+15: op_withdrawal and op_release, neither ever changed.  Page
+/works/P/N/withdrawal; the page of publishing says when the author has
+asked.  Letters paper-withdrawn, review-withdrawn, withdrawal-asked
+and paper-released.  The earlier notes point here.
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -227,6 +230,36 @@ it is not published until you have.</p>
 on the terms of publication.</p>
 
 #end
+#if withdrawal
+#if withdrawal.standing == "withdrawn"
+<p><a href="/works/${work.handle}/withdrawal">This paper has been withdrawn</a>
+from the journal.</p>
+
+#elseif article
+<p><a href="/works/${work.handle}/withdrawal">Its author asked the editors to release it</a>
+before it was published.</p>
+
+#elseif mayRelease
+<p><strong>Its author has asked to withdraw this paper.</strong>
+<a href="/works/${work.handle}/withdrawal">Read what was asked</a>,
+and release the paper there if you will.</p>
+
+#else
+<p><a href="/works/${work.handle}/withdrawal">Its author has asked the editors to release this paper</a>.
+They have not answered.</p>
+
+#end
+#end
+#if withdrawing == "withdraw"
+<p>If you no longer wish the journal to consider this paper, you may
+<a href="/works/${work.handle}/withdrawal">withdraw it</a>.</p>
+
+#elseif withdrawing == "ask"
+<p>You have passed this paper for press and can no longer withdraw it
+yourself, but you may
+<a href="/works/${work.handle}/withdrawal">ask the editors to release it</a>.</p>
+
+#end
 #each correction in corrections
 #if correction.standing == "published"
 <p><a href="/works/${work.handle}/corrections/${correction.assertionNo}">The correction signed by ${correction.signedAs}
@@ -314,6 +347,26 @@ says more.</p>
 #include site/foot.html
 </body>
 </html>
+@
+
+
+1.12
+log
+@Corrections of articles (note CORRECT-1).  A published article is
+never altered: what is wrong with it is said in a correction, a signed
+statement published beside it.  Its author proposes one and an editor
+of the work publishes it as it stands or declines it with words to the
+author; an editor may sign one for the editors, published as it is
+signed.  Change 14: op_correction and op_correction_outcome, neither
+ever changed.  Pages /works/P/N/correction (shown, then signed) and
+/works/P/N/corrections/N (anybody's once published; the editors'
+answer).  The article says at its head that it has been corrected and
+gives each correction in full; the issue marks it.  Letters
+correction-proposed, correction-published and correction-declined.
+WORK-1 6.1 and PUBLISH-1 8 amended.
+@
+text
+@d142 30
 @
 
 

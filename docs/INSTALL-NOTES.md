@@ -1955,3 +1955,70 @@ installed letter has the old sentence until the next install.
 Left as they are: the days on the pages are of 2026 beside a volume of
 2000, as everywhere; a declined correction stays on the author's record
 for good; an editor is not reminded of a proposal that waits.
+
+## 10 December 2026, evening: withdrawal
+
+The second of the three stories, `openpress/doc/withdrawal.txt`
+(WITHDRAW-1). The decision was the user's: the author withdraws a paper
+alone, by one signed act, at any time before passing its proof for press;
+the editors and reviewers are told and nothing is deleted; after passing,
+the author can only ask, and an editor may release the paper instead of
+publishing it.
+
+### Choices taken on our own recommendation
+
+A withdrawal is the sixth kind of assertion, about the latest revision,
+and its text is what the author wrote to the editors. The words are
+optional when the author withdraws alone and required when the author
+asks, because then somebody has to judge; either way they are at most
+2,000 characters, and a box must be ticked. There is no preview: unlike a
+review or a correction, nobody but the editors reads the words.
+
+The row of `op_withdrawal` says whether the withdrawal took effect as it
+was signed or was asked, and a unique index makes one a work; so an author
+asks once. A release is a row of `op_release`, one a work. As with
+corrections nothing is updated: the standing of a withdrawal is `withdrawn`
+if it took effect or has a release, otherwise `asked`.
+
+An editor releases only a paper whose author has asked; an editor has no
+way to withdraw a paper of their own motion. An editor who publishes
+instead has answered by doing so, and there is no separate act of
+refusing: the page of publishing says in strong words that the author has
+asked, and leads to what was written. A rejected paper is not withdrawn,
+there being nothing left to take back.
+
+A withdrawn work is finished in the sense `Decisions.finished` already
+had, so no decision, revised paper, final copy, passing or publication
+follows; that one method gained the state. Its requests for review are
+closed as a decision closes them. The five statements of `reviews.sql`
+that ask whether a decision has closed a request now also ask whether the
+work's history has the event `withdrawn` (the record, not the convenience
+copy of the state). So a reviewer who had only agreed sees the paper no
+longer, and one who returned a review still does, exactly as after a
+decision.
+
+Letters: `paper-withdrawn` to each editor of the work; `review-withdrawn`
+to the address of each request that no decision had closed, thanking those
+who had returned a review and telling those who had agreed or not yet
+answered that none is needed; `withdrawal-asked` to each editor of the
+work; `paper-released` to the author. The author who withdraws alone gets
+no letter, as the author who passes a proof gets none: the page says what
+was done. Requests are read before the event is recorded, because after it
+they are all closed.
+
+Left for later (WITHDRAW-1, 9): the editors' and authors' lists do not
+show a paper's state, so a withdrawn paper stands in them as before; a
+withdrawal cannot be taken back; a paper submitted again is a new work
+with no tie to the old.
+
+### Red before green
+
+`WithdrawalsTest` (12) against a class that answered no and nothing: 5
+failures and 7 errors, all for the missing behaviour. With the real class
+11 passed; the twelfth was my own miscount (Eileen Power's paper has two
+editors, so two letters), corrected in the test. `ReviewsTest`,
+`ReturnedReviewsTest` and `RoundsTest`, whose statements were widened,
+stayed green. The page tests against a page that answered 404: 7 of 9
+failed (the two that passed assert only that something is absent), five
+letter tests had no template, `HouseStyleTest` failed 6 of 13; all green
+with the page. `HouseStyleTest` has 108 pages.

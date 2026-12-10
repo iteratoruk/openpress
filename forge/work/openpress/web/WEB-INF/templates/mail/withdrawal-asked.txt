@@ -1,0 +1,18 @@
+Subject: An author asks to withdraw a paper from ${letter.journal}
+
+Dear ${letter.name},
+
+${letter.author} has passed the proof of
+
+    ${letter.title}
+
+for press, and now asks to withdraw the paper.  That is for the
+editors to judge: any editor of the paper can release it, or publish it.
+What its author wrote, and the way to release the paper, are at
+
+${site}/works/${letter.handle}/withdrawal
+
+where you will be asked to sign in.
+
+Open Press
+${site}

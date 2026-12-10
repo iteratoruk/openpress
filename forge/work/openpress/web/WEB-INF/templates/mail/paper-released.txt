@@ -1,0 +1,15 @@
+Subject: Your paper is released from ${letter.journal}
+
+Dear ${letter.name},
+
+As you asked, ${letter.editor} has released your paper
+
+    ${letter.title}
+
+It is withdrawn from the journal and will not be published there.
+Nothing has been deleted: the record of the paper is still at
+
+${site}/works/${letter.handle}
+
+Open Press
+${site}

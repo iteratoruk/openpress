@@ -1,0 +1,110 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.10.19.54.52;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Withdrawing a paper (note WITHDRAW-1).  Until its proof is passed for
+press the author withdraws a paper alone, by one signed act: the state
+becomes withdrawn, the editors and whoever is reviewing it are told,
+its requests for review are closed and nothing more is done with it.
+Nothing is deleted.  Once the proof is passed the author can only ask,
+and an editor of the work releases the paper or publishes it.  Change
+15: op_withdrawal and op_release, neither ever changed.  Page
+/works/P/N/withdrawal; the page of publishing says when the author has
+asked.  Letters paper-withdrawn, review-withdrawn, withdrawal-asked
+and paper-released.  The earlier notes point here.
+@
+text
+@<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Withdraw ${current.title} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Withdraw ${current.title}</h1>
+
+<p>You submitted <a href="/works/${work.handle}">${work.handle}</a>
+to ${submission.journalTitle}.</p>
+
+#if occasion == "withdraw"
+<p>If you withdraw it, it is no longer before the journal.  The editors
+are told, and so is anybody who is reviewing it.  It will not be
+reviewed further, decided on or published.  Nothing is deleted: the
+paper and what has been written about it stay where they are, for
+those who could read them.  You may send the paper to the journal
+again, as a new submission.</p>
+
+<p><strong>A withdrawal cannot be undone.</strong></p>
+#else
+<p>You have passed the proof of this paper for press, and the editors
+may be about to publish it.  You can no longer withdraw it yourself,
+but you can ask them to release it.  One of them will release it or
+publish it: that is for the editors to judge.
+You can ask once.</p>
+
+<p><strong>If an editor releases the paper, that cannot be undone.</strong></p>
+#end
+
+<form method="post" action="/works/${work.handle}/withdrawal">
+<div><input type="hidden" name="token" value="${form.token}"></div>
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+
+<h2>What you write to the editors</h2>
+
+#if occasion == "withdraw"
+<p>You need not say why, but you may.</p>
+#else
+<p>Tell the editors why you ask.</p>
+#end
+
+<p>Write it as you would a letter in plain text.  Leave an empty line
+between paragraphs.  *Stars* about a word make it strong and
+_underlines_ give it emphasis.</p>
+
+<p><label for="words">Your words to the editors</label><br>
+<textarea name="words" id="words" rows="8" cols="72">${form.texts.words}</textarea>
+#if form.refusals.words
+<br><strong class="refusal">${form.refusals.words}</strong>
+#end
+</p>
+
+<p><input type="checkbox" name="agreed" id="agreed" value="yes">
+#if occasion == "withdraw"
+<label for="agreed">I withdraw this paper from the journal</label>
+#else
+<label for="agreed">I ask the editors to release this paper</label>
+#end
+#if form.refusals.agreed
+<br><strong class="refusal">${form.refusals.agreed}</strong>
+#end
+</p>
+
+#if occasion == "withdraw"
+<p><input type="submit" value="Withdraw this paper"></p>
+#else
+<p><input type="submit" value="Ask the editors"></p>
+#end
+</form>
+#include site/foot.html
+</body>
+</html>
+@

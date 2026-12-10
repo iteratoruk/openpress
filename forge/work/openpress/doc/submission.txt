@@ -167,7 +167,8 @@ Status of this Note
    Ending an appointment.  A page listing a journal's submissions
    for its editors, and everything else editors do: that is review.
    Submission in SGML (ISO 12083).  A revised paper sent by its
-   author.  Withdrawing a submission.  Fetching the files.  Whether
+   author.  (Withdrawing a submission is WITHDRAW-1.)  Fetching the
+   files.  Whether
    a name in the byline is a given person (WORK-1, 8.2).  A title
    longer than a line is not folded in the letters, and so may run
    past the 72 characters Pine shows.

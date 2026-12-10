@@ -59,6 +59,7 @@ public class Scratch {
         "op_decision", "op_reply", "op_passing",
         "op_issue", "op_article",
         "op_correction", "op_correction_outcome",
+        "op_withdrawal", "op_release",
         "op_refusal", "job", "schema_change"
     };
 
@@ -106,6 +107,7 @@ public class Scratch {
                     org.openpress.journal.Passings.statements(),
                     org.openpress.journal.Issues.statements(),
                     org.openpress.journal.Corrections.statements(),
+                    org.openpress.journal.Withdrawals.statements(),
                     org.openpress.typeset.Typesettings.statements(),
                     JobQueue.statements(),
                 },

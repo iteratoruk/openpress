@@ -1,10 +1,15 @@
-head	1.16;
+head	1.17;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.17
+date	2026.12.10.19.54.52;	author miles;	state Exp;
+branches;
+next	1.16;
 
 1.16
 date	2026.12.10.18.53.44;	author miles;	state Exp;
@@ -97,20 +102,18 @@ desc
 @@
 
 
-1.16
+1.17
 log
-@Corrections of articles (note CORRECT-1).  A published article is
-never altered: what is wrong with it is said in a correction, a signed
-statement published beside it.  Its author proposes one and an editor
-of the work publishes it as it stands or declines it with words to the
-author; an editor may sign one for the editors, published as it is
-signed.  Change 14: op_correction and op_correction_outcome, neither
-ever changed.  Pages /works/P/N/correction (shown, then signed) and
-/works/P/N/corrections/N (anybody's once published; the editors'
-answer).  The article says at its head that it has been corrected and
-gives each correction in full; the issue marks it.  Letters
-correction-proposed, correction-published and correction-declined.
-WORK-1 6.1 and PUBLISH-1 8 amended.
+@Withdrawing a paper (note WITHDRAW-1).  Until its proof is passed for
+press the author withdraws a paper alone, by one signed act: the state
+becomes withdrawn, the editors and whoever is reviewing it are told,
+its requests for review are closed and nothing more is done with it.
+Nothing is deleted.  Once the proof is passed the author can only ask,
+and an editor of the work releases the paper or publishes it.  Change
+15: op_withdrawal and op_release, neither ever changed.  Page
+/works/P/N/withdrawal; the page of publishing says when the author has
+asked.  Letters paper-withdrawn, review-withdrawn, withdrawal-asked
+and paper-released.  The earlier notes point here.
 @
 text
 @/*
@@ -174,6 +177,7 @@ public class Scratch {
         "op_decision", "op_reply", "op_passing",
         "op_issue", "op_article",
         "op_correction", "op_correction_outcome",
+        "op_withdrawal", "op_release",
         "op_refusal", "job", "schema_change"
     };
 
@@ -221,6 +225,7 @@ public class Scratch {
                     org.openpress.journal.Passings.statements(),
                     org.openpress.journal.Issues.statements(),
                     org.openpress.journal.Corrections.statements(),
+                    org.openpress.journal.Withdrawals.statements(),
                     org.openpress.typeset.Typesettings.statements(),
                     JobQueue.statements(),
                 },
@@ -315,6 +320,27 @@ public class Scratch {
         }
     }
 }
+@
+
+
+1.16
+log
+@Corrections of articles (note CORRECT-1).  A published article is
+never altered: what is wrong with it is said in a correction, a signed
+statement published beside it.  Its author proposes one and an editor
+of the work publishes it as it stands or declines it with words to the
+author; an editor may sign one for the editors, published as it is
+signed.  Change 14: op_correction and op_correction_outcome, neither
+ever changed.  Pages /works/P/N/correction (shown, then signed) and
+/works/P/N/corrections/N (anybody's once published; the editors'
+answer).  The article says at its head that it has been corrected and
+gives each correction in full; the issue marks it.  Letters
+correction-proposed, correction-published and correction-declined.
+WORK-1 6.1 and PUBLISH-1 8 amended.
+@
+text
+@d62 1
+d110 1
 @
 
 

@@ -45,6 +45,7 @@ import org.openpress.journal.Revisions;
 import org.openpress.journal.Publications;
 import org.openpress.journal.Rounds;
 import org.openpress.journal.Submissions;
+import org.openpress.journal.Withdrawals;
 import org.openpress.typeset.Typesetting;
 import org.openpress.typeset.Typesettings;
 import org.openpress.work.Revision;
@@ -67,6 +68,7 @@ public class ShowWork implements Action {
     private Rounds rounds;
     private Publications publications;
     private Corrections corrections;
+    private Withdrawals withdrawals;
     private Accounts accounts;
     private Typesettings typesettings;
     private Templates templates;
@@ -74,9 +76,11 @@ public class ShowWork implements Action {
     public ShowWork(Works works, Submissions submissions, Reviews reviews,
                     Decisions decisions, Revisions revisions,
                     Rounds rounds, Publications publications,
-                    Corrections corrections, Accounts accounts,
-                    Typesettings typesettings, Templates templates) {
+                    Corrections corrections, Withdrawals withdrawals,
+                    Accounts accounts, Typesettings typesettings,
+                    Templates templates) {
         this.corrections = corrections;
+        this.withdrawals = withdrawals;
         this.publications = publications;
         this.rounds = rounds;
         this.revisions = revisions;
@@ -232,6 +236,14 @@ public class ShowWork implements Action {
         // (PUBLISH-1, 4.1).
         values.put("mayPublish",
                    new Boolean(publications.mayPublish(reader, work)));
+        // The withdrawal of the paper, for its author and editors;
+        // the way to withdraw it or to ask, for its author; and the
+        // way to release it, for its editors (WITHDRAW-1, 4.1, 5.1).
+        values.put("withdrawal", withdrawals.read(reader, work));
+        String withdrawing = withdrawals.occasion(reader, work);
+        values.put("withdrawing", withdrawing == null ? "" : withdrawing);
+        values.put("mayRelease",
+                   new Boolean(withdrawals.mayRelease(reader, work)));
         // Every correction with its standing, and the way to make
         // one, for the author and the editors of the work alone
         // (CORRECT-1, 5.7).

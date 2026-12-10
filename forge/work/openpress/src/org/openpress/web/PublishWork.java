@@ -34,6 +34,7 @@ import org.openpress.journal.Issue;
 import org.openpress.journal.Passings;
 import org.openpress.journal.Publications;
 import org.openpress.journal.Submissions;
+import org.openpress.journal.Withdrawals;
 import org.openpress.work.Work;
 import org.openpress.work.Works;
 
@@ -48,12 +49,15 @@ public class PublishWork implements Action {
     private Submissions submissions;
     private Publications publications;
     private Passings passings;
+    private Withdrawals withdrawals;
     private Accounts accounts;
     private Templates templates;
 
     public PublishWork(Works works, Submissions submissions,
                        Publications publications, Passings passings,
-                       Accounts accounts, Templates templates) {
+                       Withdrawals withdrawals, Accounts accounts,
+                       Templates templates) {
+        this.withdrawals = withdrawals;
         this.works = works;
         this.submissions = submissions;
         this.publications = publications;
@@ -100,6 +104,9 @@ public class PublishWork implements Action {
         values.put("submission", submissions.ofWork(work.getWorkNo()));
         values.put("passing", passings.read(editor, work));
         values.put("issue", issue);
+        // Its author may have asked to withdraw it (WITHDRAW-1, 5.1).
+        values.put("asked",
+                   new Boolean(withdrawals.read(editor, work) != null));
         return Response.html(templates.render("work/publish.html", values));
     }
 }

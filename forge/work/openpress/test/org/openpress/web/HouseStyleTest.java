@@ -216,6 +216,7 @@ public class HouseStyleTest extends TestCase {
                 new org.openpress.journal.Revisions(scratch.database(), works),
                     new org.openpress.journal.Rounds(scratch.database()),
                     new org.openpress.journal.Publications(scratch.database()), new org.openpress.journal.Corrections(scratch.database()),
+                    new org.openpress.journal.Withdrawals(scratch.database()),
                     accounts,
                 typesettings, templates);
         page("work", showWork.answer(browser.with(named)));
@@ -489,7 +490,8 @@ public class HouseStyleTest extends TestCase {
                                                   templates);
         ShowIssue showIssue = new ShowIssue(issues, publications, templates);
         PublishWork publishWork = new PublishWork(works, submissions,
-                publications, passings, accounts, templates);
+                publications, passings, new org.openpress.journal.Withdrawals(scratch.database()),
+                    accounts, templates);
         Map atJournal = fields(new String[] { "journal", "stubbs" });
         Map atIssue = fields(new String[] { "journal", "stubbs",
                                             "volume", "1", "issue", "1" });
@@ -587,6 +589,69 @@ public class HouseStyleTest extends TestCase {
         page("work, corrected, for an editor", showWork.answer(looking));
         page("issue, corrected", showIssue.answer(
                 new Request("r", "GET", "/", atIssue)));
+
+        // Withdrawal (WITHDRAW-1).  Ada Lovelace submits a second
+        // paper and withdraws it, and a third, which she asks the
+        // editors to release once she has passed its proof for press.
+        org.openpress.journal.Withdrawals withdrawals =
+                new org.openpress.journal.Withdrawals(scratch.database());
+        WithdrawWork withdrawWork = new WithdrawWork(works, submissions,
+                withdrawals, accounts, templates);
+        Work secondPaper = submissions.submit(ada, "stubbs", paper());
+        Map namedSecond = fields(new String[] { "prefix", "1999.1",
+                                                "number", "0002" });
+        Request withdrawer = new Request("r", "POST", "/", namedSecond);
+        SignedIn.signIn(withdrawer.beginSession(), ada);
+        Request withdrawerLooking = new Request("r", "GET", "/",
+                                                namedSecond);
+        SignedIn.signIn(withdrawerLooking.beginSession(), ada);
+        page("work, that may be withdrawn",
+             showWork.answer(withdrawerLooking));
+        page("withdraw", withdrawWork.answer(withdrawerLooking));
+        page("withdraw, refused", withdrawWork.answer(withdrawer.with(fields(
+                new String[] { "token",
+                               token(withdrawWork.answer(withdrawer)),
+                               "words", "It is <not> ready & *never*"
+                                        + " was." }))));
+        withdrawals.withdraw(ada, secondPaper,
+                             "It is <not> ready & *never* was.");
+        page("withdrawn", withdrawWork.answer(withdrawerLooking));
+        page("work, withdrawn", showWork.answer(withdrawerLooking));
+
+        Work thirdPaper = submissions.submit(ada, "stubbs", paper());
+        Typesetting thirdProof = new Typesetting();
+        thirdProof.setTypesettingNo(typesettings.next());
+        thirdProof.setWorkNo(thirdPaper.getWorkNo());
+        thirdProof.setRevisionNo(1);
+        thirdProof.setOutcome(Typesetting.TYPESET);
+        thirdProof.setProof("paper.pdf");
+        thirdProof.setPages(new Integer(12));
+        typesettings.record(thirdProof);
+        decisions.decide(grace, thirdPaper, "accept", "We shall publish it.");
+        passings.pass(ada, works.find("1999.1/0003"),
+                      thirdProof.getTypesettingNo());
+        Map namedThird = fields(new String[] { "prefix", "1999.1",
+                                               "number", "0003" });
+        Request asker = new Request("r", "POST", "/", namedThird);
+        SignedIn.signIn(asker.beginSession(), ada);
+        Request askerLooking = new Request("r", "GET", "/", namedThird);
+        SignedIn.signIn(askerLooking.beginSession(), ada);
+        Request releaser = new Request("r", "GET", "/", namedThird);
+        SignedIn.signIn(releaser.beginSession(), grace);
+        page("withdraw, to ask", withdrawWork.answer(askerLooking));
+        page("withdraw, to ask, refused", withdrawWork.answer(asker.with(
+                fields(new String[] { "token",
+                        token(withdrawWork.answer(asker)),
+                        "agreed", "yes", "words", "" }))));
+        withdrawals.withdraw(ada, works.find("1999.1/0003"),
+                             "A <better> offer & no more.");
+        page("withdrawn, asked", withdrawWork.answer(askerLooking));
+        page("withdrawn, asked, for an editor",
+             withdrawWork.answer(releaser));
+        page("work, withdrawal asked", showWork.answer(releaser));
+        page("publish, withdrawal asked", publishWork.answer(releaser));
+        withdrawals.release(grace, works.find("1999.1/0003"));
+        page("withdrawn, released", withdrawWork.answer(askerLooking));
     }
 
     private Manuscript paper() {
@@ -637,7 +702,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(96, names.size());
+        assertEquals(108, names.size());
     }
 
     /** 3.1 */
@@ -764,7 +829,9 @@ public class HouseStyleTest extends TestCase {
                              "revise, changed", "press, no proof",
                              "press, refused", "publish, no issue",
                              "issues, refused", "correct, refused",
-                             "correct, changed", "correction, refused" };
+                             "correct, changed", "correction, refused",
+                             "withdraw, refused",
+                             "withdraw, to ask, refused" };
         for (int i = 0; i < refused.length; i++) {
             String text = text(refused[i]);
             assert(refused[i] + " shows no refusal",

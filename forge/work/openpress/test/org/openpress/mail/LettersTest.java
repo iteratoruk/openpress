@@ -820,4 +820,106 @@ public class LettersTest extends TestCase {
                                    + "/works/1999.1/0001/corrections/7"));
         assertReadsWellInPine(letter);
     }
+
+    private Job aboutAWithdrawal(String kind, String to, String name,
+                                 String reviewed) {
+        Map body = new HashMap();
+        if (reviewed != null) {
+            body.put("reviewed", reviewed);
+        }
+        body.put("message", kind);
+        body.put("to", to);
+        body.put("name", name);
+        body.put("journal", "The Stubbs Review");
+        body.put("title", "The Speculative Public: Who Bought Railway"
+                          + " Shares in 1845?");
+        body.put("handle", "1999.1/0001");
+        body.put("editor", "Helen Cam");
+        body.put("author", "Miles McCarthy");
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** WITHDRAW-1, 6.1 */
+    public void testTheEditorsAreToldAPaperIsWithdrawn() throws Exception {
+        Message letter = letter(aboutAWithdrawal("paper-withdrawn",
+                "Helen.Cam@example.ac.uk", "Helen Cam", null));
+        assertEquals("A paper for The Stubbs Review has been withdrawn",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Helen Cam,") >= 0);
+        assert(text, text.indexOf("Miles McCarthy has withdrawn the paper")
+                     >= 0);
+        assert(text, hasLine(text, "    The Speculative Public: Who Bought"
+                                   + " Railway Shares in 1845?"));
+        assert(text, text.indexOf("Nothing has been deleted") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001/withdrawal"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** WITHDRAW-1, 6.2 */
+    public void testAReviewerWhoHadYetToReviewIsToldNoneIsNeeded()
+            throws Exception {
+        Message letter = letter(aboutAWithdrawal("review-withdrawn",
+                "F.Stenton@example.org", "F. M. Stenton", "no"));
+        assertEquals("A paper you were asked to review has been withdrawn",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear F. M. Stenton,") >= 0);
+        assert(text, text.indexOf("You were asked to review for The Stubbs"
+                                  + " Review") >= 0);
+        assert(text, text.indexOf("no review of") >= 0);
+        assert(text, text.indexOf("your report") < 0);
+        assertReadsWellInPine(letter);
+    }
+
+    /** WITHDRAW-1, 6.2 */
+    public void testAReviewerWhoReviewedIsThanked() throws Exception {
+        Message letter = letter(aboutAWithdrawal("review-withdrawn",
+                "F.Stenton@example.org", "F. M. Stenton", "yes"));
+        assertEquals("A paper you were asked to review has been withdrawn",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("You reviewed for The Stubbs Review")
+                     >= 0);
+        assert(text, text.indexOf("thank you for your report") >= 0);
+        assert(text, text.indexOf("no review of") < 0);
+        assertReadsWellInPine(letter);
+    }
+
+    /** WITHDRAW-1, 4.4 */
+    public void testTheEditorsAreToldAnAuthorAsksToWithdraw()
+            throws Exception {
+        Message letter = letter(aboutAWithdrawal("withdrawal-asked",
+                "Helen.Cam@example.ac.uk", "Helen Cam", null));
+        assertEquals("An author asks to withdraw a paper from The Stubbs"
+                     + " Review", letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Helen Cam,") >= 0);
+        assert(text, text.indexOf("Miles McCarthy has passed the proof of")
+                     >= 0);
+        assert(text, text.indexOf("release it, or publish it") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001/withdrawal"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** WITHDRAW-1, 5.2 */
+    public void testAnAuthorIsToldThePaperIsReleased() throws Exception {
+        Message letter = letter(aboutAWithdrawal("paper-released",
+                "Miles.McCarthy@example.ac.uk", "Miles McCarthy", null));
+        assertEquals("Your paper is released from The Stubbs Review",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Miles McCarthy,") >= 0);
+        assert(text, text.indexOf("As you asked, Helen Cam has released"
+                                  + " your paper") >= 0);
+        assert(text, text.indexOf("will not be published") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001"));
+        assertReadsWellInPine(letter);
+    }
 }

@@ -99,6 +99,7 @@ public class ReviewPagesTest extends TestCase {
                     new org.openpress.journal.Revisions(scratch.database(), works),
                     new org.openpress.journal.Rounds(scratch.database()),
                     new org.openpress.journal.Publications(scratch.database()), new org.openpress.journal.Corrections(scratch.database()),
+                    new org.openpress.journal.Withdrawals(scratch.database()),
                     accounts,
                     new Typesettings(scratch.database(), works), templates);
             showAccount = new ShowAccount(accounts, submissions, journals,

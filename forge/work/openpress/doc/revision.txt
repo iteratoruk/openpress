@@ -226,7 +226,7 @@ Status of this Note
 10. Not Yet Covered
 
    A date by which the revised paper is wanted, and reminding.  An
-   author who withdraws.  Showing what changed between two
-   revisions.  A reply with a paper that mends a proof.  The
+   author who withdraws (now WITHDRAW-1).  Showing what changed
+   between two revisions.  A reply with a paper that mends a proof.  The
    revised paper in the editors' list of submissions (EDITOR-1).
    The second round is the subject of ROUND-1.

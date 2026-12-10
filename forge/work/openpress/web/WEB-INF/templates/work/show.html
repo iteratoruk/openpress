@@ -139,6 +139,36 @@ it is not published until you have.</p>
 on the terms of publication.</p>
 
 #end
+#if withdrawal
+#if withdrawal.standing == "withdrawn"
+<p><a href="/works/${work.handle}/withdrawal">This paper has been withdrawn</a>
+from the journal.</p>
+
+#elseif article
+<p><a href="/works/${work.handle}/withdrawal">Its author asked the editors to release it</a>
+before it was published.</p>
+
+#elseif mayRelease
+<p><strong>Its author has asked to withdraw this paper.</strong>
+<a href="/works/${work.handle}/withdrawal">Read what was asked</a>,
+and release the paper there if you will.</p>
+
+#else
+<p><a href="/works/${work.handle}/withdrawal">Its author has asked the editors to release this paper</a>.
+They have not answered.</p>
+
+#end
+#end
+#if withdrawing == "withdraw"
+<p>If you no longer wish the journal to consider this paper, you may
+<a href="/works/${work.handle}/withdrawal">withdraw it</a>.</p>
+
+#elseif withdrawing == "ask"
+<p>You have passed this paper for press and can no longer withdraw it
+yourself, but you may
+<a href="/works/${work.handle}/withdrawal">ask the editors to release it</a>.</p>
+
+#end
 #each correction in corrections
 #if correction.standing == "published"
 <p><a href="/works/${work.handle}/corrections/${correction.assertionNo}">The correction signed by ${correction.signedAs}

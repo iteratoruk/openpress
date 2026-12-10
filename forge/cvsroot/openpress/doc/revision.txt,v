@@ -1,9 +1,14 @@
-head	1.3;
+head	1.4;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.10.19.54.52;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.06.18.21.51;	author miles;	state Exp;
@@ -25,14 +30,18 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@Passing for press (note PRESS-1).  The author of an accepted paper
-may send it again as its final copy, and passes its proof for press
-on the terms of publication, once and for good; the passing is the
-fourth kind of assertion and keeps the terms as they were signed and
-the proof that was shown.  The editors are written to.  No decision
-is made on a final copy.
+@Withdrawing a paper (note WITHDRAW-1).  Until its proof is passed for
+press the author withdraws a paper alone, by one signed act: the state
+becomes withdrawn, the editors and whoever is reviewing it are told,
+its requests for review are closed and nothing more is done with it.
+Nothing is deleted.  Once the proof is passed the author can only ask,
+and an editor of the work releases the paper or publishes it.  Change
+15: op_withdrawal and op_release, neither ever changed.  Page
+/works/P/N/withdrawal; the page of publishing says when the author has
+asked.  Letters paper-withdrawn, review-withdrawn, withdrawal-asked
+and paper-released.  The earlier notes point here.
 @
 text
 @Open Press                                                      Miles
@@ -263,10 +272,27 @@ Status of this Note
 10. Not Yet Covered
 
    A date by which the revised paper is wanted, and reminding.  An
-   author who withdraws.  Showing what changed between two
-   revisions.  A reply with a paper that mends a proof.  The
+   author who withdraws (now WITHDRAW-1).  Showing what changed
+   between two revisions.  A reply with a paper that mends a proof.  The
    revised paper in the editors' list of submissions (EDITOR-1).
    The second round is the subject of ROUND-1.
+@
+
+
+1.3
+log
+@Passing for press (note PRESS-1).  The author of an accepted paper
+may send it again as its final copy, and passes its proof for press
+on the terms of publication, once and for good; the passing is the
+fourth kind of assertion and keeps the terms as they were signed and
+the proof that was shown.  The editors are written to.  No decision
+is made on a final copy.
+@
+text
+@d229 2
+a230 2
+   author who withdraws.  Showing what changed between two
+   revisions.  A reply with a paper that mends a proof.  The
 @
 
 

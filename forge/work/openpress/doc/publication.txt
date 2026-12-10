@@ -204,6 +204,8 @@ Status of this Note
    Export of the citation for BibTeX.  A resolver for handles.  An issue with a
    name or an editorial of its own.  A journal that begins at a
    later volume because it was printed before.  Telling the
-   reviewers and the other editors that an article is out.  Withdrawal.
+   reviewers and the other editors that an article is out.
+   (Withdrawal before publication is WITHDRAW-1; the page of 4.2
+   says when the author of the paper has asked for it.)
    A description of the article in the head of its page for the
    indexing programs.

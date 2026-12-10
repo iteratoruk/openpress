@@ -15,6 +15,12 @@ of <a href="/works/${work.handle}">${work.handle}</a> for press.
 is what will be published, on
 <a href="/works/${work.handle}/press">the terms that were agreed to</a>.</p>
 
+#if asked
+<p><strong>The author has asked to withdraw this paper.</strong>
+<a href="/works/${work.handle}/withdrawal">Read what was asked</a>
+before you publish it: you may release the paper instead.</p>
+
+#end
 #if issue
 <p>It will be an article of
 ${issue.journalTitle}, volume ${issue.volume} (${issue.year}), issue ${issue.issue},

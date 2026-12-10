@@ -1,0 +1,57 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.10.19.54.52;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Withdrawing a paper (note WITHDRAW-1).  Until its proof is passed for
+press the author withdraws a paper alone, by one signed act: the state
+becomes withdrawn, the editors and whoever is reviewing it are told,
+its requests for review are closed and nothing more is done with it.
+Nothing is deleted.  Once the proof is passed the author can only ask,
+and an editor of the work releases the paper or publishes it.  Change
+15: op_withdrawal and op_release, neither ever changed.  Page
+/works/P/N/withdrawal; the page of publishing says when the author has
+asked.  Letters paper-withdrawn, review-withdrawn, withdrawal-asked
+and paper-released.  The earlier notes point here.
+@
+text
+@-- The statements of withdrawal (note WITHDRAW-1).  Withdrawals also
+-- uses those of the decisions, the journals and the reviews.
+
+-- name: withdrawal.insert
+insert into op_withdrawal (assertion_no, work_no, effect)
+values (:assertionNo, :workNo, :effect);
+
+-- name: withdrawal.ofWork
+-- The withdrawal of a work, without its text.
+select x.assertion_no, x.work_no, x.effect, a.revision_no, a.person_no,
+       a.signed_as, a.asserted_at
+  from op_withdrawal x, op_assertion a
+ where x.work_no = :workNo
+   and a.assertion_no = x.assertion_no;
+
+-- name: release.insert
+insert into op_release (assertion_no, work_no, released_by, released_at)
+values (:assertionNo, :workNo, :releasedBy, 'now'::datetime);
+
+-- name: release.ofWork
+-- Who released a work, and when.
+select r.released_by, p.name as released_as, r.released_at
+  from op_release r, op_person p
+ where r.work_no = :workNo
+   and p.person_no = r.released_by;
+@

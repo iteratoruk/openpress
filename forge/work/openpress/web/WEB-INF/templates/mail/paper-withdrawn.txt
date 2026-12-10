@@ -1,0 +1,18 @@
+Subject: A paper for ${letter.journal} has been withdrawn
+
+Dear ${letter.name},
+
+${letter.author} has withdrawn the paper
+
+    ${letter.title}
+
+from the journal.  It will not be reviewed further, decided on or
+published, and whoever was reviewing it has been told.
+Nothing has been deleted.  What its author wrote to the editors is at
+
+${site}/works/${letter.handle}/withdrawal
+
+where you will be asked to sign in.
+
+Open Press
+${site}
