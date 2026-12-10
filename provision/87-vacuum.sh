@@ -1,4 +1,4 @@
-describe="Vacuum the test database every hour and at every boot: PostgreSQL 6.5 never does so by itself, and the tests make and drop tables all day"
+describe="Vacuum the test database at every boot, and not from cron: PostgreSQL 6.5 never does so by itself, and a vacuum that meets a running test wrecks the database"
 
 # Every test of Open Press makes its tables in openpress_test and drops
 # them again. PostgreSQL 6.5 keeps the dead rows of its system tables until
@@ -8,8 +8,18 @@ describe="Vacuum the test database every hour and at every boot: PostgreSQL 6.5 
 #
 # Potato's package vacuums every database at four in the morning
 # (/etc/cron.d/postgresql). This machine is switched off at night, so that
-# never happens. Hence an hourly vacuum of the test database while the
-# machine is up, and one shortly after it starts.
+# never happens. Hence a vacuum of the test database shortly after the
+# machine starts.
+#
+# Until 10 December 2026 there was an hourly one from cron as well
+# (/etc/cron.d/openpress-vacuum, minute 37). That day it met a test that
+# was making a table: pg_relcheck lost the table's constraints
+# ("RelCheckFetch: 2 record not found"), the table could be neither read
+# nor dropped, and every later test failed until the database was dropped
+# and created. 6.5's VACUUM is not safe beside CREATE TABLE in another
+# backend. The test database is now dropped and created before a whole
+# build, which does what the hourly vacuum was for, so the cron line is
+# removed and this step takes it away from a machine that has it.
 
 verify() {
   guest_root --via telnet --timeout 300 "$(cat provision/checks/vacuum.sh)"
@@ -19,12 +29,7 @@ apply() {
   guest_root --timeout 600 '
     set -e
     PATH=/sbin:/usr/sbin:$PATH
-    cat > /etc/cron.d/openpress-vacuum <<"CRON"
-# The test database of Open Press, vacuumed every hour (provisioning step
-# 87-vacuum). VACUUM reports each table as DEBUG even with -q; those lines
-# are dropped, so that cron mails postgres only what went wrong.
-37 * * * * postgres psql -q -d openpress_test -c vacuum 2>&1 | grep -v "^DEBUG:"
-CRON
+    rm -f /etc/cron.d/openpress-vacuum
     cat > /etc/init.d/openpress-vacuum <<"SCRIPT"
 #!/bin/sh
 # Vacuum the test database of Open Press once the machine is up

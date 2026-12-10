@@ -55,7 +55,7 @@ check "Tomcat gives a servlet mapped to /* its requests" --via telnet --timeout 
 check "headers, cookies and posted forms reach Tomcat through Apache" --via telnet --timeout 300 "$(cat provision/checks/tomcat-ajp.sh)"
 check "the disk is driven by DMA, and will be after a boot" --root --via telnet --timeout 120 "$(cat provision/checks/disk-dma.sh)"
 check "cron is running" --via telnet 'test -x /usr/sbin/cron && ps ax | grep "[/]usr/sbin/cron" >/dev/null'
-check "the test database is vacuumed every hour and at every boot" --root --via telnet --timeout 300 "$(cat provision/checks/vacuum.sh)"
+check "the test database is vacuumed at every boot and not from cron" --root --via telnet --timeout 300 "$(cat provision/checks/vacuum.sh)"
 check "Postfix keeps mail for outside addresses and can send nothing" --root --via telnet --timeout 120 "$(cat provision/checks/postfix.sh)"
 check "Lynx, nsgmls with the HTML 4.01 DTDs and mutt are installed" --via telnet --timeout 120 "$(cat provision/checks/readers.sh)"
 check "Open Press answers through Apache, with sessions and its registration form, and sends its letters" --root --via telnet --timeout 300 "$(cat provision/checks/openpress.sh)"

@@ -2022,3 +2022,16 @@ stayed green. The page tests against a page that answered 404: 7 of 9
 failed (the two that passed assert only that something is absent), five
 letter tests had no template, `HouseStyleTest` failed 6 of 13; all green
 with the page. `HouseStyleTest` has 108 pages.
+
+### The hourly vacuum removed
+
+Decided by the user on 10 December 2026, after the collision recorded
+above: cron's hourly `vacuum` of `openpress_test` is gone. The test
+database is dropped and created before every whole build, which keeps it
+small, so the hourly vacuum did little good and could do harm whenever a
+build spanned minute 37. Step `87-vacuum` now removes
+`/etc/cron.d/openpress-vacuum` from a machine that has it and installs
+only the vacuum at boot; its check requires the cron file to be absent.
+The README's table of steps and `tests/provision.test.sh` say the same.
+The alternative, leaving the line and starting builds clear of minute 37,
+was a rule for people to remember; this one is a property of the machine.

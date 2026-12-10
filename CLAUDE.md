@@ -157,7 +157,8 @@ This cycle was proven on 1 December 2026 with QEMU 10.2.1.
   (step `45-disk-dma`): in programmed I/O every word stops the virtual
   machine and a build ran over forty minutes. `qemu-monitor 'info kvm'`
   says which is in use. **The test database must be vacuumed** (step
-  `87-vacuum`, hourly and at boot): the tests make and drop tables
+  `87-vacuum`, at boot; the hourly cron line was removed on 10 December
+  2026, below): the tests make and drop tables
   constantly, 6.5 never vacuums by itself, and potato's 04:00 maintenance
   never runs on a machine that is off at night. Bloated to 280 MB it made
   a build take four minutes; vacuumed, 82 s; recreated, 67 s. 6.5's vacuum
@@ -1216,22 +1217,26 @@ Update this section as the project moves. Last updated 10 December 2026
   with `ps ax | grep "[v]acuum"` first. Dropped during the boot's vacuum
   (`/etc/rc2.d/S92openpress-vacuum`, up to five minutes after boot), a
   backend died and the database was left listed without its directory;
-  dropping and creating it again mended that. **And cron's hourly vacuum
-  (minute 37) can wreck a build**: on 10 December 2026 it met a test's
-  `create table`, `pg_relcheck` lost a table's constraints
-  ("RelCheckFetch: 2 record not found"), and every later test failed
-  until the database was recreated. Until that is settled, start a whole
-  build so that it does not span minute 37.
+  dropping and creating it again mended that. **A vacuum beside a
+  running test wrecks the database**: on 10 December 2026 cron's hourly
+  vacuum (minute 37) met a test's `create table`, `pg_relcheck` lost a
+  table's constraints ("RelCheckFetch: 2 record not found"), and every
+  later test failed until the database was recreated. The cron line was
+  removed that day by decision (step `87-vacuum` now takes
+  `/etc/cron.d/openpress-vacuum` away and its check requires it gone);
+  only the boot's vacuum remains. Never vacuum `openpress_test` while a
+  build runs, and do not run `provision.sh` during one (its check of
+  step 87 vacuums).
 - `iterator-build` runs each test class with `-Xmx128m` (BUILD 3.3,
   6 December 2026): JUnit 2 keeps every test object of a class, with what
   its `setUp` made, until the class is done, about 2 MB a test in
   `openpress`'s page tests, and a class of seventeen ran out of the default
   heap. A whole build is now 76 test classes and takes about fifteen minutes.
 - A session of many builds bloats `openpress_test` by about 45 MB a build
-  (measured 6 December 2026), faster than the hourly vacuum mends, and
-  6.5's vacuum does not shrink the catalogue's indexes: recreate it when
-  test classes take over half a minute each. Not automated: in a
-  session of many builds, drop and create it before each full build.
+  (measured 6 December 2026), and 6.5's vacuum does not shrink the
+  catalogue's indexes: recreate it when test classes take over half a
+  minute each. Not automated: drop and create it before each full build,
+  which is now the only thing that keeps it small while the machine is up.
 - `iterator-web` sends files (note `doc/web-4.txt`, WEB-4):
   `Response.file(type, file)` (no text; `getFile()`), sent a piece at a
   time with no character set, though Tomcat 3.0 adds `charset=iso-8859-1`
