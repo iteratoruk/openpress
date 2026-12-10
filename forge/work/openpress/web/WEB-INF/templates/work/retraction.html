@@ -1,0 +1,28 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>The retraction of ${current.title} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>The retraction of ${current.title}</h1>
+
+<p>On ${day} the editors of
+<a href="/journals/${article.journalCode}">${article.journalTitle}</a>
+retracted the article
+<a href="/works/${work.handle}">${article.citation}</a>.
+The article is left where it was, as it was published, so that it
+can be seen what was retracted.</p>
+
+<h2>The notice</h2>
+
+<div class="report">
+$!{noticeHtml}
+</div>
+
+<p>Signed by ${retraction.signedAs}, for the editors of ${article.journalTitle}.</p>
+#include site/foot.html
+</body>
+</html>

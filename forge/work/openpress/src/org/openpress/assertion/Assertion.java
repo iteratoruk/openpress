@@ -45,6 +45,9 @@ public class Assertion {
     /** The kind of a withdrawal of a paper (note WITHDRAW-1). */
     public static final String WITHDRAWAL = "withdrawal";
 
+    /** The kind of a retraction of an article (note RETRACT-1). */
+    public static final String RETRACTION = "retraction";
+
     private int assertionNo;
     private String kind;
     private int workNo;

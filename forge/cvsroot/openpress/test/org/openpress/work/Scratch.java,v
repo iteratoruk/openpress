@@ -1,10 +1,15 @@
-head	1.17;
+head	1.18;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.18
+date	2026.12.10.20.43.18;	author miles;	state Exp;
+branches;
+next	1.17;
 
 1.17
 date	2026.12.10.19.54.52;	author miles;	state Exp;
@@ -102,18 +107,18 @@ desc
 @@
 
 
-1.17
+1.18
 log
-@Withdrawing a paper (note WITHDRAW-1).  Until its proof is passed for
-press the author withdraws a paper alone, by one signed act: the state
-becomes withdrawn, the editors and whoever is reviewing it are told,
-its requests for review are closed and nothing more is done with it.
-Nothing is deleted.  Once the proof is passed the author can only ask,
-and an editor of the work releases the paper or publishes it.  Change
-15: op_withdrawal and op_release, neither ever changed.  Page
-/works/P/N/withdrawal; the page of publishing says when the author has
-asked.  Letters paper-withdrawn, review-withdrawn, withdrawal-asked
-and paper-released.  The earlier notes point here.
+@Retracting an article (note RETRACT-1).  An editor of the work signs a
+notice for the editors of the journal, shown before it is signed, and
+it is published beside the article at once.  Nothing is taken away:
+the article keeps its address, its citation and its PDF, and is marked
+as retracted at the head of its page, in its heading and title, and in
+its issue.  One retraction an article, never changed; the state stays
+published and the event is retracted.  Change 16: op_retraction.  Page
+/works/P/N/retraction, the form for the editors of the work and then
+the notice for anybody.  Letter article-retracted to the author and
+the other editors.  A retracted article can still be corrected.
 @
 text
 @/*
@@ -177,7 +182,7 @@ public class Scratch {
         "op_decision", "op_reply", "op_passing",
         "op_issue", "op_article",
         "op_correction", "op_correction_outcome",
-        "op_withdrawal", "op_release",
+        "op_withdrawal", "op_release", "op_retraction",
         "op_refusal", "job", "schema_change"
     };
 
@@ -226,6 +231,7 @@ public class Scratch {
                     org.openpress.journal.Issues.statements(),
                     org.openpress.journal.Corrections.statements(),
                     org.openpress.journal.Withdrawals.statements(),
+                    org.openpress.journal.Retractions.statements(),
                     org.openpress.typeset.Typesettings.statements(),
                     JobQueue.statements(),
                 },
@@ -320,6 +326,27 @@ public class Scratch {
         }
     }
 }
+@
+
+
+1.17
+log
+@Withdrawing a paper (note WITHDRAW-1).  Until its proof is passed for
+press the author withdraws a paper alone, by one signed act: the state
+becomes withdrawn, the editors and whoever is reviewing it are told,
+its requests for review are closed and nothing more is done with it.
+Nothing is deleted.  Once the proof is passed the author can only ask,
+and an editor of the work releases the paper or publishes it.  Change
+15: op_withdrawal and op_release, neither ever changed.  Page
+/works/P/N/withdrawal; the page of publishing says when the author has
+asked.  Letters paper-withdrawn, review-withdrawn, withdrawal-asked
+and paper-released.  The earlier notes point here.
+@
+text
+@d62 1
+a62 1
+        "op_withdrawal", "op_release",
+d111 1
 @
 
 

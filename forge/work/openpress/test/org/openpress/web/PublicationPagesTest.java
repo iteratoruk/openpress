@@ -160,6 +160,7 @@ public class PublicationPagesTest extends TestCase {
                     publications,
                     new org.openpress.journal.Corrections(scratch.database()),
                     new org.openpress.journal.Withdrawals(scratch.database()),
+                    new org.openpress.journal.Retractions(scratch.database()),
                     accounts, typesettings, templates);
             journals.found("stubbs", "The Stubbs Review");
             stubbs = journals.named("stubbs");

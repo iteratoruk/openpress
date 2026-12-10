@@ -217,6 +217,7 @@ public class HouseStyleTest extends TestCase {
                     new org.openpress.journal.Rounds(scratch.database()),
                     new org.openpress.journal.Publications(scratch.database()), new org.openpress.journal.Corrections(scratch.database()),
                     new org.openpress.journal.Withdrawals(scratch.database()),
+                    new org.openpress.journal.Retractions(scratch.database()),
                     accounts,
                 typesettings, templates);
         page("work", showWork.answer(browser.with(named)));
@@ -652,6 +653,39 @@ public class HouseStyleTest extends TestCase {
         page("publish, withdrawal asked", publishWork.answer(releaser));
         withdrawals.release(grace, works.find("1999.1/0003"));
         page("withdrawn, released", withdrawWork.answer(askerLooking));
+
+        // Retraction (RETRACT-1).  Grace Hopper retracts the first
+        // article for the editors.
+        org.openpress.journal.Retractions retractions =
+                new org.openpress.journal.Retractions(scratch.database());
+        RetractArticle retractArticle = new RetractArticle(works,
+                retractions, publications, accounts, templates);
+        Request retractor = new Request("r", "POST", "/", named);
+        SignedIn.signIn(retractor.beginSession(), grace);
+        String notice = "Its <second> table was *not* the authors' & they"
+                        + " said so.\n\n> must be their own";
+        page("retract", retractArticle.answer(looking));
+        page("retract, refused", retractArticle.answer(retractor.with(fields(
+                new String[] { "token",
+                               token(retractArticle.answer(retractor)),
+                               "show", "pressed", "words", "" }))));
+        page("retract, shown", retractArticle.answer(retractor.with(fields(
+                new String[] { "token",
+                               token(retractArticle.answer(retractor)),
+                               "show", "pressed", "words", notice }))));
+        page("retract, changed", retractArticle.answer(retractor.with(fields(
+                new String[] { "token",
+                               token(retractArticle.answer(retractor)),
+                               "sign", "pressed", "shown", "0123",
+                               "words", notice }))));
+        retractions.retract(grace, works.find("1999.1/0001"), notice);
+        page("retraction", retractArticle.answer(
+                new Request("r", "GET", "/", named)));
+        page("work, retracted", showWork.answer(
+                new Request("r", "GET", "/", named)));
+        page("work, retracted, for an editor", showWork.answer(looking));
+        page("issue, retracted", showIssue.answer(
+                new Request("r", "GET", "/", atIssue)));
     }
 
     private Manuscript paper() {
@@ -702,7 +736,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(108, names.size());
+        assertEquals(116, names.size());
     }
 
     /** 3.1 */
@@ -831,7 +865,8 @@ public class HouseStyleTest extends TestCase {
                              "issues, refused", "correct, refused",
                              "correct, changed", "correction, refused",
                              "withdraw, refused",
-                             "withdraw, to ask, refused" };
+                             "withdraw, to ask, refused",
+                             "retract, refused", "retract, changed" };
         for (int i = 0; i < refused.length; i++) {
             String text = text(refused[i]);
             assert(refused[i] + " shows no refusal",

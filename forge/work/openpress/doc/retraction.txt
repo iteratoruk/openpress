@@ -1,0 +1,146 @@
+Open Press                                                      Miles
+Note: RETRACT-1                                          January 2000
+
+
+                       Retracting an Article
+
+
+Status of this Note
+
+   This note says how the editors of a journal retract an article
+   that has been published: by a signed notice published beside the
+   article, which stays where it is and is marked as retracted.
+   Comments to the author.
+
+1.  Purpose
+
+   A correction (CORRECT-1) says that something in an article is
+   wrong and what is to be read in its place.  Sometimes that will
+   not do: the findings cannot be relied on, or the work was not the
+   authors' own, or it had been published before.  Then the editors,
+   who put the journal's name to the article, take that name back.
+   That is a retraction.
+
+   A printed journal that retracts a paper prints a notice in a
+   later number.  The paper stays on the shelves of every library
+   that has it, and the reader who finds it there has no warning.
+   We can do better without doing more than a printed journal may:
+   the article stays where it was, whole and unaltered, so that a
+   citation still leads to the words that were cited and a reader
+   can see what it was that was retracted; and nobody reaches it
+   without being told (decided January 2000).
+
+   So a retraction takes nothing away.  It is the third thing that
+   can be signed about an article after it is published, beside a
+   correction and the passing of its proof, and like them it is
+   never changed.
+
+   The taking away of an article's text because the law requires it
+   is another matter, is not for editors, and is the subject of
+   WITHHOLD-1.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   retraction    A signed statement by an editor of a work, for the
+                 editors of its journal, that they no longer stand
+                 behind its article, and why.  An assertion of the
+                 kind "retraction" (REVIEW-2, 2) about the revision
+                 that was published, whose text is the statement.
+
+   notice        The text of a retraction, as readers see it.
+
+   editors of a work
+                 As in REVIEW-1, 3.1: the editors of its journal,
+                 except the person who submitted it.
+
+   author        Here, as in PRESS-1, the person who submitted the
+                 work.
+
+3.  Retracting
+
+   3.1.  An article is retracted at
+
+            /works/1999.1/0001/retraction
+
+         Until it is retracted that address has a form, for the
+         editors of the work once it is published, and for nobody
+         else: to anybody else there is nothing there (404).  The
+         page of the work leads them to it.  The author cannot
+         retract an article: an author who thinks it should be
+         retracted writes to the editors.
+
+   3.2.  The form has one field, the notice, in the conventions of
+         TEXT-1.  It MUST NOT be empty and MUST NOT be longer than
+         10,000 characters.  It is kept as REVIEW-2, 4.3, keeps a
+         report.
+
+   3.3.  The notice is shown to the editor as it will read before it
+         can be signed, and is signed only as it was last shown, in
+         the manner of REVIEW-2, 4.4.
+
+   3.4.  An article is retracted once.  A retraction cannot be
+         changed or taken back, and the form says so.  One that is
+         itself at fault is put right by a correction of the
+         article (5.2).
+
+   3.5.  On signing, in one transaction: the assertion is stored;
+         a row of op_retraction joins it to the work; and the event
+         "retracted" is added to the history of the work in the name
+         of the editor.  The state of the work remains "published":
+         a retracted article is still an article of its issue, with
+         its number and its citation.
+
+   3.6.  In the same transaction the letter "article-retracted" is
+         queued to the author, and to each other editor of the
+         work.  It names the editor who signed, and gives the
+         address of the notice and none of its words.
+
+4.  What Readers See
+
+   4.1.  Once there is a retraction, the address of 3.1 shows it to
+         anybody: the notice, who signed it and for which journal,
+         the day, and the way to the article.
+
+   4.2.  The page of the article (PUBLISH-1, 5.1) says in strong
+         words at its head, before the way to the PDF, that the
+         article has been retracted, by whom and on what day.  Its
+         heading and its title begin "Retracted: ", because the
+         title is what an indexing program shows of a page and what
+         a reader's list of bookmarks keeps.  The notice is given in
+         full under the heading "Retraction", before any
+         corrections.
+
+   4.3.  The PDF is sent as before and is not altered.  It does not
+         say that the article is retracted, and the page says that
+         it does not.
+
+   4.4.  The page of the issue (PUBLISH-1, 5.5) marks a retracted
+         article.
+
+   4.5.  The citation of the article, its handle and its number in
+         the volume are unchanged.
+
+5.  What Follows
+
+   5.1.  Nothing else changes.  The record of the paper is read by
+         those who could read it before.
+
+   5.2.  A correction of a retracted article can still be proposed
+         and published (CORRECT-1), there being no other way to put
+         right a notice that cannot be changed.
+
+6.  What Is Kept
+
+   6.1.  op_retraction: the number of the assertion and of the work.
+         One row a work.  A row is never changed or deleted.
+
+7.  Not Yet Covered
+
+   An author who asks for a retraction through these pages, and a
+   retraction signed by the authors themselves.  A mark on the PDF.
+   Telling those who reviewed the paper, and telling the indexing
+   services.  A retraction of part of an article.  A list of the
+   articles a journal has retracted.

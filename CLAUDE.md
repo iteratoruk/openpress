@@ -1200,10 +1200,72 @@ Update this section as the project moves. Last updated 10 December 2026
   the editors of the work only; the issue marks a corrected article.
   `ShowWork` takes `corrections` after `publications`. `HouseStyleTest` has
   96 pages. Step 99's check looks for the table `op_correction_outcome`
-  and `ProposeCorrection` in the wiring. Still to build of the same
-  request: withdrawal before publication (WITHDRAW-1) and retraction with
-  withholding by the press (RETRACT-1), both decided (INSTALL-NOTES,
-  10 December 2026).
+  and `ProposeCorrection` in the wiring.
+- **Withdrawal before publication** (note `openpress/doc/withdrawal.txt`,
+  WITHDRAW-1, 10 December 2026; classes in `org.openpress.journal`). A
+  withdrawal is an assertion of kind `withdrawal` about the latest
+  revision (its text what the author wrote to the editors, at most 2,000
+  characters) plus a row of `op_withdrawal` with its `effect`, `withdrawn`
+  or `asked`; a release is a row of `op_release` (change
+  `015-withdrawals.sql`; one of each a work, never changed).
+  `Withdrawals(database)`: `occasion(account, work)` is `withdraw` (the
+  submitter, while the work is submitted, awaiting revision, revised or
+  accepted), `ask` (the submitter, once it is passed for press and has
+  not asked) or null; `objections(occasion, agreed, words)` (the box
+  `agreed` must be `yes`; words required only to ask); `withdraw(author,
+  work, words)` (on `withdraw`: event and state `withdrawn`, letters
+  `paper-withdrawn` to each editor of the work and `review-withdrawn` to
+  each request no decision had closed; on `ask`: no event, letter
+  `withdrawal-asked` to each editor of the work); `mayRelease(account,
+  work)` and `release(editor, work)` (an editor of the work, only after
+  the author asked; state `withdrawn`, letter `paper-released`);
+  `read(reader, work)` (the author and the editors of the work).
+  `Withdrawal.getStanding()` is `withdrawn` or `asked`. **A withdrawn
+  work is finished** (`Decisions.finished`) **and its requests for review
+  are closed**: five statements of `reviews.sql` ask whether the work's
+  history has the event `withdrawn` as well as whether a decision closed
+  the request. An editor who publishes instead has answered by doing so.
+  Page: `WithdrawWork(works, submissions, withdrawals, accounts,
+  templates)` at `/works/PREFIX/NUMBER/withdrawal` (GET, POST; a stranger
+  is sent to sign in; the form `work/withdraw.html` for the author while
+  there is an occasion; afterwards `work/withdrawn.html` for the author
+  and the editors of the work, with the one-button form of release).
+  `ShowWork` takes `withdrawals` after `corrections`, `PublishWork` after
+  `passings` (its page says when the author has asked). `HouseStyleTest`
+  has 108 pages. Step 99's check looks for the table `op_withdrawal` and
+  `WithdrawWork` in the wiring. Not done: the lists do not show a paper's
+  state; a withdrawal cannot be taken back.
+- **Retraction** (note `openpress/doc/retraction.txt`, RETRACT-1,
+  10 December 2026; classes in `org.openpress.journal`). A retraction is
+  an assertion of kind `retraction` about the published revision (its
+  text the notice, at most 10,000 characters) plus a row of
+  `op_retraction` (change `016-retractions.sql`; one a work, never
+  changed). **The state stays `published`** and the event is `retracted`:
+  whether an article is retracted is read from the table
+  (`Article.isRetracted()`, set in `Publications.withAuthors`).
+  `Retractions(database)`: `mayRetract(account, work)` (an editor of the
+  work, published, not yet retracted), `objections(words)`,
+  `retract(editor, work, words)` (null unless they may; letter
+  `article-retracted` to the author, `yours: "yes"`, and to each other
+  editor of the work, `yours: "no"`, with the signer as `editor`),
+  `ofWork(workNo)` (with the notice, for anybody). The author cannot
+  retract. Page: `RetractArticle(works, retractions, publications,
+  accounts, templates)` at `/works/PREFIX/NUMBER/retraction` (GET, POST):
+  the form `work/retract.html` for the editors of the work until it is
+  retracted (404 to anybody else), shown then signed with hidden `shown`;
+  afterwards the notice `work/retraction.html` for anybody. The article's
+  page has "Retracted: " before the title in `<title>` and `<h1>`, a
+  strong sentence at its head and the notice in full under
+  `<a name="retraction">` above the corrections; the PDF is still sent;
+  the issue marks it; corrections can still be made. `ShowWork` takes
+  `retractions` after `withdrawals`. `HouseStyleTest` has 116 pages. Step
+  99's check looks for the table `op_retraction` and `RetractArticle` in
+  the wiring.
+- In the installed database (trial of 10 December 2026) Robert Kellaway
+  has two withdrawn papers: `1999.1/0002`, which he withdrew himself
+  after Grace Hopper (`Grace.Hopper@example.invalid`) had agreed to
+  review it, and `1999.1/0003`, passed for press, asked for and released
+  by Hannah Whitcombe.
 - In the installed database (trial of 10 December 2026) `1999.1/0001` has
   three corrections by assertion number: 7, proposed by Miles McCarthy and
   declined by Hannah Whitcombe; 8, his, published as correction 1; 9, hers

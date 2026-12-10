@@ -166,6 +166,7 @@ public class WithdrawalPagesTest extends TestCase {
                     publications,
                     new org.openpress.journal.Corrections(scratch.database()),
                     withdrawals,
+                    new org.openpress.journal.Retractions(scratch.database()),
                     accounts, typesettings, templates);
             journals.found("stubbs", "The Stubbs Review");
             stubbs = journals.named("stubbs");

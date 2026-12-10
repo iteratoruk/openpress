@@ -110,4 +110,7 @@ public class WorkEvent {
 
     /** Its author took it back, or an editor let it go (WITHDRAW-1). */
     public static final String WITHDRAWN = "withdrawn";
+
+    /** Its editors retracted the article (RETRACT-1, 3.5). */
+    public static final String RETRACTED = "retracted";
 }

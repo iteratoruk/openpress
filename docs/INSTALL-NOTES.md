@@ -2035,3 +2035,79 @@ only the vacuum at boot; its check requires the cron file to be absent.
 The README's table of steps and `tests/provision.test.sh` say the same.
 The alternative, leaving the line and starting builds clear of minute 37,
 was a rule for people to remember; this one is a property of the machine.
+
+### The trial of withdrawal
+
+Installed by `scripts/provision.sh` (which also took the cron line away;
+the install's own build was 1078 s) and tried through Apache from the
+host with invented papers by Robert Kellaway, both with the first
+paper's files.
+
+`1999.1/0002`, "Second Thoughts on the Railway Subscribers": Hannah
+Whitcombe asked Grace Hopper to review it and she agreed. A stranger at
+`/withdrawal` was sent to sign in; the editor and the reviewer found
+nothing there (404); the author's form was refused without the box
+ticked, was not an editor's to send, and was taken with it. The page then
+showed the withdrawal to the author and the editor with what he wrote;
+the paper's page said "State: withdrawn" and offered the editor no
+decision; the reviewer got 404 for the paper and could not use her
+request; a second withdrawal was not taken. Letters 98 to 100: both
+editors and the reviewer.
+
+`1999.1/0003`, "The Subscribers Counted Again": typeset, accepted by
+Whitcombe, passed for press by Kellaway. His form was then for asking,
+was refused without a reason, and was taken with one; the paper stayed
+"passed for press"; the page of publishing and the paper's page told the
+editor that the author had asked; the author's own press of the button
+did nothing; Whitcombe released it, the page named her, the paper was
+withdrawn and could not be published. Letters 107 to 109: both editors
+asked, the author told of the release. A stranger got 404 for both
+papers.
+
+One check of the trial script reported wrong and was wrong itself: it
+looked for the absence of "withdraw it" on a page whose own sentence says
+the author "can no longer withdraw it yourself".
+
+## 10 December 2026, night: retraction
+
+The third story's first half, `openpress/doc/retraction.txt` (RETRACT-1).
+The decision was the user's: the editors retract with a signed notice and
+the article stays readable, marked as retracted.
+
+### Choices taken on our own recommendation
+
+A retraction is the seventh kind of assertion, about the revision that
+was published, plus a row of `op_retraction` (change `016-retractions.sql`,
+one a work, never changed). The state of the work stays `published` and
+the event `retracted` joins its history, as `corrected` does: a retracted
+article is still an article of its issue with its number and citation,
+and every place that asks whether a work is published goes on getting the
+right answer. Whether an article is retracted is read from the table
+(`Article.isRetracted()`), not from the state.
+
+Any one editor of the paper retracts, as any one decides and publishes;
+the author and the other editors are written to (`article-retracted`,
+with the signer's name and the address of the notice and none of its
+words). The author cannot retract and has no page for asking: an author
+writes to the editors. The notice is shown before it is signed, like a
+correction, because readers read it.
+
+The page's heading and title begin "Retracted: ". The period reason given
+in the note is that the title is what an indexing program shows of a page
+and what a bookmark keeps. The notice stands in full above the
+corrections and has an address of its own, `/works/.../retraction`, which
+is the form until the article is retracted and the notice afterwards. The
+PDF is not marked, and the page says that it is not.
+
+A retracted article can still be corrected: the notice cannot be changed,
+so a correction is the only way to mend one.
+
+Left open, and put to the user: the terms of publication say that a
+correction is published beside an article and do not mention retraction.
+
+### Red before green
+
+Against classes that did nothing: `RetractionsTest` 9 failures of 10 (the
+tenth asserts only that nobody else retracts), `RetractionPagesTest` 5 of
+6 (the sixth only that a correction can still be made), two letter tests
+with no template, `HouseStyleTest` 6 of 13.

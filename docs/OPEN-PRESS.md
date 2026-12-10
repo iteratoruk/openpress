@@ -420,8 +420,10 @@ abstract, citation, the days it was received, accepted and published, the
 PDF and the terms; the reviews, decisions, replies, earlier versions and
 the typesetting log stay with those who could read them before. The home
 page lists the journals, a journal its issues and an issue its articles.
-An article is not altered or withdrawn once published; retraction is not
-designed yet.
+An article is not altered or withdrawn once published; what can be done
+about one afterwards is a correction, a retraction or, by the press alone
+and for the law alone, the withholding of its text (the three paragraphs
+decided 10 December 2026, below).
 
 Decided 10 December 2026 (note CORRECT-1): a mistake in a published
 article is put right by a correction published beside it, never by
@@ -438,6 +440,54 @@ article's page with a notice at its head, each at an address of its own,
 and marked in the issue; the citation and the PDF do not change. A
 correction is the fifth kind of assertion; it and its outcome are never
 changed, so a wrong correction is corrected by another.
+
+Decided 10 December 2026 (note WITHDRAW-1): until the proof is passed for
+press, the author of a paper (the person who submitted it) withdraws it
+alone, by one signed act with a box ticked and, if they wish, words to the
+editors. The paper's state becomes `withdrawn`; its editors and whoever
+was reviewing it are written to; its requests for review are closed; no
+decision, revised paper, passing or publication follows; and nothing is
+deleted, so the record stays with those who could read it, except that a
+reviewer who had only agreed sees the paper no longer. Once the proof is
+passed the author has told the editors that the paper may be published as
+it stands, and can only ask, with a reason, once: any editor of the paper
+then releases it, which withdraws it, or publishes it, which is the answer.
+An editor cannot withdraw a paper of their own motion. A withdrawal is the
+sixth kind of assertion and is never changed or taken back; a paper sent
+again is a new submission.
+
+Decided 10 December 2026 (note RETRACT-1): when the editors of a journal
+can no longer stand behind an article, one of the editors of the paper
+retracts it by a signed notice, shown to them before it is signed, and
+published at once. Nothing is taken away: the article stays at its
+address, whole and unaltered, with its citation, number and PDF, so that
+a citation still leads to the words cited and a reader can see what was
+retracted; but its page says at its head that it has been retracted, its
+heading and title begin "Retracted:", the notice is given in full above
+any corrections and at an address of its own, and its issue marks it. The
+author and the other editors are written to. The author cannot retract an
+article and is not asked. An article is retracted once, the notice is the
+seventh kind of assertion and is never changed, and a retracted article
+can still be corrected, there being no other way to mend a notice.
+
+Decided 10 December 2026 (note WITHHOLD-1): the press itself, and nobody
+through the web, can stop sending the text of a published article when
+the law requires it; the terms of publication now say "is not taken away
+unless the law requires it". It is done at the machine, as a journal is
+founded (`Command /etc/openpress/web withholdings withhold 1999.1/0001
+'statement'`), by whoever answers for the press in law, not by editors,
+whose instrument is retraction. The text is the abstract and everything
+typeset from any revision; it is sent to nobody afterwards, not the
+author, the editors or the reviewers, and every address of a proof leads
+to the article's page. That page keeps the title, authors, journal, issue,
+number, citation, handle, dates, terms, corrections and any retraction,
+and gives in place of the text a statement by the press of why, at most
+2,000 characters. Nothing is deleted: files and rows stay. The withholding
+is not signed by a person, so it is not an assertion; it is one row a
+work, never changed, and there is no way through the program to send the
+text again. The reason available in January 2000 is *Godfrey v Demon
+Internet* (March 1999): one who goes on carrying a defamatory text after
+notice has no defence of innocent dissemination.
 
 Text is UTF-8 everywhere (decided 6 December 2026; notes SQL-7 and WEB-1
 3.3). Pages were already sent as UTF-8, so browsers send what is typed in

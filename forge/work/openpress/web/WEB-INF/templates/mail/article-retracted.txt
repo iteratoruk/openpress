@@ -1,0 +1,22 @@
+Subject: An article in ${letter.journal} has been retracted
+
+Dear ${letter.name},
+
+For the editors of ${letter.journal},
+#if letter.yours == "yes"
+${letter.editor} has retracted your article
+#else
+${letter.editor} has retracted the article
+#end
+
+    ${letter.title}
+
+The notice of retraction is signed, and is published beside the
+article.  The article stays where it was, as it was published, and
+is marked as retracted for everybody who reaches it.  The notice is
+at
+
+${site}/works/${letter.handle}/retraction
+
+Open Press
+${site}

@@ -2,12 +2,20 @@
         "http://www.w3.org/TR/html4/strict.dtd">
 <html lang="en">
 <head>
+#if retraction
+<title>Retracted: ${current.title} - Open Press</title>
+#else
 <title>${current.title} - Open Press</title>
+#end
 #include site/head.html
 </head>
 <body>
 #include site/banner.html
+#if retraction
+<h1>Retracted: ${current.title}</h1>
+#else
 <h1>${current.title}</h1>
+#end
 
 <ul>
 #each author in current.byline
@@ -25,6 +33,14 @@ volume ${article.volume} (${article.year}),
 <a href="/journals/${article.journalCode}/${article.volume}/${article.issue}">issue ${article.issue}</a>,
 no. ${article.article}.</p>
 
+#if retraction
+<p><strong>This article has been retracted.</strong>
+The editors of ${article.journalTitle} retracted it on ${retractedOn}:
+<a href="#retraction">their notice</a> is below, and should be read first.
+The article is left here as it was published, so that it can be seen what was retracted.
+The PDF is the article as it was published and does not say that it is retracted.</p>
+
+#end
 #if article.corrections == 1
 <p><strong>This article has been corrected.</strong>
 <a href="#corrections">One correction</a> was published on ${corrected}.
@@ -58,6 +74,16 @@ article, unaltered, with the names of its authors and with where it
 was published.  These are
 <a href="/works/${work.handle}/press">the terms on which it is published</a>.</p>
 
+#if retraction
+<h2><a name="retraction">Retraction</a></h2>
+
+<div class="report">
+$!{retractionHtml}
+</div>
+<p>Signed by ${retraction.signedAs}, for the editors of ${article.journalTitle}, ${retractedOn}.
+This notice has <a href="/works/${work.handle}/retraction">an address of its own</a>.</p>
+
+#end
 #if beside
 <h2><a name="corrections">Corrections</a></h2>
 
@@ -191,6 +217,12 @@ once an editor has read it.</p>
 #elseif mayCorrect == "editor"
 <p><a href="/works/${work.handle}/correction">Publish a correction of this article</a>,
 for a fault of the press or where its author cannot.</p>
+
+#end
+#if mayRetract
+<p><a href="/works/${work.handle}/retraction">Retract this article</a>,
+if the editors can no longer stand behind it and a correction will
+not do.</p>
 
 #end
 #if awaited

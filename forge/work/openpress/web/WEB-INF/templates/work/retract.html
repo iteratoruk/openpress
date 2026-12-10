@@ -1,0 +1,78 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Retract ${current.title} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Retract ${current.title}</h1>
+
+<p>A retraction of the article
+<a href="/works/${work.handle}">${article.citation}</a>.
+The editors of a journal retract an article when they can no longer
+stand behind it.  The article is not taken away: it stays where it is,
+whole and unaltered, and anybody who reaches it is told that it has
+been retracted.  Your notice, signed and dated, is published beside
+it.</p>
+
+<p>You sign this for the editors of ${article.journalTitle}, and it is
+published as soon as you sign it.  The author of the article and the
+other editors will be written to.</p>
+
+<p><strong>A retraction cannot be changed or taken back.</strong>
+An article is retracted once.</p>
+
+#if shown
+<h2>The notice as it will read</h2>
+
+<div class="report">
+$!{noticeHtml}
+</div>
+
+<p>Signed by ${signer}, for the editors of ${article.journalTitle}.</p>
+
+<p>If that is the notice, sign it with the second button below.  If
+not, change it and have it shown again.</p>
+
+#end
+<form method="post" action="/works/${work.handle}/retraction">
+<div><input type="hidden" name="token" value="${form.token}">
+#if shown
+<input type="hidden" name="shown" value="${digest}">
+#end
+</div>
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+
+<h2>The notice of retraction</h2>
+
+<p>Say that the editors retract the article, and why: what in it
+cannot be relied on, or what was wrong in how it came to be
+published.  Readers of the article will read this before they read
+it.</p>
+
+<p>Write it as you would a letter in plain text.  Leave an empty line
+between paragraphs.  *Stars* about a word make it strong and
+_underlines_ give it emphasis; a line that begins with * is a point
+in a list, and one that begins with &gt; is a quotation.</p>
+
+<p><label for="words">The notice</label><br>
+<textarea name="words" id="words" rows="12" cols="72">${form.texts.words}</textarea>
+#if form.refusals.words
+<br><strong class="refusal">${form.refusals.words}</strong>
+#end
+</p>
+
+#if shown
+<p><input type="submit" name="show" value="Show it to me again">
+<input type="submit" name="sign" value="Sign this notice and retract the article"></p>
+#else
+<p><input type="submit" name="show" value="Show me how it will read"></p>
+#end
+</form>
+#include site/foot.html
+</body>
+</html>

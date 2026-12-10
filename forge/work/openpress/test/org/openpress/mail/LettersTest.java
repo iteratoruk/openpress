@@ -922,4 +922,57 @@ public class LettersTest extends TestCase {
                                    + "/works/1999.1/0001"));
         assertReadsWellInPine(letter);
     }
+
+    /** @param yours "yes" for the author of the article */
+    private Job aboutARetraction(String to, String name, String yours) {
+        Map body = new HashMap();
+        body.put("message", "article-retracted");
+        body.put("to", to);
+        body.put("name", name);
+        body.put("yours", yours);
+        body.put("journal", "The Stubbs Review");
+        body.put("title", "The Speculative Public: Who Bought Railway"
+                          + " Shares in 1845?");
+        body.put("handle", "1999.1/0001");
+        body.put("editor", "Helen Cam");
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** RETRACT-1, 3.6 */
+    public void testAnAuthorIsToldTheArticleIsRetracted() throws Exception {
+        Message letter = letter(aboutARetraction(
+                "Miles.McCarthy@example.ac.uk", "Miles McCarthy", "yes"));
+        assertEquals("An article in The Stubbs Review has been retracted",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Miles McCarthy,") >= 0);
+        assert(text, text.indexOf("Helen Cam has retracted your article")
+                     >= 0);
+        assert(text, hasLine(text, "    The Speculative Public: Who Bought"
+                                   + " Railway Shares in 1845?"));
+        assert(text, text.indexOf("marked as retracted") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001/retraction"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** RETRACT-1, 3.6 */
+    public void testTheOtherEditorsAreToldAnArticleIsRetracted()
+            throws Exception {
+        Message letter = letter(aboutARetraction(
+                "Eileen.Power@example.ac.uk", "Eileen Power", "no"));
+        assertEquals("An article in The Stubbs Review has been retracted",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Eileen Power,") >= 0);
+        assert(text, text.indexOf("Helen Cam has retracted the article")
+                     >= 0);
+        assert(text, text.indexOf("your article") < 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001/retraction"));
+        assertReadsWellInPine(letter);
+    }
 }

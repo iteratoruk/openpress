@@ -88,6 +88,11 @@ case "$withdrawals" in
   *ERROR*|"") echo "no table of withdrawals: $withdrawals"; exit 1;;
 esac
 grep "org.openpress.web.WithdrawWork" /etc/openpress/web >/dev/null || { echo "the wiring has no page for withdrawing a paper"; exit 1; }
+retractions=`PGUSER=openpress PGHOST=127.0.0.1 psql -t -q -d openpress -c "select count(*) from op_retraction" 2>&1`
+case "$retractions" in
+  *ERROR*|"") echo "no table of retractions: $retractions"; exit 1;;
+esac
+grep "org.openpress.web.RetractArticle" /etc/openpress/web >/dev/null || { echo "the wiring has no page for retracting an article"; exit 1; }
 grep "^press:" /etc/aliases >/dev/null || { echo "no alias for press"; exit 1; }
 
 n=0

@@ -46,6 +46,7 @@ public class Article {
     private String title;
     private String authors;
     private int corrections;
+    private boolean retracted;
 
     public int getWorkNo() {
         return workNo;
@@ -207,6 +208,15 @@ public class Article {
 
     public void setCorrections(int corrections) {
         this.corrections = corrections;
+    }
+
+    /** Whether its editors have retracted it (RETRACT-1). */
+    public boolean isRetracted() {
+        return retracted;
+    }
+
+    public void setRetracted(boolean retracted) {
+        this.retracted = retracted;
     }
 
     /** How it is cited: The Stubbs Review 1 (2000), no. 3. */

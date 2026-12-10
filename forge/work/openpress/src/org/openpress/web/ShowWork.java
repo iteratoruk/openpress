@@ -40,6 +40,8 @@ import org.openpress.journal.Corrections;
 import org.openpress.journal.Decision;
 import org.openpress.journal.Decisions;
 import org.openpress.journal.Reply;
+import org.openpress.journal.Retraction;
+import org.openpress.journal.Retractions;
 import org.openpress.journal.Reviews;
 import org.openpress.journal.Revisions;
 import org.openpress.journal.Publications;
@@ -69,6 +71,7 @@ public class ShowWork implements Action {
     private Publications publications;
     private Corrections corrections;
     private Withdrawals withdrawals;
+    private Retractions retractions;
     private Accounts accounts;
     private Typesettings typesettings;
     private Templates templates;
@@ -77,8 +80,9 @@ public class ShowWork implements Action {
                     Decisions decisions, Revisions revisions,
                     Rounds rounds, Publications publications,
                     Corrections corrections, Withdrawals withdrawals,
-                    Accounts accounts, Typesettings typesettings,
-                    Templates templates) {
+                    Retractions retractions, Accounts accounts,
+                    Typesettings typesettings, Templates templates) {
+        this.retractions = retractions;
         this.corrections = corrections;
         this.withdrawals = withdrawals;
         this.publications = publications;
@@ -134,6 +138,15 @@ public class ShowWork implements Action {
             }
         }
         values.put("beside", beside);
+        // The retraction of the article, in full, for anybody
+        // (RETRACT-1, 4.2).
+        Retraction retraction = article == null ? null
+                : retractions.ofWork(work.getWorkNo());
+        values.put("retraction", retraction);
+        values.put("retractionHtml", retraction == null ? null
+                : WriteReview.rendered(retraction.getWords(), 3));
+        values.put("retractedOn", retraction == null ? null
+                : ShowCorrection.day(retraction.getAssertedAt()));
         values.put("corrected", corrected);
         values.put("privy", new Boolean(privy));
         if (privy) {
@@ -251,6 +264,10 @@ public class ShowWork implements Action {
         values.put("mayCorrect", corrections.mayPublish(reader, work)
                 ? "editor"
                 : corrections.mayPropose(reader, work) ? "author" : "");
+        // The way to retract the article, for the editors of the
+        // work (RETRACT-1, 3.1).
+        values.put("mayRetract",
+                   new Boolean(retractions.mayRetract(reader, work)));
         // The way to write a review, for whoever one is awaited of,
         // and to the review they returned (REVIEW-2, 3.3).
         values.put("awaited",
