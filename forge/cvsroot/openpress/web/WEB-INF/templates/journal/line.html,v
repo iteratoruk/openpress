@@ -1,0 +1,67 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.11.00.54.14;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The editors' list of a journal is divided by who must act next
+(note EDITOR-2): each paper lies with its editors, its reviewers,
+its author or nobody, worked out from what is stored whenever the
+list is asked for, and its line gives its state and what is owed.
+A paper of the reader's own is put apart and says nothing of its
+review.  Nothing new is kept; the wiring gains the component
+listings, and ShowSubmissions takes it in place of the submissions
+and typesettings.
+@
+text
+@<li><a href="/works/${line.submission.handle}">${line.submission.title}</a>,
+${line.submission.handle}, submitted by ${line.submission.submitter} on ${line.submission.submittedAt}.
+State: ${line.state}.
+#if line.owed == "reviewers"
+Nobody is reviewing it.
+#elseif line.owed == "decision"
+Ready for a decision; reviews returned: ${line.returned}.
+#elseif line.owed == "reviews"
+Yet to answer: ${line.yetToAnswer}; agreed and writing: ${line.agreed}; reviews returned: ${line.returned}.
+#elseif line.owed == "publication"
+To be published.
+#elseif line.owed == "release"
+Its author asks to withdraw it.
+#elseif line.owed == "correction"
+Its author proposes a correction.
+#elseif line.owed == "proof"
+Its author must send it again.
+#elseif line.owed == "passing"
+Its author has yet to pass it for press.
+#end
+#if line.retracted
+Retracted.
+#end
+#if line.withheld
+Its text is withheld.
+#end
+#if line.settled
+</li>
+#elseif not line.typesetting
+Waiting to be typeset.</li>
+#elseif line.typesetting.outcome != "typeset"
+Typesetting failed.</li>
+#elseif line.typesetting.pages == 1
+Proof typeset, 1 page.</li>
+#else
+Proof typeset, ${line.typesetting.pages} pages.</li>
+#end
+@

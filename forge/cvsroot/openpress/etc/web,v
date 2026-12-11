@@ -1,9 +1,14 @@
-head	1.20;
+head	1.21;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.21
+date	2026.12.11.00.54.14;	author miles;	state Exp;
+branches;
+next	1.20;
 
 1.20
 date	2026.12.10.21.14.36;	author miles;	state Exp;
@@ -110,19 +115,16 @@ desc
 @@
 
 
-1.20
+1.21
 log
-@Withholding the text of an article (note WITHHOLD-1).  When the law
-requires it the press, from the shell and by no page, stops sending
-the text of a published article: its abstract and everything typeset
-from it, to anybody.  The article keeps its page, its citation, its
-corrections and its retraction, and a statement by the press stands
-where the text was.  Nothing is deleted.  Change 17: op_withholding,
-one row a work, never changed; the event withheld is nobody's.  Every
-address of a proof of such a work leads to the page of the article.
-Letter article-withheld to the author and the editors of the work.
-The fifth of the terms of publication now says: unless the law
-requires it.
+@The editors' list of a journal is divided by who must act next
+(note EDITOR-2): each paper lies with its editors, its reviewers,
+its author or nobody, worked out from what is stored whenever the
+list is asked for, and its line gives its state and what is owed.
+A paper of the reader's own is put apart and says nothing of its
+review.  Nothing new is kept; the wiring gains the component
+listings, and ShowSubmissions takes it in place of the submissions
+and typesettings.
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -261,6 +263,10 @@ text
   withholdings: { class: "org.openpress.journal.Withholdings",
                   args: [{ ref: "database" }] },
 
+  // With whom each paper of a journal lies (note EDITOR-2).
+  listings: { class: "org.openpress.journal.Listings",
+              args: [{ ref: "database" }] },
+
   // Articles retracted by their editors (note RETRACT-1).
   retractions: { class: "org.openpress.journal.Retractions",
                  args: [{ ref: "database" }] },
@@ -396,9 +402,8 @@ text
                         { ref: "accounts" }, { ref: "typesettings" },
                         { ref: "store" }] },
   showSubmissions: { class: "org.openpress.web.ShowSubmissions",
-                     args: [{ ref: "journals" }, { ref: "submissions" },
-                            { ref: "accounts" }, { ref: "typesettings" },
-                            { ref: "templates" }] },
+                     args: [{ ref: "journals" }, { ref: "listings" },
+                            { ref: "accounts" }, { ref: "templates" }] },
   submit: { class: "org.openpress.web.Submit",
             args: [{ ref: "submissions" }, { ref: "journals" },
                    { ref: "accounts" }, { ref: "templates" }] },
@@ -581,6 +586,30 @@ text
                           args: ["POST", "/reset/:reset", { ref: "reset" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }
+@
+
+
+1.20
+log
+@Withholding the text of an article (note WITHHOLD-1).  When the law
+requires it the press, from the shell and by no page, stops sending
+the text of a published article: its abstract and everything typeset
+from it, to anybody.  The article keeps its page, its citation, its
+corrections and its retraction, and a statement by the press stands
+where the text was.  Nothing is deleted.  Change 17: op_withholding,
+one row a work, never changed; the event withheld is nobody's.  Every
+address of a proof of such a work leads to the page of the article.
+Letter article-withheld to the author and the editors of the work.
+The fifth of the terms of publication now says: unless the law
+requires it.
+@
+text
+@d137 4
+d276 2
+a277 3
+                     args: [{ ref: "journals" }, { ref: "submissions" },
+                            { ref: "accounts" }, { ref: "typesettings" },
+                            { ref: "templates" }] },
 @
 
 

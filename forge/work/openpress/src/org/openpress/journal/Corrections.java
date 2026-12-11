@@ -461,7 +461,8 @@ public class Corrections {
                    || Reviews.mayAsk(session, reader, work));
     }
 
-    private static Correction pending(DatabaseSession session, int workNo) {
+    /** The correction of the author's that awaits its answer (3.4). */
+    static Correction pending(DatabaseSession session, int workNo) {
         List all = all(session, workNo);
         for (int i = 0; i < all.size(); i++) {
             Correction correction = (Correction) all.get(i);

@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.11.00.54.14;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.10.18.53.44;	author miles;	state Exp;
@@ -15,20 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Corrections of articles (note CORRECT-1).  A published article is
-never altered: what is wrong with it is said in a correction, a signed
-statement published beside it.  Its author proposes one and an editor
-of the work publishes it as it stands or declines it with words to the
-author; an editor may sign one for the editors, published as it is
-signed.  Change 14: op_correction and op_correction_outcome, neither
-ever changed.  Pages /works/P/N/correction (shown, then signed) and
-/works/P/N/corrections/N (anybody's once published; the editors'
-answer).  The article says at its head that it has been corrected and
-gives each correction in full; the issue marks it.  Letters
-correction-proposed, correction-published and correction-declined.
-WORK-1 6.1 and PUBLISH-1 8 amended.
+@The editors' list of a journal is divided by who must act next
+(note EDITOR-2): each paper lies with its editors, its reviewers,
+its author or nobody, worked out from what is stored whenever the
+list is asked for, and its line gives its state and what is owed.
+A paper of the reader's own is put apart and says nothing of its
+review.  Nothing new is kept; the wiring gains the component
+listings, and ShowSubmissions takes it in place of the submissions
+and typesettings.
 @
 text
 @/*
@@ -494,7 +495,8 @@ public class Corrections {
                    || Reviews.mayAsk(session, reader, work));
     }
 
-    private static Correction pending(DatabaseSession session, int workNo) {
+    /** The correction of the author's that awaits its answer (3.4). */
+    static Correction pending(DatabaseSession session, int workNo) {
         List all = all(session, workNo);
         for (int i = 0; i < all.size(); i++) {
             Correction correction = (Correction) all.get(i);
@@ -636,3 +638,26 @@ public class Corrections {
     }
 }
 @
+
+
+1.1
+log
+@Corrections of articles (note CORRECT-1).  A published article is
+never altered: what is wrong with it is said in a correction, a signed
+statement published beside it.  Its author proposes one and an editor
+of the work publishes it as it stands or declines it with words to the
+author; an editor may sign one for the editors, published as it is
+signed.  Change 14: op_correction and op_correction_outcome, neither
+ever changed.  Pages /works/P/N/correction (shown, then signed) and
+/works/P/N/corrections/N (anybody's once published; the editors'
+answer).  The article says at its head that it has been corrected and
+gives each correction in full; the issue marks it.  Letters
+correction-proposed, correction-published and correction-declined.
+WORK-1 6.1 and PUBLISH-1 8 amended.
+@
+text
+@d464 2
+a465 1
+    private static Correction pending(DatabaseSession session, int workNo) {
+@
+

@@ -241,7 +241,8 @@ public class HouseStyleTest extends TestCase {
         page("work, not typeset", showWork.answer(browser.with(named)));
 
         ShowSubmissions showSubmissions = new ShowSubmissions(journals,
-                submissions, accounts, typesettings, templates);
+                new org.openpress.journal.Listings(scratch.database()),
+                accounts, templates);
         page("submissions", showSubmissions.answer(browser.with(fields(
                 new String[] { "journal", "stubbs" }))));
         page("submissions, none", showSubmissions.answer(browser.with(fields(
@@ -699,6 +700,26 @@ public class HouseStyleTest extends TestCase {
              showWork.answer(authorLooking));
         page("issue, withheld", showIssue.answer(
                 new Request("r", "GET", "/", atIssue)));
+
+        // The editors' list in its parts (EDITOR-2), with three more
+        // papers: for Grace Hopper, and for Ada, whose own the first
+        // three are.
+        Work unread = submissions.submit(charles, "stubbs", paper());
+        Work underReview = submissions.submit(charles, "stubbs", paper());
+        Work sentBack = submissions.submit(charles, "stubbs", paper());
+        reviews.ask(grace, underReview, "A <Reader>",
+                    "reader@example.invalid");
+        decisions.decide(grace, sentBack, "revise", "Shorten <it> & send.");
+        ShowSubmissions divided = new ShowSubmissions(journals,
+                new org.openpress.journal.Listings(scratch.database()),
+                accounts, templates);
+        Map atList = fields(new String[] { "journal", "stubbs" });
+        Request listReader = new Request("r", "GET", "/", atList);
+        SignedIn.signIn(listReader.beginSession(), grace);
+        page("submissions, divided", divided.answer(listReader));
+        Request ownReader = new Request("r", "GET", "/", atList);
+        SignedIn.signIn(ownReader.beginSession(), ada);
+        page("submissions, with one's own", divided.answer(ownReader));
     }
 
     private Manuscript paper() {
@@ -749,7 +770,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(119, names.size());
+        assertEquals(121, names.size());
     }
 
     /** 3.1 */

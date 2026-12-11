@@ -1,9 +1,14 @@
-head	1.18;
+head	1.19;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.19
+date	2026.12.11.00.54.14;	author miles;	state Exp;
+branches;
+next	1.18;
 
 1.18
 date	2026.12.10.21.14.36;	author miles;	state Exp;
@@ -100,19 +105,16 @@ desc
 @@
 
 
-1.18
+1.19
 log
-@Withholding the text of an article (note WITHHOLD-1).  When the law
-requires it the press, from the shell and by no page, stops sending
-the text of a published article: its abstract and everything typeset
-from it, to anybody.  The article keeps its page, its citation, its
-corrections and its retraction, and a statement by the press stands
-where the text was.  Nothing is deleted.  Change 17: op_withholding,
-one row a work, never changed; the event withheld is nobody's.  Every
-address of a proof of such a work leads to the page of the article.
-Letter article-withheld to the author and the editors of the work.
-The fifth of the terms of publication now says: unless the law
-requires it.
+@The editors' list of a journal is divided by who must act next
+(note EDITOR-2): each paper lies with its editors, its reviewers,
+its author or nobody, worked out from what is stored whenever the
+list is asked for, and its line gives its state and what is owed.
+A paper of the reader's own is put apart and says nothing of its
+review.  Nothing new is kept; the wiring gains the component
+listings, and ShowSubmissions takes it in place of the submissions
+and typesettings.
 @
 text
 @/*
@@ -358,7 +360,8 @@ public class HouseStyleTest extends TestCase {
         page("work, not typeset", showWork.answer(browser.with(named)));
 
         ShowSubmissions showSubmissions = new ShowSubmissions(journals,
-                submissions, accounts, typesettings, templates);
+                new org.openpress.journal.Listings(scratch.database()),
+                accounts, templates);
         page("submissions", showSubmissions.answer(browser.with(fields(
                 new String[] { "journal", "stubbs" }))));
         page("submissions, none", showSubmissions.answer(browser.with(fields(
@@ -816,6 +819,26 @@ public class HouseStyleTest extends TestCase {
              showWork.answer(authorLooking));
         page("issue, withheld", showIssue.answer(
                 new Request("r", "GET", "/", atIssue)));
+
+        // The editors' list in its parts (EDITOR-2), with three more
+        // papers: for Grace Hopper, and for Ada, whose own the first
+        // three are.
+        Work unread = submissions.submit(charles, "stubbs", paper());
+        Work underReview = submissions.submit(charles, "stubbs", paper());
+        Work sentBack = submissions.submit(charles, "stubbs", paper());
+        reviews.ask(grace, underReview, "A <Reader>",
+                    "reader@@example.invalid");
+        decisions.decide(grace, sentBack, "revise", "Shorten <it> & send.");
+        ShowSubmissions divided = new ShowSubmissions(journals,
+                new org.openpress.journal.Listings(scratch.database()),
+                accounts, templates);
+        Map atList = fields(new String[] { "journal", "stubbs" });
+        Request listReader = new Request("r", "GET", "/", atList);
+        SignedIn.signIn(listReader.beginSession(), grace);
+        page("submissions, divided", divided.answer(listReader));
+        Request ownReader = new Request("r", "GET", "/", atList);
+        SignedIn.signIn(ownReader.beginSession(), ada);
+        page("submissions, with one's own", divided.answer(ownReader));
     }
 
     private Manuscript paper() {
@@ -866,7 +889,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(119, names.size());
+        assertEquals(121, names.size());
     }
 
     /** 3.1 */
@@ -1108,6 +1131,31 @@ public class HouseStyleTest extends TestCase {
         }
     }
 }
+@
+
+
+1.18
+log
+@Withholding the text of an article (note WITHHOLD-1).  When the law
+requires it the press, from the shell and by no page, stops sending
+the text of a published article: its abstract and everything typeset
+from it, to anybody.  The article keeps its page, its citation, its
+corrections and its retraction, and a statement by the press stands
+where the text was.  Nothing is deleted.  Change 17: op_withholding,
+one row a work, never changed; the event withheld is nobody's.  Every
+address of a proof of such a work leads to the page of the article.
+Letter article-withheld to the author and the editors of the work.
+The fifth of the terms of publication now says: unless the law
+requires it.
+@
+text
+@d244 2
+a245 1
+                submissions, accounts, typesettings, templates);
+d703 20
+d773 1
+a773 1
+        assertEquals(119, names.size());
 @
 
 

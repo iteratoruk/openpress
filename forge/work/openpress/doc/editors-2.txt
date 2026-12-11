@@ -1,0 +1,169 @@
+Open Press                                                      Miles
+Note: EDITOR-2                                           January 2000
+
+
+              With Whom Each Paper of a Journal Lies
+
+
+Status of this Note
+
+   This note divides the editors' list of what has been submitted to
+   a journal (EDITOR-1) by who must act next on each paper, and says
+   what each line then tells.  It changes EDITOR-1, 3.3 and 3.4, and
+   nothing else of that note.  Comments to the author.
+
+1.  Purpose
+
+   The list of EDITOR-1 is a register: every paper, the latest first,
+   with its proof.  It was enough while a paper could only arrive.
+   A paper can now be under review, decided, revised, accepted,
+   passed for press, published, corrected, withdrawn; and the list
+   says none of it, so that an editor who wants to know what is owed
+   opens every paper in turn.
+
+   What an editor asks of the list is not "what do we have?" but
+   "what is waiting for me?", and after that "what are we waiting
+   for, and from whom?".  So the list is divided by who must act
+   next, the editors' own part first, and each line says where the
+   paper stands.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   list, editor  As in EDITOR-1.
+
+   reader        The editor to whom the list is being shown.
+
+   the editors of a paper
+                 As in REVIEW-1: the editors of its journal, except
+                 its submitter.
+
+   open request  A request for a review of the paper that nothing
+                 has closed (DECISION-1, 6.1; WITHDRAW-1, 7.2).
+
+   proof failed  The latest typesetting of the paper's latest
+                 revision did not make a proof (TYPESET-1, 6.3).
+
+   settled       Published, rejected or withdrawn: nothing more can
+                 come of the paper before the press.
+
+3.  With Whom a Paper Lies
+
+   3.1.  Every paper submitted to the journal lies with exactly one
+         of: its editors, its reviewers, its author, nobody.  It is
+         worked out from what is stored each time the list is asked
+         for; nothing new is kept.
+
+   3.2.  By the state of the paper (WORK-1), the first line that
+         fits:
+
+            withdrawn, rejected
+               nobody.
+
+            published
+               its editors, if a correction proposed by its author
+               waits for their answer (CORRECT-1, 3.4): what is
+               owed is "correction".  Otherwise nobody.
+
+            passed for press
+               its editors.  What is owed is "release" if its
+               author has asked to withdraw it (WITHDRAW-1, 5),
+               otherwise "publication".
+
+            accepted
+               its author.  What is owed is "proof" if the proof
+               failed, otherwise "passing": the final copy, if
+               any, and the passing for press (PRESS-1).
+
+            awaiting revision
+               its author: "revision".
+
+            submitted, revised
+               its author, if the proof failed: "proof".  Nothing
+               can be read or decided until it is sent again
+               (REVISE-1, 3.3).
+
+               Otherwise its reviewers, if an open request has
+               yet to be answered and has not lapsed, or was
+               agreed to and no review has answered it:
+               "reviews".
+
+               Otherwise its editors: "decision" if a review has
+               answered an open request, and "reviewers" if none
+               has, whether nobody was asked or everybody asked
+               declined or let the request lapse.
+
+   3.3.  For a paper in the state submitted or revised the open
+         requests are counted three ways: those yet to be answered
+         (not lapsed), those agreed to and not yet answered by a
+         review, and those a review has answered.  Requests
+         declined or lapsed are not counted.
+
+   3.4.  A paper of the reader's own is not placed, and its
+         requests are not counted for them.  An author is shown
+         nothing of who was asked to review their paper (REVIEW-1,
+         6.3), and "with its reviewers" would say that somebody was.
+         The reader is given its state, which its own page shows
+         them already, and its proof.
+
+   3.5.  Only an editor of the journal is given any of this.
+
+4.  The List
+
+   4.1.  The address and who may see the list are as in EDITOR-1,
+         3.1 and 3.2.
+
+   4.2.  The list has up to five parts, in this order, each under a
+         heading:
+
+            Waiting for the editors
+            Waiting for reviewers
+            Waiting for their authors
+            Finished
+            Your own papers
+
+         The first is always there once anything has been
+         submitted, and says so when no paper lies with the
+         editors.  Each of the others is there only when it has a
+         paper.  The last holds the reader's own papers (3.4)
+         whatever their state; the others hold only papers the
+         reader is one of the editors of.
+
+   4.3.  Within a part the papers are in the order of EDITOR-1,
+         3.3: the latest submitted first.
+
+   4.4.  Each line gives what EDITOR-1, 3.3 gave (title as a link,
+         handle, submitter, when submitted), then the state of the
+         paper in the words of WORK-1, then what is owed, then the
+         proof of its latest revision as before:
+
+            reviewers     nobody is reviewing it
+            decision      ready for a decision, with the count of
+                          reviews returned
+            reviews       the three counts of 3.3
+            publication   to be published
+            release       its author asks to withdraw it
+            correction    its author proposes a correction
+            revision      (the state says it)
+            proof         its author must send it again
+            passing       its author has yet to pass it for press
+
+         A published paper's line also says when it has been
+         retracted (RETRACT-1) and when its text is withheld
+         (WITHHOLD-1).  The line of a settled paper gives no
+         proof.  A line of the reader's own gives the state, those
+         two things of an article, and the proof, and nothing else.
+
+   4.5.  A journal to which nothing has been submitted says so, as
+         before, and has no headings.
+
+   4.6.  Each part is a list of the page, each line a sentence in
+         Lynx (EDITOR-1, 3.5).
+
+5.  Not Yet Covered
+
+   How long a paper has lain where it lies, and so any ordering by
+   that.  The same for an author's list of their own papers, which
+   still shows no state.  Dividing a long part into pages.

@@ -303,6 +303,25 @@ the proof. Anyone else gets a 404. Their account page links to the list of
 each journal they edit. Being an editor is still an appointment to a
 journal, not a role of the account (open question 2).
 
+Decided 11 December 2026 (note EDITOR-2): the list is divided by who must
+act next. Every paper lies with its editors, its reviewers, its author or
+nobody, worked out from what is stored each time the list is asked for,
+and the page has a part for each: "Waiting for the editors" (always
+there), "Waiting for reviewers", "Waiting for their authors" and
+"Finished", the latest submitted first within a part. A line gives the
+state of the paper and what is owed: nobody is reviewing it; ready for a
+decision; how many reviewers have yet to answer, have agreed, have
+returned a review; to be published; the author asks to withdraw it; the
+author proposes a correction; the author must send it again or has yet to
+pass it for press. A paper whose proof failed lies with its author
+whatever else is true of it, and a published article with a correction
+waiting lies with the editors again. A paper of the reader's own is put
+apart under "Your own papers" with its state and proof and nothing of its
+review, because an author is shown nothing of who was asked (REVIEW-1).
+The reason for dividing by who must act, available in January 2000, is the
+editorial office's own practice: a journal's secretary keeps the
+manuscripts in trays by whom she is waiting for, not in one ledger.
+
 Decided 6 December 2026 (note REVIEW-1): an editor asks somebody to review a
 paper by name and mail address, whether or not they have an account. Open
 Press writes to them with the title, the authors, the abstract and a link

@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.11.00.54.14;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.01.21.15;	author miles;	state Exp;
@@ -15,12 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The list of what has been submitted to a journal, for its editors
-only, at /journals/CODE/submissions (note EDITOR-1): each paper with
-its handle, submitter, date and the state of its proof, the latest
-first.  The account page lists the journals one edits.
+@The editors' list of a journal is divided by who must act next
+(note EDITOR-2): each paper lies with its editors, its reviewers,
+its author or nobody, worked out from what is stored whenever the
+list is asked for, and its line gives its state and what is owed.
+A paper of the reader's own is put apart and says nothing of its
+review.  Nothing new is kept; the wiring gains the component
+listings, and ShowSubmissions takes it in place of the submissions
+and typesettings.
 @
 text
 @/*
@@ -57,30 +66,27 @@ import org.openpress.account.Account;
 import org.openpress.account.Accounts;
 import org.openpress.journal.Journal;
 import org.openpress.journal.Journals;
-import org.openpress.journal.Submission;
-import org.openpress.journal.Submissions;
-import org.openpress.typeset.Typesettings;
+import org.openpress.journal.Listing;
+import org.openpress.journal.Listings;
 
 /**
  * What has been submitted to a journal, for its editors, at
- * /journals/CODE/submissions (note doc/editors.txt, EDITOR-1).  The
- * route gives the code as the parameter "journal".
+ * /journals/CODE/submissions (notes doc/editors.txt, EDITOR-1, and
+ * doc/editors-2.txt, EDITOR-2).  The route gives the code as the
+ * parameter "journal".
  */
 public class ShowSubmissions implements Action {
 
     private Journals journals;
-    private Submissions submissions;
+    private Listings listings;
     private Accounts accounts;
-    private Typesettings typesettings;
     private Templates templates;
 
-    public ShowSubmissions(Journals journals, Submissions submissions,
-                           Accounts accounts, Typesettings typesettings,
-                           Templates templates) {
+    public ShowSubmissions(Journals journals, Listings listings,
+                           Accounts accounts, Templates templates) {
         this.journals = journals;
-        this.submissions = submissions;
+        this.listings = listings;
         this.accounts = accounts;
-        this.typesettings = typesettings;
         this.templates = templates;
     }
 
@@ -88,12 +94,88 @@ public class ShowSubmissions implements Action {
         Journal journal = journals.named(request.getParameter("journal"));
         Account account = SignedIn.account(request, accounts);
         // The editors' business only; to anybody else there is no such
+        // page (EDITOR-1, 3.2).
+        List papers = journal == null || account == null ? null
+                      : listings.ofJournal(account, journal.getJournalNo());
+        if (papers == null) {
+            return Response.notFound();
+        }
+        // The parts of the list (EDITOR-2, 4.2), each in the order
+        // the papers came in.
+        List editors = new ArrayList();
+        List reviewers = new ArrayList();
+        List authors = new ArrayList();
+        List finished = new ArrayList();
+        List own = new ArrayList();
+        for (int i = 0; i < papers.size(); i++) {
+            Listing paper = (Listing) papers.get(i);
+            List part = finished;
+            if (paper.isOwn()) {
+                part = own;
+            } else if (Listing.WITH_EDITORS.equals(paper.getLiesWith())) {
+                part = editors;
+            } else if (Listing.WITH_REVIEWERS.equals(paper.getLiesWith())) {
+                part = reviewers;
+            } else if (Listing.WITH_AUTHOR.equals(paper.getLiesWith())) {
+                part = authors;
+            }
+            part.add(paper);
+        }
+        Map values = new HashMap();
+        values.put("journal", journal);
+        values.put("papers", papers);
+        values.put("editors", editors);
+        values.put("reviewers", reviewers);
+        values.put("authors", authors);
+        values.put("finished", finished);
+        values.put("own", own);
+        return Response.html(templates.render("journal/submissions.html",
+                                              values));
+    }
+}
+@
+
+
+1.1
+log
+@The list of what has been submitted to a journal, for its editors
+only, at /journals/CODE/submissions (note EDITOR-1): each paper with
+its handle, submitter, date and the state of its proof, the latest
+first.  The account page lists the journals one edits.
+@
+text
+@d35 2
+a36 3
+import org.openpress.journal.Submission;
+import org.openpress.journal.Submissions;
+import org.openpress.typeset.Typesettings;
+d40 3
+a42 2
+ * /journals/CODE/submissions (note doc/editors.txt, EDITOR-1).  The
+ * route gives the code as the parameter "journal".
+d47 1
+a47 1
+    private Submissions submissions;
+a48 1
+    private Typesettings typesettings;
+d51 2
+a52 3
+    public ShowSubmissions(Journals journals, Submissions submissions,
+                           Accounts accounts, Typesettings typesettings,
+                           Templates templates) {
+d54 1
+a54 1
+        this.submissions = submissions;
+a55 1
+        this.typesettings = typesettings;
+d63 4
+a66 4
         // page (3.2).
         if (journal == null || account == null
                 || !journals.isEditor(account.getPersonNo(),
                                       journal.getJournalNo())) {
-            return Response.notFound();
-        }
+d69 20
+a88 10
         List submitted = submissions.toJournal(journal.getJournalNo());
         List lines = new ArrayList();
         for (int i = 0; i < submitted.size(); i++) {
@@ -104,12 +186,8 @@ public class ShowSubmissions implements Action {
             line.put("typesetting", typesettings.latest(
                     submission.getWorkNo(), submission.getRevisionNo()));
             lines.add(line);
-        }
-        Map values = new HashMap();
-        values.put("journal", journal);
+d92 6
+a97 1
         values.put("lines", lines);
-        return Response.html(templates.render("journal/submissions.html",
-                                              values));
-    }
-}
 @
+

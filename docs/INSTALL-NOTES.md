@@ -2259,3 +2259,95 @@ words and failed (1 of 11), then passed with the clause, with
 `PressPagesTest` (11). PRESS-1's summary of the terms and RETRACT-1's
 first section say the same. Passings already signed keep the terms as
 they were signed.
+
+## 11 December 2026: the editors' list divided by who must act
+
+Asked for by the user after the stories of correction, withdrawal,
+retraction and withholding: the editors' list of a journal (EDITOR-1)
+showed nothing of where a paper stood. Put to the user as three options,
+by where the 1999 interest groups would stand: one list with the state on
+each line (the technical lead: least code, nothing derived); one list
+with state and counts of reviews (the DBA: show the facts, classify
+nothing); and the list divided by who must act next, with state and
+counts (the managing editor's desk; the designer, for headings in Lynx).
+The user took the third, which was our recommendation: later editorial
+systems all came to queues by who must act. Note EDITOR-2.
+
+### Choices taken on our own recommendation
+
+A paper of the reader's own goes under a fifth heading, "Your own
+papers", with its state and proof and nothing else. The alternative,
+placing it like any other, would have told an editor-author that their
+paper lies "with its reviewers", which REVIEW-1 6.3 forbids; leaving it
+out of the list would have hidden from an editor a paper their journal
+holds.
+
+Nothing is stored: `Listings.ofJournal(reader, journalNo)` works each
+line out inside one transaction from the state of the work, the latest
+typesetting of its latest revision, its open requests, a withdrawal asked
+for, and a correction waiting. The alternative, a column kept in step by
+every class that changes a paper, was a second truth to go wrong; the
+cost of the choice is about six statements a paper each time the page is
+asked for, which a journal of a few hundred papers will feel and which
+dividing the list into pages will have to answer later.
+
+The rule's order of precedence is the note's section 3.2. Two points in
+it were judgement: a failed proof puts a submitted or revised paper with
+its author even while reviewers are at work, because nobody can read
+what was not typeset; and a published article with a correction proposed
+goes back to "Waiting for the editors", since that part is the list of
+what the editors owe, not of unpublished papers. Requests declined or
+lapsed are not counted, and a paper all of whose reviewers declined is
+"nobody is reviewing it", the same as one nobody was asked about.
+
+The part of the editors is always shown, saying "No paper waits for the
+editors." when it is empty; the other parts appear only with a paper in
+them. A line is now sentences ("State: revised. Ready for a decision;
+reviews returned: 2. Proof typeset, 3 pages."), because a directive of
+the template is a whole line and clauses joined by semicolons could not
+be made optional without a space before the semicolon; the three proof
+phrases of EDITOR-1's test changed their capitals for it. The line is one
+template, `journal/line.html`, included by each part's loop. Order within
+a part stays the latest submitted first; how long a paper has lain where
+it lies is not kept or shown yet.
+
+`ShowSubmissions` now takes `(journals, listings, accounts, templates)`;
+the wiring has the component `listings`, and step 99's check looks for
+it. No table and no statement is new.
+
+### Red before green
+
+Against a `Listings` that gave an empty list and an action that answered
+404: `ListingsTest` 9 of 9 (8 errors "is not listed", 1 failure),
+`ShowSubmissionsTest` 9 of 10 (the tenth is the account page, which did
+not change). The page's test did not compile at first, through three
+slips in the test itself (two static helpers calling JUnit's `assert`,
+two local names already taken in `HouseStyleTest`). `HouseStyleTest` was
+not run red. Green at the first run of the implementation: 9, 10, and
+`HouseStyleTest` 13 with 121 pages (two new: the list in its parts for
+an editor, and for an editor with papers of their own).
+
+### Built, installed and tried
+
+The whole module built with its tests in the guest, 83 test classes in
+1246 s, through `scripts/provision.sh`, whose step 99 found no `Listings`
+in the wiring and installed again. That is the way for any change to the
+wiring: `scripts/forge-install` leaves `/etc/openpress/web` as it finds
+it, and the new `ShowSubmissions` would not have been made from the old
+wiring. Committed to CVS in one commit with its five new files, each
+named to `cvs add`, and `cvs -n update` showed nothing left afterwards.
+
+Tried through Apache from the host on the installed data. Hannah
+Whitcombe is given "No paper waits for the editors." and four papers
+under "Finished" (`1999.1/0004` "State: published. Retracted. Its text is
+withheld.", two withdrawn, the first article published). Miles McCarthy
+is given the same three of Robert Kellaway's and his own article apart
+under "Your own papers". Kellaway, an author and no editor, gets 404.
+Kellaway then proposed a correction of `1999.1/0004` through the form
+(assertion 17; letters 126 and 127 to the two editors), and the paper
+moved to "Waiting for the editors" for both of them: "State: published.
+Its author proposes a correction. Retracted. Its text is withheld." The
+proposal is left unanswered, so that the installed list has something in
+its first part. The parts for reviewers and authors were not seen through
+Apache: nothing in the installed database is open; they are covered by
+`ShowSubmissionsTest` and the two pages of `HouseStyleTest`.

@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.11.00.54.14;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.01.21.15;	author miles;	state Exp;
@@ -15,12 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The list of what has been submitted to a journal, for its editors
-only, at /journals/CODE/submissions (note EDITOR-1): each paper with
-its handle, submitter, date and the state of its proof, the latest
-first.  The account page lists the journals one edits.
+@The editors' list of a journal is divided by who must act next
+(note EDITOR-2): each paper lies with its editors, its reviewers,
+its author or nobody, worked out from what is stored whenever the
+list is asked for, and its line gives its state and what is owed.
+A paper of the reader's own is put apart and says nothing of its
+review.  Nothing new is kept; the wiring gains the component
+listings, and ShowSubmissions takes it in place of the submissions
+and typesettings.
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -34,9 +43,81 @@ text
 #include site/banner.html
 <h1>Submissions to ${journal.title}</h1>
 
+#if papers
+<p>Every paper submitted to ${journal.title}, by who must act next.
+In each part the paper submitted latest comes first.</p>
+
+<h2>Waiting for the editors</h2>
+#if editors
+<ul>
+#each line in editors
+#include journal/line.html
+#end
+</ul>
+#else
+<p>No paper waits for the editors.</p>
+#end
+#if reviewers
+
+<h2>Waiting for reviewers</h2>
+<ul>
+#each line in reviewers
+#include journal/line.html
+#end
+</ul>
+#end
+#if authors
+
+<h2>Waiting for their authors</h2>
+<ul>
+#each line in authors
+#include journal/line.html
+#end
+</ul>
+#end
+#if finished
+
+<h2>Finished</h2>
+<ul>
+#each line in finished
+#include journal/line.html
+#end
+</ul>
+#end
+#if own
+
+<h2>Your own papers</h2>
+<p>The other editors of the journal deal with these.</p>
+<ul>
+#each line in own
+#include journal/line.html
+#end
+</ul>
+#end
+#else
+<p>Nothing has been submitted to ${journal.title} yet.</p>
+#end
+
+#include site/foot.html
+</body>
+</html>
+@
+
+
+1.1
+log
+@The list of what has been submitted to a journal, for its editors
+only, at /journals/CODE/submissions (note EDITOR-1): each paper with
+its handle, submitter, date and the state of its proof, the latest
+first.  The account page lists the journals one edits.
+@
+text
+@d12 6
+a17 2
 #if lines
 <p>Every paper submitted to ${journal.title}, the latest first.</p>
-<ul>
+d19 4
+a22 9
 #each line in lines
 <li><a href="/works/${line.submission.handle}">${line.submission.title}</a>,
 ${line.submission.handle}, submitted by ${line.submission.submitter} on ${line.submission.submittedAt};
@@ -46,16 +127,10 @@ waiting to be typeset</li>
 typesetting failed</li>
 #elseif line.typesetting.pages == 1
 proof typeset, 1 page</li>
-#else
+d24 17
+a40 1
 proof typeset, ${line.typesetting.pages} pages</li>
-#end
-#end
-</ul>
-#else
-<p>Nothing has been submitted to ${journal.title} yet.</p>
-#end
-
-#include site/foot.html
-</body>
-</html>
+d42 18
+d62 1
 @
+

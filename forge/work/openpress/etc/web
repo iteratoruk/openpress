@@ -134,6 +134,10 @@
   withholdings: { class: "org.openpress.journal.Withholdings",
                   args: [{ ref: "database" }] },
 
+  // With whom each paper of a journal lies (note EDITOR-2).
+  listings: { class: "org.openpress.journal.Listings",
+              args: [{ ref: "database" }] },
+
   // Articles retracted by their editors (note RETRACT-1).
   retractions: { class: "org.openpress.journal.Retractions",
                  args: [{ ref: "database" }] },
@@ -269,9 +273,8 @@
                         { ref: "accounts" }, { ref: "typesettings" },
                         { ref: "store" }] },
   showSubmissions: { class: "org.openpress.web.ShowSubmissions",
-                     args: [{ ref: "journals" }, { ref: "submissions" },
-                            { ref: "accounts" }, { ref: "typesettings" },
-                            { ref: "templates" }] },
+                     args: [{ ref: "journals" }, { ref: "listings" },
+                            { ref: "accounts" }, { ref: "templates" }] },
   submit: { class: "org.openpress.web.Submit",
             args: [{ ref: "submissions" }, { ref: "journals" },
                    { ref: "accounts" }, { ref: "templates" }] },

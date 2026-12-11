@@ -74,7 +74,10 @@ Status of this Note
 
 5.  Not Yet Covered
 
-   The states of review, and so any division of the list by them.
    Dividing a long list into pages.  Ending an appointment
    (SUBMIT-1, 8).  The list of the journals for anybody is PUBLISH-1,
    6.1.
+
+   The list is divided by who must act next on each paper, and each
+   line says how the paper stands, by EDITOR-2, which changes 3.3
+   and 3.4.

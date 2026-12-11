@@ -98,6 +98,7 @@ case "$withholdings" in
   *ERROR*|"") echo "no table of withholdings: $withholdings"; exit 1;;
 esac
 grep "org.openpress.journal.Withholdings" /etc/openpress/web >/dev/null || { echo "the wiring cannot withhold a text"; exit 1; }
+grep "org.openpress.journal.Listings" /etc/openpress/web >/dev/null || { echo "the wiring does not divide the editors' list"; exit 1; }
 grep "^press:" /etc/aliases >/dev/null || { echo "no alias for press"; exit 1; }
 
 n=0

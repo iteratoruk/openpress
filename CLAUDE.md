@@ -270,8 +270,8 @@ downloads) instead of leaving them for later.
 
 ## Current state
 
-Update this section as the project moves. Last updated 10 December 2026
-(corrections, withdrawal, retraction, withholding).
+Update this section as the project moves. Last updated 11 December 2026
+(the editors' list divided by who must act).
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
@@ -898,6 +898,36 @@ Update this section as the project moves. Last updated 10 December 2026
   template is `journal/submissions.html`. `/account` lists
   `Journals.editedBy(personNo)` under "Journals you edit". `ShowAccount`
   now takes `journals`. `HouseStyleTest` has 23 pages.
+- **The editors' list is divided by who must act** (note
+  `openpress/doc/editors-2.txt`, EDITOR-2, 11 December 2026; no table or
+  statement is new). `Listings(database).ofJournal(reader, journalNo)`
+  (null unless the reader is one of the journal's editors) gives a
+  `Listing` a paper, latest submitted first, worked out afresh each time:
+  `getLiesWith()` is `editors`, `reviewers`, `author` or `nobody` and
+  `getOwed()` one of `reviewers` (nobody is reviewing it), `decision`,
+  `reviews`, `publication`, `release` (the author asked to withdraw),
+  `correction` (one proposed waits), `revision`, `proof` (**a failed
+  proof puts the paper with its author whatever else is true**) and
+  `passing`; `getYetToAnswer()`, `getAgreed()`, `getReturned()` count the
+  open requests of a submitted or revised paper; `isSettled()` is
+  published, rejected or withdrawn (no proof on its line);
+  `isRetracted()`, `isWithheld()`. **A paper of the reader's own
+  (`isOwn()`) is not placed and its requests not counted.**
+  `ShowSubmissions(journals, listings, accounts, templates)` puts them
+  under "Waiting for the editors" (always shown), "Waiting for
+  reviewers", "Waiting for their authors", "Finished" and "Your own
+  papers"; the line is the template `journal/line.html`, sentences
+  ("State: revised. Ready for a decision; reviews returned: 2. Proof
+  typeset, 3 pages."). `Corrections.pending(session, workNo)` is now
+  visible to the package. `HouseStyleTest` has 121 pages. Step 99's
+  check looks for `Listings` in the wiring. **A change to the wiring is
+  installed by `scripts/provision.sh`, not `forge-install`**, which
+  leaves `/etc/openpress/web` as it is. Not done: how long a paper has
+  lain where it lies; the author's own list on `/account` still shows no
+  state. In the installed database (trial of 11 December 2026) Robert
+  Kellaway has proposed a correction of `1999.1/0004` (assertion 17),
+  left unanswered on purpose: it is the one paper under "Waiting for the
+  editors" at `/journals/stubbs/submissions`.
 - **Asking for reviews** (note `openpress/doc/review.txt`, REVIEW-1,
   6 December 2026; classes in `org.openpress.journal`). Change
   `007-reviews.sql`: `op_review_request` (work, `asked_by`, name and
@@ -1328,7 +1358,7 @@ Update this section as the project moves. Last updated 10 December 2026
   6 December 2026): JUnit 2 keeps every test object of a class, with what
   its `setUp` made, until the class is done, about 2 MB a test in
   `openpress`'s page tests, and a class of seventeen ran out of the default
-  heap. A whole build is now 82 test classes and takes about twenty minutes.
+  heap. A whole build is now 83 test classes and takes about twenty minutes.
 - A session of many builds bloats `openpress_test` by about 45 MB a build
   (measured 6 December 2026), and 6.5's vacuum does not shrink the
   catalogue's indexes: recreate it when test classes take over half a

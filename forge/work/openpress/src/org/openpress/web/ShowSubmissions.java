@@ -32,30 +32,27 @@ import org.openpress.account.Account;
 import org.openpress.account.Accounts;
 import org.openpress.journal.Journal;
 import org.openpress.journal.Journals;
-import org.openpress.journal.Submission;
-import org.openpress.journal.Submissions;
-import org.openpress.typeset.Typesettings;
+import org.openpress.journal.Listing;
+import org.openpress.journal.Listings;
 
 /**
  * What has been submitted to a journal, for its editors, at
- * /journals/CODE/submissions (note doc/editors.txt, EDITOR-1).  The
- * route gives the code as the parameter "journal".
+ * /journals/CODE/submissions (notes doc/editors.txt, EDITOR-1, and
+ * doc/editors-2.txt, EDITOR-2).  The route gives the code as the
+ * parameter "journal".
  */
 public class ShowSubmissions implements Action {
 
     private Journals journals;
-    private Submissions submissions;
+    private Listings listings;
     private Accounts accounts;
-    private Typesettings typesettings;
     private Templates templates;
 
-    public ShowSubmissions(Journals journals, Submissions submissions,
-                           Accounts accounts, Typesettings typesettings,
-                           Templates templates) {
+    public ShowSubmissions(Journals journals, Listings listings,
+                           Accounts accounts, Templates templates) {
         this.journals = journals;
-        this.submissions = submissions;
+        this.listings = listings;
         this.accounts = accounts;
-        this.typesettings = typesettings;
         this.templates = templates;
     }
 
@@ -63,26 +60,41 @@ public class ShowSubmissions implements Action {
         Journal journal = journals.named(request.getParameter("journal"));
         Account account = SignedIn.account(request, accounts);
         // The editors' business only; to anybody else there is no such
-        // page (3.2).
-        if (journal == null || account == null
-                || !journals.isEditor(account.getPersonNo(),
-                                      journal.getJournalNo())) {
+        // page (EDITOR-1, 3.2).
+        List papers = journal == null || account == null ? null
+                      : listings.ofJournal(account, journal.getJournalNo());
+        if (papers == null) {
             return Response.notFound();
         }
-        List submitted = submissions.toJournal(journal.getJournalNo());
-        List lines = new ArrayList();
-        for (int i = 0; i < submitted.size(); i++) {
-            Submission submission = (Submission) submitted.get(i);
-            Map line = new HashMap();
-            line.put("submission", submission);
-            // The proof of the latest revision, or none yet (3.3).
-            line.put("typesetting", typesettings.latest(
-                    submission.getWorkNo(), submission.getRevisionNo()));
-            lines.add(line);
+        // The parts of the list (EDITOR-2, 4.2), each in the order
+        // the papers came in.
+        List editors = new ArrayList();
+        List reviewers = new ArrayList();
+        List authors = new ArrayList();
+        List finished = new ArrayList();
+        List own = new ArrayList();
+        for (int i = 0; i < papers.size(); i++) {
+            Listing paper = (Listing) papers.get(i);
+            List part = finished;
+            if (paper.isOwn()) {
+                part = own;
+            } else if (Listing.WITH_EDITORS.equals(paper.getLiesWith())) {
+                part = editors;
+            } else if (Listing.WITH_REVIEWERS.equals(paper.getLiesWith())) {
+                part = reviewers;
+            } else if (Listing.WITH_AUTHOR.equals(paper.getLiesWith())) {
+                part = authors;
+            }
+            part.add(paper);
         }
         Map values = new HashMap();
         values.put("journal", journal);
-        values.put("lines", lines);
+        values.put("papers", papers);
+        values.put("editors", editors);
+        values.put("reviewers", reviewers);
+        values.put("authors", authors);
+        values.put("finished", finished);
+        values.put("own", own);
         return Response.html(templates.render("journal/submissions.html",
                                               values));
     }

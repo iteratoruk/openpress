@@ -33,29 +33,42 @@ import com.iterator.web.Response;
 import org.openpress.account.Account;
 import org.openpress.account.Accounts;
 import org.openpress.files.FileStore;
+import org.openpress.journal.Decisions;
+import org.openpress.journal.Issues;
 import org.openpress.journal.Journals;
 import org.openpress.journal.JournalsTest;
+import org.openpress.journal.Listings;
+import org.openpress.journal.Passings;
+import org.openpress.journal.Publications;
+import org.openpress.journal.Retractions;
+import org.openpress.journal.Reviews;
 import org.openpress.journal.Submissions;
+import org.openpress.journal.Withholdings;
 import org.openpress.typeset.Typesetting;
 import org.openpress.typeset.Typesettings;
 import org.openpress.work.Manuscript;
 import org.openpress.work.Scratch;
+import org.openpress.work.Work;
 import org.openpress.work.Works;
 
 /**
  * The list of what has been submitted to a journal, for its editors.
  * The section numbers are those of the note doc/editors.txt
- * (EDITOR-1).
+ * (EDITOR-1), and of doc/editors-2.txt where EDITOR-2 is named.
  */
 public class ShowSubmissionsTest extends TestCase {
 
     private Scratch scratch;
     private Journals journals;
+    private Works works;
     private Submissions submissions;
+    private Reviews reviews;
+    private Decisions decisions;
     private Typesettings typesettings;
     private ShowSubmissions action;
     private ShowAccount showAccount;
     private Account miles;
+    private Account helen;
     private Account eileen;
     private Account stranger;
 
@@ -68,23 +81,26 @@ public class ShowSubmissionsTest extends TestCase {
             scratch = new Scratch();
             Accounts accounts = new Accounts(scratch.database(), 259200);
             journals = new Journals(scratch.database());
-            Works works = new Works(scratch.database(),
-                                    new FileStore(scratch.root()), "1999.1");
+            works = new Works(scratch.database(),
+                              new FileStore(scratch.root()), "1999.1");
             submissions = new Submissions(scratch.database(), works);
+            reviews = new Reviews(scratch.database(), 2592000);
+            decisions = new Decisions(scratch.database());
             typesettings = new Typesettings(scratch.database(), works);
             Templates templates = new Templates(new File(
                     System.getProperty("module.directory"),
                     "web/WEB-INF/templates"),
                     new Binder(PostgresConverters.registry()));
-            action = new ShowSubmissions(journals, submissions, accounts,
-                                         typesettings, templates);
+            action = new ShowSubmissions(journals,
+                    new Listings(scratch.database()), accounts, templates);
             showAccount = new ShowAccount(accounts, submissions, journals,
-                    new org.openpress.journal.Reviews(scratch.database(), 2592000),
-                    templates);
+                                          reviews, templates);
             journals.found("stubbs", "The Stubbs Review");
             journals.found("logic", "Oxford Logic Papers");
             miles = JournalsTest.open(scratch, accounts, "Miles McCarthy",
                                       "Miles.McCarthy@example.ac.uk");
+            helen = JournalsTest.open(scratch, accounts, "Helen Cam",
+                                      "Helen.Cam@example.ac.uk");
             eileen = JournalsTest.open(scratch, accounts, "Eileen Power",
                                        "Eileen.Power@example.ac.uk");
             stranger = JournalsTest.open(scratch, accounts, "A. Stranger",
@@ -104,12 +120,43 @@ public class ShowSubmissionsTest extends TestCase {
     }
 
     private void submit(String title) {
+        submit(eileen, title);
+    }
+
+    private void submit(Account by, String title) {
         Manuscript manuscript = new Manuscript();
         manuscript.setTitle(title);
         manuscript.addAuthor("Eileen Power", null);
         manuscript.addFile("medieval.tex", scratch.written("medieval.tex",
                 "\\documentclass{article}\n"));
-        submissions.submit(eileen, "stubbs", manuscript);
+        submissions.submit(by, "stubbs", manuscript);
+    }
+
+    /** The work of that number as it now is. */
+    private Work work(int number) {
+        return works.find("1999.1/000" + number);
+    }
+
+    /** The part of the list under a heading; empty if there is none. */
+    private static String part(String text, String heading) {
+        int from = text.indexOf("<h2>" + heading + "</h2>");
+        if (from < 0) {
+            return "";
+        }
+        int to = text.indexOf("<h2>", from + 1);
+        return to < 0 ? text.substring(from) : text.substring(from, to);
+    }
+
+    /** The line of the paper of that title, from the title on. */
+    private String line(String text, String title) {
+        int from = text.indexOf(title);
+        assert("no \"" + title + "\" in:\n" + text, from >= 0);
+        return text.substring(from, text.indexOf("</li>", from));
+    }
+
+    private void assertSays(String line, String words) {
+        assert("no \"" + words + "\" in:\n" + line,
+               line.indexOf(words) >= 0);
     }
 
     /** A typesetting of revision 1 of the work. */
@@ -191,13 +238,13 @@ public class ShowSubmissionsTest extends TestCase {
         String typeset = text.substring(text.indexOf("Medieval People"));
         String failed = text.substring(text.indexOf("The Wool Trade"));
         String waiting = text.substring(text.indexOf("at Girton"));
-        assert(typeset, typeset.indexOf("proof typeset, 3 pages") > 0);
-        assert(typeset.indexOf("proof typeset, 3 pages")
+        assert(typeset, typeset.indexOf("Proof typeset, 3 pages.") > 0);
+        assert(typeset.indexOf("Proof typeset, 3 pages.")
                < typeset.indexOf("</li>"));
-        assert(failed, failed.indexOf("typesetting failed") > 0);
-        assert(failed.indexOf("typesetting failed") < failed.indexOf("</li>"));
-        assert(waiting, waiting.indexOf("waiting to be typeset") > 0);
-        assert(waiting.indexOf("waiting to be typeset")
+        assert(failed, failed.indexOf("Typesetting failed.") > 0);
+        assert(failed.indexOf("Typesetting failed.") < failed.indexOf("</li>"));
+        assert(waiting, waiting.indexOf("Waiting to be typeset.") > 0);
+        assert(waiting.indexOf("Waiting to be typeset.")
                < waiting.indexOf("</li>"));
     }
 
@@ -207,6 +254,134 @@ public class ShowSubmissionsTest extends TestCase {
         Response page = asked(miles, "logic");
         assertShows(page, "<h1>Submissions to Oxford Logic Papers</h1>");
         assertShows(page, "Nothing has been submitted to Oxford Logic Papers");
+        // EDITOR-2, 4.5.
+        assert(page.getText(), page.getText().indexOf("<h2>") < 0);
+    }
+
+    /** EDITOR-2, 4.2, 4.3 */
+    public void testTheListIsDividedByWhoMustActNext() throws Exception {
+        submit("Medieval People");
+        submit("The Wool Trade");
+        submit("Eileen Power at Girton");
+        submit("The Paycockes of Coggeshall");
+        submit("Thomas Betson");
+        reviews.ask(miles, work(2), "F. M. Stenton", "F.Stenton@example.org");
+        assert(decisions.decide(miles, work(3), "revise",
+                                "Please shorten it.") != null);
+        assert(decisions.decide(miles, work(4), "reject",
+                                "It is not for us.") != null);
+        String text = asked(miles, "stubbs").getText();
+        int editors = text.indexOf("<h2>Waiting for the editors</h2>");
+        int reviewers = text.indexOf("<h2>Waiting for reviewers</h2>");
+        int authors = text.indexOf("<h2>Waiting for their authors</h2>");
+        int finished = text.indexOf("<h2>Finished</h2>");
+        assert(text, editors > 0 && reviewers > editors
+                     && authors > reviewers && finished > authors);
+        assert(text, text.indexOf("Your own papers") < 0);
+        // Within a part the latest first.
+        String theirs = part(text, "Waiting for the editors");
+        assert(theirs, theirs.indexOf("Thomas Betson") > 0
+               && theirs.indexOf("Medieval People")
+                  > theirs.indexOf("Thomas Betson"));
+        assert(theirs, theirs.indexOf("The Wool Trade") < 0);
+        assert(part(text, "Waiting for reviewers").indexOf(
+                "<a href=\"/works/1999.1/0002\">The Wool Trade</a>") > 0);
+        assert(part(text, "Waiting for their authors").indexOf(
+                "Eileen Power at Girton") > 0);
+        assert(part(text, "Finished").indexOf(
+                "The Paycockes of Coggeshall") > 0);
+    }
+
+    /** EDITOR-2, 4.2 */
+    public void testThePartOfTheEditorsIsAlwaysThere() throws Exception {
+        submit("Medieval People");
+        reviews.ask(miles, work(1), "F. M. Stenton", "F.Stenton@example.org");
+        Response page = asked(miles, "stubbs");
+        assertShows(page, "<h2>Waiting for the editors</h2>");
+        assertShows(page, "<p>No paper waits for the editors.</p>");
+        String text = page.getText();
+        assert(text, part(text, "Waiting for reviewers").indexOf(
+                "Medieval People") > 0);
+        assert(text, text.indexOf("Waiting for their authors") < 0);
+        assert(text, text.indexOf("<h2>Finished</h2>") < 0);
+    }
+
+    /** EDITOR-2, 4.4 */
+    public void testEachLineSaysHowThePaperStands() throws Exception {
+        submit("Medieval People");
+        submit("The Wool Trade");
+        submit("Eileen Power at Girton");
+        reviews.ask(miles, work(2), "F. M. Stenton", "F.Stenton@example.org");
+        assert(decisions.decide(miles, work(3), "revise",
+                                "Please shorten it.") != null);
+        String text = asked(miles, "stubbs").getText();
+        assertSays(line(text, "Medieval People"), "State: submitted.");
+        assertSays(line(text, "Medieval People"), "Nobody is reviewing it.");
+        assertSays(line(text, "The Wool Trade"), "Yet to answer: 1;"
+                + " agreed and writing: 0; reviews returned: 0.");
+        assertSays(line(text, "at Girton"), "State: awaiting revision.");
+    }
+
+    /** EDITOR-2, 4.4 */
+    public void testALineFollowsAPaperThroughThePress() throws Exception {
+        submit("Medieval People");
+        typeset(1, Typesetting.TYPESET);
+        assert(decisions.decide(miles, work(1), "accept",
+                                "We shall be glad to publish it.") != null);
+        String text = asked(miles, "stubbs").getText();
+        String line = line(part(text, "Waiting for their authors"),
+                           "Medieval People");
+        assertSays(line, "State: accepted.");
+        assertSays(line, "Its author has yet to pass it for press.");
+        assertSays(line, "Proof typeset, 3 pages.");
+
+        Passings passings = new Passings(scratch.database());
+        assert(passings.pass(eileen, work(1), passings.typesetting(
+                work(1)).getTypesettingNo()) != null);
+        text = asked(miles, "stubbs").getText();
+        line = line(part(text, "Waiting for the editors"), "Medieval People");
+        assertSays(line, "State: passed for press.");
+        assertSays(line, "To be published.");
+
+        new Issues(scratch.database()).open(miles, journals.named("stubbs"),
+                                            null, "2000");
+        assert(new Publications(scratch.database()).publish(miles, work(1))
+               != null);
+        text = asked(miles, "stubbs").getText();
+        line = line(part(text, "Finished"), "Medieval People");
+        assertSays(line, "State: published.");
+        assert("a proof in: " + line, line.indexOf("ypeset") < 0);
+        assert(line, line.indexOf("Retracted.") < 0);
+
+        assert(new Retractions(scratch.database()).retract(miles, work(1),
+                "The editors retract it.") != null);
+        new Withholdings(scratch.database()).withhold("1999.1/0001",
+                "Withheld by the order of a court.");
+        text = asked(miles, "stubbs").getText();
+        line = line(part(text, "Finished"), "Medieval People");
+        assertSays(line, "Retracted.");
+        assertSays(line, "Its text is withheld.");
+    }
+
+    /** EDITOR-2, 3.4, 4.2; REVIEW-1, 6.3 */
+    public void testOnesOwnPapersAreApartAndSayNothingOfReview()
+            throws Exception {
+        journals.appoint("stubbs", "Helen.Cam@example.ac.uk");
+        submit(miles, "The Speculative Public");
+        reviews.ask(helen, work(1), "F. M. Stenton", "F.Stenton@example.org");
+        Response page = asked(miles, "stubbs");
+        String his = page.getText();
+        String own = line(part(his, "Your own papers"),
+                          "The Speculative Public");
+        assertSays(own, "State: submitted.");
+        assertSays(own, "Waiting to be typeset.");
+        assert(his, his.indexOf("Yet to answer") < 0);
+        assert(his, his.indexOf("Waiting for reviewers") < 0);
+        assertShows(page, "<p>No paper waits for the editors.</p>");
+        String hers = asked(helen, "stubbs").getText();
+        assert(hers, hers.indexOf("Your own papers") < 0);
+        assert(hers, part(hers, "Waiting for reviewers").indexOf(
+                "The Speculative Public") > 0);
     }
 
     /** 4 */

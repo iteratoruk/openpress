@@ -1,0 +1,37 @@
+<li><a href="/works/${line.submission.handle}">${line.submission.title}</a>,
+${line.submission.handle}, submitted by ${line.submission.submitter} on ${line.submission.submittedAt}.
+State: ${line.state}.
+#if line.owed == "reviewers"
+Nobody is reviewing it.
+#elseif line.owed == "decision"
+Ready for a decision; reviews returned: ${line.returned}.
+#elseif line.owed == "reviews"
+Yet to answer: ${line.yetToAnswer}; agreed and writing: ${line.agreed}; reviews returned: ${line.returned}.
+#elseif line.owed == "publication"
+To be published.
+#elseif line.owed == "release"
+Its author asks to withdraw it.
+#elseif line.owed == "correction"
+Its author proposes a correction.
+#elseif line.owed == "proof"
+Its author must send it again.
+#elseif line.owed == "passing"
+Its author has yet to pass it for press.
+#end
+#if line.retracted
+Retracted.
+#end
+#if line.withheld
+Its text is withheld.
+#end
+#if line.settled
+</li>
+#elseif not line.typesetting
+Waiting to be typeset.</li>
+#elseif line.typesetting.outcome != "typeset"
+Typesetting failed.</li>
+#elseif line.typesetting.pages == 1
+Proof typeset, 1 page.</li>
+#else
+Proof typeset, ${line.typesetting.pages} pages.</li>
+#end
