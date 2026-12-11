@@ -584,6 +584,39 @@ the identifiers have the same form and are resolved by the application itself.
 manuscript **(proposed)**. Any work, and any list of citations, can be exported
 as BibTeX.
 
+Decided 11 December 2026 (the user's four choices; note CITE-1 and the two
+to follow it). Almost nothing a paper cites is a work held here, so the two
+things the word "citation" ran together are kept apart. A **reference** is
+an entry of the BibTeX file a revision was submitted with: a record of what
+that revision says, kept as its author wrote it. A **citation**, in the
+sense of section 4, is a link from one work held here to another, and it
+exists only where a reference names its work by handle, in a field `handle`
+of the entry: the author says so, the program matches nothing by title and
+no editor adjudicates. There is one kind of citation, that one work cites
+another; "typed" in section 4 waits for a story that needs a second kind.
+A reader is to be given three things: the BibTeX entry of each article, the
+reference list on the article's page (each reference that is a citation as
+a link, and the whole list as a `.bib` file), and on a cited article the
+published articles here that cite it. The alternatives passed over were a
+stub work for every cited thing (one graph, at the price of "work" meaning
+both a thing held and a thing mentioned), links alone with the reference
+lists thrown away, matching by editors or by the program with an editor's
+confirmation, and kinds of citation stated by the author.
+
+The first of the three is built (CITE-1): `/works/PREFIX/NUMBER/article.bib`
+gives anybody the `@article` entry of a published article, as plain text,
+linked from the article's page. Its key is the handle; `number` is the
+article's number in its volume, which is what the citation in words gives;
+the title stands in a second pair of braces so that the standard styles
+leave its capitals alone; a name of the byline with a comma or an "and" in
+it goes in braces of its own, because the byline is what the paper says and
+the program does not know a surname from a college; a retracted article's
+note begins "Retracted."; and the entry carries the field `handle` itself,
+so an author who copies it has already made the citation. Titles and names
+are typed as plain text and written as TeX: TeX's own characters as
+commands, braces as `\textbraceleft{}` because BibTeX counts a brace even
+after a backslash, the accented letters of ISO 8859-1 as TeX's accents.
+
 **Mail.** All outgoing mail is queued and sent by Postfix. In this
 reconstruction mail is delivered locally only and never leaves the machine.
 Postfix's `master.cf` has no SMTP client, so no program on the machine can
@@ -908,7 +941,9 @@ For orientation only. None of this is to be built now.
    "Copyright (C) 2000 Iterator Ltd."; the `openpress` module provisionally
    says "Copyright (C) 2000 The Open Press Project".
 7. Whether identity claims and citations are in 1.0.0 as described or cut
-   further.
+   further. Citations settled 11 December 2026 (section 8, "Citations and
+   export"): references kept as written, a citation where a reference
+   gives a handle, one kind. Identity claims are still open.
 
 **Verified from the package archive on 1 December 2026:**
 

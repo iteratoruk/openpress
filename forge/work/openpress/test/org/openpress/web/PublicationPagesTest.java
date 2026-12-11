@@ -634,6 +634,9 @@ public class PublicationPagesTest extends TestCase {
         assertShows(page, "no. 1");
         assertShows(page, "The Stubbs Review 1 (2000), no. 1");
         assertShows(page, "Handle: 1999.1/0001");
+        // CITE-1, 5.2
+        assertShows(page, "<a href=\"" + WORK + "/article.bib\">"
+                          + "This reference for BibTeX</a>");
         assertShows(page, "<a href=\"" + WORK + "/typeset/1/manias.pdf\">"
                           + "Read the article as PDF, 3 pages</a>");
         assertShows(page, "Who bought railway shares in 1845.");

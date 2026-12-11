@@ -271,7 +271,7 @@ downloads) instead of leaving them for later.
 ## Current state
 
 Update this section as the project moves. Last updated 11 December 2026
-(search finished and committed).
+(search finished; the provisioning test; the first note of citations).
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
@@ -1364,6 +1364,31 @@ Update this section as the project moves. Last updated 11 December 2026
   (`FinderTest.program()`). `HouseStyleTest` has 126 pages. Step 99's
   check digs, searches through Apache and expects 403 from the CGI. Not
   done: the text of the PDFs, fields, a description for other robots.
+- **Citations** (decided 11 December 2026; guide section 8). A
+  **reference** is an entry of the BibTeX file a revision came with, kept
+  as written; a **citation** is a link between two works held here and
+  exists only where a reference has the field `handle`; there is one
+  kind, cites. To be built in three notes: CITE-1 (done, below), CITE-2
+  (the reference list of a revision, read from its `.bib`, on the
+  article's page and as `references.bib`), CITE-3 (citations by handle
+  and "cited by"). **CITE-1** (note `openpress/doc/citation.txt`;
+  package `org.openpress.citation`): `ArticleEntry.of(article)` is the
+  `@article` entry of a published article (key the handle; `author` from
+  `Article.getNames()`, the byline's names in order, which
+  `Publications` now fills; a name with a comma or an "and" in braces of
+  its own; `title` in a second pair of braces; `number` the article's
+  number in its volume; `note` "Handle ...", begun "Retracted." when it
+  is; `handle`). `Tex.of(text)` writes plain text as TeX: TeX's own
+  characters as commands, **braces as `\textbraceleft{}` because BibTeX
+  counts a brace even after a backslash**, ISO 8859-1's accented letters
+  as `{\'e}`, dashes and turned quotes; anything else is left. Page:
+  `ShowBibtex(works, publications)` at
+  `/works/PREFIX/NUMBER/article.bib`, `text/plain`, anybody once
+  published, 404 before; the article's page links it. Step 99's check
+  looks for `ShowBibtex` in the wiring. `ArticleEntryTest` runs the
+  guest's `bibtex` on an entry. **`PublicationPagesTest` is full at 16
+  tests** (an eighteenth ran out of `-Xmx128m`): put new page tests in a
+  class of their own with a small fixture, as `ShowBibtexTest` does.
 - In the installed database (trial of 10 December 2026) Robert Kellaway
   has two withdrawn papers: `1999.1/0002`, which he withdrew himself
   after Grace Hopper (`Grace.Hopper@example.invalid`) had agreed to
@@ -1399,7 +1424,7 @@ Update this section as the project moves. Last updated 11 December 2026
   6 December 2026): JUnit 2 keeps every test object of a class, with what
   its `setUp` made, until the class is done, about 2 MB a test in
   `openpress`'s page tests, and a class of seventeen ran out of the default
-  heap. A whole build is now 85 test classes and takes about twenty minutes.
+  heap. A whole build is now 88 test classes and takes about twenty minutes.
 - A session of many builds bloats `openpress_test` by about 45 MB a build
   (measured 6 December 2026), and 6.5's vacuum does not shrink the
   catalogue's indexes: recreate it when test classes take over half a

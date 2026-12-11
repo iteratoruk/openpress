@@ -77,7 +77,8 @@ Status of this Note
          protection: what must not be read is refused by the pages
          themselves.
 
-   3.3.  The dig fetches no address that ends ".pdf" or ".log".
+   3.3.  The dig fetches no address that ends ".pdf", ".log" or
+         ".bib".
 
    3.4.  Three pages of an article that anybody may read ask in
          their heads not to be indexed,

@@ -19,6 +19,8 @@
 package org.openpress.journal;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * A work published in an issue of a journal (note PUBLISH-1, 2): the
@@ -45,6 +47,7 @@ public class Article {
     private int publishedBy;
     private String title;
     private String authors;
+    private List names = new ArrayList();
     private int corrections;
     private boolean retracted;
     private boolean withheld;
@@ -203,6 +206,18 @@ public class Article {
     }
 
     /** How many corrections have been published beside it (CORRECT-1). */
+    /**
+     * The names of the byline of the revision that was published,
+     * each a String as the paper gives it, in order.
+     */
+    public List getNames() {
+        return names;
+    }
+
+    public void setNames(List names) {
+        this.names = names;
+    }
+
     public int getCorrections() {
         return corrections;
     }

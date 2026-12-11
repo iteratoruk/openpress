@@ -230,6 +230,7 @@ public class Publications {
                 authors.append(i == byline.size() - 1 ? " and " : ", ");
             }
             authors.append(((BylineEntry) byline.get(i)).getName());
+            article.getNames().add(((BylineEntry) byline.get(i)).getName());
         }
         article.setAuthors(authors.toString());
         return article;

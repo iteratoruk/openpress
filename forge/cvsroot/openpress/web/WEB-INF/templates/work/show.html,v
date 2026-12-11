@@ -1,9 +1,14 @@
-head	1.15;
+head	1.16;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.16
+date	2026.12.11.13.56.43;	author miles;	state Exp;
+branches;
+next	1.15;
 
 1.15
 date	2026.12.10.21.14.36;	author miles;	state Exp;
@@ -85,19 +90,21 @@ desc
 @@
 
 
-1.15
+1.16
 log
-@Withholding the text of an article (note WITHHOLD-1).  When the law
-requires it the press, from the shell and by no page, stops sending
-the text of a published article: its abstract and everything typeset
-from it, to anybody.  The article keeps its page, its citation, its
-corrections and its retraction, and a statement by the press stands
-where the text was.  Nothing is deleted.  Change 17: op_withholding,
-one row a work, never changed; the event withheld is nobody's.  Every
-address of a proof of such a work leads to the page of the article.
-Letter article-withheld to the author and the editors of the work.
-The fifth of the terms of publication now says: unless the law
-requires it.
+@The entry of an article for BibTeX (note CITE-1, the first of three
+on citations).  /works/PREFIX/NUMBER/article.bib gives anybody the
+@@article entry of a published article as plain text, and the page of
+the article links it.  The key is the handle; number is the article's
+number in its volume; the title stands in a second pair of braces; a
+name of the byline with a comma or an "and" in it is given whole; a
+retracted article's note says so; and the entry carries the field
+handle, by which a paper submitted here will cite a work held here.
+Titles and names are written as TeX reads them: TeX's own characters
+as commands, braces as \textbraceleft{} since BibTeX counts a brace
+even after a backslash, the accented letters of ISO 8859-1 as TeX's
+accents.  A test hands an entry to bibtex itself.  SEARCH-1 names
+.bib among the endings that are not dug.
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -187,7 +194,8 @@ $!{statementHtml}
 <h2>About this article</h2>
 
 <p>Cite it as: ${article.authors}, <cite>${current.title}</cite>,
-${article.citation}.<br>
+${article.citation}.
+<a href="/works/${work.handle}/article.bib">This reference for BibTeX</a>.<br>
 Handle: ${work.handle}<br>
 Received ${days.received}, accepted ${days.accepted}, published ${days.published}.</p>
 
@@ -418,6 +426,27 @@ says more.</p>
 #include site/foot.html
 </body>
 </html>
+@
+
+
+1.15
+log
+@Withholding the text of an article (note WITHHOLD-1).  When the law
+requires it the press, from the shell and by no page, stops sending
+the text of a published article: its abstract and everything typeset
+from it, to anybody.  The article keeps its page, its citation, its
+corrections and its retraction, and a statement by the press stands
+where the text was.  Nothing is deleted.  Change 17: op_withholding,
+one row a work, never changed; the event withheld is nobody's.  Every
+address of a proof of such a work leads to the page of the article.
+Letter article-withheld to the author and the editors of the work.
+The fifth of the terms of publication now says: unless the law
+requires it.
+@
+text
+@d88 2
+a89 1
+${article.citation}.<br>
 @
 
 

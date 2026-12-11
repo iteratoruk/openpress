@@ -1,0 +1,166 @@
+Open Press                                                      Miles
+Note: CITE-1                                             January 2000
+
+
+              Citing an Article: its Entry for BibTeX
+
+
+Status of this Note
+
+   This note says how a reader is given the reference of an article
+   in the form BibTeX reads, ready to be put in a bibliography file
+   and cited.  It is the first of three notes on citations.
+   Comments to the author.
+
+1.  Purpose
+
+   Authors who write in LaTeX keep their references in BibTeX files,
+   and every paper submitted here comes with one (SUBMIT-1, 4.2).
+   Open Press is to use what it is already sent, and to give back
+   the same thing.
+
+   What was decided (January 2000) is this, of which the present
+   note covers the first point only:
+
+   o  Each article offers the entry by which it is cited: a reader
+      copies it into a bibliography file and need type nothing.
+
+   o  A paper's references are kept as its author wrote them, the
+      entries of its BibTeX file: they are a record of what that
+      revision says, and most of what is cited was never published
+      here.  (CITE-2, to come.)
+
+   o  A citation, a link from one work held here to another, exists
+      where a reference names the work it means by its handle, in a
+      field "handle" of the entry.  The author says so; the program
+      guesses nothing and no editor is asked to match titles.  There
+      is one kind of citation, that the one work cites the other.
+      An article then lists the articles here that cite it.
+      (CITE-3, to come.)
+
+   The entry an article offers therefore carries the field "handle"
+   itself.  BibTeX's standard styles pass over a field they do not
+   know, so the field costs a reader nothing, and an author who
+   copies the entry and later submits a paper here has already told
+   us what is cited.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   entry         One reference as BibTeX reads it: a kind, a key and
+                 fields, as in "@article{key, field = {text}, ...}".
+
+   key           The name by which a document cites an entry:
+                 \cite{key}.
+
+3.  The Entry of an Article
+
+   3.1.  The entry MUST be of the kind "article", and its key MUST be
+         the handle of the work (WORK-1), which nothing else in any
+         bibliography will have.
+
+   3.2.  It MUST have these fields, in this order, one to a line,
+         each text between braces:
+
+            author    the names of the byline of the revision that
+                      was published, in order, parted by " and "
+            title     the title of that revision
+            journal   the title of the journal
+            volume    the number of the volume
+            number    the number of the article in its volume
+                      (PUBLISH-1), which is what its citation gives
+            year      the year of its issue
+            note      "Handle " and the handle
+            handle    the handle
+
+         With the standard style "plain" this prints the reference
+         as the page of the article gives it, and the handle after.
+
+   3.3.  A name of the byline is what the paper says and no more: the
+         program does not know which word of it is the surname, and
+         a line of the byline may give a college after a comma.  A
+         name that has a comma, or the word "and" between spaces,
+         MUST be put between braces of its own, so that BibTeX takes
+         it for one name, whole, and not for two names or for a
+         surname before its forenames.
+
+   3.4.  The title MUST stand between a second pair of braces.  The
+         standard styles put a title in small letters after its
+         first; the press cannot tell which capitals belong to
+         proper names, and gives the title as its authors wrote it.
+
+   3.5.  When the article has been retracted (RETRACT-1) the note
+         MUST begin "Retracted.", so that who cites it from then on
+         is told.
+
+   3.6.  The entry is given also for an article whose text the press
+         withholds (WITHHOLD-1, 5.1): its citation is kept.
+
+   3.7.  Lines end with a line feed.  The key and the names of the
+         fields are in small letters.
+
+4.  Text as TeX Reads It
+
+   Titles and names are typed into forms as plain text; in an entry
+   they are TeX.  Each MUST be written so that TeX prints the
+   characters that were typed.
+
+   4.1.  The characters TeX keeps for itself are written as their
+         commands: \$ \& \# \_ \% and \~{} \^{}, and those the
+         ordinary founts print as something else, the backslash and
+         < > |, as \textbackslash{} \textless{} \textgreater{}
+         \textbar{}.
+
+   4.2.  BibTeX counts every brace of a field, whether or not a
+         backslash stands before it, so a typed brace cannot be
+         written "\{".  The braces are written \textbraceleft{} and
+         \textbraceright{}.
+
+   4.3.  The accented letters of ISO 8859-1 are written as TeX's
+         accents in the form BibTeX knows for one letter, a brace
+         followed at once by a backslash: {\'e}, {\"u}, {\c{c}},
+         {\ss}, {\AA}, an accented i with \i.  The pound sign, the
+         section and paragraph signs, the copyright sign, the signs
+         of multiplying and dividing, the inverted marks of Spanish
+         and the space that does not break are written as their
+         commands.
+
+   4.4.  The dashes and the turned quotation marks that some systems
+         send are written as TeX writes them: -- and ---, ` and ',
+         `` and ''.
+
+   4.5.  A tab or an end of line is a space.  Any other character is
+         left as it is; TeX may not print it (7).
+
+5.  The Page
+
+   5.1.  GET /works/PREFIX/NUMBER/article.bib gives the entry, as
+         plain text, to anybody, once the work has been published.
+         Before that there is no such address, also for the author
+         and the editors: a paper that is not published has no
+         reference.
+
+   5.2.  The page of the article links it beside the citation in
+         words.
+
+   5.3.  The search does not index it (SEARCH-1, 3.3: no address that
+         ends ".bib" is fetched), so that an article stays one
+         match.
+
+6.  What Is Kept
+
+   Nothing: the entry is made afresh from what is stored of the
+   article each time it is asked for.
+
+7.  Not Yet Covered
+
+   The references of a paper, and citations between works (CITE-2,
+   CITE-3).  An address in the entry by which the article is
+   fetched.  Pages and month.  An entry for a paper that is not yet
+   published.  Thorn, eth and the guillemets of ISO 8859-1, which
+   the ordinary founts lack, and every letter beyond ISO 8859-1.
+   Which word of a name is the surname: until a name of the byline
+   is known to be a given person, BibTeX sorts a name it was given
+   whole under its first word.

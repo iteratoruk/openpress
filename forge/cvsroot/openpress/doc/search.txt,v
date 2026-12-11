@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.11.13.56.43;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.11.11.45.02;	author miles;	state Exp;
@@ -15,19 +20,21 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Search of what is published (note SEARCH-1).  ht://Dig digs the pages a
-stranger is given each night, with our configuration in the place of its
-package's own; the page /search runs htsearch as a program, never
-through a shell, reads the lines our templates make it print and sets
-them in the house style: ten matches a page, the words found made
-strong.  The banner links it.  Banner and foot stand between ht://Dig's
-marks so that their words are not indexed; robots.txt names the forms;
-the pages of a single correction, of the retraction and of the passing
-ask not to be indexed, so that an article is one match.  When the engine
-does not answer the page says so with status 503 and the log says why.
-install puts the configuration and the templates in place.
+@The entry of an article for BibTeX (note CITE-1, the first of three
+on citations).  /works/PREFIX/NUMBER/article.bib gives anybody the
+@@article entry of a published article as plain text, and the page of
+the article links it.  The key is the handle; number is the article's
+number in its volume; the title stands in a second pair of braces; a
+name of the byline with a comma or an "and" in it is given whole; a
+retracted article's note says so; and the entry carries the field
+handle, by which a paper submitted here will cite a work held here.
+Titles and names are written as TeX reads them: TeX's own characters
+as commands, braces as \textbraceleft{} since BibTeX counts a brace
+even after a backslash, the accented letters of ISO 8859-1 as TeX's
+accents.  A test hands an entry to bibtex itself.  SEARCH-1 names
+.bib among the endings that are not dug.
 @
 text
 @Open Press                                                      Miles
@@ -109,7 +116,8 @@ Status of this Note
          protection: what must not be read is refused by the pages
          themselves.
 
-   3.3.  The dig fetches no address that ends ".pdf" or ".log".
+   3.3.  The dig fetches no address that ends ".pdf", ".log" or
+         ".bib".
 
    3.4.  Three pages of an article that anybody may read ask in
          their heads not to be indexed,
@@ -252,3 +260,25 @@ Status of this Note
    Searching within one journal.  Taking a withheld text out of the
    index before the night.
 @
+
+
+1.1
+log
+@Search of what is published (note SEARCH-1).  ht://Dig digs the pages a
+stranger is given each night, with our configuration in the place of its
+package's own; the page /search runs htsearch as a program, never
+through a shell, reads the lines our templates make it print and sets
+them in the house style: ten matches a page, the words found made
+strong.  The banner links it.  Banner and foot stand between ht://Dig's
+marks so that their words are not indexed; robots.txt names the forms;
+the pages of a single correction, of the retraction and of the passing
+ask not to be indexed, so that an article is one match.  When the engine
+does not answer the page says so with status 503 and the log says why.
+install puts the configuration and the templates in place.
+@
+text
+@d80 2
+a81 1
+   3.3.  The dig fetches no address that ends ".pdf" or ".log".
+@
+

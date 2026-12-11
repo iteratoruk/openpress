@@ -2613,3 +2613,110 @@ then.
 From the golden image with the log change in step 80, on the committed
 working copy: 29 passed, 0 failed, in 36 minutes; the build of every
 module 1274 s. The scratch disk was removed by the test.
+
+## 11 December 2026: citations, the entry of an article for BibTeX
+
+Note CITE-1 in the module (`doc/citation.txt`), the first of three.
+
+### Where the interest groups stood, and what the user chose
+
+Four questions were put. What to keep of a paper's references: the
+founder and the librarian wanted every cited thing to be a work, for one
+graph and for authority control; the technical lead wanted only links
+between works held here; chosen, the recommendation between them:
+references kept as the author's BibTeX entries, a citation where a
+reference names a work held here. How a reference is known to mean a work
+here: the librarian would have editors match them, the founder and the
+architect would have the program propose and an editor confirm; chosen:
+the author says so, by a field `handle` in the entry. What kinds of
+citation: the founder wanted the author to state a kind (extends,
+disputes), which is the distinctive thing in the pitch to funders;
+chosen: one kind, cites. What a reader is given: all three of the entry
+of each article, the reference list on its page, and "cited by". The
+hindsight offered with the recommendations: the split of reference from
+link is what every later system settled on, the handle in the entry is
+what the DOI became, and typed citations were specified later and almost
+never filled in by authors.
+
+### Choices taken on our own recommendation
+
+The key of the entry is the handle. A key made of surname and year, the
+custom of the time, needs a surname, and the byline is lines of text as
+the paper gives them, one of which in the installed database is "Robert
+Kellaway, Oxford". For the same reason a name with a comma or an "and" in
+it is put in braces of its own and BibTeX takes it whole, sorting it
+under its first word; that waits for identity.
+
+`number` is the article's number in its volume, not the issue's, so that
+the standard style prints "The Stubbs Review, 1(2), 2000", which is the
+citation the page gives in words. The title is in a second pair of
+braces: the standard styles would print "Who bought railway shares", and
+the press cannot tell which capitals are proper names. Many would call
+double braces bad practice in a bibliography kept by hand; for an entry
+made by a program from a title it does not understand it is the honest
+form.
+
+The entry has a `note` with the handle, because no standard style prints
+a field `handle`, and no address: the wiring of the web application does
+not know the site's outside name, and the handle is the identifier. A
+retracted article's note begins "Retracted.".
+
+The address ends `.bib` (`/works/PREFIX/NUMBER/article.bib`) and the
+entry is sent as `text/plain`, so that Lynx and every browser show it
+and ht://Dig, which already passes over that ending, does not make a
+second match of each article.
+
+The BibTeX code is a package of Open Press (`org.openpress.citation`),
+not an Iterator library: nothing but a publishing system wants it.
+
+Braces: BibTeX counts every brace of a field whether or not a backslash
+stands before it, so `\{` cannot be written in an entry; the guest's
+LaTeX (teTeX 1.0) has `\textbraceleft`, `\textbraceright`,
+`\textbackslash`, `\textless`, `\textgreater` and `\textbar` in
+`latex.ltx`, looked for before relying on them.
+
+### Red before green, and a test class that ran out of heap
+
+`TexTest` 6 of 7 against a class that returned its text (the seventh is
+that ordinary text is left alone); `ArticleEntryTest` 7 of 7 against one
+that returned nothing, after a first attempt that did not compile (a
+static helper calling JUnit 2's `assert`, the same mistake as in the
+tests of the editors' list). The two page tests were first added to
+`PublicationPagesTest`, which with eighteen tests ended in
+`OutOfMemoryError` in an old test under `-Xmx128m`: JUnit 2 keeps every
+test object, and that class's fixture is the largest in the module. They
+went into a class of their own, `ShowBibtexTest`, with a fixture of the
+domain objects alone: red 1 of 3 (the two tests that expect 404 are
+answered rightly by a class that always says 404), and the link on the
+article's page red in `PublicationPagesTest` (1 of 16). Green at the
+first run: 7, 7, 3 and 16. One of the seven hands an entry with braces,
+an ampersand, a pound sign and an accented letter to the guest's own
+`bibtex` with the style `plain` and reads the `.bbl`: BibTeX had no
+warning and printed what was expected.
+
+### Built, installed and tried
+
+The whole module built with its tests through `scripts/provision.sh`, 88
+test classes in 1234 s; step 99's check had failed before it with "the
+wiring has no page of an article's entry for BibTeX" and passed after.
+The messages "pq_recvbuf: unexpected EOF" that every install printed are
+gone from the console: they are in `/var/log/postgres.log` now.
+
+From the host through Apache: `/works/1999.1/0001/article.bib` gives the
+first article's entry as `text/plain`; `/works/1999.1/0004/article.bib`
+gives `author = {{Robert Kellaway, Oxford}}` and `note = {Retracted.
+Handle 1999.1/0004}` for the retracted article whose text is withheld;
+the withdrawn `1999.1/0002` and a number that is no work give 404; the
+article's page links the entry after its citation.
+
+In the guest, as `miles`, a LaTeX document citing both entries as fetched
+and a third written by hand with every command `Tex` uses (the braces,
+the backslash, less and greater, the bar, the accents, the pound and
+section signs) went through `latex`, `bibtex` and `latex` twice more
+without an error or an undefined command; BibTeX printed "The Stubbs
+Review, 1(2), 2000. Retracted. Handle 1999.1/0004." The style `plain`
+sorts "Robert Kellaway, Oxford" under R, as the note's last section says
+it will. Not looked at: the typeset page itself, only the logs.
+
+One CVS commit of seven new files, each named to `cvs add`, and six
+changed; no `?` left; the mirror has 534 history files.
