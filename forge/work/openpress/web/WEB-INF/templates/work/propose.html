@@ -1,0 +1,88 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>The authors of ${current.title} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>The authors of ${current.title}</h1>
+
+<p>The byline of <a href="/works/${work.handle}">your paper</a> gives
+its authors as they wrote their names.  Open Press keeps a record of
+each person who has written what it publishes, so that one name
+written two ways leads to one person and two people of one name are
+kept apart.  It is the editors who say which person each author is.
+Here you tell them what you know, and they will go by it if they
+can.</p>
+
+<p>Say only what you know.  What you propose identifies nobody by
+itself, nobody is written to, and you can put it right here
+later.</p>
+
+#if mayRevise
+<p>If you send a final copy of the paper after this, what you have
+proposed here is not carried over to it: please come back and say it
+again.</p>
+
+#end
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+#if form.refusals.place
+<p><strong class="refusal">${form.refusals.place}</strong></p>
+#end
+#each entry in entries
+<h2>${entry.it.place}. ${entry.it.name}</h2>
+
+#if entry.it.proposal
+#if entry.it.proposal.who == "submitter"
+<p>You have proposed yourself.</p>
+#elseif entry.it.proposal.who == "handle"
+<p>You have proposed the person of the handle ${entry.it.proposal.handle}, ${entry.it.proposal.personName}.</p>
+#else
+<p>You have proposed a person the press has no record of, to be written ${entry.it.proposal.name}.</p>
+#end
+#else
+<p>You have proposed nothing of this author yet.</p>
+#end
+
+<form method="post" action="/works/${work.handle}/authors">
+<div><input type="hidden" name="token" value="${form.token}">
+<input type="hidden" name="place" value="${entry.it.place}"></div>
+#if entry.refusals.who
+<p><strong class="refusal">${entry.refusals.who}</strong></p>
+#end
+
+<p><input type="radio" name="who" id="myself${entry.it.place}" value="submitter"$!{entry.checked.submitter}>
+<label for="myself${entry.it.place}">Myself</label></p>
+
+<p><input type="radio" name="who" id="byhandle${entry.it.place}" value="handle"$!{entry.checked.handle}>
+<label for="byhandle${entry.it.place}">A person the press has a record of</label><br>
+<label for="handle${entry.it.place}">The handle of that person</label>
+<input type="text" name="handle" id="handle${entry.it.place}" size="20" value="${entry.handle}">
+#if entry.refusals.handle
+<br><strong class="refusal">${entry.refusals.handle}</strong>
+#end
+</p>
+
+<p><input type="radio" name="who" id="asnew${entry.it.place}" value="new"$!{entry.checked.new}>
+<label for="asnew${entry.it.place}">A person the press has no record of yet</label><br>
+<label for="name${entry.it.place}">The name as the press might write it</label>
+<input type="text" name="name" id="name${entry.it.place}" size="40" maxlength="200" value="${entry.name}">
+#if entry.refusals.name
+<br><strong class="refusal">${entry.refusals.name}</strong>
+#end
+</p>
+
+<p><input type="radio" name="who" id="nobody${entry.it.place}" value="nobody"$!{entry.checked.nobody}>
+<label for="nobody${entry.it.place}">Nobody, for now</label></p>
+
+<p><input type="submit" value="Propose who author ${entry.it.place} is"></p>
+</form>
+
+#end
+#include site/foot.html
+</body>
+</html>

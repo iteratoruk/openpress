@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.11.20.08.47;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.11.18.31.48;	author miles;	state Exp;
@@ -15,25 +20,23 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Persons and the authors of published articles (note IDENT-1).  A
-person is the record the press keeps of a human being, with or without
-an account.  The editors of a published work say which person each name
-of its byline is: its submitter, the person of a handle, a new person,
-or nobody; a later identification takes the place of an earlier, and
-nothing is changed (tables op_identification and op_person_handle,
-change 19).  A person is given a handle, under a prefix for people that
-is not that of the works, when first identified.  The byline of an
-article links an identified name to the page of its person,
-/people/PREFIX/NUMBER, which lists what that person has published here;
-/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
-person with an account is told by letter.  The page of a work is given
-the identities.  The house style test has 134 pages.
-
-The scratch database of the tests is now made once a test and not once
-for each thing a test makes: every making read all the statement files
-again, and a class of seventeen page tests ran out of memory.
+@What the submitter proposes of the authors of a paper, and what a
+person claims (note IDENT-2, sections 3 and 4; the rest of the note is
+not built yet).  From acceptance the submitter says, at the address
+where the editors identify, which person each name of the byline is;
+it identifies nobody, and the editors' form is set to it.  Whoever
+holds an account may claim a name of a published article that stands
+with nobody, at /works/PREFIX/NUMBER/claim; the editors are told, and
+confirm by identifying the claimant, or decline by choosing nobody or
+somebody else; the claimant is told which.  Tables op_proposal,
+op_claim and op_claim_outcome (change 20).  The page of an article
+with a name of nobody leads to the claim, and the letter of
+publication to the proposal.  The statements of identity are worked by
+Proposals and Claims behind Identities; the tests of identity share a
+fixture; a submission knows the number of its latest revision.  The
+house style test has 138 pages.
 @
 text
 @-- The statements of identity (note IDENT-1).  Identities also uses
@@ -106,4 +109,94 @@ select account_no, person_no, address, address_key, password, state
   from op_account
  where person_no = :personNo
    and state = 'active';
+
+-- name: attribution.ofRevision
+-- The byline of one revision of a work (IDENT-2, 3.2).
+select work_no, revision_no, place, name, affiliation
+  from op_byline
+ where work_no = :workNo
+   and revision_no = :revisionNo
+ order by place;
+
+-- name: proposal.nextNumber
+select nextval('op_proposal_number') as proposal_no;
+
+-- name: proposal.insert
+insert into op_proposal (proposal_no, work_no, revision_no, place, who,
+                         person_no, name, made_by, made_at)
+values (:proposalNo, :workNo, :revisionNo, :place, :who, :personNo, :name,
+        :madeBy, 'now'::datetime);
+
+-- name: proposal.standing
+-- The latest proposal of each place of a revision.
+select r.proposal_no, r.work_no, r.revision_no, r.place, r.who,
+       r.person_no, r.name, r.made_by, r.made_at
+  from op_proposal r
+ where r.work_no = :workNo
+   and r.revision_no = :revisionNo
+   and r.proposal_no =
+       (select max(s.proposal_no) from op_proposal s
+         where s.work_no = r.work_no
+           and s.revision_no = r.revision_no
+           and s.place = r.place)
+ order by r.place;
+
+-- name: claim.nextNumber
+select nextval('op_claim_number') as claim_no;
+
+-- name: claim.insert
+insert into op_claim (claim_no, work_no, revision_no, place, person_no,
+                      made_at)
+values (:claimNo, :workNo, :revisionNo, :place, :personNo, 'now'::datetime);
+
+-- name: claim.waiting
+-- The claims of the names of a work that no editor has answered.
+select c.claim_no, c.work_no, c.revision_no, c.place, c.person_no,
+       c.made_at, p.name as person_name
+  from op_claim c, op_person p
+ where c.work_no = :workNo
+   and p.person_no = c.person_no
+   and not exists (select 1 from op_claim_outcome o
+                    where o.claim_no = c.claim_no)
+ order by c.place;
+
+-- name: claim.declined
+-- The claims of one person of one name that were declined.
+select c.claim_no
+  from op_claim c, op_claim_outcome o
+ where c.work_no = :workNo
+   and c.place = :place
+   and c.person_no = :personNo
+   and o.claim_no = c.claim_no
+   and o.outcome = 'declined';
+
+-- name: claimOutcome.insert
+insert into op_claim_outcome (claim_no, outcome, answered_by, answered_at)
+values (:claimNo, :outcome, :answeredBy, 'now'::datetime);
 @
+
+
+1.1
+log
+@Persons and the authors of published articles (note IDENT-1).  A
+person is the record the press keeps of a human being, with or without
+an account.  The editors of a published work say which person each name
+of its byline is: its submitter, the person of a handle, a new person,
+or nobody; a later identification takes the place of an earlier, and
+nothing is changed (tables op_identification and op_person_handle,
+change 19).  A person is given a handle, under a prefix for people that
+is not that of the works, when first identified.  The byline of an
+article links an identified name to the page of its person,
+/people/PREFIX/NUMBER, which lists what that person has published here;
+/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
+person with an account is told by letter.  The page of a work is given
+the identities.  The house style test has 134 pages.
+
+The scratch database of the tests is now made once a test and not once
+for each thing a test makes: every making read all the statement files
+again, and a class of seventeen page tests ran out of memory.
+@
+text
+@d71 64
+@
+

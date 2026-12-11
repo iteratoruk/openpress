@@ -1,0 +1,26 @@
+Subject: Your name on an article in ${letter.journal}
+
+Dear ${letter.name},
+
+You told Open Press that the author written
+
+    ${letter.written}
+
+on this article is you:
+
+    ${letter.title}
+
+${site}/works/${letter.handle}
+
+#if letter.outcome == "confirmed"
+The editors have confirmed it.  The record the press keeps of you
+now lists the article, and is at
+
+${site}/people/${letter.person}
+#else
+The editors have declined it.  They need not say why; if you believe
+they are mistaken, please write to them.
+#end
+
+Open Press
+${site}

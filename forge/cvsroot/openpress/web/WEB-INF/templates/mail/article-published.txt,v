@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.11.20.08.47;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.21.28.19;	author miles;	state Exp;
@@ -15,16 +20,23 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Publication (note PUBLISH-1).  The editors of a journal open its
-issues, one after another; an editor of a paper that its author has
-passed for press publishes it with one button, into the open issue,
-with the next number in the volume.  The article is then anybody's
-to read at the address the paper always had, with its citation, the
-PDF that was passed and the terms; the record of its review stays
-with those who had it.  The first page lists the journals, a journal
-its issues, an issue its articles.  The author is written to.
+@What the submitter proposes of the authors of a paper, and what a
+person claims (note IDENT-2, sections 3 and 4; the rest of the note is
+not built yet).  From acceptance the submitter says, at the address
+where the editors identify, which person each name of the byline is;
+it identifies nobody, and the editors' form is set to it.  Whoever
+holds an account may claim a name of a published article that stands
+with nobody, at /works/PREFIX/NUMBER/claim; the editors are told, and
+confirm by identifying the claimant, or decline by choosing nobody or
+somebody else; the claimant is told which.  Tables op_proposal,
+op_claim and op_claim_outcome (change 20).  The page of an article
+with a name of nobody leads to the claim, and the letter of
+publication to the proposal.  The statements of identity are worked by
+Proposals and Claims behind Identities; the tests of identity share a
+fixture; a submission knows the number of its latest revision.  The
+house style test has 138 pages.
 @
 text
 @Subject: Your article in ${letter.journal} is published
@@ -45,6 +57,28 @@ ${site}/works/${letter.handle}
 
 That address is the article's for good.
 
+You can tell the editors which person each of its authors is, so
+that each name leads to everything that person has published here:
+
+${site}/works/${letter.handle}/authors
+
 Open Press
 ${site}
 @
+
+
+1.1
+log
+@Publication (note PUBLISH-1).  The editors of a journal open its
+issues, one after another; an editor of a paper that its author has
+passed for press publishes it with one button, into the open issue,
+with the next number in the volume.  The article is then anybody's
+to read at the address the paper always had, with its citation, the
+PDF that was passed and the terms; the record of its review stays
+with those who had it.  The first page lists the journals, a journal
+its issues, an issue its articles.  The author is written to.
+@
+text
+@d19 5
+@
+

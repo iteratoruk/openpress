@@ -16,5 +16,10 @@ ${site}/works/${letter.handle}
 
 That address is the article's for good.
 
+You can tell the editors which person each of its authors is, so
+that each name leads to everything that person has published here:
+
+${site}/works/${letter.handle}/authors
+
 Open Press
 ${site}

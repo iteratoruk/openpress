@@ -5,8 +5,8 @@ insert into op_submission (work_no, journal_no, person_no, submitted_at)
 values (:workNo, :journalNo, :personNo, 'now'::datetime);
 
 -- name: submission.ofWork
--- With the title of the latest revision of the work.
-select s.work_no, w.handle, r.title, s.journal_no,
+-- With the title and number of the latest revision of the work.
+select s.work_no, w.handle, r.title, r.revision_no, s.journal_no,
        j.code as journal_code, j.title as journal_title,
        s.person_no, p.name as submitter, s.submitted_at
   from op_submission s, op_work w, op_revision r, op_journal j,

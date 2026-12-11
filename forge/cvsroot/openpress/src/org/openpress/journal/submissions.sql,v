@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.11.20.08.47;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.06.01.21.15;	author miles;	state Exp;
@@ -20,12 +25,23 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@The list of what has been submitted to a journal, for its editors
-only, at /journals/CODE/submissions (note EDITOR-1): each paper with
-its handle, submitter, date and the state of its proof, the latest
-first.  The account page lists the journals one edits.
+@What the submitter proposes of the authors of a paper, and what a
+person claims (note IDENT-2, sections 3 and 4; the rest of the note is
+not built yet).  From acceptance the submitter says, at the address
+where the editors identify, which person each name of the byline is;
+it identifies nobody, and the editors' form is set to it.  Whoever
+holds an account may claim a name of a published article that stands
+with nobody, at /works/PREFIX/NUMBER/claim; the editors are told, and
+confirm by identifying the claimant, or decline by choosing nobody or
+somebody else; the claimant is told which.  Tables op_proposal,
+op_claim and op_claim_outcome (change 20).  The page of an article
+with a name of nobody leads to the claim, and the letter of
+publication to the proposal.  The statements of identity are worked by
+Proposals and Claims behind Identities; the tests of identity share a
+fixture; a submission knows the number of its latest revision.  The
+house style test has 138 pages.
 @
 text
 @-- The statements of submission (note SUBMIT-1).
@@ -35,8 +51,8 @@ insert into op_submission (work_no, journal_no, person_no, submitted_at)
 values (:workNo, :journalNo, :personNo, 'now'::datetime);
 
 -- name: submission.ofWork
--- With the title of the latest revision of the work.
-select s.work_no, w.handle, r.title, s.journal_no,
+-- With the title and number of the latest revision of the work.
+select s.work_no, w.handle, r.title, r.revision_no, s.journal_no,
        j.code as journal_code, j.title as journal_title,
        s.person_no, p.name as submitter, s.submitted_at
   from op_submission s, op_work w, op_revision r, op_journal j,
@@ -81,6 +97,21 @@ select s.work_no, w.handle, r.title, r.revision_no, s.journal_no,
    and j.journal_no = s.journal_no
    and p.person_no = s.person_no
  order by s.submitted_at desc, s.work_no desc;
+@
+
+
+1.2
+log
+@The list of what has been submitted to a journal, for its editors
+only, at /journals/CODE/submissions (note EDITOR-1): each paper with
+its handle, submitter, date and the state of its proof, the latest
+first.  The account page lists the journals one edits.
+@
+text
+@d8 2
+a9 2
+-- With the title of the latest revision of the work.
+select s.work_no, w.handle, r.title, s.journal_no,
 @
 
 

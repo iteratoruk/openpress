@@ -1,0 +1,41 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Are you an author of ${current.title}? - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Are you an author of ${current.title}?</h1>
+
+<p>The byline of <a href="/works/${work.handle}">the article</a> gives
+its authors as they wrote their names.  Open Press keeps a record of
+each person who has written what it publishes, and the editors say
+which person each author is.  If one of these names is yours, say so
+here: the editors are told, and you are written to when they have
+answered.  Until then nothing is changed.</p>
+
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+#if form.refusals.place
+<p><strong class="refusal">${form.refusals.place}</strong></p>
+#end
+#each entry in entries
+<h2>${entry.it.place}. ${entry.it.name}</h2>
+
+#if entry.why
+<p>${entry.why}</p>
+#else
+<form method="post" action="/works/${work.handle}/claim">
+<div><input type="hidden" name="token" value="${form.token}">
+<input type="hidden" name="place" value="${entry.it.place}"></div>
+<p><input type="submit" value="Author ${entry.it.place} is me"></p>
+</form>
+#end
+
+#end
+#include site/foot.html
+</body>
+</html>

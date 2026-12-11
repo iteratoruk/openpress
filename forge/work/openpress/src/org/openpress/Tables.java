@@ -65,6 +65,8 @@ public final class Tables {
             SchemaChange.beside(Journals.class, "017-withholdings.sql"),
             SchemaChange.beside(Citations.class, "018-citations.sql"),
             SchemaChange.beside(Identities.class, "019-identity.sql"),
+            SchemaChange.beside(Identities.class,
+                                "020-proposals-claims.sql"),
         };
     }
 

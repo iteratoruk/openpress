@@ -128,6 +128,12 @@ ${article.citation}.
 Handle: ${work.handle}<br>
 Received ${days.received}, accepted ${days.accepted}, published ${days.published}.</p>
 
+#if unidentified
+<p>Not every author of this article is yet identified with a person
+in the records of the press.  If you are one of them,
+<a href="/works/${work.handle}/claim">say which</a>.</p>
+#end
+
 #if withholding
 <p>Copyright &copy; ${article.year} its authors.  These are
 <a href="/works/${work.handle}/press">the terms on which it was published</a>.</p>
@@ -293,6 +299,12 @@ not do.</p>
 #if mayIdentify
 <p><a href="/works/${work.handle}/authors">Say who its authors are</a>,
 so that each name leads to everything that person has published
+here.</p>
+
+#end
+#if mayPropose
+<p><a href="/works/${work.handle}/authors">Tell the editors who its authors are</a>,
+so that each name can lead to everything that person has published
 here.</p>
 
 #end

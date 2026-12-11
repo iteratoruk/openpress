@@ -549,6 +549,20 @@ public class HouseStyleTest extends TestCase {
         SignedIn.signIn(identifyingLooking.beginSession(), grace);
         Request identifying = new Request("r", "POST", "/", named);
         SignedIn.signIn(identifying.beginSession(), grace);
+        // What its submitter proposes, and what a reader claims
+        // (IDENT-2).
+        Request proposing = new Request("r", "GET", "/", named);
+        SignedIn.signIn(proposing.beginSession(), ada);
+        page("authors, proposing", identifyAuthors.answer(proposing));
+        identities.propose(ada, works.find("1999.1/0001"), "1",
+                org.openpress.identity.Identities.NEW, null,
+                "O'Brien & <Sons>");
+        page("authors, proposed", identifyAuthors.answer(proposing));
+        ClaimAuthorship claimAuthorship = new ClaimAuthorship(works,
+                identities, accounts, templates);
+        page("claim", claimAuthorship.answer(identifyingLooking));
+        identities.claim(grace, works.find("1999.1/0001"), "2");
+        page("claim, made", claimAuthorship.answer(identifyingLooking));
         page("authors", identifyAuthors.answer(identifyingLooking));
         page("authors, refused", identifyAuthors.answer(identifying.with(
                 fields(new String[] {
@@ -867,13 +881,22 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(134, names.size());
+        assertEquals(138, names.size());
     }
 
     /** IDENT-1, 5.1, 6.1, 7: the pages are the ones meant. */
     public void testThePagesOfIdentityShowIt() {
         assert(text("authors, refused").indexOf(
                 "No person here has that handle.") >= 0);
+        assert(text("authors, proposed").indexOf("to be written O&#39;Brien"
+                + " &amp; &lt;Sons&gt;.") >= 0);
+        assert(text("authors").indexOf("Its submitter proposes a person")
+               >= 0);
+        assert(text("authors").indexOf("says that this author is them")
+               >= 0);
+        assert(text("claim").indexOf("value=\"Author 2 is me\"") >= 0);
+        assert(text("claim, made").indexOf("You have said so already")
+               >= 0);
         assert(text("authors, identified").indexOf(
                 "<a href=\"/people/1999.2/0002\">") >= 0);
         assert(text("person").indexOf("<h1>Siobhan O&#39;Brien &amp;"

@@ -34,6 +34,20 @@ account is written to when you name them.</p>
 #else
 <p>Identified with nobody yet.</p>
 #end
+#if entry.it.proposal
+#if entry.it.proposal.who == "submitter"
+<p>Its submitter proposes themselves.</p>
+#elseif entry.it.proposal.who == "handle"
+<p>Its submitter proposes the person of the handle ${entry.it.proposal.handle}, ${entry.it.proposal.personName}.</p>
+#else
+<p>Its submitter proposes a person the press has no record of, to be written ${entry.it.proposal.name}.</p>
+#end
+#end
+#if entry.it.claim
+<p>${entry.it.claim.personName} says that this author is them.
+To confirm it, choose them below; to decline it, choose nobody or
+somebody else.  They are told which, and not why.</p>
+#end
 
 <form method="post" action="/works/${work.handle}/authors">
 <div><input type="hidden" name="token" value="${form.token}">
@@ -42,6 +56,12 @@ account is written to when you name them.</p>
 <p><strong class="refusal">${entry.refusals.who}</strong></p>
 #end
 
+#if entry.it.claim
+<p><input type="radio" name="who" id="claimant${entry.it.place}" value="claimant"$!{entry.checked.claimant}>
+<label for="claimant${entry.it.place}">The person who says this author is them</label>,
+${entry.it.claim.personName}</p>
+
+#end
 <p><input type="radio" name="who" id="submitter${entry.it.place}" value="submitter"$!{entry.checked.submitter}>
 <label for="submitter${entry.it.place}">The person who submitted the paper</label>,
 ${submitter}</p>

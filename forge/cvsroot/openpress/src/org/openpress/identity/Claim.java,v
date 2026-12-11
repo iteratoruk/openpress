@@ -1,0 +1,147 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.11.20.08.47;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@What the submitter proposes of the authors of a paper, and what a
+person claims (note IDENT-2, sections 3 and 4; the rest of the note is
+not built yet).  From acceptance the submitter says, at the address
+where the editors identify, which person each name of the byline is;
+it identifies nobody, and the editors' form is set to it.  Whoever
+holds an account may claim a name of a published article that stands
+with nobody, at /works/PREFIX/NUMBER/claim; the editors are told, and
+confirm by identifying the claimant, or decline by choosing nobody or
+somebody else; the claimant is told which.  Tables op_proposal,
+op_claim and op_claim_outcome (change 20).  The page of an article
+with a name of nobody leads to the claim, and the letter of
+publication to the proposal.  The statements of identity are worked by
+Proposals and Claims behind Identities; the tests of identity share a
+fixture; a submission knows the number of its latest revision.  The
+house style test has 138 pages.
+@
+text
+@/*
+ * Open Press: scholarly journals published on the web.
+ * Copyright (C) 2000 The Open Press Project
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+package org.openpress.identity;
+
+import java.sql.Timestamp;
+
+/**
+ * That a person said the name at a place in the byline of a
+ * published work is theirs (note IDENT-2, 4).
+ */
+public class Claim {
+
+    private int claimNo;
+    private int workNo;
+    private int revisionNo;
+    private int place;
+    private int personNo;
+    private Timestamp madeAt;
+    private String personName;
+    private String outcome;
+    private int answeredBy;
+
+    public int getClaimNo() {
+        return claimNo;
+    }
+
+    public void setClaimNo(int claimNo) {
+        this.claimNo = claimNo;
+    }
+
+    public int getWorkNo() {
+        return workNo;
+    }
+
+    public void setWorkNo(int workNo) {
+        this.workNo = workNo;
+    }
+
+    public int getRevisionNo() {
+        return revisionNo;
+    }
+
+    public void setRevisionNo(int revisionNo) {
+        this.revisionNo = revisionNo;
+    }
+
+    public int getPlace() {
+        return place;
+    }
+
+    public void setPlace(int place) {
+        this.place = place;
+    }
+
+    public int getPersonNo() {
+        return personNo;
+    }
+
+    public void setPersonNo(int personNo) {
+        this.personNo = personNo;
+    }
+
+    public Timestamp getMadeAt() {
+        return madeAt;
+    }
+
+    public void setMadeAt(Timestamp madeAt) {
+        this.madeAt = madeAt;
+    }
+
+    public String getPersonName() {
+        return personName;
+    }
+
+    public void setPersonName(String personName) {
+        this.personName = personName;
+    }
+
+    public String getOutcome() {
+        return outcome;
+    }
+
+    public void setOutcome(String outcome) {
+        this.outcome = outcome;
+    }
+
+    public int getAnsweredBy() {
+        return answeredBy;
+    }
+
+    public void setAnsweredBy(int answeredBy) {
+        this.answeredBy = answeredBy;
+    }
+}
+@

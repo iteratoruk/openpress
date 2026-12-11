@@ -1,9 +1,14 @@
-head	1.23;
+head	1.24;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.24
+date	2026.12.11.20.08.47;	author miles;	state Exp;
+branches;
+next	1.23;
 
 1.23
 date	2026.12.11.18.31.48;	author miles;	state Exp;
@@ -125,25 +130,23 @@ desc
 @@
 
 
-1.23
+1.24
 log
-@Persons and the authors of published articles (note IDENT-1).  A
-person is the record the press keeps of a human being, with or without
-an account.  The editors of a published work say which person each name
-of its byline is: its submitter, the person of a handle, a new person,
-or nobody; a later identification takes the place of an earlier, and
-nothing is changed (tables op_identification and op_person_handle,
-change 19).  A person is given a handle, under a prefix for people that
-is not that of the works, when first identified.  The byline of an
-article links an identified name to the page of its person,
-/people/PREFIX/NUMBER, which lists what that person has published here;
-/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
-person with an account is told by letter.  The page of a work is given
-the identities.  The house style test has 134 pages.
-
-The scratch database of the tests is now made once a test and not once
-for each thing a test makes: every making read all the statement files
-again, and a class of seventeen page tests ran out of memory.
+@What the submitter proposes of the authors of a paper, and what a
+person claims (note IDENT-2, sections 3 and 4; the rest of the note is
+not built yet).  From acceptance the submitter says, at the address
+where the editors identify, which person each name of the byline is;
+it identifies nobody, and the editors' form is set to it.  Whoever
+holds an account may claim a name of a published article that stands
+with nobody, at /works/PREFIX/NUMBER/claim; the editors are told, and
+confirm by identifying the claimant, or decline by choosing nobody or
+somebody else; the claimant is told which.  Tables op_proposal,
+op_claim and op_claim_outcome (change 20).  The page of an article
+with a name of nobody leads to the claim, and the letter of
+publication to the proposal.  The statements of identity are worked by
+Proposals and Claims behind Identities; the tests of identity share a
+fixture; a submission knows the number of its latest revision.  The
+house style test has 138 pages.
 @
 text
 @/*
@@ -697,6 +700,20 @@ public class HouseStyleTest extends TestCase {
         SignedIn.signIn(identifyingLooking.beginSession(), grace);
         Request identifying = new Request("r", "POST", "/", named);
         SignedIn.signIn(identifying.beginSession(), grace);
+        // What its submitter proposes, and what a reader claims
+        // (IDENT-2).
+        Request proposing = new Request("r", "GET", "/", named);
+        SignedIn.signIn(proposing.beginSession(), ada);
+        page("authors, proposing", identifyAuthors.answer(proposing));
+        identities.propose(ada, works.find("1999.1/0001"), "1",
+                org.openpress.identity.Identities.NEW, null,
+                "O'Brien & <Sons>");
+        page("authors, proposed", identifyAuthors.answer(proposing));
+        ClaimAuthorship claimAuthorship = new ClaimAuthorship(works,
+                identities, accounts, templates);
+        page("claim", claimAuthorship.answer(identifyingLooking));
+        identities.claim(grace, works.find("1999.1/0001"), "2");
+        page("claim, made", claimAuthorship.answer(identifyingLooking));
         page("authors", identifyAuthors.answer(identifyingLooking));
         page("authors, refused", identifyAuthors.answer(identifying.with(
                 fields(new String[] {
@@ -1015,13 +1032,22 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(134, names.size());
+        assertEquals(138, names.size());
     }
 
     /** IDENT-1, 5.1, 6.1, 7: the pages are the ones meant. */
     public void testThePagesOfIdentityShowIt() {
         assert(text("authors, refused").indexOf(
                 "No person here has that handle.") >= 0);
+        assert(text("authors, proposed").indexOf("to be written O&#39;Brien"
+                + " &amp; &lt;Sons&gt;.") >= 0);
+        assert(text("authors").indexOf("Its submitter proposes a person")
+               >= 0);
+        assert(text("authors").indexOf("says that this author is them")
+               >= 0);
+        assert(text("claim").indexOf("value=\"Author 2 is me\"") >= 0);
+        assert(text("claim, made").indexOf("You have said so already")
+               >= 0);
         assert(text("authors, identified").indexOf(
                 "<a href=\"/people/1999.2/0002\">") >= 0);
         assert(text("person").indexOf("<h1>Siobhan O&#39;Brien &amp;"
@@ -1316,6 +1342,35 @@ public class HouseStyleTest extends TestCase {
         }
     }
 }
+@
+
+
+1.23
+log
+@Persons and the authors of published articles (note IDENT-1).  A
+person is the record the press keeps of a human being, with or without
+an account.  The editors of a published work say which person each name
+of its byline is: its submitter, the person of a handle, a new person,
+or nobody; a later identification takes the place of an earlier, and
+nothing is changed (tables op_identification and op_person_handle,
+change 19).  A person is given a handle, under a prefix for people that
+is not that of the works, when first identified.  The byline of an
+article links an identified name to the page of its person,
+/people/PREFIX/NUMBER, which lists what that person has published here;
+/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
+person with an account is told by letter.  The page of a work is given
+the identities.  The house style test has 134 pages.
+
+The scratch database of the tests is now made once a test and not once
+for each thing a test makes: every making read all the statement files
+again, and a class of seventeen page tests ran out of memory.
+@
+text
+@d552 14
+d884 1
+a884 1
+        assertEquals(134, names.size());
+d891 9
 @
 
 

@@ -34,6 +34,7 @@ import org.openpress.account.Account;
 import org.openpress.account.Accounts;
 import org.openpress.identity.Attribution;
 import org.openpress.identity.Identities;
+import org.openpress.identity.Proposal;
 import org.openpress.journal.Submissions;
 import org.openpress.work.Work;
 import org.openpress.work.Works;
@@ -51,7 +52,7 @@ public class IdentifyAuthors implements Action {
 
     private static final String[] CHOICES = {
         Identities.SUBMITTER, Identities.HANDLE, Identities.NEW,
-        Identities.NOBODY
+        Identities.NOBODY, Identities.CLAIMANT
     };
 
     private Works works;
@@ -74,8 +75,13 @@ public class IdentifyAuthors implements Action {
         Work work = works.find(request.getParameter("prefix") + "/"
                                + request.getParameter("number"));
         Account account = SignedIn.account(request, accounts);
-        // For the editors of a published work, and nobody else (4.2).
-        if (work == null || !identities.mayIdentify(account, work)) {
+        // The editors of a published work identify (4.2); its
+        // submitter proposes, at the same address (IDENT-2, 3.6);
+        // nobody else is shown anything.
+        boolean editing = work != null
+                && identities.mayIdentify(account, work);
+        if (!editing && (work == null
+                         || !identities.mayPropose(account, work))) {
             return Response.notFound();
         }
         Form form = new Form(request, FIELDS);
@@ -83,38 +89,55 @@ public class IdentifyAuthors implements Action {
         String who = form.getText("who");
         boolean sent = "POST".equals(request.getMethod());
         if (sent) {
-            Map objections = identities.objections(work, place, who,
-                    form.getText("handle"), form.getText("name"));
+            Map objections = editing
+                    ? identities.objections(work, place, who,
+                            form.getText("handle"), form.getText("name"))
+                    : identities.proposalObjections(work, place, who,
+                            form.getText("handle"), form.getText("name"));
             for (Iterator i = objections.keySet().iterator(); i.hasNext();) {
                 String field = (String) i.next();
                 form.refuse(field, (String) objections.get(field));
             }
             if (form.isAcceptable()) {
                 form.accepted();
-                identities.identify(account, work, place, who,
-                        form.getText("handle"), form.getText("name"));
+                if (editing) {
+                    identities.identify(account, work, place, who,
+                            form.getText("handle"), form.getText("name"));
+                } else {
+                    identities.propose(account, work, place, who,
+                            form.getText("handle"), form.getText("name"));
+                }
                 return Response.redirect("/works/" + work.getHandle()
                                          + "/authors");
             }
         }
         // Each author with a form of their own; what was typed, and
         // what was wrong with it, goes back into the form it came
-        // from (7.2).
-        List attributions = identities.attributions(work);
+        // from (7.2).  A form nothing was typed in is set to what
+        // the submitter proposes (IDENT-2, 3.5).
+        List attributions = editing ? identities.attributions(work)
+                                    : identities.proposed(work);
         List entries = new ArrayList();
         for (int i = 0; i < attributions.size(); i++) {
             Attribution attribution = (Attribution) attributions.get(i);
+            Proposal proposal = attribution.getProposal();
             boolean typed = sent
                     && String.valueOf(attribution.getPlace()).equals(place);
+            String chosen = typed ? who
+                    : proposal == null ? null : proposal.getWho();
+            String handle = typed ? form.getText("handle")
+                    : proposal == null ? null : proposal.getHandle();
+            String name = typed ? form.getText("name")
+                    : proposal == null ? null : proposal.getName();
             Map entry = new HashMap();
             entry.put("it", attribution);
-            entry.put("handle", typed && form.getText("handle") != null
-                    ? form.getText("handle") : "");
-            entry.put("name", typed && form.getText("name") != null
-                    ? form.getText("name") : attribution.getName());
+            entry.put("handle", handle == null
+                    || !(typed || Identities.HANDLE.equals(chosen))
+                    ? "" : handle);
+            entry.put("name", name == null ? attribution.getName() : name);
             Map checked = new HashMap();
             for (int j = 0; j < CHOICES.length; j++) {
-                checked.put(CHOICES[j], typed && CHOICES[j].equals(who)
+                checked.put(CHOICES[j], CHOICES[j].equals(chosen)
                         ? " checked" : "");
             }
             entry.put("checked", checked);
@@ -127,8 +150,13 @@ public class IdentifyAuthors implements Action {
         values.put("current", revisions.get(revisions.size() - 1));
         values.put("submitter",
                    submissions.ofWork(work.getWorkNo()).getSubmitter());
+        // A final copy may still come, and what is proposed is not
+        // carried to it (IDENT-2, 3.3).
+        values.put("mayRevise",
+                   new Boolean("accepted".equals(work.getState())));
         values.put("entries", entries);
         values.put("form", form);
-        return Response.html(templates.render("work/authors.html", values));
+        return Response.html(templates.render(editing
+                ? "work/authors.html" : "work/propose.html", values));
     }
 }

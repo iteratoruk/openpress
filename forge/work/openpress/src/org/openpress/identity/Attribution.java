@@ -25,6 +25,8 @@ package org.openpress.identity;
  */
 public class Attribution {
 
+    private Proposal proposal;
+    private Claim claim;
     private int workNo;
     private int revisionNo;
     private int place;
@@ -101,5 +103,29 @@ public class Attribution {
 
     public void setHandle(String handle) {
         this.handle = handle;
+    }
+
+    /**
+     * What the submitter proposes of this name; null if nothing
+     * (IDENT-2, 3.5).
+     */
+    public Proposal getProposal() {
+        return proposal;
+    }
+
+    public void setProposal(Proposal proposal) {
+        this.proposal = proposal;
+    }
+
+    /**
+     * The claim of this name that waits for the editors; null if
+     * none (IDENT-2, 4.2).
+     */
+    public Claim getClaim() {
+        return claim;
+    }
+
+    public void setClaim(Claim claim) {
+        this.claim = claim;
     }
 }

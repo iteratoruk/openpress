@@ -68,3 +68,67 @@ select account_no, person_no, address, address_key, password, state
   from op_account
  where person_no = :personNo
    and state = 'active';
+
+-- name: attribution.ofRevision
+-- The byline of one revision of a work (IDENT-2, 3.2).
+select work_no, revision_no, place, name, affiliation
+  from op_byline
+ where work_no = :workNo
+   and revision_no = :revisionNo
+ order by place;
+
+-- name: proposal.nextNumber
+select nextval('op_proposal_number') as proposal_no;
+
+-- name: proposal.insert
+insert into op_proposal (proposal_no, work_no, revision_no, place, who,
+                         person_no, name, made_by, made_at)
+values (:proposalNo, :workNo, :revisionNo, :place, :who, :personNo, :name,
+        :madeBy, 'now'::datetime);
+
+-- name: proposal.standing
+-- The latest proposal of each place of a revision.
+select r.proposal_no, r.work_no, r.revision_no, r.place, r.who,
+       r.person_no, r.name, r.made_by, r.made_at
+  from op_proposal r
+ where r.work_no = :workNo
+   and r.revision_no = :revisionNo
+   and r.proposal_no =
+       (select max(s.proposal_no) from op_proposal s
+         where s.work_no = r.work_no
+           and s.revision_no = r.revision_no
+           and s.place = r.place)
+ order by r.place;
+
+-- name: claim.nextNumber
+select nextval('op_claim_number') as claim_no;
+
+-- name: claim.insert
+insert into op_claim (claim_no, work_no, revision_no, place, person_no,
+                      made_at)
+values (:claimNo, :workNo, :revisionNo, :place, :personNo, 'now'::datetime);
+
+-- name: claim.waiting
+-- The claims of the names of a work that no editor has answered.
+select c.claim_no, c.work_no, c.revision_no, c.place, c.person_no,
+       c.made_at, p.name as person_name
+  from op_claim c, op_person p
+ where c.work_no = :workNo
+   and p.person_no = c.person_no
+   and not exists (select 1 from op_claim_outcome o
+                    where o.claim_no = c.claim_no)
+ order by c.place;
+
+-- name: claim.declined
+-- The claims of one person of one name that were declined.
+select c.claim_no
+  from op_claim c, op_claim_outcome o
+ where c.work_no = :workNo
+   and c.place = :place
+   and c.person_no = :personNo
+   and o.claim_no = c.claim_no
+   and o.outcome = 'declined';
+
+-- name: claimOutcome.insert
+insert into op_claim_outcome (claim_no, outcome, answered_by, answered_at)
+values (:claimNo, :outcome, :answeredBy, 'now'::datetime);

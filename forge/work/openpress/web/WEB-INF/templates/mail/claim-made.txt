@@ -1,0 +1,20 @@
+Subject: Somebody says they are an author in ${letter.journal}
+
+Dear ${letter.name},
+
+${letter.claimant}
+has told Open Press that the author written
+
+    ${letter.written}
+
+on this article is them:
+
+    ${letter.title}
+
+Nobody is identified by this.  As an editor of the article you can
+confirm it or decline it where its authors are identified:
+
+${site}/works/${letter.handle}/authors
+
+Open Press
+${site}

@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.11.20.08.47;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.11.18.31.48;	author miles;	state Exp;
@@ -15,25 +20,23 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Persons and the authors of published articles (note IDENT-1).  A
-person is the record the press keeps of a human being, with or without
-an account.  The editors of a published work say which person each name
-of its byline is: its submitter, the person of a handle, a new person,
-or nobody; a later identification takes the place of an earlier, and
-nothing is changed (tables op_identification and op_person_handle,
-change 19).  A person is given a handle, under a prefix for people that
-is not that of the works, when first identified.  The byline of an
-article links an identified name to the page of its person,
-/people/PREFIX/NUMBER, which lists what that person has published here;
-/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
-person with an account is told by letter.  The page of a work is given
-the identities.  The house style test has 134 pages.
-
-The scratch database of the tests is now made once a test and not once
-for each thing a test makes: every making read all the statement files
-again, and a class of seventeen page tests ran out of memory.
+@What the submitter proposes of the authors of a paper, and what a
+person claims (note IDENT-2, sections 3 and 4; the rest of the note is
+not built yet).  From acceptance the submitter says, at the address
+where the editors identify, which person each name of the byline is;
+it identifies nobody, and the editors' form is set to it.  Whoever
+holds an account may claim a name of a published article that stands
+with nobody, at /works/PREFIX/NUMBER/claim; the editors are told, and
+confirm by identifying the claimant, or decline by choosing nobody or
+somebody else; the claimant is told which.  Tables op_proposal,
+op_claim and op_claim_outcome (change 20).  The page of an article
+with a name of nobody leads to the claim, and the letter of
+publication to the proposal.  The statements of identity are worked by
+Proposals and Claims behind Identities; the tests of identity share a
+fixture; a submission knows the number of its latest revision.  The
+house style test has 138 pages.
 @
 text
 @/*
@@ -101,6 +104,7 @@ public class IdentityPagesTest extends TestCase {
 
     private static final String WORK = "/works/1999.1/0001";
     private static final String AUTHORS = WORK + "/authors";
+    private static final String CLAIM = WORK + "/claim";
     private static final String PERSON = "/people/1999.2/0001";
 
     private Scratch scratch;
@@ -115,8 +119,10 @@ public class IdentityPagesTest extends TestCase {
     private ShowWork showWork;
     private IdentifyAuthors identifyAuthors;
     private ShowPerson showPerson;
+    private ClaimAuthorship claimAuthorship;
     private Account miles;
     private Account helen;
+    private Account eileen;
     private Work his;
 
     public IdentityPagesTest(String name) {
@@ -164,12 +170,16 @@ public class IdentityPagesTest extends TestCase {
             identifyAuthors = new IdentifyAuthors(works, submissions,
                     identities, accounts, templates);
             showPerson = new ShowPerson(identities, templates);
+            claimAuthorship = new ClaimAuthorship(works, identities,
+                                                  accounts, templates);
             journals.found("stubbs", "The Stubbs Review");
             Journal stubbs = journals.named("stubbs");
             miles = JournalsTest.open(scratch, accounts, "Miles McCarthy",
                                       "Miles.McCarthy@@example.ac.uk");
             helen = JournalsTest.open(scratch, accounts, "Helen Cam",
                                       "Helen.Cam@@example.ac.uk");
+            eileen = JournalsTest.open(scratch, accounts, "Eileen Power",
+                                       "Eileen.Power@@example.ac.uk");
             journals.appoint("stubbs", "Miles.McCarthy@@example.ac.uk");
             journals.appoint("stubbs", "Helen.Cam@@example.ac.uk");
             issues.open(helen, stubbs, null, "2000");
@@ -200,6 +210,11 @@ public class IdentityPagesTest extends TestCase {
 
     /** Typeset, accepted, passed for press and published. */
     private void published() {
+        press(accepted());
+    }
+
+    /** Typeset and accepted; the number of the proof. */
+    private int accepted() {
         Typesetting typesetting = new Typesetting();
         typesetting.setTypesettingNo(typesettings.next());
         typesetting.setWorkNo(his.getWorkNo());
@@ -211,7 +226,12 @@ public class IdentityPagesTest extends TestCase {
                     + "/paper.pdf", scratch.written("paper.pdf", "%PDF-1.2"));
         typesettings.record(typesetting);
         decisions.decide(helen, now(), "accept", "Gladly.");
-        passings.pass(miles, now(), typesetting.getTypesettingNo());
+        return typesetting.getTypesettingNo();
+    }
+
+    /** Passed for press and published. */
+    private void press(int proof) {
+        passings.pass(miles, now(), proof);
         if (publications.publish(helen, now()) == null) {
             throw new IllegalStateException("not published");
         }
@@ -312,8 +332,8 @@ public class IdentityPagesTest extends TestCase {
                           + "</p>");
         assertShows(page, "name=\"name\" id=\"name2\" size=\"40\""
                           + " maxlength=\"200\" value=\"A. N. Other\">");
-        // Its submitter is not one of its editors.
-        assertNotFound(authors(miles));
+        // Whoever is neither its editor nor its submitter.
+        assertNotFound(authors(eileen));
         assertNotFound(authors(null));
         assertNotFound(identifyAuthors.answer(new Request("r", "GET",
                 "/works/1999.1/0099/authors", null).with(fields(
@@ -386,10 +406,16 @@ public class IdentityPagesTest extends TestCase {
                         "place", "1", "who", "submitter" })));
         assertEquals(200, page.getStatus());
         assertEquals(0, rows("op_identification"));
-        // Nor does its submitter's.
-        Request browser = browser(miles, "POST", AUTHORS);
-        assertNotFound(identifyAuthors.answer(browser.with(fields(
-                new String[] { "place", "1", "who", "submitter" }))));
+        // Nor does its submitter's propose anything, or a
+        // stranger's do anything at all.
+        page = identifyAuthors.answer(
+                browser(miles, "POST", AUTHORS).with(fields(new String[] {
+                        "place", "1", "who", "submitter" })));
+        assertEquals(200, page.getStatus());
+        assertEquals(0, rows("op_proposal"));
+        assertNotFound(identifyAuthors.answer(
+                browser(eileen, "POST", AUTHORS).with(fields(new String[] {
+                        "place", "1", "who", "submitter" }))));
     }
 
     /** 5.1 */
@@ -413,9 +439,13 @@ public class IdentityPagesTest extends TestCase {
     public void testTheEditorsOfTheWorkAreShownTheWayToIdentify()
             throws Exception {
         published();
-        assertShows(work(helen), "<a href=\"" + AUTHORS + "\">");
-        assertHides(work(miles), AUTHORS);
-        assertHides(work(null), AUTHORS);
+        assertShows(work(helen), "<a href=\"" + AUTHORS + "\">Say who its"
+                                 + " authors are</a>");
+        // Its submitter is led there to propose (IDENT-2, 3.6).
+        assertShows(work(miles), "<a href=\"" + AUTHORS + "\">Tell the"
+                                 + " editors who its authors are</a>");
+        assertHides(work(miles), "Say who its authors are");
+        assertHides(work(null), AUTHORS + "\"");
     }
 
     /** 6.1 */
@@ -452,5 +482,199 @@ public class IdentityPagesTest extends TestCase {
         assertNotFound(showPerson.answer(browser.with(fields(new String[] {
                 "prefix", "1999.1", "number", "0001" }))));
     }
+
+    /** One of the forms of the address sent, with the page's token. */
+    private Response sent(Account by, String place, String who,
+                          String handle, String name) throws Exception {
+        Request browser = browser(by, "POST", AUTHORS);
+        return identifyAuthors.answer(browser.with(fields(new String[] {
+                "token", hidden(identifyAuthors.answer(browser), "token"),
+                "place", place, "who", who, "handle", handle,
+                "name", name })));
+    }
+
+    /** IDENT-2, 3.6, 3.1 */
+    public void testTheSubmitterIsShownAPageOfTheirOwnOnceAccepted()
+            throws Exception {
+        assertNotFound(authors(miles));
+        int proof = accepted();
+        Response page = authors(miles);
+        assertEquals(200, page.getStatus());
+        assertShows(page, "<h1>The authors of The Speculative Public</h1>");
+        assertShows(page, "<h2>1. M. McCarthy</h2>");
+        assertShows(page, "<p>You have proposed nothing of this author"
+                          + " yet.</p>");
+        assertShows(page, "<label for=\"myself1\">Myself</label>");
+        assertShows(page, "name=\"name\" id=\"name2\" size=\"40\""
+                          + " maxlength=\"200\" value=\"A. N. Other\">");
+        // A final copy would need it said again (3.3).
+        assertShows(page, "If you send a final copy");
+        // The editors have nothing to identify yet.
+        assertNotFound(authors(helen));
+        press(proof);
+        assertEquals(200, authors(miles).getStatus());
+        assertHides(authors(miles), "If you send a final copy");
+    }
+
+    /** IDENT-2, 3.2, 3.4 */
+    public void testTheSubmitterProposes() throws Exception {
+        accepted();
+        Response done = sent(miles, "1", "submitter", "", "");
+        assertEquals(302, done.getStatus());
+        assertEquals(AUTHORS, done.getHeaders().get("Location"));
+        assertShows(authors(miles), "<p>You have proposed yourself.</p>");
+        sent(miles, "2", "new", "", "Alan N. Other");
+        Response page = authors(miles);
+        assertShows(page, "<p>You have proposed a person the press has no"
+                          + " record of, to be written Alan N. Other.</p>");
+        assertEquals(0, rows("op_identification"));
+        page = sent(miles, "2", "handle", "1999.2/0077", "A. Other");
+        assertEquals(200, page.getStatus());
+        assertShows(page, "<strong class=\"refusal\">No person here has"
+                          + " that handle.</strong>");
+        assertShows(page, "name=\"handle\" id=\"handle2\" size=\"20\""
+                          + " value=\"1999.2/0077\">");
+        assertEquals(2, rows("op_proposal"));
+    }
+
+    /** IDENT-2, 3.5 */
+    public void testTheEditorsFormIsSetToWhatIsProposed() throws Exception {
+        int proof = accepted();
+        sent(miles, "1", "submitter", "", "");
+        sent(miles, "2", "new", "", "Alan N. Other");
+        press(proof);
+        Response page = authors(helen);
+        assertShows(page, "<p>Its submitter proposes themselves.</p>");
+        assertShows(page, "id=\"submitter1\" value=\"submitter\" checked>");
+        assertShows(page, "<p>Its submitter proposes a person the press has"
+                          + " no record of, to be written Alan N. Other.</p>");
+        assertShows(page, "id=\"asnew2\" value=\"new\" checked>");
+        assertShows(page, "id=\"name2\" size=\"40\" maxlength=\"200\""
+                          + " value=\"Alan N. Other\">");
+        // What the editor types takes its place.
+        page = identified("2", "handle", "1999.2/0077", "A. Other");
+        assertShows(page, "id=\"byhandle2\" value=\"handle\" checked>");
+        assertHides(page, "id=\"asnew2\" value=\"new\" checked>");
+    }
+
+    private Response claiming(Account by, String method) throws Exception {
+        return claimAuthorship.answer(browser(by, method, CLAIM));
+    }
+
+    /** IDENT-2, 4.5 */
+    public void testAReaderClaimsAName() throws Exception {
+        assertNotFound(claiming(eileen, "GET"));
+        published();
+        // Whoever is not signed in is sent to sign in and back.
+        Response page = claiming(null, "GET");
+        assertEquals(302, page.getStatus());
+        assertEquals("/sign-in", page.getHeaders().get("Location"));
+        page = claiming(eileen, "GET");
+        assertEquals(200, page.getStatus());
+        assertShows(page, "<h1>Are you an author of The Speculative Public?"
+                          + "</h1>");
+        assertShows(page, "<h2>2. A. N. Other</h2>");
+        assertShows(page, "<form method=\"post\" action=\"" + CLAIM + "\">");
+        assertShows(page, "<input type=\"submit\" value=\"Author 2 is me\">");
+        Request browser = browser(eileen, "POST", CLAIM);
+        Response done = claimAuthorship.answer(browser.with(fields(
+                new String[] {
+                    "token", hidden(claimAuthorship.answer(browser), "token"),
+                    "place", "2" })));
+        assertEquals(302, done.getStatus());
+        assertEquals(CLAIM, done.getHeaders().get("Location"));
+        assertEquals(1, rows("op_claim"));
+        page = claiming(eileen, "GET");
+        assertShows(page, "<p>You have said so already; the editors have"
+                          + " yet to answer.</p>");
+        assertHides(page, "value=\"Author 2 is me\"");
+        // The other name is not theirs to claim as well.
+        assertShows(page, "<p>You have said that another author of this"
+                          + " article is you.</p>");
+        assertHides(page, "<form");
+        // A form without the token claims nothing.
+        page = claimAuthorship.answer(browser(helen, "POST", CLAIM).with(
+                fields(new String[] { "place", "1" })));
+        assertEquals(200, page.getStatus());
+        assertEquals(1, rows("op_claim"));
+    }
+
+    /** IDENT-2, 4.3 */
+    public void testTheEditorsFormOffersTheClaimant() throws Exception {
+        published();
+        assertHides(authors(helen), "claimant");
+        identities.claim(eileen, now(), "2");
+        Response page = authors(helen);
+        assertShows(page, "<p>Eileen Power says that this author is them.");
+        assertShows(page, "id=\"claimant2\" value=\"claimant\">");
+        assertHides(page, "id=\"claimant1\"");
+        Response done = identified("2", "claimant", "", "");
+        assertEquals(302, done.getStatus());
+        page = authors(helen);
+        assertShows(page, "<p>Now identified with <a href=\"" + PERSON
+                          + "\">Eileen Power</a>, 1999.2/0001.</p>");
+        assertHides(page, "claimant");
+    }
+
+    /** IDENT-2, 4.5 */
+    public void testAnArticleWithANameOfNobodyLeadsToTheClaim()
+            throws Exception {
+        published();
+        assertShows(work(null), "<a href=\"" + CLAIM + "\">");
+        identified("1", "submitter", "", "");
+        assertShows(work(null), "<a href=\"" + CLAIM + "\">");
+        identified("2", "new", "", "Alan N. Other");
+        assertHides(work(null), CLAIM);
+    }
 }
 @
+
+
+1.1
+log
+@Persons and the authors of published articles (note IDENT-1).  A
+person is the record the press keeps of a human being, with or without
+an account.  The editors of a published work say which person each name
+of its byline is: its submitter, the person of a handle, a new person,
+or nobody; a later identification takes the place of an earlier, and
+nothing is changed (tables op_identification and op_person_handle,
+change 19).  A person is given a handle, under a prefix for people that
+is not that of the works, when first identified.  The byline of an
+article links an identified name to the page of its person,
+/people/PREFIX/NUMBER, which lists what that person has published here;
+/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
+person with an account is told by letter.  The page of a work is given
+the identities.  The house style test has 134 pages.
+
+The scratch database of the tests is now made once a test and not once
+for each thing a test makes: every making read all the statement files
+again, and a class of seventeen page tests ran out of memory.
+@
+text
+@d66 1
+d81 1
+d84 1
+d132 2
+d140 2
+d172 5
+d188 6
+a193 1
+        passings.pass(miles, now(), typesetting.getTypesettingNo());
+d294 2
+a295 2
+        // Its submitter is not one of its editors.
+        assertNotFound(authors(miles));
+d368 10
+a377 4
+        // Nor does its submitter's.
+        Request browser = browser(miles, "POST", AUTHORS);
+        assertNotFound(identifyAuthors.answer(browser.with(fields(
+                new String[] { "place", "1", "who", "submitter" }))));
+d401 7
+a407 3
+        assertShows(work(helen), "<a href=\"" + AUTHORS + "\">");
+        assertHides(work(miles), AUTHORS);
+        assertHides(work(null), AUTHORS);
+d443 144
+@
+

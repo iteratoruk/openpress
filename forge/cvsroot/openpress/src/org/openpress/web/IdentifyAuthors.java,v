@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.11.20.08.47;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.11.18.31.48;	author miles;	state Exp;
@@ -15,25 +20,23 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Persons and the authors of published articles (note IDENT-1).  A
-person is the record the press keeps of a human being, with or without
-an account.  The editors of a published work say which person each name
-of its byline is: its submitter, the person of a handle, a new person,
-or nobody; a later identification takes the place of an earlier, and
-nothing is changed (tables op_identification and op_person_handle,
-change 19).  A person is given a handle, under a prefix for people that
-is not that of the works, when first identified.  The byline of an
-article links an identified name to the page of its person,
-/people/PREFIX/NUMBER, which lists what that person has published here;
-/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
-person with an account is told by letter.  The page of a work is given
-the identities.  The house style test has 134 pages.
-
-The scratch database of the tests is now made once a test and not once
-for each thing a test makes: every making read all the statement files
-again, and a class of seventeen page tests ran out of memory.
+@What the submitter proposes of the authors of a paper, and what a
+person claims (note IDENT-2, sections 3 and 4; the rest of the note is
+not built yet).  From acceptance the submitter says, at the address
+where the editors identify, which person each name of the byline is;
+it identifies nobody, and the editors' form is set to it.  Whoever
+holds an account may claim a name of a published article that stands
+with nobody, at /works/PREFIX/NUMBER/claim; the editors are told, and
+confirm by identifying the claimant, or decline by choosing nobody or
+somebody else; the claimant is told which.  Tables op_proposal,
+op_claim and op_claim_outcome (change 20).  The page of an article
+with a name of nobody leads to the claim, and the letter of
+publication to the proposal.  The statements of identity are worked by
+Proposals and Claims behind Identities; the tests of identity share a
+fixture; a submission knows the number of its latest revision.  The
+house style test has 138 pages.
 @
 text
 @/*
@@ -72,6 +75,7 @@ import org.openpress.account.Account;
 import org.openpress.account.Accounts;
 import org.openpress.identity.Attribution;
 import org.openpress.identity.Identities;
+import org.openpress.identity.Proposal;
 import org.openpress.journal.Submissions;
 import org.openpress.work.Work;
 import org.openpress.work.Works;
@@ -89,7 +93,7 @@ public class IdentifyAuthors implements Action {
 
     private static final String[] CHOICES = {
         Identities.SUBMITTER, Identities.HANDLE, Identities.NEW,
-        Identities.NOBODY
+        Identities.NOBODY, Identities.CLAIMANT
     };
 
     private Works works;
@@ -112,8 +116,13 @@ public class IdentifyAuthors implements Action {
         Work work = works.find(request.getParameter("prefix") + "/"
                                + request.getParameter("number"));
         Account account = SignedIn.account(request, accounts);
-        // For the editors of a published work, and nobody else (4.2).
-        if (work == null || !identities.mayIdentify(account, work)) {
+        // The editors of a published work identify (4.2); its
+        // submitter proposes, at the same address (IDENT-2, 3.6);
+        // nobody else is shown anything.
+        boolean editing = work != null
+                && identities.mayIdentify(account, work);
+        if (!editing && (work == null
+                         || !identities.mayPropose(account, work))) {
             return Response.notFound();
         }
         Form form = new Form(request, FIELDS);
@@ -121,38 +130,55 @@ public class IdentifyAuthors implements Action {
         String who = form.getText("who");
         boolean sent = "POST".equals(request.getMethod());
         if (sent) {
-            Map objections = identities.objections(work, place, who,
-                    form.getText("handle"), form.getText("name"));
+            Map objections = editing
+                    ? identities.objections(work, place, who,
+                            form.getText("handle"), form.getText("name"))
+                    : identities.proposalObjections(work, place, who,
+                            form.getText("handle"), form.getText("name"));
             for (Iterator i = objections.keySet().iterator(); i.hasNext();) {
                 String field = (String) i.next();
                 form.refuse(field, (String) objections.get(field));
             }
             if (form.isAcceptable()) {
                 form.accepted();
-                identities.identify(account, work, place, who,
-                        form.getText("handle"), form.getText("name"));
+                if (editing) {
+                    identities.identify(account, work, place, who,
+                            form.getText("handle"), form.getText("name"));
+                } else {
+                    identities.propose(account, work, place, who,
+                            form.getText("handle"), form.getText("name"));
+                }
                 return Response.redirect("/works/" + work.getHandle()
                                          + "/authors");
             }
         }
         // Each author with a form of their own; what was typed, and
         // what was wrong with it, goes back into the form it came
-        // from (7.2).
-        List attributions = identities.attributions(work);
+        // from (7.2).  A form nothing was typed in is set to what
+        // the submitter proposes (IDENT-2, 3.5).
+        List attributions = editing ? identities.attributions(work)
+                                    : identities.proposed(work);
         List entries = new ArrayList();
         for (int i = 0; i < attributions.size(); i++) {
             Attribution attribution = (Attribution) attributions.get(i);
+            Proposal proposal = attribution.getProposal();
             boolean typed = sent
                     && String.valueOf(attribution.getPlace()).equals(place);
+            String chosen = typed ? who
+                    : proposal == null ? null : proposal.getWho();
+            String handle = typed ? form.getText("handle")
+                    : proposal == null ? null : proposal.getHandle();
+            String name = typed ? form.getText("name")
+                    : proposal == null ? null : proposal.getName();
             Map entry = new HashMap();
             entry.put("it", attribution);
-            entry.put("handle", typed && form.getText("handle") != null
-                    ? form.getText("handle") : "");
-            entry.put("name", typed && form.getText("name") != null
-                    ? form.getText("name") : attribution.getName());
+            entry.put("handle", handle == null
+                    || !(typed || Identities.HANDLE.equals(chosen))
+                    ? "" : handle);
+            entry.put("name", name == null ? attribution.getName() : name);
             Map checked = new HashMap();
             for (int j = 0; j < CHOICES.length; j++) {
-                checked.put(CHOICES[j], typed && CHOICES[j].equals(who)
+                checked.put(CHOICES[j], CHOICES[j].equals(chosen)
                         ? " checked" : "");
             }
             entry.put("checked", checked);
@@ -165,9 +191,74 @@ public class IdentifyAuthors implements Action {
         values.put("current", revisions.get(revisions.size() - 1));
         values.put("submitter",
                    submissions.ofWork(work.getWorkNo()).getSubmitter());
+        // A final copy may still come, and what is proposed is not
+        // carried to it (IDENT-2, 3.3).
+        values.put("mayRevise",
+                   new Boolean("accepted".equals(work.getState())));
         values.put("entries", entries);
         values.put("form", form);
-        return Response.html(templates.render("work/authors.html", values));
+        return Response.html(templates.render(editing
+                ? "work/authors.html" : "work/propose.html", values));
     }
 }
 @
+
+
+1.1
+log
+@Persons and the authors of published articles (note IDENT-1).  A
+person is the record the press keeps of a human being, with or without
+an account.  The editors of a published work say which person each name
+of its byline is: its submitter, the person of a handle, a new person,
+or nobody; a later identification takes the place of an earlier, and
+nothing is changed (tables op_identification and op_person_handle,
+change 19).  A person is given a handle, under a prefix for people that
+is not that of the works, when first identified.  The byline of an
+article links an identified name to the page of its person,
+/people/PREFIX/NUMBER, which lists what that person has published here;
+/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
+person with an account is told by letter.  The page of a work is given
+the identities.  The house style test has 134 pages.
+
+The scratch database of the tests is now made once a test and not once
+for each thing a test makes: every making read all the statement files
+again, and a class of seventeen page tests ran out of memory.
+@
+text
+@d37 1
+d55 1
+a55 1
+        Identities.NOBODY
+d78 7
+a84 2
+        // For the editors of a published work, and nobody else (4.2).
+        if (work == null || !identities.mayIdentify(account, work)) {
+d92 5
+a96 2
+            Map objections = identities.objections(work, place, who,
+                    form.getText("handle"), form.getText("name"));
+d103 7
+a109 2
+                identities.identify(account, work, place, who,
+                        form.getText("handle"), form.getText("name"));
+d116 4
+a119 2
+        // from (7.2).
+        List attributions = identities.attributions(work);
+d123 1
+d126 6
+d134 4
+a137 4
+            entry.put("handle", typed && form.getText("handle") != null
+                    ? form.getText("handle") : "");
+            entry.put("name", typed && form.getText("name") != null
+                    ? form.getText("name") : attribution.getName());
+d140 1
+a140 1
+                checked.put(CHOICES[j], typed && CHOICES[j].equals(who)
+d153 4
+d159 2
+a160 1
+        return Response.html(templates.render("work/authors.html", values));
+@
+

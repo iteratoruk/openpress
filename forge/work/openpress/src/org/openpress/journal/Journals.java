@@ -178,7 +178,7 @@ public class Journals {
                                           Journal.class);
     }
 
-    static List editors(DatabaseSession session, int journalNo) {
+    public static List editors(DatabaseSession session, int journalNo) {
         Editor asked = new Editor();
         asked.setJournalNo(journalNo);
         return session.query("editor.ofJournal", asked, Editor.class);

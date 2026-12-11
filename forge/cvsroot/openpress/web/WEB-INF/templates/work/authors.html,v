@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.11.20.08.47;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.11.18.31.48;	author miles;	state Exp;
@@ -15,25 +20,23 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Persons and the authors of published articles (note IDENT-1).  A
-person is the record the press keeps of a human being, with or without
-an account.  The editors of a published work say which person each name
-of its byline is: its submitter, the person of a handle, a new person,
-or nobody; a later identification takes the place of an earlier, and
-nothing is changed (tables op_identification and op_person_handle,
-change 19).  A person is given a handle, under a prefix for people that
-is not that of the works, when first identified.  The byline of an
-article links an identified name to the page of its person,
-/people/PREFIX/NUMBER, which lists what that person has published here;
-/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
-person with an account is told by letter.  The page of a work is given
-the identities.  The house style test has 134 pages.
-
-The scratch database of the tests is now made once a test and not once
-for each thing a test makes: every making read all the statement files
-again, and a class of seventeen page tests ran out of memory.
+@What the submitter proposes of the authors of a paper, and what a
+person claims (note IDENT-2, sections 3 and 4; the rest of the note is
+not built yet).  From acceptance the submitter says, at the address
+where the editors identify, which person each name of the byline is;
+it identifies nobody, and the editors' form is set to it.  Whoever
+holds an account may claim a name of a published article that stands
+with nobody, at /works/PREFIX/NUMBER/claim; the editors are told, and
+confirm by identifying the claimant, or decline by choosing nobody or
+somebody else; the claimant is told which.  Tables op_proposal,
+op_claim and op_claim_outcome (change 20).  The page of an article
+with a name of nobody leads to the claim, and the letter of
+publication to the proposal.  The statements of identity are worked by
+Proposals and Claims behind Identities; the tests of identity share a
+fixture; a submission knows the number of its latest revision.  The
+house style test has 138 pages.
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -72,6 +75,20 @@ account is written to when you name them.</p>
 #else
 <p>Identified with nobody yet.</p>
 #end
+#if entry.it.proposal
+#if entry.it.proposal.who == "submitter"
+<p>Its submitter proposes themselves.</p>
+#elseif entry.it.proposal.who == "handle"
+<p>Its submitter proposes the person of the handle ${entry.it.proposal.handle}, ${entry.it.proposal.personName}.</p>
+#else
+<p>Its submitter proposes a person the press has no record of, to be written ${entry.it.proposal.name}.</p>
+#end
+#end
+#if entry.it.claim
+<p>${entry.it.claim.personName} says that this author is them.
+To confirm it, choose them below; to decline it, choose nobody or
+somebody else.  They are told which, and not why.</p>
+#end
 
 <form method="post" action="/works/${work.handle}/authors">
 <div><input type="hidden" name="token" value="${form.token}">
@@ -80,6 +97,12 @@ account is written to when you name them.</p>
 <p><strong class="refusal">${entry.refusals.who}</strong></p>
 #end
 
+#if entry.it.claim
+<p><input type="radio" name="who" id="claimant${entry.it.place}" value="claimant"$!{entry.checked.claimant}>
+<label for="claimant${entry.it.place}">The person who says this author is them</label>,
+${entry.it.claim.personName}</p>
+
+#end
 <p><input type="radio" name="who" id="submitter${entry.it.place}" value="submitter"$!{entry.checked.submitter}>
 <label for="submitter${entry.it.place}">The person who submitted the paper</label>,
 ${submitter}</p>
@@ -113,3 +136,30 @@ ${submitter}</p>
 </body>
 </html>
 @
+
+
+1.1
+log
+@Persons and the authors of published articles (note IDENT-1).  A
+person is the record the press keeps of a human being, with or without
+an account.  The editors of a published work say which person each name
+of its byline is: its submitter, the person of a handle, a new person,
+or nobody; a later identification takes the place of an earlier, and
+nothing is changed (tables op_identification and op_person_handle,
+change 19).  A person is given a handle, under a prefix for people that
+is not that of the works, when first identified.  The byline of an
+article links an identified name to the page of its person,
+/people/PREFIX/NUMBER, which lists what that person has published here;
+/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
+person with an account is told by letter.  The page of a work is given
+the identities.  The house style test has 134 pages.
+
+The scratch database of the tests is now made once a test and not once
+for each thing a test makes: every making read all the statement files
+again, and a class of seventeen page tests ran out of memory.
+@
+text
+@d37 14
+d59 6
+@
+

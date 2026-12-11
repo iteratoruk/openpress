@@ -3135,3 +3135,37 @@ to a final copy sent after it; an editor declines a claim by choosing
 "nobody" or by identifying somebody else; an objection may carry words but
 need not; whoever answers a claim of a record is an editor of any work the
 record stands identified in.
+
+## 11 December 2026: proposals and claims (IDENT-2, sections 3 and 4)
+
+The note is built in three stages, each a change of its own: this one
+(change 20), objections, and the claim of a record.
+
+`Identities` stays the one component the pages are given, so that no
+constructor in the wiring changed; the work is in `Proposals` and
+`Claims`, classes of the package with static methods that take the
+caller's transaction. The fixture of `IdentitiesTest` became
+`IdentityCase`, which the new test classes extend.
+
+Red before green: `ProposalsTest` 7 of 7 and `ClaimsTest` 7 of 7 against
+methods that did nothing; `IdentityPagesTest` 8 of 14 (six new, and two
+old ones changed because the submitter now has a page at the address that
+used to refuse them); `LettersTest` three errors with the two new
+templates moved aside. Not seen red: the line added to the letter of
+publication, and the house style test's four new pages (138). Green:
+7, 7, 14, 49, 17. Two faults met on the way: `Works.lock` gives a work
+without its revisions, so the latest revision's number is now read with
+the submission (`submission.ofWork` selects it); nothing else.
+
+`scripts/provision.sh`: "built in 1873 seconds", installed, change 20
+applied; then the step's check failed with "guest-run: su did not give a
+root shell", the helper and not the installation: run again by itself the
+check passed. Not looked into further.
+
+Trial through Apache. Robert Kellaway proposed himself for `1999.1/0006`,
+and the editors' form came up set to it. Hannah Whitcombe set the author
+of `1999.1/0005` aside; the article then led to the claim; Grace Hopper
+claimed the name (a stranger is sent to sign in; Kellaway was told that
+somebody had claimed it); both other editors got the letter; Whitcombe
+confirmed by choosing the claimant, the byline links Hopper again and she
+got the answer with the address of her page.

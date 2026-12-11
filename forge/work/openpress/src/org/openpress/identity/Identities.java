@@ -62,6 +62,9 @@ public class Identities {
     public static final String NEW = "new";
     public static final String NOBODY = "nobody";
 
+    /** The person whose claim of the name waits (IDENT-2, 4.3). */
+    public static final String CLAIMANT = "claimant";
+
     /** The longest name of a person, in characters (4.3). */
     private static final int LONGEST_NAME = 200;
 
@@ -174,6 +177,9 @@ public class Identities {
                     person = withHandle(session, submission.getPersonNo());
                 } else if (HANDLE.equals(who)) {
                     person = byHandle(session, handle.trim());
+                } else if (CLAIMANT.equals(who)) {
+                    person = withHandle(session,
+                            attribution.getClaim().getPersonNo());
                 } else if (NEW.equals(who)) {
                     Person made = (Person) session.queryOne(
                             "person.nextNumber", null, Person.class);
@@ -191,9 +197,15 @@ public class Identities {
                         : new Integer(person.getPersonNo()));
                 made.setMadeBy(editor.getPersonNo());
                 session.update("identification.insert", made);
+                // A claim that waited on the name is answered by
+                // this (IDENT-2, 4.3), and a claimant who is
+                // confirmed has that letter and no other.
+                boolean confirmed = attribution.getClaim() != null
+                        && Claims.answer(session, mail, attribution, person,
+                                         editor, submission);
                 // Whoever has an account is told, unless it is their
                 // own doing (4.7).
-                if (person != null
+                if (person != null && !confirmed
                         && person.getPersonNo() != editor.getPersonNo()) {
                     Account theirs = (Account) session.queryOne(
                             "identification.account", person, Account.class);
@@ -218,6 +230,130 @@ public class Identities {
                     }
                 }
                 return made;
+            }
+        });
+    }
+
+    /**
+     * Whether the holder of the account may propose who the authors
+     * of the work are: its submitter, while it is accepted, passed
+     * for press or published (IDENT-2, 3.1).
+     */
+    public boolean mayPropose(final Account account, final Work work) {
+        if (account == null || work == null) {
+            return false;
+        }
+        Boolean may = (Boolean) database.transact(
+                new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                return new Boolean(Proposals.mayPropose(session, account,
+                                                        work));
+            }
+        });
+        return may.booleanValue();
+    }
+
+    /**
+     * The names of the byline of the latest revision of a work,
+     * each an Attribution with what is proposed of it (IDENT-2,
+     * 3.2).
+     */
+    public List proposed(final Work work) {
+        return (List) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                return Proposals.proposed(session, work);
+            }
+        });
+    }
+
+    /**
+     * What is wrong with a proposal as the submitter typed it, as
+     * objections() gives it for an editor (IDENT-2, 3.4).
+     */
+    public Map proposalObjections(final Work work, final String place,
+                                  final String who, final String handle,
+                                  final String name) {
+        return (Map) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                return Proposals.objections(session, work, place, who,
+                                            handle, name);
+            }
+        });
+    }
+
+    /**
+     * Records what the submitter of a work proposes of the name at
+     * a place of its byline (IDENT-2, 3).
+     *
+     * @return the proposal; null, with nothing stored, if they may
+     *         not propose
+     * @exception IllegalArgumentException if it will not do
+     */
+    public Proposal propose(final Account submitter, final Work work,
+                            final String place, final String who,
+                            final String handle, final String name) {
+        if (submitter == null || work == null) {
+            return null;
+        }
+        return (Proposal) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                Work held = Works.lock(session, work.getHandle());
+                if (!Proposals.mayPropose(session, submitter, held)) {
+                    return null;
+                }
+                Map objections = Proposals.objections(session, held, place,
+                                                      who, handle, name);
+                if (!objections.isEmpty()) {
+                    throw new IllegalArgumentException(
+                            "the proposal is not in order: " + objections);
+                }
+                return Proposals.propose(session, submitter, held, place,
+                                         who, handle, name);
+            }
+        });
+    }
+
+    /**
+     * Why the holder of an account may not claim the name at a
+     * place of the byline of a published work, in words for them;
+     * null if they may (IDENT-2, 4.1).
+     */
+    public String claimObjection(final Account account, final Work work,
+                                 final String place) {
+        return (String) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                return Claims.objection(session, account, work, place);
+            }
+        });
+    }
+
+    /**
+     * Records that the holder of an account says the name at a
+     * place is theirs, and tells the editors of the work (IDENT-2,
+     * 4.2).
+     *
+     * @return the claim; null, with nothing stored, for nobody
+     *         signed in or a work that is not published
+     * @exception IllegalArgumentException if they may not claim it
+     */
+    public Claim claim(final Account account, final Work work,
+                       final String place) {
+        if (account == null || work == null) {
+            return null;
+        }
+        return (Claim) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                Work held = Works.lock(session, work.getHandle());
+                if (held == null || Publications.ofWork(session,
+                        held.getWorkNo()) == null) {
+                    return null;
+                }
+                String objection = Claims.objection(session, account, held,
+                                                    place);
+                if (objection != null) {
+                    throw new IllegalArgumentException(objection);
+                }
+                return Claims.claim(session, mail, account, held, place);
             }
         });
     }
@@ -263,7 +399,7 @@ public class Identities {
                && Publications.ofWork(session, work.getWorkNo()) != null;
     }
 
-    private static List attributions(DatabaseSession session, int workNo) {
+    static List attributions(DatabaseSession session, int workNo) {
         Attribution asked = new Attribution();
         asked.setWorkNo(workNo);
         List attributions = session.query("attribution.ofArticle", asked,
@@ -285,11 +421,16 @@ public class Identities {
             attribution.setPersonName(person.getName());
             attribution.setHandle(person.getHandle());
         }
+        if (!attributions.isEmpty()) {
+            Proposals.attach(session, attributions,
+                             (Attribution) attributions.get(0));
+            Claims.attach(session, attributions, workNo);
+        }
         return attributions;
     }
 
     /** The attribution at a place as it was typed; null if none. */
-    private static Attribution at(List attributions, String place) {
+    static Attribution at(List attributions, String place) {
         for (int i = 0; i < attributions.size(); i++) {
             Attribution attribution = (Attribution) attributions.get(i);
             if (String.valueOf(attribution.getPlace()).equals(place)) {
@@ -315,26 +456,21 @@ public class Identities {
             personNo = new Integer(Submissions.ofWork(session,
                     work.getWorkNo()).getPersonNo());
         } else if (HANDLE.equals(who)) {
-            String typed = handle == null ? "" : handle.trim();
-            PersonRecord person = byHandle(session, typed);
-            if (typed.length() == 0) {
-                objections.put("handle",
-                               "Please give the handle of the person.");
-            } else if (person == null) {
-                objections.put("handle", "No person here has that handle.");
+            personNo = ofHandle(session, handle, objections);
+        } else if (CLAIMANT.equals(who)) {
+            if (attribution.getClaim() == null) {
+                objections.put("who",
+                               "Nobody has said this author is them.");
             } else {
-                personNo = new Integer(person.getPersonNo());
+                personNo = new Integer(attribution.getClaim().getPersonNo());
             }
         } else if (NEW.equals(who)) {
-            int length = name == null ? 0 : name.trim().length();
-            if (length == 0) {
-                objections.put("name", "Please write the person's name.");
-            } else if (length > LONGEST_NAME) {
-                objections.put("name", "That is too long for us: "
-                        + LONGEST_NAME + " characters is the most.");
-            }
+            nameObjections(name, objections);
         } else if (NOBODY.equals(who)) {
-            if (attribution.getPersonNo() == null) {
+            // To say nobody where nobody stands is how a claim is
+            // declined (IDENT-2, 4.3), and is nothing otherwise.
+            if (attribution.getPersonNo() == null
+                    && attribution.getClaim() == null) {
                 objections.put("who", "This author is identified with"
                                       + " nobody as it is.");
             }
@@ -357,8 +493,45 @@ public class Identities {
         return objections;
     }
 
-    private static PersonRecord byHandle(DatabaseSession session,
-                                         String handle) {
+    /**
+     * The person of a handle as it was typed; null, with the
+     * objection put under "handle", if there is none.
+     */
+    static Integer ofHandle(DatabaseSession session, String handle,
+                            Map objections) {
+        String typed = handle == null ? "" : handle.trim();
+        PersonRecord person = byHandle(session, typed);
+        if (typed.length() == 0) {
+            objections.put("handle", "Please give the handle of the person.");
+        } else if (person == null) {
+            objections.put("handle", "No person here has that handle.");
+        } else {
+            return new Integer(person.getPersonNo());
+        }
+        return null;
+    }
+
+    /** Puts under "name" what is wrong with the name of a new person. */
+    static void nameObjections(String name, Map objections) {
+        int length = name == null ? 0 : name.trim().length();
+        if (length == 0) {
+            objections.put("name", "Please write the person's name.");
+        } else if (length > LONGEST_NAME) {
+            objections.put("name", "That is too long for us: "
+                    + LONGEST_NAME + " characters is the most.");
+        }
+    }
+
+    /** The record of a person; null if they have no handle. */
+    static PersonRecord byNumber(DatabaseSession session, int personNo) {
+        PersonRecord asked = new PersonRecord();
+        asked.setPersonNo(personNo);
+        return (PersonRecord) session.queryOne("personRecord.byNumber",
+                                               asked, PersonRecord.class);
+    }
+
+    static PersonRecord byHandle(DatabaseSession session,
+                                 String handle) {
         PersonRecord asked = new PersonRecord();
         asked.setHandle(handle);
         return (PersonRecord) session.queryOne("personRecord.byHandle",

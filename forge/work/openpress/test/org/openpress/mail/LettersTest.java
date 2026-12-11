@@ -726,6 +726,9 @@ public class LettersTest extends TestCase {
         assert(text, hasLine(text, "    The Stubbs Review 1 (2000), no. 1"));
         assert(text, hasLine(text, "http://www.openpress.example.org"
                                    + "/works/1999.1/0001"));
+        // Where to say who its authors are (IDENT-2, 3.6).
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001/authors"));
         assertReadsWellInPine(letter);
     }
 
@@ -1057,6 +1060,74 @@ public class LettersTest extends TestCase {
         assert(text, hasLine(text, "http://www.openpress.example.org"
                                    + "/people/1999.2/0001"));
         assert(text, text.indexOf("If it is not you") >= 0);
+        assertReadsWellInPine(letter);
+    }
+
+    private Job aboutAClaim(String kind, String to, String name,
+                            String outcome) {
+        Map body = new HashMap();
+        body.put("message", kind);
+        body.put("to", to);
+        body.put("name", name);
+        body.put("claimant", "Eileen Power");
+        body.put("written", "A. N. Other");
+        body.put("journal", "The Stubbs Review");
+        body.put("title", "The Speculative Public: Who Bought Railway"
+                          + " Shares in 1845?");
+        body.put("handle", "1999.1/0001");
+        if (outcome != null) {
+            body.put("outcome", outcome);
+        }
+        if ("confirmed".equals(outcome)) {
+            body.put("person", "1999.2/0002");
+        }
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** IDENT-2, 4.2 */
+    public void testAnEditorIsToldThatSomebodyClaimsAName()
+            throws Exception {
+        Message letter = letter(aboutAClaim("claim-made",
+                "Helen.Cam@example.ac.uk", "Helen Cam", null));
+        assertEquals("Somebody says they are an author in The Stubbs"
+                     + " Review", letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Helen Cam,") >= 0);
+        assert(text, hasLine(text, "Eileen Power"));
+        assert(text, hasLine(text, "    A. N. Other"));
+        assert(text, text.indexOf("Nobody is identified by this.") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001/authors"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** IDENT-2, 4.3 */
+    public void testAClaimantIsToldTheClaimIsConfirmed() throws Exception {
+        Message letter = letter(aboutAClaim("claim-answered",
+                "Eileen.Power@example.ac.uk", "Eileen Power", "confirmed"));
+        assertEquals("Your name on an article in The Stubbs Review",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Eileen Power,") >= 0);
+        assert(text, text.indexOf("The editors have confirmed it.") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/people/1999.2/0002"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** IDENT-2, 4.3 */
+    public void testAClaimantIsToldTheClaimIsDeclinedAndNotWhy()
+            throws Exception {
+        Message letter = letter(aboutAClaim("claim-answered",
+                "Eileen.Power@example.ac.uk", "Eileen Power", "declined"));
+        String text = letter.getText();
+        assert(text, text.indexOf("The editors have declined it.") >= 0);
+        assert(text, text.indexOf("/people/") < 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001"));
         assertReadsWellInPine(letter);
     }
 }

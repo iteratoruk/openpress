@@ -152,6 +152,7 @@ public class ShowWork implements Action {
         List attributions = article == null ? new ArrayList()
                 : identities.attributions(work);
         List byline = new ArrayList();
+        boolean unidentified = false;
         for (int i = 0; i < current.getByline().size(); i++) {
             BylineEntry written = (BylineEntry) current.getByline().get(i);
             Map author = new HashMap();
@@ -163,9 +164,14 @@ public class ShowWork implements Action {
                     author.put("handle", attribution.getHandle());
                 }
             }
+            unidentified = unidentified || author.get("handle") == null;
             byline.add(author);
         }
         values.put("byline", byline);
+        // An article with a name that leads to no person asks its
+        // readers whether it is theirs (IDENT-2, 4.5).
+        values.put("unidentified",
+                   new Boolean(article != null && unidentified));
         values.put("article", article);
         values.put("days", article == null ? null : days(work, article));
         // The corrections published beside the article, in full, for
@@ -353,6 +359,9 @@ public class ShowWork implements Action {
         // the work (IDENT-1, 5.2).
         values.put("mayIdentify",
                    new Boolean(identities.mayIdentify(reader, work)));
+        // The way to tell them, for its submitter (IDENT-2, 3.6).
+        values.put("mayPropose",
+                   new Boolean(identities.mayPropose(reader, work)));
         // The way to write a review, for whoever one is awaited of,
         // and to the review they returned (REVIEW-2, 3.3).
         values.put("awaited",
