@@ -89,6 +89,23 @@ Four kinds of thing carry the meaning of the system.
   and a person has at most one; a **registration** is one request for an
   account, and the person and account come into being only when the address
   is confirmed (decided 3 December 2026; `openpress/doc/accounts.txt`).
+  Decided 11 December 2026 (the user's; nothing of it is built yet): a
+  person is a **record the press keeps** of a human being, in the sense of
+  a library's authority file, and may exist without an account. A name at
+  a place in a byline is an **attribution**, part of an immutable revision;
+  an **identification** is the statement, made by someone at a time, that
+  an attribution refers to a person; a **claim** is the identification a
+  person makes of themselves. The purpose is a durable record of who wrote
+  what, over which collaboration and citation can later be worked out, so
+  identity is concerned above all with *published* works, and a person has
+  a public page listing them. In 1.0.0 persons are identified **only in
+  the bylines of articles held here**, not among the authors of references.
+  A person without an account is made **by an editor when publishing or
+  afterwards, on what the submitter proposed**; an unidentified name stays
+  a name. A person's identifier is **a handle under a second prefix, for
+  people only**: people are a different kind of thing from works and have
+  a naming authority of their own, which a body other than this press
+  could one day run. It names the press's record of the person.
 - **Assertion.** A signed, citable statement by a person about a work or a
   revision: a review or a comment.
 - **Citation.** A typed link from one work to another, stored in adjacency
@@ -976,7 +993,9 @@ For orientation only. None of this is to be built now.
    further. Citations settled 11 December 2026 (section 8, "Citations and
    export"): references kept as written, a citation where a reference
    gives a handle, one kind; built in three notes, CITE-1 to CITE-3, the
-   same day. Identity claims are still open.
+   same day. Identity settled in outline the same day (section 3,
+   "Person"); no note is written yet. Open within it: what is done when
+   two records turn out to be one person.
 
 **Verified from the package archive on 1 December 2026:**
 

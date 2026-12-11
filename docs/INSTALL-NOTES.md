@@ -2945,3 +2945,60 @@ neither of the articles it cites.
 
 One CVS commit, seven new files and twenty-four changed, no `?` left; 550
 history files in the mirror.
+
+## 11 December 2026: person identity, the decisions before any note
+
+Nothing was built. The user set the direction and took three decisions.
+
+**The direction.** Identity is "a kind of handle system for authors",
+meant to make citation graphs and network analysis possible: pages for
+people, with or without an account, listing their works; later, who works
+with whom and who cites whom. Claims may be lodged at submission, but the
+system is concerned above all with published works. That turns the model
+round: a person is a record the press keeps, as in an authority file, and
+not something a registration brings into being. Three things are
+distinguished: the attribution (a name as written at a place in a byline),
+the person, and the identification of the one with the other, of which a
+claim is the kind a person makes of themselves. Because it concerns
+published bylines, an identification gives sight of nothing private; it is
+checked for the sake of the record.
+
+**Decision 1: where persons are identified.** Only in the bylines of
+articles held here, for 1.0.0. The alternative, identifying the authors of
+references too, is what "who cites whom" will eventually need, since
+almost nothing a history paper cites is held here; it is the same pattern
+as the field `handle` of a reference and can follow.
+
+**Decision 2: who makes a person who has no account.** The editor, when
+publishing or afterwards, on what the submitter proposed. As put to the
+user: the press from the shell (the technical lead and the DBA for it:
+least code, one deliberate act a human; against it that the administrator
+uses no shell and the graph fills as fast as one person types); the editor
+at publication (the managing editor and the library adviser for it: a
+production editor settles authors' names at that moment anyway, and a
+heading is established by someone with the piece in hand); the submitter
+for co-authors (the founder and the preprint-minded for it; against it
+that nobody checks and a page about a third party is made on one person's
+word); a person for every byline name, made by the program (the founder
+for it; nearly everyone else against: two spellings become two people and
+sameness becomes the daily work). Our recommendation, taken: the editor
+establishes, the submitter proposes, an unidentified name blocks nothing.
+It also answers part of the administrator question: the editor is the
+checker. Not verified: that the Data Protection Act 1998 came into force
+in March 2000, which bears on a public page about a living person.
+
+**Decision 3: the identifier.** A handle under a second prefix, for people
+only. As put to the user: a handle under the press's own prefix with a
+distinct local name (our recommendation: it costs a string format and a
+route); a plain number and an address (the technical lead and the
+sysadmin: nothing to register or resolve); a second prefix (the architect:
+people are a different kind of thing and deserve a naming authority of
+their own, perhaps shared between presses one day). **The user chose the
+architect's**, against our recommendation; hindsight is on her side about
+governance, since person identifiers did end up run separately from work
+identifiers. Whatever grows from it later, 1.0.0 builds the prefix and
+nothing of a scheme between presses.
+
+Still open: what is done when two records turn out to be one person. With
+tables that are never changed it is a further statement and not a merge;
+it can follow the first note without changing its tables.
