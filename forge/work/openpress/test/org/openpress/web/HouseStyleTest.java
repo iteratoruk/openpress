@@ -517,6 +517,21 @@ public class HouseStyleTest extends TestCase {
         publications.publish(grace, works.find("1999.1/0001"));
         page("work, published", showWork.answer(
                 new Request("r", "GET", "/", named)));
+        // The entries the article cites, beside its proof (CITE-2).
+        works.getStore().store("typeset/" + publications.ofWork(
+                works.find("1999.1/0001").getWorkNo()).getTypesettingNo()
+                + "/references.bib", scratch.written("references.bib",
+                "@book{francis1851, author = {John Francis},\n"
+                + "  title = {A History of the English Railway:"
+                + " 1820--1845},\n"
+                + "  publisher = {Longman, Brown, Green \\& Longmans},\n"
+                + "  address = {London}, year = 1851}\n"
+                + "@article{reed1975, author = {Reed, M. C. and others},\n"
+                + "  title = {Investment in Railways},\n"
+                + "  journal = {Economic History Review}, volume = 28,\n"
+                + "  number = 2, pages = {1--20}, year = 1975}\n"));
+        page("work, published, with references", showWork.answer(
+                new Request("r", "GET", "/", named)));
         page("work, published, for its author",
              showWork.answer(authorLooking));
         page("issue", showIssue.answer(new Request("r", "GET", "/", atIssue)));
@@ -789,7 +804,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(126, names.size());
+        assertEquals(127, names.size());
     }
 
     /** SEARCH-1, 3.5, 4.1 */

@@ -157,6 +157,11 @@ public class ShowWork implements Action {
         Withholding withholding = article == null ? null
                 : withholdings.ofWork(work.getWorkNo());
         values.put("withholding", withholding);
+        // The references of the article, which are part of its text
+        // (CITE-2, 6.1, 6.3).
+        values.put("references", article == null || withholding != null
+                ? null
+                : typesettings.references(article.getTypesettingNo()));
         values.put("statementHtml", withholding == null ? null
                 : WriteReview.rendered(withholding.getStatement(), 3));
         values.put("withheldOn", withholding == null ? null

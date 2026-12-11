@@ -617,6 +617,21 @@ are typed as plain text and written as TeX: TeX's own characters as
 commands, braces as `\textbraceleft{}` because BibTeX counts a brace even
 after a backslash, the accented letters of ISO 8859-1 as TeX's accents.
 
+The second is built too (CITE-2). The references of a paper are the entries
+it cites, not every entry of the file it sent: when a proof has been made,
+the typesetter reads the `.aux` file LaTeX wrote (the keys cited, in order
+of first citation, and the names of the BibTeX files), takes those entries
+from the files with a BibTeX reader of our own, and keeps them as
+`references.bib` beside the proof and the log. Nothing goes into the
+database. The page of a published article lists them under "References" in
+a plain form of the press's own (authors or editors, title, where
+published, year, note; the text taken out of TeX), and
+`/works/PREFIX/NUMBER/references.bib` gives anybody the file. They are part
+of the text: a withheld article shows neither. What the reader cannot make
+out of a BibTeX file is written at the end of the typesetting's log and
+never fails a typesetting. Articles typeset before this have no references
+and are not gone back to.
+
 **Mail.** All outgoing mail is queued and sent by Postfix. In this
 reconstruction mail is delivered locally only and never leaves the machine.
 Postfix's `master.cf` has no SMTP client, so no program on the machine can

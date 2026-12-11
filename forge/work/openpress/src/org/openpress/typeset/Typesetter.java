@@ -36,6 +36,7 @@ import com.iterator.commons.literal.ObjectLiteral;
 import com.iterator.queue.Consumer;
 import com.iterator.queue.Job;
 
+import org.openpress.citation.References;
 import org.openpress.files.FileStore;
 import org.openpress.work.Revision;
 import org.openpress.work.RevisionFile;
@@ -74,6 +75,9 @@ public class Typesetter implements Consumer {
 
     /** The log's name in the file store (6.1). */
     private static final String LOG = "typeset.log";
+
+    /** The entries the paper cites, beside the proof (CITE-2, 5.3). */
+    private static final String REFERENCES = "references.bib";
 
     /**
      * Where the programs' words are gathered.  TeX may not write a
@@ -145,7 +149,14 @@ public class Typesetter implements Consumer {
             String reason = typeset(revision, directory, transcript,
                                     typesetting);
             appendLogs(directory, transcript);
+            File references = reason == null
+                    ? references(directory, typesetting.getProof(),
+                                 transcript)
+                    : null;
             store.store(kept + LOG, transcript);
+            if (references != null) {
+                store.store(kept + REFERENCES, references);
+            }
             if (reason == null) {
                 store.store(kept + typesetting.getProof(),
                             new File(directory, typesetting.getProof()));
@@ -374,6 +385,62 @@ public class Typesetter implements Consumer {
                 out.close();
             }
         }
+    }
+
+    /**
+     * Writes the entries the paper cites to a file (CITE-2, 5): the
+     * keys and the BibTeX files are those of the ".aux" file LaTeX
+     * wrote.  Whatever is wrong with them, the typesetting stands;
+     * it is said at the end of the log (5.4).
+     *
+     * @return the file, or null if the paper has no references
+     */
+    private static File references(File directory, String proof,
+                                   File transcript) {
+        StringBuffer said = new StringBuffer();
+        File references = null;
+        try {
+            File aux = new File(directory, base(proof) + ".aux");
+            String written = aux.isFile() ? read(aux) : "";
+            List names = References.bibdata(written);
+            List texts = new ArrayList();
+            for (int i = 0; i < names.size(); i++) {
+                // A file of the paper's own, and no other.
+                String name = names.get(i) + ".bib";
+                File file = new File(directory, name);
+                texts.add(FileStore.isName(name) && file.isFile()
+                          ? read(file) : "");
+            }
+            List faults = References.faults(names, texts);
+            for (int i = 0; i < faults.size(); i++) {
+                said.append(faults.get(i)).append('\n');
+            }
+            String cited = References.cited(written, texts);
+            if (cited.length() > 0) {
+                references = new File(directory, REFERENCES);
+                OutputStream out = new FileOutputStream(references);
+                try {
+                    out.write(cited.getBytes("8859_1"));
+                } finally {
+                    out.close();
+                }
+            }
+        } catch (IOException e) {
+            references = null;
+            said.append("The references could not be kept: ").append(e)
+                .append('\n');
+        }
+        if (said.length() > 0) {
+            try {
+                Writer out = new FileWriter(transcript.getPath(), true);
+                out.write("\n---- Open Press, reading the references of"
+                          + " the paper ----\n" + said);
+                out.close();
+            } catch (IOException e) {
+                // The log is the worse for it and nothing else.
+            }
+        }
+        return references;
     }
 
     /** "3 pages" from "Output written on manias.pdf (3 pages, ...)". */

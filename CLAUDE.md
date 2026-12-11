@@ -271,8 +271,7 @@ downloads) instead of leaving them for later.
 ## Current state
 
 Update this section as the project moves. Last updated 11 December 2026
-(search finished; the provisioning test; citations: CITE-1 and the reader
-of CITE-2).
+(search finished; the provisioning test; citations: CITE-1 and CITE-2).
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
@@ -1390,24 +1389,39 @@ of CITE-2).
   guest's `bibtex` on an entry. **`PublicationPagesTest` is full at 16
   tests** (an eighteenth ran out of `-Xmx128m`): put new page tests in a
   class of their own with a small fixture, as `ShowBibtexTest` does.
-- **CITE-2 is half built** (note `openpress/doc/citation-2.txt`,
-  11 December 2026). Built and in CVS, its sections 3 and 4:
+- **CITE-2: the references of a paper** (note
+  `openpress/doc/citation-2.txt`, 11 December 2026; done, installed).
   `BibtexFile.read(text)` (never throws; `getEntries()`, `entry(key)`
   without regard to capitals, `getFaults()` as `line N: ...`; `@string`,
   the months, `#`, `@comment`, `@preamble`; no `crossref`),
   `BibtexEntry(kind, key)` with `put`, `get`, `getNames()` and
-  `written()` (which `ArticleEntry` now uses), and `Tex.plain(tex)`, TeX
-  to the plain text a reader would see. **Not built, its sections 5 and
-  6**: the typesetter is to read the `.aux` file after a proof is made
-  (`\citation` keys in order, `\bibdata` files) and store the cited
-  entries as `typeset/N/references.bib`, writing any fault at the end
-  of the typesetting's log and never failing for it; the article's page
-  is to list them in words under "References" (a new class given the
-  store, so `ShowWork` gains a constructor argument in fourteen test
-  classes) and `/works/PREFIX/NUMBER/references.bib` to send the file;
-  a withheld article shows neither. Then CITE-3: citations by the field
-  `handle` and "cited by". JUnit 2 has no `assertNull`: write
-  `assert(x == null)`.
+  `written()` (which `ArticleEntry` uses), and `Tex.plain(tex)`, TeX to
+  the plain text a reader would see. `References.bibdata(aux)`,
+  `cited(aux, texts)`, `faults(names, texts)` and `read(text)` (a list
+  of `Reference`: `getKey()`, `getHtml()` the reference in words,
+  escaped, and `getHandle()`). **After a proof is made the typesetter
+  keeps the entries the paper cites** (from the `.aux` file, in order of
+  first citation, `*` for all) as `typeset/N/references.bib` in the
+  store, nothing in the database; faults of the BibTeX files go at the
+  end of `typeset.log` under "---- Open Press, reading the references
+  of the paper ----" and never fail a typesetting (BibTeX's own errors
+  already do: only what it merely warns of reaches our reader). Files
+  are read and written as ISO 8859-1. `Works.getStore()` is new;
+  `Typesettings.referencesFile(n)` (null if none) and `references(n)`.
+  The page of a published article has "References" (an `<ol>`, after the
+  abstract) and links `ShowReferences(works, publications, withholdings,
+  typesettings)` at `/works/PREFIX/NUMBER/references.bib` (`text/plain`;
+  404 before publication or without a file); **a withheld article shows
+  no list and the address redirects to its page**. Articles typeset
+  before have none. `HouseStyleTest` has 127 pages. Step 99's check
+  looks for `ShowReferences` in the wiring. Still to come, CITE-3:
+  citations by the field `handle` and "cited by". JUnit 2 has no
+  `assertNull`: write `assert(x == null)`.
+- In the installed database (trial of 11 December 2026) `1999.1/0005`
+  is The Stubbs Review 1 (2000), no. 3: "Counting the Subscribers: A
+  Note on the Railway Share Lists of 1845" by Grace Hopper, accepted by
+  Hannah Whitcombe (assertion 18), typesetting 7, with five references,
+  the first of them `1999.1/0001` by its handle.
 - In the installed database (trial of 10 December 2026) Robert Kellaway
   has two withdrawn papers: `1999.1/0002`, which he withdrew himself
   after Grace Hopper (`Grace.Hopper@example.invalid`) had agreed to

@@ -165,6 +165,26 @@ public class TypesetterTest extends TestCase {
     private static final String PLAIN = "\\documentclass{article}\n"
             + "\\begin{document}\nSome words.\n\\end{document}\n";
 
+    /** CITE-2, 5.4: a fault BibTeX only warns of. */
+    public void testWhatCannotBeReadOfTheReferencesIsSaidInTheLog()
+            throws Exception {
+        Typesetting typesetting = typeset(work(new String[] {
+            "cites.tex", "\\documentclass{article}\n\\begin{document}\n"
+                + "See \\cite{brand1900}.\n\\bibliographystyle{plain}\n"
+                + "\\bibliography{cites}\n\\end{document}\n",
+            "cites.bib", "@article{brand1900, author = {A. Brand},\n"
+                + "  title = {T}, journal = nosuch, year = 1900}\n" }));
+        assertEquals(typesetting.getReason(), Typesetting.TYPESET,
+                     typesetting.getOutcome());
+        String log = log(typesetting);
+        assert(log, log.indexOf("---- Open Press, reading the references"
+                                + " of the paper ----\ncites.bib, line 2: ")
+                    >= 0);
+        // What could be read is kept all the same.
+        assert(store.file("typeset/" + typesetting.getTypesettingNo()
+                          + "/references.bib").isFile());
+    }
+
     /** 4.3 to 4.7, 6.1, 6.2: the paper Miles sent. */
     public void testMilesPaperIsTypeset() throws Exception {
         Typesetting typesetting = typeset(miles());
@@ -188,6 +208,19 @@ public class TypesetterTest extends TestCase {
                log.indexOf("LaTeX Warning: Citation") < 0);
         assert("references undefined",
                log.indexOf("There were undefined references") < 0);
+        // The entries it cites are kept beside the proof (CITE-2, 5).
+        java.io.File kept = store.file("typeset/"
+                + typesetting.getTypesettingNo() + "/references.bib");
+        assert("no references", kept.isFile());
+        java.util.List cited = org.openpress.citation.BibtexFile.read(
+                read(kept)).getEntries();
+        StringBuffer keys = new StringBuffer();
+        for (int i = 0; i < cited.size(); i++) {
+            keys.append(((org.openpress.citation.BibtexEntry) cited.get(i))
+                        .getKey()).append(' ');
+        }
+        assertEquals("francis1851 mackay1841 lewin1936 reed1975"
+                     + " kindleberger1978 ", keys.toString());
     }
 
     /** 4.1, 5.4 */
@@ -204,6 +237,9 @@ public class TypesetterTest extends TestCase {
                      typesetting.getOutcome());
         assertEquals("plain.pdf", typesetting.getProof());
         assertEquals(new Integer(1), typesetting.getPages());
+        // It cites nothing, and has no file of references (CITE-2, 5.3).
+        assert(!store.file("typeset/" + typesetting.getTypesettingNo()
+                           + "/references.bib").exists());
     }
 
     /** 4.8, 4.9: an error of TeX is an answer, not a fault. */

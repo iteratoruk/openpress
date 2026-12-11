@@ -265,6 +265,7 @@ test $left -eq 0 || { echo "$left uploads left in /var/lib/openpress/uploads"; e
 # The entry of an article for BibTeX (CITE-1): a fresh machine has no
 # article to ask for, so the check looks for the page in the wiring.
 grep "org.openpress.web.ShowBibtex" /etc/openpress/web >/dev/null || { echo "the wiring has no page of an article's entry for BibTeX"; exit 1; }
+grep "org.openpress.web.ShowReferences" /etc/openpress/web >/dev/null || { echo "the wiring has no page of an article's references"; exit 1; }
 grep "org.openpress.search.Finder" /etc/openpress/web >/dev/null || { echo "the wiring has no search"; exit 1; }
 grep "/etc/openpress/search/match.txt" /etc/htdig/htdig.conf >/dev/null 2>&1 || { echo "the configuration of ht://Dig is not that of Open Press"; exit 1; }
 test -f /etc/openpress/search/wrapper.txt || { echo "no templates for htsearch"; exit 1; }

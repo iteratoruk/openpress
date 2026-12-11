@@ -80,6 +80,17 @@ $!{statementHtml}
 
 <h2>Abstract</h2>
 <p>${current.abstract}</p>
+#if references
+
+<h2>References</h2>
+
+<ol>
+#each reference in references
+<li>$!{reference.html}</li>
+#end
+</ol>
+<p><a href="/works/${work.handle}/references.bib">These references for BibTeX</a>.</p>
+#end
 #end
 
 <h2>About this article</h2>

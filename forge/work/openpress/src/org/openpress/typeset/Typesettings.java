@@ -18,6 +18,12 @@
  */
 package org.openpress.typeset;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +35,8 @@ import com.iterator.sql.DatabaseSession;
 import com.iterator.sql.StatementFile;
 
 import org.openpress.Tables;
+import org.openpress.citation.References;
+import org.openpress.files.FileStoreException;
 import org.openpress.work.Revision;
 import org.openpress.work.Work;
 import org.openpress.work.Works;
@@ -132,6 +140,46 @@ public class Typesettings {
     }
 
     /** The typesetting of that number, or null. */
+    /**
+     * The file of the entries the paper of a typesetting cites, or
+     * null if it has none (note doc/citation-2.txt, CITE-2, 5.3).
+     */
+    public File referencesFile(int typesettingNo) {
+        File file = works.getStore().file("typeset/" + typesettingNo
+                                          + "/references.bib");
+        return file.isFile() ? file : null;
+    }
+
+    /**
+     * The references of a typesetting, each a
+     * org.openpress.citation.Reference, in order; none if it has no
+     * file of them.
+     */
+    public List references(int typesettingNo) {
+        File file = referencesFile(typesettingNo);
+        if (file == null) {
+            return new ArrayList();
+        }
+        // As the typesetter read the paper's files: a byte a
+        // character (CITE-2, 5.4).
+        StringBuffer text = new StringBuffer();
+        try {
+            Reader from = new InputStreamReader(new FileInputStream(file),
+                                                "8859_1");
+            try {
+                char[] some = new char[4096];
+                for (int n = from.read(some); n >= 0; n = from.read(some)) {
+                    text.append(some, 0, n);
+                }
+            } finally {
+                from.close();
+            }
+        } catch (IOException e) {
+            throw new FileStoreException(file + " could not be read: " + e);
+        }
+        return References.read(text.toString());
+    }
+
     public Typesetting numbered(int typesettingNo) {
         final Typesetting asked = new Typesetting();
         asked.setTypesettingNo(typesettingNo);

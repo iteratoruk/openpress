@@ -1,9 +1,14 @@
-head	1.20;
+head	1.21;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.21
+date	2026.12.11.15.28.43;	author miles;	state Exp;
+branches;
+next	1.20;
 
 1.20
 date	2026.12.11.11.45.02;	author miles;	state Exp;
@@ -110,19 +115,20 @@ desc
 @@
 
 
-1.20
+1.21
 log
-@Search of what is published (note SEARCH-1).  ht://Dig digs the pages a
-stranger is given each night, with our configuration in the place of its
-package's own; the page /search runs htsearch as a program, never
-through a shell, reads the lines our templates make it print and sets
-them in the house style: ten matches a page, the words found made
-strong.  The banner links it.  Banner and foot stand between ht://Dig's
-marks so that their words are not indexed; robots.txt names the forms;
-the pages of a single correction, of the retraction and of the passing
-ask not to be indexed, so that an article is one match.  When the engine
-does not answer the page says so with status 503 and the log says why.
-install puts the configuration and the templates in place.
+@The references of a paper (note CITE-2, sections 5 and 6).  When a
+proof has been made the typesetter reads the .aux file LaTeX wrote,
+takes from the paper's BibTeX files the entries it cites, in the order
+of first citation, and keeps them as references.bib beside the proof;
+what could not be read of the files is said at the end of the
+typesetting's log and never fails a typesetting.  The page of a
+published article lists its references in words under "References",
+and /works/PREFIX/NUMBER/references.bib sends the file to anybody.
+The references are part of the text: when the press withholds it they
+are not listed and the address sends the reader to the article's page.
+Works gives its file store; Typesettings reads the references of a
+typesetting.  The house style test has 127 pages.
 @
 text
 @/*
@@ -644,6 +650,21 @@ public class HouseStyleTest extends TestCase {
         publications.publish(grace, works.find("1999.1/0001"));
         page("work, published", showWork.answer(
                 new Request("r", "GET", "/", named)));
+        // The entries the article cites, beside its proof (CITE-2).
+        works.getStore().store("typeset/" + publications.ofWork(
+                works.find("1999.1/0001").getWorkNo()).getTypesettingNo()
+                + "/references.bib", scratch.written("references.bib",
+                "@@book{francis1851, author = {John Francis},\n"
+                + "  title = {A History of the English Railway:"
+                + " 1820--1845},\n"
+                + "  publisher = {Longman, Brown, Green \\& Longmans},\n"
+                + "  address = {London}, year = 1851}\n"
+                + "@@article{reed1975, author = {Reed, M. C. and others},\n"
+                + "  title = {Investment in Railways},\n"
+                + "  journal = {Economic History Review}, volume = 28,\n"
+                + "  number = 2, pages = {1--20}, year = 1975}\n"));
+        page("work, published, with references", showWork.answer(
+                new Request("r", "GET", "/", named)));
         page("work, published, for its author",
              showWork.answer(authorLooking));
         page("issue", showIssue.answer(new Request("r", "GET", "/", atIssue)));
@@ -916,7 +937,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(126, names.size());
+        assertEquals(127, names.size());
     }
 
     /** SEARCH-1, 3.5, 4.1 */
@@ -1194,6 +1215,28 @@ public class HouseStyleTest extends TestCase {
         }
     }
 }
+@
+
+
+1.20
+log
+@Search of what is published (note SEARCH-1).  ht://Dig digs the pages a
+stranger is given each night, with our configuration in the place of its
+package's own; the page /search runs htsearch as a program, never
+through a shell, reads the lines our templates make it print and sets
+them in the house style: ten matches a page, the words found made
+strong.  The banner links it.  Banner and foot stand between ht://Dig's
+marks so that their words are not indexed; robots.txt names the forms;
+the pages of a single correction, of the retraction and of the passing
+ask not to be indexed, so that an article is one match.  When the engine
+does not answer the page says so with status 503 and the log says why.
+install puts the configuration and the templates in place.
+@
+text
+@d520 15
+d807 1
+a807 1
+        assertEquals(126, names.size());
 @
 
 

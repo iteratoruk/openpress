@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.11.15.28.43;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.11.14.46.37;	author miles;	state Exp;
@@ -15,19 +20,20 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Reading BibTeX files, and text out of TeX (note CITE-2, sections 3
-and 4; its sections 5 and 6, the references of a paper, are to follow).
-BibtexFile reads a file as BibTeX does: entries in braces or
-parentheses, @@string abbreviations and the twelve months, texts joined
-by #, @@comment and @@preamble passed over; what cannot be read drops its
-entry, is noted with its line, and never stops the reading.  An entry
-can be written again, and the entry of an article (CITE-1) is now
-written that way.  Tex.plain turns the TeX of a field into the plain
-text a reader would see printed: accents, the letters and signs that
-are commands, ties, dashes and quotation marks; what Tex.of wrote
-comes back as it was typed.
+@The references of a paper (note CITE-2, sections 5 and 6).  When a
+proof has been made the typesetter reads the .aux file LaTeX wrote,
+takes from the paper's BibTeX files the entries it cites, in the order
+of first citation, and keeps them as references.bib beside the proof;
+what could not be read of the files is said at the end of the
+typesetting's log and never fails a typesetting.  The page of a
+published article lists its references in words under "References",
+and /works/PREFIX/NUMBER/references.bib sends the file to anybody.
+The references are part of the text: when the press withholds it they
+are not listed and the address sends the reader to the article's page.
+Works gives its file store; Typesettings reads the references of a
+typesetting.  The house style test has 127 pages.
 @
 text
 @Open Press                                                      Miles
@@ -167,8 +173,10 @@ Status of this Note
          files in the order of the files.
 
    5.2.  The references are the entries of those keys in those
-         files (3), in that order.  A key that no file has is left
-         out; BibTeX has already said so in the log.
+         files (3), in that order.  Of a key that two files have,
+         the entry of the first file is the reference.  A key that
+         no file has is left out; BibTeX has already said so in the
+         log.
 
    5.3.  When there is at least one, they are written (3.8) to the
          file "references.bib" beside the proof and the log,
@@ -177,8 +185,11 @@ Status of this Note
 
    5.4.  Reading the references MUST NOT make a typesetting fail or
          a job be tried again: a paper whose BibTeX file cannot be
-         read is typeset as before and has no file of references,
-         and the reason is written in the worker's log.
+         read is typeset as before and has no file of references.
+         What could not be read of the BibTeX files is written at
+         the end of the typesetting's log, each fault with the name
+         of its file and its line.  A file is read as ISO 8859-1,
+         a byte a character.
 
 6.  The References of an Article
 
@@ -205,7 +216,8 @@ Status of this Note
             the note.
 
          Fields the entry lacks are left out, and fields not named
-         here are not shown.  The text of each is out of TeX (4).
+         here are not shown.  An entry with none of them is shown by
+         its key.  The text of each is out of TeX (4).
 
    6.2.  The page links "references.bib", and
 
@@ -238,3 +250,33 @@ Status of this Note
    typed into it and not kept in a BibTeX file.  Names of the form
    "Surname, Junior, Forenames".  Mathematics in a title.
 @
+
+
+1.1
+log
+@Reading BibTeX files, and text out of TeX (note CITE-2, sections 3
+and 4; its sections 5 and 6, the references of a paper, are to follow).
+BibtexFile reads a file as BibTeX does: entries in braces or
+parentheses, @@string abbreviations and the twelve months, texts joined
+by #, @@comment and @@preamble passed over; what cannot be read drops its
+entry, is noted with its line, and never stops the reading.  An entry
+can be written again, and the entry of an article (CITE-1) is now
+written that way.  Tex.plain turns the TeX of a field into the plain
+text a reader would see printed: accents, the letters and signs that
+are commands, ties, dashes and quotation marks; what Tex.of wrote
+comes back as it was typed.
+@
+text
+@d138 4
+a141 2
+         files (3), in that order.  A key that no file has is left
+         out; BibTeX has already said so in the log.
+d150 5
+a154 2
+         read is typeset as before and has no file of references,
+         and the reason is written in the worker's log.
+d181 2
+a182 1
+         here are not shown.  The text of each is out of TeX (4).
+@
+

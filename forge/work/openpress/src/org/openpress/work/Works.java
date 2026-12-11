@@ -57,6 +57,11 @@ public class Works {
     /**
      * @param prefix the naming authority's part of every handle
      */
+    /** The store its files are kept in. */
+    public FileStore getStore() {
+        return store;
+    }
+
     public Works(Database database, FileStore store, String prefix) {
         this.database = database;
         this.store = store;

@@ -2778,3 +2778,85 @@ not compile: JUnit 2 has no `assertNull`. Green at the first run, 12 and
 write that; its seven tests and the page's three passed unchanged. The
 whole module built with its tests, 89 classes; one CVS commit of four new
 files and three changed, no `?` left; 538 history files in the mirror.
+
+## 11 December 2026: citations, the references of a paper (the second half of CITE-2)
+
+Sections 5 and 6 of the note. The choices for the whole note are in the
+entry before this one and were kept to.
+
+### What was built
+
+`References` (in `org.openpress.citation`, no state): `bibdata(aux)` and
+`cited(aux, texts)` read the `.aux` file, `faults(names, texts)` names each
+fault by file and line, `read(text)` gives `Reference`s whose `getHtml()`
+is the reference in words, escaped by `Html.escape`. The typesetter, after
+a proof is made and before the log is stored, writes `references.bib` and
+appends the faults to the transcript under a heading of its own; any
+`IOException` there is said in the log and the typesetting stands.
+`Typesettings.referencesFile(n)` and `references(n)` read it back through
+`Works.getStore()`, which is new: the alternative, a new component given
+the store, would have added a constructor argument to `ShowWork` in
+fourteen test classes for no gain, since `Typesettings` is already there.
+`ShowReferences` sends the file; `ShowWork` puts `references` into the
+page, null when the text is withheld.
+
+The files are read and written as ISO 8859-1, a byte a character, so
+whatever bytes an author's file holds come back unchanged in
+`references.bib`; on the page, a byte above 127 that was really UTF-8
+shows as two Latin-1 letters. TeX of the period wants accents as commands
+and `Tex.plain` reads those.
+
+### What BibTeX's own errors mean for the reader
+
+The typesetter already fails a typesetting when BibTeX exits with 2 or
+more, so a file with a broken entry never gets as far as our reader. What
+reaches it is what BibTeX only warns of; the test uses an abbreviation
+that was never defined (`journal = nosuch`), which BibTeX sets as nothing
+and our reader notes as `cites.bib, line 2: ...`.
+
+### Red before green, and one test written late
+
+`ReferencesTest`: 11 of 12 against methods that returned nothing (5
+failures, 6 errors; the twelfth, that a paper citing nothing has no
+references, rightly passes). `TypesetterTest`: 1 of 13, "no references".
+Then green, but for one assertion of mine that was wrong (it expected no
+references from an `.aux` without `\bibdata` while handing over the
+files; the files are whatever the caller read, so the test now hands over
+none). `ReferencePagesTest`, a class of its own with a small fixture: 3 of
+6 against a page that always answered 404 (the three that passed are the
+404s). Green at the first run, with `HouseStyleTest` (15 tests, 127
+pages) and `WithholdingPagesTest` unchanged.
+
+**The test of 5.4 in the typesetter was written after the code**, which is
+the wrong order: I noticed after the whole build had started that nothing
+exercised the writing of faults to the log. To show that it can fail I
+took the writing out (one condition made false): 1 failure of 14; put
+back: 14 of 14. That one test method is the only thing in the CVS commit
+that the whole build did not run; its class was run by itself afterwards.
+
+### Build, install, trial
+
+The test database was recreated first. `scripts/provision.sh`: step 99's
+check failed on the wiring as intended, "built in 1347 seconds", installed.
+
+Trial through Apache from the host, with the trial account of Grace
+Hopper: a two-page note, "Counting the Subscribers: A Note on the Railway
+Share Lists of 1845", `1999.1/0005`, whose BibTeX file holds four entries
+of its own that it cites, one it does not (`jackman1916`), an `@string`,
+and the entry of `1999.1/0001` exactly as `/works/1999.1/0001/article.bib`
+gave it. Typesetting 7 kept `references.bib` with five entries in the
+order of first citation: the article by its handle first, the uncited
+entry left out, the abbreviation written out. Hannah Whitcombe accepted it
+(assertion 18), the author passed the proof, Whitcombe published it: The
+Stubbs Review 1 (2000), no. 3. Before publication
+`/works/1999.1/0005/references.bib` gave 404; after, 200 and byte for byte
+the file kept. The page lists the five in words ("&#201;lie Hal&#233;vy,
+Histoire du peuple anglais au XIXe si&#232;cle, vol. 3, Hachette, Paris,
+1923."). `1999.1/0001`, typeset before, has no list and 404;
+`1999.1/0004`, withheld, redirects to its page; `1999.1/0002`,
+unpublished, 404. After `rundig -a` the search finds the new article.
+Tomcat 3.0 adds `charset=iso-8859-1` to the file's type (WEB-4), which
+here happens to be true.
+
+One CVS commit, five new files and nine changed, no `?` left; 543 history
+files in the mirror.

@@ -1,9 +1,14 @@
-head	1.23;
+head	1.24;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.24
+date	2026.12.11.15.28.43;	author miles;	state Exp;
+branches;
+next	1.23;
 
 1.23
 date	2026.12.11.13.56.43;	author miles;	state Exp;
@@ -125,21 +130,20 @@ desc
 @@
 
 
-1.23
+1.24
 log
-@The entry of an article for BibTeX (note CITE-1, the first of three
-on citations).  /works/PREFIX/NUMBER/article.bib gives anybody the
-@@article entry of a published article as plain text, and the page of
-the article links it.  The key is the handle; number is the article's
-number in its volume; the title stands in a second pair of braces; a
-name of the byline with a comma or an "and" in it is given whole; a
-retracted article's note says so; and the entry carries the field
-handle, by which a paper submitted here will cite a work held here.
-Titles and names are written as TeX reads them: TeX's own characters
-as commands, braces as \textbraceleft{} since BibTeX counts a brace
-even after a backslash, the accented letters of ISO 8859-1 as TeX's
-accents.  A test hands an entry to bibtex itself.  SEARCH-1 names
-.bib among the endings that are not dug.
+@The references of a paper (note CITE-2, sections 5 and 6).  When a
+proof has been made the typesetter reads the .aux file LaTeX wrote,
+takes from the paper's BibTeX files the entries it cites, in the order
+of first citation, and keeps them as references.bib beside the proof;
+what could not be read of the files is said at the end of the
+typesetting's log and never fails a typesetting.  The page of a
+published article lists its references in words under "References",
+and /works/PREFIX/NUMBER/references.bib sends the file to anybody.
+The references are part of the text: when the press withholds it they
+are not listed and the address sends the reader to the article's page.
+Works gives its file store; Typesettings reads the references of a
+typesetting.  The house style test has 127 pages.
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -421,6 +425,11 @@ text
   // The entry by which an article is cited, for BibTeX (note CITE-1).
   showBibtex: { class: "org.openpress.web.ShowBibtex",
                 args: [{ ref: "works" }, { ref: "publications" }] },
+  // The references of an article as a BibTeX file (note CITE-2).
+  showReferences: { class: "org.openpress.web.ShowReferences",
+                    args: [{ ref: "works" }, { ref: "publications" },
+                           { ref: "withholdings" },
+                           { ref: "typesettings" }] },
   showTypeset: { class: "org.openpress.web.ShowTypeset",
                  args: [{ ref: "works" }, { ref: "submissions" },
                         { ref: "publications" }, { ref: "withholdings" },
@@ -466,6 +475,10 @@ text
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/works/:prefix/:number/article.bib",
                                  { ref: "showBibtex" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET",
+                                 "/works/:prefix/:number/references.bib",
+                                 { ref: "showReferences" }] },
                         { class: "com.iterator.web.Route",
                           args: ["GET",
                                  "/works/:prefix/:number/typeset/:typesetting/:name",
@@ -616,6 +629,28 @@ text
                           args: ["POST", "/reset/:reset", { ref: "reset" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }
+@
+
+
+1.23
+log
+@The entry of an article for BibTeX (note CITE-1, the first of three
+on citations).  /works/PREFIX/NUMBER/article.bib gives anybody the
+@@article entry of a published article as plain text, and the page of
+the article links it.  The key is the handle; number is the article's
+number in its volume; the title stands in a second pair of braces; a
+name of the byline with a comma or an "and" in it is given whole; a
+retracted article's note says so; and the entry carries the field
+handle, by which a paper submitted here will cite a work held here.
+Titles and names are written as TeX reads them: TeX's own characters
+as commands, braces as \textbraceleft{} since BibTeX counts a brace
+even after a backslash, the accented letters of ISO 8859-1 as TeX's
+accents.  A test hands an entry to bibtex itself.  SEARCH-1 names
+.bib among the endings that are not dug.
+@
+text
+@d280 5
+d330 4
 @
 
 

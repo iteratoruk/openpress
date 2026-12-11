@@ -277,6 +277,11 @@
   // The entry by which an article is cited, for BibTeX (note CITE-1).
   showBibtex: { class: "org.openpress.web.ShowBibtex",
                 args: [{ ref: "works" }, { ref: "publications" }] },
+  // The references of an article as a BibTeX file (note CITE-2).
+  showReferences: { class: "org.openpress.web.ShowReferences",
+                    args: [{ ref: "works" }, { ref: "publications" },
+                           { ref: "withholdings" },
+                           { ref: "typesettings" }] },
   showTypeset: { class: "org.openpress.web.ShowTypeset",
                  args: [{ ref: "works" }, { ref: "submissions" },
                         { ref: "publications" }, { ref: "withholdings" },
@@ -322,6 +327,10 @@
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/works/:prefix/:number/article.bib",
                                  { ref: "showBibtex" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET",
+                                 "/works/:prefix/:number/references.bib",
+                                 { ref: "showReferences" }] },
                         { class: "com.iterator.web.Route",
                           args: ["GET",
                                  "/works/:prefix/:number/typeset/:typesetting/:name",

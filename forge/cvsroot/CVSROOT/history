@@ -1334,3 +1334,17 @@ A6b1c0ccd|miles|<remote>|openpress/src/org/openpress/citation|1.1|BibtexFile.jav
 M6b1c0ccd|miles|<remote>|openpress/src/org/openpress/citation|1.2|Tex.java
 A6b1c0ccd|miles|<remote>|openpress/test/org/openpress/citation|1.1|BibtexFileTest.java
 M6b1c0ccd|miles|<remote>|openpress/test/org/openpress/citation|1.2|TexTest.java
+M6b1c16ab|miles|<remote>|openpress/doc|1.2|citation-2.txt
+M6b1c16ab|miles|<remote>|openpress/etc|1.24|web
+A6b1c16ab|miles|<remote>|openpress/src/org/openpress/citation|1.1|Reference.java
+A6b1c16ab|miles|<remote>|openpress/src/org/openpress/citation|1.1|References.java
+M6b1c16ab|miles|<remote>|openpress/src/org/openpress/typeset|1.2|Typesetter.java
+M6b1c16ab|miles|<remote>|openpress/src/org/openpress/typeset|1.3|Typesettings.java
+A6b1c16ab|miles|<remote>|openpress/src/org/openpress/web|1.1|ShowReferences.java
+M6b1c16ab|miles|<remote>|openpress/src/org/openpress/web|1.16|ShowWork.java
+M6b1c16ab|miles|<remote>|openpress/src/org/openpress/work|1.8|Works.java
+A6b1c16ab|miles|<remote>|openpress/test/org/openpress/citation|1.1|ReferencesTest.java
+M6b1c16ab|miles|<remote>|openpress/test/org/openpress/typeset|1.2|TypesetterTest.java
+M6b1c16ab|miles|<remote>|openpress/test/org/openpress/web|1.21|HouseStyleTest.java
+A6b1c16ab|miles|<remote>|openpress/test/org/openpress/web|1.1|ReferencePagesTest.java
+M6b1c16ab|miles|<remote>|openpress/web/WEB-INF/templates/work|1.17|show.html
