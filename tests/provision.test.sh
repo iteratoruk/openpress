@@ -45,6 +45,7 @@ check "the Java 2 SDK answers as 1.2.2"         'java -version 2>&1 | grep -q "1
 check "JUnit passes the tests that come with it" 'java -classpath /usr/local/junit2/junit.jar:/usr/local/junit2 junit.textui.TestRunner junit.tests.AllTests 2>&1 | grep "^OK" >/dev/null'
 check "PostgreSQL answers the user openpress over TCP in both databases" 'for d in openpress openpress_test; do PGUSER=openpress PGHOST=127.0.0.1 psql -q -t -d $d -c "select 6*7" | grep 42 >/dev/null || exit 1; done'
 check "dates come out of PostgreSQL year-month-day" 'PGUSER=openpress PGHOST=127.0.0.1 psql -q -t -d openpress_test -c "select date_trunc('"'"'day'"'"', '"'"'31 Jan 2000'"'"'::datetime)" | grep "2000-01-31" >/dev/null'
+check "the postmaster writes to its log and not to the console" --root --via telnet --timeout 120 "$(cat provision/checks/postgres-log.sh)"
 check "a Java program reaches PostgreSQL through the JDBC 2 driver" --via telnet "$(cat provision/checks/jdbc.sh)"
 check "syslogd keeps a datagram of facility local0" --root --via telnet "$(cat provision/checks/syslog.sh)"
 check "Apache 1.3.9 serves a page"               --via telnet 'python -c "

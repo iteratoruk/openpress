@@ -168,7 +168,7 @@ steps are:
 | `50-jdk` | The Blackdown Java 2 SDK 1.2.2 RC4 of 27 January 2000, in `/usr/local/jdk1.2.2` |
 | `60-cvs` | A CVS repository in `/var/lib/cvs`, served by pserver, with its history restored from `forge/cvsroot` |
 | `70-junit` | JUnit 2 of January 1999, in `/usr/local/junit2` |
-| `80-postgresql` | PostgreSQL 6.5.3, accepting TCP from the guest itself; user `openpress`, databases `openpress` and `openpress_test` |
+| `80-postgresql` | PostgreSQL 6.5.3, accepting TCP from the guest itself, its messages in `/var/log/postgres.log`; user `openpress`, databases `openpress` and `openpress_test` |
 | `85-cron` | `cron` from potato, which the base installation leaves out |
 | `86-postfix` | Postfix from potato (the snapshot of 31 December 1999), unable to send to another machine: `master.cf` offers no SMTP client, mail for any outside address is appended to `/var/mail/kept`, the SMTP server listens on 127.0.0.1 only, and root's mail goes to `miles` |
 | `87-vacuum` | Vacuums the test database once at boot (not from cron, which collided with running tests): PostgreSQL 6.5 never does so itself |

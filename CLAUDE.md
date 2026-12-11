@@ -270,7 +270,7 @@ downloads) instead of leaving them for later.
 
 ## Current state
 
-Update this section as the project moves. Last updated 12 December 2026
+Update this section as the project moves. Last updated 11 December 2026
 (search finished and committed).
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
@@ -471,6 +471,11 @@ Update this section as the project moves. Last updated 12 December 2026
   `assert(boolean)`, not `assertTrue`. Use `junit.jar` from there; it is on no
   class path by default.
 - PostgreSQL is potato's 6.5.3 (step `80-postgresql`), started at boot,
+  **writing its messages to `/var/log/postgres.log`** (`PGDEBUG=0` in
+  `/etc/postgresql/postmaster.init`, 11 December 2026: as packaged they go
+  to the console, which here is the serial line, and a backend's lines
+  about the boot's vacuum damaged a command `guest-run` was typing;
+  nothing rotates the log; `provision/checks/postgres-log.sh`),
   accepting TCP (`PGALLOWTCPIP=yes`; port 5432 is not forwarded to the host)
   with `pg_hba.conf` as shipped: trust for the local socket and 127.0.0.1
   only. Encoding `SQL_ASCII`, date style ISO. The PostgreSQL user is
@@ -1435,7 +1440,11 @@ Update this section as the project moves. Last updated 12 December 2026
   base install, from the numbered steps in `provision/`. **Every further
   change to the guest's system goes in as a new step there**, with a check
   and an idempotent apply, never as a one-off command; `tests/provision.test.sh`
-  proves the whole chain from `potato-base.qcow2`. README.md is written for a
+  proves the whole chain from `potato-base.qcow2` (about 35 minutes).
+  **Run it only on a working copy that builds, and leave `forge/work`
+  alone until it reports**: step 99 builds Open Press from it. When the
+  first pass fails at step 99, five more checks fail after it for that
+  reason alone (INSTALL-NOTES, 11 December 2026). README.md is written for a
   newcomer to the repository and leaves the fiction out; keep it so.
 - To bring a file into the guest, serve it from the host with
   `python3 -m http.server PORT --bind 127.0.0.1` and fetch it in the guest

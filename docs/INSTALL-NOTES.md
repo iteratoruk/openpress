@@ -2529,11 +2529,11 @@ reference. `Finder` now drops the piece of a reference left at the
 beginning or the end of an excerpt (SEARCH-1, 6.3); its test was seen to
 fail first (1 of 9) and then pass, with the page's tests (7).
 
-### Finished the next day
+### Finished later the same day
 
-The whole build with that last change was stopped on the evening of
+The whole build with that last change was stopped in the small hours of
 11 December 2026 so that the guest could be shut down, and nothing of the
-search went into CVS that night. On 12 December 2026 the module was
+search went into CVS then. Later that morning the module was
 built whole again with its tests, 85 classes in 1261 s, and installed;
 after `rundig -a` the search for "Whitcombe" through Apache gave both
 articles with "Signed by Hannah Whitcombe" in plain words, the name
@@ -2544,3 +2544,72 @@ An excerpt cut just before a full stop begins with four dots, ht://Dig's
 three and the text's own; left. Then one CVS commit of the fifteen new
 files, each named to `cvs add`, and the eight changed ones; no `?` left
 afterwards; the mirror has 527 history files.
+
+## 11 December 2026: the provisioning test after ht://Dig, and the postmaster's log
+
+`tests/provision.test.sh` had not been run since step `96-htdig` was
+written, so the step's one line for a fresh machine (apt-get failing in
+the maintainer script, `dpkg --configure` finishing it) was unproven. It
+took three runs.
+
+### First run: spoiled by editing the working copy
+
+22 passed, 6 failed. Step 99 builds Open Press from `forge/work`, and the
+tests of the next piece of work (citations) were being written into
+`forge/work` while the test ran, at one moment in a form that did not
+compile: "BUILD FAILED: openpress: did not compile". **The provisioning
+test must be run on a working copy that builds, and the working copy left
+alone until it reports.** The run still showed step `96-htdig` applied to
+a fresh machine and its check passing.
+
+The other five failures all follow from a first provisioning pass that
+stops at step 99: provisioning leaves the guest running when it fails
+("the guest is stopped again afterwards"); the serial console's login
+then dates from before the JDK was put on the `PATH`, so `java` is not
+found there ("the Java 2 SDK answers as 1.2.2", "JUnit passes the tests
+that come with it"); Open Press is not installed; and the second pass has
+step 99 still to do. The unexplained replay of 3 December 2026 also had
+six failures with those last two among them, and the notes of that day
+guessed at a first pass that failed at or before step 99. The pattern
+fits; it is still a guess, since four of that day's six were not kept.
+
+### Second run: PostgreSQL's messages on the serial line
+
+With the citations work put aside in a git stash: 27 passed, 1 failed, 35
+minutes, the build 1242 s. The failure:
+
+    FAIL  PostgreSQL answers the user openpress over TCP in both databases
+          guest-run: the command was damaged on the way: bytes 100 to 142
+          were sent as b'6*7" | grep 42 ...' and came back as
+          b'DEBUG:  Index pg_class_relname_index: Pages 697; Tuples 47: De'
+
+Potato's `postgresql-startup` starts the postmaster with its output where
+the boot script's is, which is `/dev/console`, unless `PGDEBUG` or
+`PGECHO` is set in `/etc/postgresql/postmaster.init`; only then does it
+redirect to `/var/log/postgres.log`. The console of this machine is the
+serial line. The check ran there a few seconds after the boot, while the
+boot's vacuum (step `87-vacuum`) was at work on a catalogue bloated by a
+whole build, and a backend's lines about it fell into the command that
+`guest-run` was typing. `guest-run` noticed, which is what its echo check
+is for. Every serial command in the first minutes after a boot was
+exposed to this, and the `DEBUG` and `NOTICE` lines seen in provisioning
+output since the beginning came the same way.
+
+Decided by the user, of three choices (the log to a file; leave the guest
+and move the check to telnet; both): step `80-postgresql` now sets
+`PGDEBUG=0`, the package's own way to a log, and restarts the postmaster
+and, where they exist, Tomcat and the two workers, whose pooled
+connections do not survive it. `provision/checks/postgres-log.sh` makes a
+statement fail by a name of its own and looks for the name in the log;
+it failed before the change ("postmaster.init sets no PGDEBUG") and
+passes after. The postmaster now runs with `-d 0`, which 6.5 takes
+without complaint and without more messages than before. Nothing rotates
+`/var/log/postgres.log` on a machine that is off at 04:00, and every
+build adds the notices of its tests' tables: look at its size now and
+then.
+
+### Third run: all of it
+
+From the golden image with the log change in step 80, on the committed
+working copy: 29 passed, 0 failed, in 36 minutes; the build of every
+module 1274 s. The scratch disk was removed by the test.
