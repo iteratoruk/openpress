@@ -35,6 +35,7 @@ import com.iterator.sql.DatabaseSession;
 import com.iterator.sql.StatementFile;
 
 import org.openpress.Tables;
+import org.openpress.citation.Citations;
 import org.openpress.citation.References;
 import org.openpress.files.FileStoreException;
 import org.openpress.work.Revision;
@@ -134,6 +135,11 @@ public class Typesettings {
         database.transact(new com.iterator.sql.Work() {
             public Object run(DatabaseSession session) {
                 session.update("typesetting.insert", typesetting);
+                // The handles its references name (CITE-3, 3.1).
+                if (Typesetting.TYPESET.equals(typesetting.getOutcome())) {
+                    Citations.record(session, typesetting.getTypesettingNo(),
+                            references(typesetting.getTypesettingNo()));
+                }
                 return null;
             }
         });

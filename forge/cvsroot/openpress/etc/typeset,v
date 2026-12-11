@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.11.16.11.06;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.05.23.55.38;	author miles;	state Exp;
@@ -15,14 +20,20 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Typesetting installed: the wiring etc/typeset and the script
-/etc/init.d/openpress-typeset for its worker; the web wiring has the
-record of typesettings and the address of the proof and the log; the
-install script makes the user typeset, the shared place
-/var/lib/openpress/typesetting, typeset-as and the line in sudoers, and
-makes the file store readable by tomcat only (TYPESET-1, 5).
+@Citations between works held here (note CITE-3).  A typesetting
+records, with itself, the handles that its references name (table
+op_cited_handle, change 18, never changed).  A published article cites
+a work when the proof that was passed for press names the handle of
+that work; nothing more is stored, and the citation is read afresh.
+The page of an article lists under "Cited by" the published articles
+that cite it, a retracted one marked, one whose text is withheld left
+out, and the list is kept out of the index of the search.  In the list
+of references, a reference that names a published article here is
+followed by a link to it.  The page of a work is given the citations;
+both wirings have their statements.  The house style test has 129
+pages.
 @
 text
 @// Open Press's typesetting: the worker of the queue "typeset" and how
@@ -46,6 +57,10 @@ text
                     { class: "org.openpress.work.Works",
                       method: "statements" },
                     { class: "org.openpress.typeset.Typesettings",
+                      method: "statements" },
+                    // A typesetting records the handles its
+                    // references name (note CITE-3).
+                    { class: "org.openpress.citation.Citations",
                       method: "statements" }],
                    { ref: "binder" }] },
   database: { class: "com.iterator.sql.Database",
@@ -103,3 +118,18 @@ text
             start: "start", stop: "stop" }
 }
 @
+
+
+1.1
+log
+@Typesetting installed: the wiring etc/typeset and the script
+/etc/init.d/openpress-typeset for its worker; the web wiring has the
+record of typesettings and the address of the proof and the log; the
+install script makes the user typeset, the shared place
+/var/lib/openpress/typesetting, typeset-as and the line in sudoers, and
+makes the file store readable by tomcat only (TYPESET-1, 5).
+@
+text
+@d22 4
+@
+

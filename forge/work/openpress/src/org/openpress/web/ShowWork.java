@@ -34,6 +34,9 @@ import com.iterator.web.Request;
 
 import org.openpress.account.Account;
 import org.openpress.account.Accounts;
+import org.openpress.citation.Citation;
+import org.openpress.citation.Citations;
+import org.openpress.citation.Reference;
 import org.openpress.journal.Article;
 import org.openpress.journal.Correction;
 import org.openpress.journal.Corrections;
@@ -75,6 +78,7 @@ public class ShowWork implements Action {
     private Withdrawals withdrawals;
     private Retractions retractions;
     private Withholdings withholdings;
+    private Citations citations;
     private Accounts accounts;
     private Typesettings typesettings;
     private Templates templates;
@@ -84,9 +88,11 @@ public class ShowWork implements Action {
                     Rounds rounds, Publications publications,
                     Corrections corrections, Withdrawals withdrawals,
                     Retractions retractions, Withholdings withholdings,
+                    Citations citations,
                     Accounts accounts, Typesettings typesettings,
                     Templates templates) {
         this.withholdings = withholdings;
+        this.citations = citations;
         this.retractions = retractions;
         this.corrections = corrections;
         this.withdrawals = withdrawals;
@@ -100,6 +106,19 @@ public class ShowWork implements Action {
         this.accounts = accounts;
         this.typesettings = typesettings;
         this.templates = templates;
+    }
+
+    /**
+     * The handle, if it is that of a published article here other
+     * than this one; otherwise null (CITE-3, 5.4).
+     */
+    private String held(Work citing, String handle) {
+        Work cited = handle == null ? null : works.find(handle);
+        if (cited == null || cited.getWorkNo() == citing.getWorkNo()
+                || publications.ofWork(cited.getWorkNo()) == null) {
+            return null;
+        }
+        return cited.getHandle();
     }
 
     public Response answer(Request request) {
@@ -159,9 +178,28 @@ public class ShowWork implements Action {
         values.put("withholding", withholding);
         // The references of the article, which are part of its text
         // (CITE-2, 6.1, 6.3).
-        values.put("references", article == null || withholding != null
-                ? null
-                : typesettings.references(article.getTypesettingNo()));
+        List references = new ArrayList();
+        if (article != null && withholding == null) {
+            List kept = typesettings.references(article.getTypesettingNo());
+            for (int i = 0; i < kept.size(); i++) {
+                Reference reference = (Reference) kept.get(i);
+                Map entry = new HashMap();
+                entry.put("it", reference);
+                entry.put("held", held(work, reference.getHandle()));
+                references.add(entry);
+            }
+        }
+        values.put("references", references);
+        // The published articles here that cite it (CITE-3, 5.1).
+        List citing = new ArrayList();
+        if (article != null) {
+            List citedBy = citations.citedBy(work.getWorkNo());
+            for (int i = 0; i < citedBy.size(); i++) {
+                citing.add(publications.ofWork(
+                        ((Citation) citedBy.get(i)).getCitingWorkNo()));
+            }
+        }
+        values.put("citing", citing);
         values.put("statementHtml", withholding == null ? null
                 : WriteReview.rendered(withholding.getStatement(), 3));
         values.put("withheldOn", withholding == null ? null

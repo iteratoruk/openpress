@@ -47,6 +47,8 @@
                       method: "statements" },
                     { class: "org.openpress.typeset.Typesettings",
                       method: "statements" },
+                    { class: "org.openpress.citation.Citations",
+                      method: "statements" },
                     { class: "com.iterator.web.DatabaseSessions",
                       method: "statements" },
                     { class: "com.iterator.queue.JobQueue",
@@ -134,6 +136,10 @@
   withholdings: { class: "org.openpress.journal.Withholdings",
                   args: [{ ref: "database" }] },
 
+  // Citations between works held here (note CITE-3).
+  citations: { class: "org.openpress.citation.Citations",
+               args: [{ ref: "database" }] },
+
   // The search of what is published (note SEARCH-1): htsearch run as
   // a program, and the seconds it is given.
   finder: { class: "org.openpress.search.Finder",
@@ -203,8 +209,9 @@
                      { ref: "revisions" }, { ref: "rounds" },
                      { ref: "publications" }, { ref: "corrections" },
                      { ref: "withdrawals" }, { ref: "retractions" },
-                     { ref: "withholdings" }, { ref: "accounts" },
-                     { ref: "typesettings" }, { ref: "templates" }] },
+                     { ref: "withholdings" }, { ref: "citations" },
+                     { ref: "accounts" }, { ref: "typesettings" },
+                     { ref: "templates" }] },
   retractArticle: { class: "org.openpress.web.RetractArticle",
                     args: [{ ref: "works" }, { ref: "retractions" },
                            { ref: "publications" }, { ref: "accounts" },

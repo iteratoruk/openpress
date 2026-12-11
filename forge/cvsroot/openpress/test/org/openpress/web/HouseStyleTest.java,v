@@ -1,9 +1,14 @@
-head	1.21;
+head	1.22;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.22
+date	2026.12.11.16.11.06;	author miles;	state Exp;
+branches;
+next	1.21;
 
 1.21
 date	2026.12.11.15.28.43;	author miles;	state Exp;
@@ -115,20 +120,20 @@ desc
 @@
 
 
-1.21
+1.22
 log
-@The references of a paper (note CITE-2, sections 5 and 6).  When a
-proof has been made the typesetter reads the .aux file LaTeX wrote,
-takes from the paper's BibTeX files the entries it cites, in the order
-of first citation, and keeps them as references.bib beside the proof;
-what could not be read of the files is said at the end of the
-typesetting's log and never fails a typesetting.  The page of a
-published article lists its references in words under "References",
-and /works/PREFIX/NUMBER/references.bib sends the file to anybody.
-The references are part of the text: when the press withholds it they
-are not listed and the address sends the reader to the article's page.
-Works gives its file store; Typesettings reads the references of a
-typesetting.  The house style test has 127 pages.
+@Citations between works held here (note CITE-3).  A typesetting
+records, with itself, the handles that its references name (table
+op_cited_handle, change 18, never changed).  A published article cites
+a work when the proof that was passed for press names the handle of
+that work; nothing more is stored, and the citation is read afresh.
+The page of an article lists under "Cited by" the published articles
+that cite it, a retracted one marked, one whose text is withheld left
+out, and the list is kept out of the index of the search.  In the list
+of references, a reference that names a published article here is
+followed by a link to it.  The page of a work is given the citations;
+both wirings have their statements.  The house style test has 129
+pages.
 @
 text
 @/*
@@ -352,6 +357,7 @@ public class HouseStyleTest extends TestCase {
                     new org.openpress.journal.Withdrawals(scratch.database()),
                     new org.openpress.journal.Retractions(scratch.database()),
                     new org.openpress.journal.Withholdings(scratch.database()),
+                    new org.openpress.citation.Citations(scratch.database()),
                     accounts,
                 typesettings, templates);
         page("work", showWork.answer(browser.with(named)));
@@ -887,6 +893,36 @@ public class HouseStyleTest extends TestCase {
                                                  "turnips <b> & \"so\"" }))));
         page("search, out of order", search.answer(new Request("r", "GET",
                 "/search", fields(new String[] { "words", "anything" }))));
+
+        // A citation between two articles (CITE-3): a paper of Ada's
+        // whose references name the first article is published.
+        Work citing = submissions.submit(ada, "stubbs", paper());
+        Typesetting citingProof = new Typesetting();
+        citingProof.setTypesettingNo(typesettings.next());
+        citingProof.setWorkNo(citing.getWorkNo());
+        citingProof.setRevisionNo(1);
+        citingProof.setOutcome(Typesetting.TYPESET);
+        citingProof.setProof("paper.pdf");
+        citingProof.setPages(new Integer(2));
+        works.getStore().store("typeset/" + citingProof.getTypesettingNo()
+                + "/references.bib", scratch.written("citing.bib",
+                "@@article{1999.1/0001, author = {A. N. Fenwick},\n"
+                + "  title = {{On the Motion of Particles \\& Waves}},\n"
+                + "  handle = {1999.1/0001}}\n"
+                + "@@book{newton1687, author = {Isaac Newton},\n"
+                + "  title = {Principia}, year = 1687}\n"));
+        typesettings.record(citingProof);
+        decisions.decide(grace, works.find(citing.getHandle()), "accept",
+                         "Gladly.");
+        passings.pass(ada, works.find(citing.getHandle()),
+                      citingProof.getTypesettingNo());
+        publications.publish(grace, works.find(citing.getHandle()));
+        page("work, published, citing", showWork.answer(
+                new Request("r", "GET", "/", fields(new String[] {
+                    "prefix", "1999.1",
+                    "number", citing.getHandle().substring(7) }))));
+        page("work, withheld, cited", showWork.answer(
+                new Request("r", "GET", "/", named)));
     }
 
     private Manuscript paper() {
@@ -937,7 +973,15 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(127, names.size());
+        assertEquals(129, names.size());
+    }
+
+    /** CITE-3, 5.1, 5.4: the two pages are the ones meant. */
+    public void testTheTwoPagesOfACitationShowIt() {
+        assert(text("work, withheld, cited").indexOf(
+                "<a name=\"cited-by\">Cited by</a>") >= 0);
+        assert(text("work, published, citing").indexOf(
+                "Published here as 1999.1/0001</a>") >= 0);
     }
 
     /** SEARCH-1, 3.5, 4.1 */
@@ -945,8 +989,10 @@ public class HouseStyleTest extends TestCase {
         for (int i = 0; i < names.size(); i++) {
             String name = (String) names.get(i);
             String text = text(name);
-            assertEquals(name, 2, count(text, "<!--htdig_noindex-->"));
-            assertEquals(name, 2, count(text, "<!--/htdig_noindex-->"));
+            // The list "Cited by" is marked too (CITE-3, 5.5).
+            int marks = text.indexOf("<a name=\"cited-by\">") >= 0 ? 3 : 2;
+            assertEquals(name, marks, count(text, "<!--htdig_noindex-->"));
+            assertEquals(name, marks, count(text, "<!--/htdig_noindex-->"));
             int banner = text.indexOf("<div class=\"banner\">");
             int search = text.indexOf("<li><a href=\"/search\">Search</a></li>");
             int foot = text.indexOf("<address>");
@@ -1215,6 +1261,34 @@ public class HouseStyleTest extends TestCase {
         }
     }
 }
+@
+
+
+1.21
+log
+@The references of a paper (note CITE-2, sections 5 and 6).  When a
+proof has been made the typesetter reads the .aux file LaTeX wrote,
+takes from the paper's BibTeX files the entries it cites, in the order
+of first citation, and keeps them as references.bib beside the proof;
+what could not be read of the files is said at the end of the
+typesetting's log and never fails a typesetting.  The page of a
+published article lists its references in words under "References",
+and /works/PREFIX/NUMBER/references.bib sends the file to anybody.
+The references are part of the text: when the press withholds it they
+are not listed and the address sends the reader to the article's page.
+Works gives its file store; Typesettings reads the references of a
+typesetting.  The house style test has 127 pages.
+@
+text
+@d222 1
+d758 30
+d838 9
+a846 1
+        assertEquals(127, names.size());
+d854 4
+a857 2
+            assertEquals(name, 2, count(text, "<!--htdig_noindex-->"));
+            assertEquals(name, 2, count(text, "<!--/htdig_noindex-->"));
 @
 
 

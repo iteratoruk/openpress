@@ -42,8 +42,16 @@ public class Reference {
         return html;
     }
 
-    /** What its field "handle" says, or null if it has none. */
+    /**
+     * The handle its field "handle" gives, out of TeX and without
+     * the space around it, or null if it gives none (note
+     * doc/citation-3.txt, CITE-3, 3.2).
+     */
     public String getHandle() {
-        return entry.get("handle");
+        String handle = entry.get("handle");
+        if (handle != null) {
+            handle = Tex.plain(handle).trim();
+        }
+        return handle == null || handle.length() == 0 ? null : handle;
     }
 }

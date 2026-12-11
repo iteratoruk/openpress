@@ -1,0 +1,113 @@
+Open Press                                                      Miles
+Note: CITE-3                                             January 2000
+
+
+                 Citations Between Works Held Here
+
+
+Status of this Note
+
+   This note says when one work held by Open Press is taken to cite
+   another, what is kept of it, and what the readers of the two
+   articles are shown.  It is the third of three notes on citations
+   (CITE-1, CITE-2).  Comments to the author.
+
+1.  Purpose
+
+   A reference is what an author wrote (CITE-2).  A citation is a
+   link between two works that the press holds, and the press does
+   not guess at one: there is a citation only where the author has
+   said, in the reference itself, which work is meant (CITE-1, 1).
+   The author says it with the field "handle", and has it for
+   nothing who copies the entry the press gives for the article
+   (CITE-1, 3.2).
+
+   The reader of the cited article is shown the articles here that
+   cite it; the reader of the citing article is taken from the
+   reference to the article it names.  There is one kind of
+   citation.  Whether the one paper agrees with the other, or
+   demolishes it, is for its reader to find out.
+
+2.  Requirements Words
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" in this
+   note are to be interpreted as described in RFC 2119.
+
+3.  The Handles a Typesetting Names
+
+   3.1.  When a typesetting has kept the references of a paper
+         (CITE-2, 5.3), every reference among them that has the
+         field "handle" is recorded with the typesetting: the
+         number of the typesetting, the place of the reference in
+         the list, counted from 1, and the handle.  It is recorded
+         in the same transaction as the typesetting itself.
+
+   3.2.  The handle is the text of the field out of TeX (CITE-2, 4)
+         without the white space around it.  A field that is then
+         empty is no handle.
+
+   3.3.  The handle is recorded whether or not the press holds a
+         work of that handle.  A handle is a name in a system wider
+         than this press, and a paper may be typeset before the
+         work it cites has been sent in.
+
+   3.4.  What is recorded is never changed.  It is a record of what
+         the file of references says, and the file is never changed
+         either.
+
+4.  A Citation
+
+   4.1.  A published article cites a work held here when the
+         typesetting whose proof was passed for press (PRESS-1)
+         names the handle of that work (3).  The typesettings
+         before it do not count: an author who takes a reference
+         out of the final copy has taken the citation with it.
+
+   4.2.  An article does not cite itself.
+
+   4.3.  Nothing is stored of a citation beyond 3.  It is read
+         afresh from the typesettings, the articles and the works,
+         so that it is there from the moment both are published,
+         in whichever order that happens.
+
+5.  What Readers Are Shown
+
+   5.1.  The page of a published article lists, under "Cited by",
+         the published articles that cite it, the first published
+         first: the authors, the title as a link to the page of
+         that article, and where it is published.  An article that
+         has been retracted is listed and marked "Retracted."  An
+         article with nothing to list has no such heading.
+
+   5.2.  An article whose text the press withholds (WITHHOLD-1) is
+         not listed.  Its references are part of its text
+         (CITE-2, 6.3), and that it cites this article is known
+         only from them.
+
+   5.3.  The list is shown also when it is the text of the cited
+         article that is withheld: it says nothing of that text.
+
+   5.4.  In the list of references of an article (CITE-2, 6.1), a
+         reference whose handle is that of a published article here,
+         other than the article itself, is followed by a link to
+         the page of that article.  A reference whose handle names
+         a work that is not published, or no work at all, has no
+         link; the reader is told nothing of a paper not yet
+         published.
+
+   5.5.  The list "Cited by" is kept out of the index of the search
+         (SEARCH-1, 3.2): the title of the citing article is not
+         among the words of the cited one.
+
+6.  What Is Kept
+
+   The table op_cited_handle: typesetting_no, place, handle.
+
+7.  Not Yet Covered
+
+   Telling an author at the proof that a handle of this press's own
+   prefix names no work.  Telling the author of an article that it
+   has been cited.  Citations of works held by another press.
+   Marking, in a list of references, a cited article that has since
+   been retracted.  The typesettings made before this note, whose
+   handles are not recorded.  A count of citations.

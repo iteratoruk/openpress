@@ -27,6 +27,7 @@ import com.iterator.sql.StatementFile;
 
 import org.openpress.account.Accounts;
 import org.openpress.assertion.Assertions;
+import org.openpress.citation.Citations;
 import org.openpress.journal.Journals;
 import org.openpress.typeset.Typesettings;
 import org.openpress.work.Works;
@@ -61,6 +62,7 @@ public final class Tables {
             SchemaChange.beside(Journals.class, "015-withdrawals.sql"),
             SchemaChange.beside(Journals.class, "016-retractions.sql"),
             SchemaChange.beside(Journals.class, "017-withholdings.sql"),
+            SchemaChange.beside(Citations.class, "018-citations.sql"),
         };
     }
 

@@ -1,9 +1,14 @@
-head	1.17;
+head	1.18;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.18
+date	2026.12.11.16.11.06;	author miles;	state Exp;
+branches;
+next	1.17;
 
 1.17
 date	2026.12.11.15.28.43;	author miles;	state Exp;
@@ -95,20 +100,20 @@ desc
 @@
 
 
-1.17
+1.18
 log
-@The references of a paper (note CITE-2, sections 5 and 6).  When a
-proof has been made the typesetter reads the .aux file LaTeX wrote,
-takes from the paper's BibTeX files the entries it cites, in the order
-of first citation, and keeps them as references.bib beside the proof;
-what could not be read of the files is said at the end of the
-typesetting's log and never fails a typesetting.  The page of a
-published article lists its references in words under "References",
-and /works/PREFIX/NUMBER/references.bib sends the file to anybody.
-The references are part of the text: when the press withholds it they
-are not listed and the address sends the reader to the article's page.
-Works gives its file store; Typesettings reads the references of a
-typesetting.  The house style test has 127 pages.
+@Citations between works held here (note CITE-3).  A typesetting
+records, with itself, the handles that its references name (table
+op_cited_handle, change 18, never changed).  A published article cites
+a work when the proof that was passed for press names the handle of
+that work; nothing more is stored, and the citation is read afresh.
+The page of an article lists under "Cited by" the published articles
+that cite it, a retracted one marked, one whose text is withheld left
+out, and the list is kept out of the index of the search.  In the list
+of references, a reference that names a published article here is
+followed by a link to it.  The page of a work is given the citations;
+both wirings have their statements.  The house style test has 129
+pages.
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -198,14 +203,35 @@ $!{statementHtml}
 <h2>References</h2>
 
 <ol>
-#each reference in references
-<li>$!{reference.html}</li>
+#each entry in references
+#if entry.held
+<li>$!{entry.it.html}
+<a href="/works/${entry.held}">Published here as ${entry.held}</a>.</li>
+#else
+<li>$!{entry.it.html}</li>
+#end
 #end
 </ol>
 <p><a href="/works/${work.handle}/references.bib">These references for BibTeX</a>.</p>
 #end
 #end
 
+#if citing
+<!--htdig_noindex-->
+<h2><a name="cited-by">Cited by</a></h2>
+
+<ul>
+#each cites in citing
+#if cites.retracted
+<li>${cites.authors}, <cite><a href="/works/${cites.handle}">${cites.title}</a></cite>, ${cites.citation}. <strong>Retracted.</strong></li>
+#else
+<li>${cites.authors}, <cite><a href="/works/${cites.handle}">${cites.title}</a></cite>, ${cites.citation}.</li>
+#end
+#end
+</ul>
+<!--/htdig_noindex-->
+
+#end
 <h2>About this article</h2>
 
 <p>Cite it as: ${article.authors}, <cite>${current.title}</cite>,
@@ -441,6 +467,30 @@ says more.</p>
 #include site/foot.html
 </body>
 </html>
+@
+
+
+1.17
+log
+@The references of a paper (note CITE-2, sections 5 and 6).  When a
+proof has been made the typesetter reads the .aux file LaTeX wrote,
+takes from the paper's BibTeX files the entries it cites, in the order
+of first citation, and keeps them as references.bib beside the proof;
+what could not be read of the files is said at the end of the
+typesetting's log and never fails a typesetting.  The page of a
+published article lists its references in words under "References",
+and /works/PREFIX/NUMBER/references.bib sends the file to anybody.
+The references are part of the text: when the press withholds it they
+are not listed and the address sends the reader to the article's page.
+Works gives its file store; Typesettings reads the references of a
+typesetting.  The house style test has 127 pages.
+@
+text
+@d88 7
+a94 2
+#each reference in references
+<li>$!{reference.html}</li>
+d101 16
 @
 
 

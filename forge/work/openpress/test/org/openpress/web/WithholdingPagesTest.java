@@ -183,6 +183,7 @@ public class WithholdingPagesTest extends TestCase {
                     new org.openpress.journal.Withdrawals(scratch.database()),
                     retractions,
                     withholdings,
+                    new org.openpress.citation.Citations(scratch.database()),
                     accounts, typesettings, templates);
             journals.found("stubbs", "The Stubbs Review");
             stubbs = journals.named("stubbs");

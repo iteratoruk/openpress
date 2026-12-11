@@ -1,9 +1,14 @@
-head	1.7;
+head	1.8;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.8
+date	2026.12.11.16.11.06;	author miles;	state Exp;
+branches;
+next	1.7;
 
 1.7
 date	2026.12.11.13.56.43;	author miles;	state Exp;
@@ -45,21 +50,20 @@ desc
 @@
 
 
-1.7
+1.8
 log
-@The entry of an article for BibTeX (note CITE-1, the first of three
-on citations).  /works/PREFIX/NUMBER/article.bib gives anybody the
-@@article entry of a published article as plain text, and the page of
-the article links it.  The key is the handle; number is the article's
-number in its volume; the title stands in a second pair of braces; a
-name of the byline with a comma or an "and" in it is given whole; a
-retracted article's note says so; and the entry carries the field
-handle, by which a paper submitted here will cite a work held here.
-Titles and names are written as TeX reads them: TeX's own characters
-as commands, braces as \textbraceleft{} since BibTeX counts a brace
-even after a backslash, the accented letters of ISO 8859-1 as TeX's
-accents.  A test hands an entry to bibtex itself.  SEARCH-1 names
-.bib among the endings that are not dug.
+@Citations between works held here (note CITE-3).  A typesetting
+records, with itself, the handles that its references name (table
+op_cited_handle, change 18, never changed).  A published article cites
+a work when the proof that was passed for press names the handle of
+that work; nothing more is stored, and the citation is read afresh.
+The page of an article lists under "Cited by" the published articles
+that cite it, a retracted one marked, one whose text is withheld left
+out, and the list is kept out of the index of the search.  In the list
+of references, a reference that names a published article here is
+followed by a link to it.  The page of a work is given the citations;
+both wirings have their statements.  The house style test has 129
+pages.
 @
 text
 @/*
@@ -227,6 +231,7 @@ public class PublicationPagesTest extends TestCase {
                     new org.openpress.journal.Withdrawals(scratch.database()),
                     new org.openpress.journal.Retractions(scratch.database()),
                     new org.openpress.journal.Withholdings(scratch.database()),
+                    new org.openpress.citation.Citations(scratch.database()),
                     accounts, typesettings, templates);
             journals.found("stubbs", "The Stubbs Review");
             stubbs = journals.named("stubbs");
@@ -833,6 +838,27 @@ public class PublicationPagesTest extends TestCase {
         assertNotFound(issue("nosuch", "1", "1"));
     }
 }
+@
+
+
+1.7
+log
+@The entry of an article for BibTeX (note CITE-1, the first of three
+on citations).  /works/PREFIX/NUMBER/article.bib gives anybody the
+@@article entry of a published article as plain text, and the page of
+the article links it.  The key is the handle; number is the article's
+number in its volume; the title stands in a second pair of braces; a
+name of the byline with a comma or an "and" in it is given whole; a
+retracted article's note says so; and the entry carries the field
+handle, by which a paper submitted here will cite a work held here.
+Titles and names are written as TeX reads them: TeX's own characters
+as commands, braces as \textbraceleft{} since BibTeX counts a brace
+even after a backslash, the accented letters of ISO 8859-1 as TeX's
+accents.  A test hands an entry to bibtex itself.  SEARCH-1 names
+.bib among the endings that are not dug.
+@
+text
+@d166 1
 @
 
 

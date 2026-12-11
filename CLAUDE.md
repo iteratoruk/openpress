@@ -271,7 +271,8 @@ downloads) instead of leaving them for later.
 ## Current state
 
 Update this section as the project moves. Last updated 11 December 2026
-(search finished; the provisioning test; citations: CITE-1 and CITE-2).
+(search finished; the provisioning test; citations finished, CITE-1 to
+CITE-3).
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
@@ -1368,10 +1369,10 @@ Update this section as the project moves. Last updated 11 December 2026
   **reference** is an entry of the BibTeX file a revision came with, kept
   as written; a **citation** is a link between two works held here and
   exists only where a reference has the field `handle`; there is one
-  kind, cites. To be built in three notes: CITE-1 (done, below), CITE-2
-  (the reference list of a revision, read from its `.bib`, on the
-  article's page and as `references.bib`), CITE-3 (citations by handle
-  and "cited by"). **CITE-1** (note `openpress/doc/citation.txt`;
+  kind, cites. Built in three notes, all done: CITE-1 (the article's own
+  entry), CITE-2 (the reference list of a revision, on the article's
+  page and as `references.bib`), CITE-3 (citations by handle and "cited
+  by"). **CITE-1** (note `openpress/doc/citation.txt`;
   package `org.openpress.citation`): `ArticleEntry.of(article)` is the
   `@article` entry of a published article (key the handle; `author` from
   `Article.getNames()`, the byline's names in order, which
@@ -1413,10 +1414,40 @@ Update this section as the project moves. Last updated 11 December 2026
   typesettings)` at `/works/PREFIX/NUMBER/references.bib` (`text/plain`;
   404 before publication or without a file); **a withheld article shows
   no list and the address redirects to its page**. Articles typeset
-  before have none. `HouseStyleTest` has 127 pages. Step 99's check
-  looks for `ShowReferences` in the wiring. Still to come, CITE-3:
-  citations by the field `handle` and "cited by". JUnit 2 has no
-  `assertNull`: write `assert(x == null)`.
+  before have none. Step 99's check looks for `ShowReferences` in the
+  wiring. JUnit 2 has no `assertNull`: write `assert(x == null)`.
+- **CITE-3: citations between works held here** (note
+  `openpress/doc/citation-3.txt`, 11 December 2026; done, installed).
+  `Typesettings.record` records, in its own transaction, each handle the
+  kept references name (`Citations.record(session, n, references)`;
+  table `op_cited_handle`: `typesetting_no`, `place` from 1, `handle`;
+  change `018-citations.sql` beside `Citations`; never changed; written
+  whether or not the press holds such a work). `Reference.getHandle()`
+  is the field out of TeX and trimmed, null when empty. **A citation is
+  not stored**: `Citations(database).citedBy(workNo)` gives a `Citation`
+  (`citingWorkNo`, `citedWorkNo`, `publishedAt`) for each published
+  article whose **passed** typesetting names the work's handle, the work
+  itself and withheld articles left out, first published first
+  (statement `citation.ofCited` in `citations.sql`, which both wirings
+  list: the typesetter's too). `ShowWork` takes `citations` after
+  `withholdings`: the article's page has "Cited by" (`<a
+  name="cited-by">`, between `<!--htdig_noindex-->` marks, a retracted
+  citing article marked; shown also on a withheld article), and in
+  "References" a reference whose handle names another *published*
+  article here is followed by "Published here as HANDLE". `Scratch`
+  drops the table; **a new table must be added to `Scratch`'s list** or
+  every test after the first fails at `setUp`. `HouseStyleTest` has 129
+  pages and expects three pairs of marks on a page with "Cited by".
+  Step 99's check looks for the table and for `Citations` in both
+  wirings. Not done: handles of typesettings made before (so
+  `1999.1/0005` is not under "Cited by" on `1999.1/0001`); telling an
+  author that a handle of our prefix names no work.
+- In the installed database (second trial of 11 December 2026)
+  `1999.1/0006` is The Stubbs Review 1 (2000), no. 4: "Scrip and
+  Signature: A Reply on the Share Lists of 1845" by Robert Kellaway,
+  accepted by Hannah Whitcombe (assertion 20), typesetting 8, citing
+  `1999.1/0005` and `1999.1/0001` by handle; both list it under "Cited
+  by".
 - In the installed database (trial of 11 December 2026) `1999.1/0005`
   is The Stubbs Review 1 (2000), no. 3: "Counting the Subscribers: A
   Note on the Railway Share Lists of 1845" by Grace Hopper, accepted by
@@ -1457,7 +1488,7 @@ Update this section as the project moves. Last updated 11 December 2026
   6 December 2026): JUnit 2 keeps every test object of a class, with what
   its `setUp` made, until the class is done, about 2 MB a test in
   `openpress`'s page tests, and a class of seventeen ran out of the default
-  heap. A whole build is now 89 test classes and takes about twenty minutes.
+  heap. A whole build is now 92 test classes and takes about 23 minutes.
 - A session of many builds bloats `openpress_test` by about 45 MB a build
   (measured 6 December 2026), and 6.5's vacuum does not shrink the
   catalogue's indexes: recreate it when test classes take over half a

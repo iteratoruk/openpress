@@ -241,5 +241,14 @@ public class ReferencesTest extends TestCase {
         assertEquals("1999.1/0001",
                      ((Reference) references.get(1)).getHandle());
         assertEquals(0, References.read("").size());
+        // CITE-3, 3.2: out of TeX, without the space around it.
+        references = References.read(
+                "@misc{a, handle = { 1999.1/0001 }}\n"
+                + "@misc{b, handle = {}}\n"
+                + "@misc{c, handle = \"hdl\\_1/2\"}\n");
+        assertEquals("1999.1/0001",
+                     ((Reference) references.get(0)).getHandle());
+        assert(((Reference) references.get(1)).getHandle() == null);
+        assertEquals("hdl_1/2", ((Reference) references.get(2)).getHandle());
     }
 }

@@ -632,6 +632,23 @@ out of a BibTeX file is written at the end of the typesetting's log and
 never fails a typesetting. Articles typeset before this have no references
 and are not gone back to.
 
+The third is built as well (CITE-3), and with it the three. When a
+typesetting keeps a paper's references it records, in the same transaction
+as itself, each handle they name: the table `op_cited_handle`, a record of
+what the file says, never changed, and written whether or not the press
+holds such a work. A citation is not stored beyond that. It is read afresh:
+a published article cites a work when the typesetting whose proof was
+passed for press names that work's handle, so a reference taken out of the
+final copy takes the citation with it, and a citation appears when both
+works are published, in whichever order. The cited article's page lists
+under "Cited by" the published articles that cite it; a retracted one is
+listed and marked, and one whose text is withheld is left out, because that
+it cites anything is known only from its text. In the citing article's
+reference list a reference that names a published article here is followed
+by a link to it; a reference to a work not yet published is followed by
+nothing. The "Cited by" list stands between ht://Dig's marks so that the
+citing article's title is not indexed as words of the cited one.
+
 **Mail.** All outgoing mail is queued and sent by Postfix. In this
 reconstruction mail is delivered locally only and never leaves the machine.
 Postfix's `master.cf` has no SMTP client, so no program on the machine can
@@ -958,7 +975,8 @@ For orientation only. None of this is to be built now.
 7. Whether identity claims and citations are in 1.0.0 as described or cut
    further. Citations settled 11 December 2026 (section 8, "Citations and
    export"): references kept as written, a citation where a reference
-   gives a handle, one kind. Identity claims are still open.
+   gives a handle, one kind; built in three notes, CITE-1 to CITE-3, the
+   same day. Identity claims are still open.
 
 **Verified from the package archive on 1 December 2026:**
 

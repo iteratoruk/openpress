@@ -1,9 +1,14 @@
-head	1.24;
+head	1.25;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.25
+date	2026.12.11.16.11.06;	author miles;	state Exp;
+branches;
+next	1.24;
 
 1.24
 date	2026.12.11.15.28.43;	author miles;	state Exp;
@@ -130,20 +135,20 @@ desc
 @@
 
 
-1.24
+1.25
 log
-@The references of a paper (note CITE-2, sections 5 and 6).  When a
-proof has been made the typesetter reads the .aux file LaTeX wrote,
-takes from the paper's BibTeX files the entries it cites, in the order
-of first citation, and keeps them as references.bib beside the proof;
-what could not be read of the files is said at the end of the
-typesetting's log and never fails a typesetting.  The page of a
-published article lists its references in words under "References",
-and /works/PREFIX/NUMBER/references.bib sends the file to anybody.
-The references are part of the text: when the press withholds it they
-are not listed and the address sends the reader to the article's page.
-Works gives its file store; Typesettings reads the references of a
-typesetting.  The house style test has 127 pages.
+@Citations between works held here (note CITE-3).  A typesetting
+records, with itself, the handles that its references name (table
+op_cited_handle, change 18, never changed).  A published article cites
+a work when the proof that was passed for press names the handle of
+that work; nothing more is stored, and the citation is read afresh.
+The page of an article lists under "Cited by" the published articles
+that cite it, a retracted one marked, one whose text is withheld left
+out, and the list is kept out of the index of the search.  In the list
+of references, a reference that names a published article here is
+followed by a link to it.  The page of a work is given the citations;
+both wirings have their statements.  The house style test has 129
+pages.
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -194,6 +199,8 @@ text
                     { class: "org.openpress.assertion.Assertions",
                       method: "statements" },
                     { class: "org.openpress.typeset.Typesettings",
+                      method: "statements" },
+                    { class: "org.openpress.citation.Citations",
                       method: "statements" },
                     { class: "com.iterator.web.DatabaseSessions",
                       method: "statements" },
@@ -282,6 +289,10 @@ text
   withholdings: { class: "org.openpress.journal.Withholdings",
                   args: [{ ref: "database" }] },
 
+  // Citations between works held here (note CITE-3).
+  citations: { class: "org.openpress.citation.Citations",
+               args: [{ ref: "database" }] },
+
   // The search of what is published (note SEARCH-1): htsearch run as
   // a program, and the seconds it is given.
   finder: { class: "org.openpress.search.Finder",
@@ -351,8 +362,9 @@ text
                      { ref: "revisions" }, { ref: "rounds" },
                      { ref: "publications" }, { ref: "corrections" },
                      { ref: "withdrawals" }, { ref: "retractions" },
-                     { ref: "withholdings" }, { ref: "accounts" },
-                     { ref: "typesettings" }, { ref: "templates" }] },
+                     { ref: "withholdings" }, { ref: "citations" },
+                     { ref: "accounts" }, { ref: "typesettings" },
+                     { ref: "templates" }] },
   retractArticle: { class: "org.openpress.web.RetractArticle",
                     args: [{ ref: "works" }, { ref: "retractions" },
                            { ref: "publications" }, { ref: "accounts" },
@@ -629,6 +641,31 @@ text
                           args: ["POST", "/reset/:reset", { ref: "reset" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }
+@
+
+
+1.24
+log
+@The references of a paper (note CITE-2, sections 5 and 6).  When a
+proof has been made the typesetter reads the .aux file LaTeX wrote,
+takes from the paper's BibTeX files the entries it cites, in the order
+of first citation, and keeps them as references.bib beside the proof;
+what could not be read of the files is said at the end of the
+typesetting's log and never fails a typesetting.  The page of a
+published article lists its references in words under "References",
+and /works/PREFIX/NUMBER/references.bib sends the file to anybody.
+The references are part of the text: when the press withholds it they
+are not listed and the address sends the reader to the article's page.
+Works gives its file store; Typesettings reads the references of a
+typesetting.  The house style test has 127 pages.
+@
+text
+@d50 2
+d139 4
+d212 3
+a214 2
+                     { ref: "withholdings" }, { ref: "accounts" },
+                     { ref: "typesettings" }, { ref: "templates" }] },
 @
 
 

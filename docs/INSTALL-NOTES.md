@@ -2860,3 +2860,88 @@ here happens to be true.
 
 One CVS commit, five new files and nine changed, no `?` left; 543 history
 files in the mirror.
+
+## 11 December 2026: citations between works held here (CITE-3)
+
+Note `doc/citation-3.txt` in the module. The user's decisions of the
+morning settled what a citation is (a reference with the field `handle`
+naming a work held here; one kind) and that the cited article says who
+cites it. What follows was ours to choose.
+
+### Choices taken on our own recommendation
+
+**What is recorded, and when.** Three ways were open. A table of
+citations written at publication would have put the reading of a BibTeX
+file inside `Publications.publish` and needed mending whenever the cited
+work was published after the citing one. Reading every article's
+`references.bib` on each view of a page costs a file a published article.
+Chosen: the typesetting records the handles its references name, as a
+plain record of what the file says, and a citation is a question asked of
+that record, the articles and the works. It needs no knowledge of which
+came first, and "only the proof that was passed counts" falls out of the
+join with `op_article.typesetting_no`.
+
+**In the typesetting's own transaction.** `Typesettings.record` calls
+`Citations.record(session, n, references)` after its insert, so a
+typesetting is never there without its handles. The typesetter stores the
+file before it records the typesetting, which is what makes this possible.
+
+**A withheld citing article is not listed** (CITE-3, 5.2): its references
+are part of its text. **A withheld cited article keeps its list** (5.3).
+**A retracted citing article is listed and marked.** These three are the
+user's to reverse.
+
+**The link in the reference list** is given only for a published article,
+so that a reference tells a reader nothing of a paper that is held and not
+yet published.
+
+**No going back over old typesettings.** `1999.1/0005`, published in the
+trial of CITE-2 a few hours earlier, names `1999.1/0001` in its
+`references.bib` but was typeset before the table existed: it is not under
+"Cited by" on that article, though its own reference list does link the
+article (that needs only the file). A command to record the handles of an
+old typesetting would be a dozen lines; it was left out as nothing but
+this trial needs it. Said to the user.
+
+**Not built, and worth having**: telling the author at the proof that a
+handle of the press's own prefix names no work. A mistyped handle loses the
+citation silently.
+
+### Red before green
+
+`ReferencesTest`: 1 of 12 (the handle out of TeX and trimmed).
+`CitationPagesTest`, ten tests with two papers and two editors who decide
+each other's: at first nine *errors*, not failures, because the scratch
+database did not drop the new table between tests ("Relation
+'op_cited_handle' already exists"); with that mended, 7 failures of 10
+against classes that recorded and found nothing. The three that passed
+assert that nothing is shown where nothing should be, and that the table
+refuses update and delete, which the rules of change 18 already did. Green
+at the first run: 12, 10, and `ReferencePagesTest` 6. `HouseStyleTest` has
+two more pages (129) and a sixteenth test that the two are the pages
+meant; its test of ht://Dig's marks now expects a third pair on a page
+with "Cited by".
+
+`ShowWork` takes `citations` after `withholdings`: fifteen test classes
+changed by script.
+
+### Build, install, trial
+
+The test database was recreated. `scripts/provision.sh`: step 99's check
+failed on the missing table as intended; "built in 1386 seconds";
+installed, change 18 applied by the migrator, both wirings replaced.
+
+Trial through Apache: Robert Kellaway submitted "Scrip and Signature: A
+Reply on the Share Lists of 1845", `1999.1/0006`, whose BibTeX file holds
+the entries of `1999.1/0005` and `1999.1/0001` as the press gives them and
+one book. Typesetting 8 recorded two rows of `op_cited_handle` (place 1,
+`1999.1/0005`; place 2, `1999.1/0001`; the book has no handle). Before
+publication neither article showed "Cited by". Hannah Whitcombe accepted
+it (assertion 20), he passed the proof, she published it: The Stubbs
+Review 1 (2000), no. 4. Then both `1999.1/0001` and `1999.1/0005` list it
+under "Cited by", and its own reference list links both. After `rundig -a`
+a search for "scrip signature" finds `1999.1/0006` and the issue, and
+neither of the articles it cites.
+
+One CVS commit, seven new files and twenty-four changed, no `?` left; 550
+history files in the mirror.

@@ -1,10 +1,15 @@
-head	1.19;
+head	1.20;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.20
+date	2026.12.11.16.11.06;	author miles;	state Exp;
+branches;
+next	1.19;
 
 1.19
 date	2026.12.10.21.14.36;	author miles;	state Exp;
@@ -112,19 +117,20 @@ desc
 @@
 
 
-1.19
+1.20
 log
-@Withholding the text of an article (note WITHHOLD-1).  When the law
-requires it the press, from the shell and by no page, stops sending
-the text of a published article: its abstract and everything typeset
-from it, to anybody.  The article keeps its page, its citation, its
-corrections and its retraction, and a statement by the press stands
-where the text was.  Nothing is deleted.  Change 17: op_withholding,
-one row a work, never changed; the event withheld is nobody's.  Every
-address of a proof of such a work leads to the page of the article.
-Letter article-withheld to the author and the editors of the work.
-The fifth of the terms of publication now says: unless the law
-requires it.
+@Citations between works held here (note CITE-3).  A typesetting
+records, with itself, the handles that its references name (table
+op_cited_handle, change 18, never changed).  A published article cites
+a work when the proof that was passed for press names the handle of
+that work; nothing more is stored, and the citation is read afresh.
+The page of an article lists under "Cited by" the published articles
+that cite it, a retracted one marked, one whose text is withheld left
+out, and the list is kept out of the index of the search.  In the list
+of references, a reference that names a published article here is
+followed by a link to it.  The page of a work is given the citations;
+both wirings have their statements.  The house style test has 129
+pages.
 @
 text
 @/*
@@ -189,7 +195,7 @@ public class Scratch {
         "op_issue", "op_article",
         "op_correction", "op_correction_outcome",
         "op_withdrawal", "op_release", "op_retraction",
-        "op_withholding",
+        "op_withholding", "op_cited_handle",
         "op_refusal", "job", "schema_change"
     };
 
@@ -241,6 +247,7 @@ public class Scratch {
                     org.openpress.journal.Retractions.statements(),
                     org.openpress.journal.Withholdings.statements(),
                     org.openpress.typeset.Typesettings.statements(),
+                    org.openpress.citation.Citations.statements(),
                     JobQueue.statements(),
                 },
                 new Binder(PostgresConverters.registry())));
@@ -334,6 +341,28 @@ public class Scratch {
         }
     }
 }
+@
+
+
+1.19
+log
+@Withholding the text of an article (note WITHHOLD-1).  When the law
+requires it the press, from the shell and by no page, stops sending
+the text of a published article: its abstract and everything typeset
+from it, to anybody.  The article keeps its page, its citation, its
+corrections and its retraction, and a statement by the press stands
+where the text was.  Nothing is deleted.  Change 17: op_withholding,
+one row a work, never changed; the event withheld is nobody's.  Every
+address of a proof of such a work leads to the page of the article.
+Letter article-withheld to the author and the editors of the work.
+The fifth of the terms of publication now says: unless the law
+requires it.
+@
+text
+@d63 1
+a63 1
+        "op_withholding",
+d115 1
 @
 
 

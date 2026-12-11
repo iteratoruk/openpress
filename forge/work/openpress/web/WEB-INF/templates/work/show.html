@@ -85,14 +85,35 @@ $!{statementHtml}
 <h2>References</h2>
 
 <ol>
-#each reference in references
-<li>$!{reference.html}</li>
+#each entry in references
+#if entry.held
+<li>$!{entry.it.html}
+<a href="/works/${entry.held}">Published here as ${entry.held}</a>.</li>
+#else
+<li>$!{entry.it.html}</li>
+#end
 #end
 </ol>
 <p><a href="/works/${work.handle}/references.bib">These references for BibTeX</a>.</p>
 #end
 #end
 
+#if citing
+<!--htdig_noindex-->
+<h2><a name="cited-by">Cited by</a></h2>
+
+<ul>
+#each cites in citing
+#if cites.retracted
+<li>${cites.authors}, <cite><a href="/works/${cites.handle}">${cites.title}</a></cite>, ${cites.citation}. <strong>Retracted.</strong></li>
+#else
+<li>${cites.authors}, <cite><a href="/works/${cites.handle}">${cites.title}</a></cite>, ${cites.citation}.</li>
+#end
+#end
+</ul>
+<!--/htdig_noindex-->
+
+#end
 <h2>About this article</h2>
 
 <p>Cite it as: ${article.authors}, <cite>${current.title}</cite>,

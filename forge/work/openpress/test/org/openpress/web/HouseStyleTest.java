@@ -219,6 +219,7 @@ public class HouseStyleTest extends TestCase {
                     new org.openpress.journal.Withdrawals(scratch.database()),
                     new org.openpress.journal.Retractions(scratch.database()),
                     new org.openpress.journal.Withholdings(scratch.database()),
+                    new org.openpress.citation.Citations(scratch.database()),
                     accounts,
                 typesettings, templates);
         page("work", showWork.answer(browser.with(named)));
@@ -754,6 +755,36 @@ public class HouseStyleTest extends TestCase {
                                                  "turnips <b> & \"so\"" }))));
         page("search, out of order", search.answer(new Request("r", "GET",
                 "/search", fields(new String[] { "words", "anything" }))));
+
+        // A citation between two articles (CITE-3): a paper of Ada's
+        // whose references name the first article is published.
+        Work citing = submissions.submit(ada, "stubbs", paper());
+        Typesetting citingProof = new Typesetting();
+        citingProof.setTypesettingNo(typesettings.next());
+        citingProof.setWorkNo(citing.getWorkNo());
+        citingProof.setRevisionNo(1);
+        citingProof.setOutcome(Typesetting.TYPESET);
+        citingProof.setProof("paper.pdf");
+        citingProof.setPages(new Integer(2));
+        works.getStore().store("typeset/" + citingProof.getTypesettingNo()
+                + "/references.bib", scratch.written("citing.bib",
+                "@article{1999.1/0001, author = {A. N. Fenwick},\n"
+                + "  title = {{On the Motion of Particles \\& Waves}},\n"
+                + "  handle = {1999.1/0001}}\n"
+                + "@book{newton1687, author = {Isaac Newton},\n"
+                + "  title = {Principia}, year = 1687}\n"));
+        typesettings.record(citingProof);
+        decisions.decide(grace, works.find(citing.getHandle()), "accept",
+                         "Gladly.");
+        passings.pass(ada, works.find(citing.getHandle()),
+                      citingProof.getTypesettingNo());
+        publications.publish(grace, works.find(citing.getHandle()));
+        page("work, published, citing", showWork.answer(
+                new Request("r", "GET", "/", fields(new String[] {
+                    "prefix", "1999.1",
+                    "number", citing.getHandle().substring(7) }))));
+        page("work, withheld, cited", showWork.answer(
+                new Request("r", "GET", "/", named)));
     }
 
     private Manuscript paper() {
@@ -804,7 +835,15 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(127, names.size());
+        assertEquals(129, names.size());
+    }
+
+    /** CITE-3, 5.1, 5.4: the two pages are the ones meant. */
+    public void testTheTwoPagesOfACitationShowIt() {
+        assert(text("work, withheld, cited").indexOf(
+                "<a name=\"cited-by\">Cited by</a>") >= 0);
+        assert(text("work, published, citing").indexOf(
+                "Published here as 1999.1/0001</a>") >= 0);
     }
 
     /** SEARCH-1, 3.5, 4.1 */
@@ -812,8 +851,10 @@ public class HouseStyleTest extends TestCase {
         for (int i = 0; i < names.size(); i++) {
             String name = (String) names.get(i);
             String text = text(name);
-            assertEquals(name, 2, count(text, "<!--htdig_noindex-->"));
-            assertEquals(name, 2, count(text, "<!--/htdig_noindex-->"));
+            // The list "Cited by" is marked too (CITE-3, 5.5).
+            int marks = text.indexOf("<a name=\"cited-by\">") >= 0 ? 3 : 2;
+            assertEquals(name, marks, count(text, "<!--htdig_noindex-->"));
+            assertEquals(name, marks, count(text, "<!--/htdig_noindex-->"));
             int banner = text.indexOf("<div class=\"banner\">");
             int search = text.indexOf("<li><a href=\"/search\">Search</a></li>");
             int foot = text.indexOf("<address>");

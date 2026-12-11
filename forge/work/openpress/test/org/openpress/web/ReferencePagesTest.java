@@ -128,7 +128,9 @@ public class ReferencePagesTest extends TestCase {
                     new org.openpress.journal.Corrections(scratch.database()),
                     new org.openpress.journal.Withdrawals(scratch.database()),
                     new org.openpress.journal.Retractions(scratch.database()),
-                    withholdings, accounts, typesettings, templates);
+                    withholdings,
+                    new org.openpress.citation.Citations(scratch.database()),
+                    accounts, typesettings, templates);
             showReferences = new ShowReferences(works, publications,
                                                 withholdings, typesettings);
             journals.found("stubbs", "The Stubbs Review");
