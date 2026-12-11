@@ -1,9 +1,14 @@
-head	1.6;
+head	1.7;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.7
+date	2026.12.11.11.45.02;	author miles;	state Exp;
+branches;
+next	1.6;
 
 1.6
 date	2026.12.05.23.55.38;	author miles;	state Exp;
@@ -40,14 +45,19 @@ desc
 @@
 
 
-1.6
+1.7
 log
-@Typesetting installed: the wiring etc/typeset and the script
-/etc/init.d/openpress-typeset for its worker; the web wiring has the
-record of typesettings and the address of the proof and the log; the
-install script makes the user typeset, the shared place
-/var/lib/openpress/typesetting, typeset-as and the line in sudoers, and
-makes the file store readable by tomcat only (TYPESET-1, 5).
+@Search of what is published (note SEARCH-1).  ht://Dig digs the pages a
+stranger is given each night, with our configuration in the place of its
+package's own; the page /search runs htsearch as a program, never
+through a shell, reads the lines our templates make it print and sets
+them in the house style: ten matches a page, the words found made
+strong.  The banner links it.  Banner and foot stand between ht://Dig's
+marks so that their words are not indexed; robots.txt names the forms;
+the pages of a single correction, of the retraction and of the passing
+ask not to be indexed, so that an article is one match.  When the engine
+does not answer the page says so with status 503 and the log says why.
+install puts the configuration and the templates in place.
 @
 text
 @#!/bin/sh
@@ -72,6 +82,9 @@ text
 #   puts the files Apache serves as they are (the style sheet) under
 #     its document root, /var/www;
 #   puts cron's instructions in /etc/cron.d/openpress;
+#   makes ht://Dig's configuration Open Press's, keeping the package's
+#     own as /etc/htdig/htdig.conf.orig, and puts the templates by
+#     which htsearch answers in /etc/openpress/search (SEARCH-1);
 #   puts the wirings of the programs that send the letters and that
 #     typeset the papers in /etc/openpress/mail and typeset the first
 #     time, and their scripts in /etc/init.d/openpress-mail and
@@ -183,6 +196,23 @@ if [ -d /etc/cron.d ]; then
     chmod 644 /etc/cron.d/openpress
 fi
 
+# The search (note SEARCH-1): what ht://Dig digs each night, from its
+# package's own cron job, and how htsearch answers Open Press.
+if [ -d /etc/htdig ]; then
+    if [ ! -f /etc/htdig/htdig.conf.orig ]; then
+        cp -p /etc/htdig/htdig.conf /etc/htdig/htdig.conf.orig
+    fi
+    cp $HERE/etc/htdig.conf /etc/htdig/htdig.conf
+    mkdir -p /etc/openpress/search
+    cp $HERE/etc/search/*.txt /etc/openpress/search/
+    chown -R root.root /etc/htdig/htdig.conf /etc/openpress/search
+    chmod 755 /etc/openpress/search
+    chmod 644 /etc/htdig/htdig.conf /etc/openpress/search/*.txt
+else
+    echo "ht://Dig is not installed here: the search will say that it"
+    echo "cannot be used."
+fi
+
 # The sending of letters and the typesetting: started with the machine,
 # after the database and the mail system, and stopped before them.
 for worker in mail typeset; do
@@ -196,6 +226,21 @@ done
 /etc/init.d/openpress-mail start >/dev/null
 /etc/init.d/openpress-typeset start >/dev/null
 echo "Open Press is installed in $PLACE/webapp"
+@
+
+
+1.6
+log
+@Typesetting installed: the wiring etc/typeset and the script
+/etc/init.d/openpress-typeset for its worker; the web wiring has the
+record of typesettings and the address of the proof and the log; the
+install script makes the user typeset, the shared place
+/var/lib/openpress/typesetting, typeset-as and the line in sudoers, and
+makes the file store readable by tomcat only (TYPESET-1, 5).
+@
+text
+@d23 3
+d135 17
 @
 
 

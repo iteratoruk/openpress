@@ -1,0 +1,254 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.11.11.45.02;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Search of what is published (note SEARCH-1).  ht://Dig digs the pages a
+stranger is given each night, with our configuration in the place of its
+package's own; the page /search runs htsearch as a program, never
+through a shell, reads the lines our templates make it print and sets
+them in the house style: ten matches a page, the words found made
+strong.  The banner links it.  Banner and foot stand between ht://Dig's
+marks so that their words are not indexed; robots.txt names the forms;
+the pages of a single correction, of the retraction and of the passing
+ask not to be indexed, so that an article is one match.  When the engine
+does not answer the page says so with status 503 and the log says why.
+install puts the configuration and the templates in place.
+@
+text
+@Open Press                                                      Miles
+Note: SEARCH-1                                           January 2000
+
+
+                     Searching What Is Published
+
+
+Status of this Note
+
+   This note says how a reader finds an article by the words on its
+   page: what is indexed and when, how a search is asked and
+   answered, and how the search engine is run.  Comments to the
+   author.
+
+1.  Purpose
+
+   A reader who knows the journal and the issue finds an article by
+   the contents pages (PUBLISH-1, 6).  A reader who remembers a name
+   or a phrase has nothing.  They are to be able to type words and
+   be given the published pages that have them.
+
+   PostgreSQL 6.5 has no index of words, and we do not write a
+   search engine.  ht://Dig is one, is free, is in Debian, and does
+   what a site of this size needs: a robot (htdig) reads the site's
+   pages as a visitor would and keeps the words of each; a second
+   program (htsearch) answers from what was kept.  Decided January
+   2000:
+
+   o  ht://Dig, and it indexes the public pages only: what anybody
+      may read without signing in.  The papers themselves are PDF,
+      which it does not read, and are not indexed.
+
+   o  The pages are dug once a night.  What was published,
+      corrected, retracted or withheld during a day is in the
+      answers the next morning, and not before.  This holds for the
+      text of an article the press withholds (WITHHOLD-1) as for
+      everything else: its page says so at once, and the excerpts
+      the search gives follow at the night's dig, as the indexes of
+      AltaVista and the others follow when their robots next call,
+      which the press cannot hurry at all.
+
+   o  The reader is answered by a page of Open Press like any
+      other, not by ht://Dig's own pages: htsearch is run as a
+      program by the page and what it prints is set in the house
+      style (STYLE-1).  One banner, one way of escaping, one set of
+      pages to keep valid.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.
+
+   index         What ht://Dig keeps of the pages it has dug.
+
+   dig           One reading of the site by htdig, followed by
+                 htmerge, which makes the index of it.
+
+   match         A page of the index that has the words asked for.
+
+   excerpt       The words of a match around the first of the words
+                 asked for, as htsearch gives them.
+
+3.  What Is Dug
+
+   3.1.  The dig starts at the home page and follows links, as
+         somebody who has not signed in.  So it is given what a
+         stranger is given, and nothing else: the home page, the
+         journals, their issues, the articles with their abstracts,
+         corrections and retractions.  A page a stranger is refused,
+         or sent to sign in for, is not in the index.
+
+   3.2.  The site says in /robots.txt, to every robot, which
+         addresses are not worth a visit: the forms of accounts
+         (/account, /sign-in, /sign-out, /register, /confirm,
+         /forgotten, /reset), /submit, /review, /search and
+         /cgi-bin/.  ht://Dig obeys it.  It is a courtesy and no
+         protection: what must not be read is refused by the pages
+         themselves.
+
+   3.3.  The dig fetches no address that ends ".pdf" or ".log".
+
+   3.4.  Three pages of an article that anybody may read ask in
+         their heads not to be indexed,
+
+            <meta name="robots" content="noindex">
+
+         which ht://Dig and other robots obey: the terms as its
+         author signed them (PRESS-1), which are the same words for
+         every article, and the pages of one correction and of the
+         retraction, whose words the page of the article gives in
+         full.  So an article is one match, not four.
+
+   3.5.  The banner and the foot of every page stand between the
+         marks
+
+            <!--htdig_noindex-->   <!--/htdig_noindex-->
+
+         and are not indexed: otherwise every page would match
+         "account".
+
+   3.6.  ht://Dig is given every character outside ASCII as a
+         numeric reference (HTML-1) and keeps those of ISO 8859-1,
+         which with the locale en_GB are letters of their words.  A
+         character beyond ISO 8859-1 it keeps as another character
+         or none (ht://Dig 3.1 keeps one byte of it), so a word with
+         such a letter is not found and is shown wrongly in a title
+         or an excerpt of the search, though rightly on its page.
+         This is a known failing.
+
+   3.7.  The dig is the package's own nightly job, with Open
+         Press's configuration in the package's place,
+         /etc/htdig/htdig.conf.  While it runs the old index goes on
+         answering.  Whoever looks after the machine may run it at
+         any time: /usr/bin/rundig -a, as root.
+
+4.  Asking
+
+   4.1.  The search is at /search, for anybody.  Every page links
+         to it from its banner.
+
+   4.2.  Without words the page is a form with one field, "words",
+         of at most 200 characters, sent by GET, so that a search
+         has an address that can be kept and passed on.
+
+   4.3.  A match has all the words.  A word matches itself, whatever
+         its capitals, and what ht://Dig's list of English endings
+         makes of it ("subscriber" finds "subscribers").  There is
+         no "or", "not" or phrase.
+
+   4.4.  A field that is empty or only spaces is no search: the form
+         is shown again.  Characters that are not of ISO 8859-1 are
+         taken as spaces (3.6).
+
+5.  The Answer
+
+   5.1.  The page shows the form again, with the words in it, and
+         under it either that nothing was found, or how many pages
+         match and ten of them, the best first by ht://Dig's
+         reckoning.
+
+   5.2.  Each match is the title of its page as a link to the page,
+         and its excerpt with each of the words found in it marked
+         as strong.  The link is the page's address without the
+         name of the machine, so that it leads to the site by
+         whatever name the reader came.  " - Open Press" at the end
+         of a title (STYLE-1, 3.2) is left off.
+
+   5.3.  With more than ten matches the page says which page of how
+         many this is and links the one before and the one after.
+         The parameter "page" asks for a page; one that is no
+         number, or less than 1, is 1.
+
+   5.4.  Titles and excerpts come from pages, and pages hold what
+         authors typed.  They are escaped as every value is; the
+         only markup in an answer is ours.
+
+   5.5.  When the search engine does not answer, or what it prints
+         cannot be understood, the page says that the search cannot
+         be used at the moment, with status 503, and the fault is
+         an exception to whoever asked the Finder.  An index that
+         has never been dug is such a fault.
+
+6.  Running htsearch
+
+   6.1.  htsearch is a CGI program that can also be run as a
+         program: given no REQUEST_METHOD and one argument, it takes
+         the argument as its query.  The page runs
+
+            /usr/lib/cgi-bin/htsearch 'words=WORDS&page=N'
+
+         directly, not through a shell, with WORDS written as for an
+         address in ISO 8859-1, so that nothing typed can be more
+         than words.
+
+   6.2.  Its templates (ht://Dig's documentation, "Output
+         Templates") are Open Press's and make it print lines for a
+         program to read:
+
+            matches N
+            page N
+            pages N
+            match ADDRESS TITLE EXCERPT       (one a match)
+            end
+
+         ADDRESS, TITLE and EXCERPT are written with $%(...), as
+         for an address, so each is one word of the line whatever
+         it holds.  In the excerpt the words found stand between
+         "{{{" and "}}}", and htsearch is told to make no links of
+         them (add_anchors_to_excerpt).  When nothing is found the
+         answer is "matches 0" and "end".  Lines before "matches"
+         (htsearch begins with a Content-type as for a browser) and
+         empty lines are passed over.  An answer without "end" is
+         no answer (5.5).
+
+   6.3.  ht://Dig keeps the references &amp; &lt; &gt; of a page as
+         they were written; htsearch prints a title so, and an
+         excerpt with its "&" and its quotation marks made
+         references once more.  The reader of the answer therefore
+         turns the references &amp; &lt; &gt; &quot; back into
+         their characters until none is left, and what it has then
+         is text, to be escaped like any other (5.4).  A page that
+         meant to show the five characters "&amp;" shows "&" in the
+         search; nothing worse can come of it.  htsearch cuts an
+         excerpt from its page by characters and may cut inside a
+         reference; the piece left at the beginning or the end of
+         the excerpt is dropped.
+
+   6.4.  The program is given a time, in the wiring, and is stopped
+         when it has had it (5.5).
+
+   6.5.  htsearch as a CGI, at /cgi-bin/htsearch, is refused to
+         everybody by Apache: with our templates it would answer
+         browsers in lines meant for a program.
+
+7.  Not Yet Covered
+
+   The text of the papers themselves.  Searching by author, title,
+   journal or year as such.  A description of each article for
+   other people's indexing programs.  Letters outside ISO 8859-1.
+   Searching within one journal.  Taking a withheld text out of the
+   index before the night.
+@

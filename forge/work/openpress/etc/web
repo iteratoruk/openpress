@@ -134,6 +134,13 @@
   withholdings: { class: "org.openpress.journal.Withholdings",
                   args: [{ ref: "database" }] },
 
+  // The search of what is published (note SEARCH-1): htsearch run as
+  // a program, and the seconds it is given.
+  finder: { class: "org.openpress.search.Finder",
+            args: ["/usr/lib/cgi-bin/htsearch", "20"] },
+  search: { class: "org.openpress.web.Search",
+            args: [{ ref: "finder" }, { ref: "templates" }, { ref: "log" }] },
+
   // With whom each paper of a journal lies (note EDITOR-2).
   listings: { class: "org.openpress.journal.Listings",
               args: [{ ref: "database" }] },
@@ -438,6 +445,8 @@
                           args: ["POST", "/sign-in", { ref: "signIn" }] },
                         { class: "com.iterator.web.Route",
                           args: ["POST", "/sign-out", { ref: "signOut" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/search", { ref: "search" }] },
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/account", { ref: "account" }] },
                         { class: "com.iterator.web.Route",

@@ -27,6 +27,11 @@
 #
 #   the nightly removal of ended sessions is in cron's hands.
 #
+#   the search (note SEARCH-1): ht://Dig's configuration is Open Press's,
+#   a dig of the site as it stands succeeds, the page of the search then
+#   gives the home page for a word of it, with the word marked, and
+#   htsearch as a CGI is refused by Apache.
+#
 #   the program that sends the letters is running, and a job put on the
 #   queue "mail" becomes a letter that Postfix keeps (/var/mail/kept).
 #
@@ -255,3 +260,41 @@ if status != 413 or not headers.getheader("X-Request"):
 sys.exit(0)' || exit 1
 left=`ls /var/lib/openpress/uploads | wc -l`
 test $left -eq 0 || { echo "$left uploads left in /var/lib/openpress/uploads"; exit 1; }
+
+# The search (SEARCH-1).
+grep "org.openpress.search.Finder" /etc/openpress/web >/dev/null || { echo "the wiring has no search"; exit 1; }
+grep "/etc/openpress/search/match.txt" /etc/htdig/htdig.conf >/dev/null 2>&1 || { echo "the configuration of ht://Dig is not that of Open Press"; exit 1; }
+test -f /etc/openpress/search/wrapper.txt || { echo "no templates for htsearch"; exit 1; }
+test -f /var/www/robots.txt || { echo "no /robots.txt"; exit 1; }
+grep "/cgi-bin/htsearch" /etc/apache/openpress.conf >/dev/null || { echo "Apache does not refuse htsearch as a CGI"; exit 1; }
+/usr/bin/rundig -a > /tmp/dig.$$ 2>&1 || { echo "the dig failed:"; tail -5 /tmp/dig.$$; rm -f /tmp/dig.$$; exit 1; }
+rm -f /tmp/dig.$$
+python -c '
+import httplib, string, sys
+
+def asked(path):
+    h = httplib.HTTP("127.0.0.1", 80)
+    h.putrequest("GET", path)
+    h.putheader("Host", "127.0.0.1")
+    h.endheaders()
+    status, message, headers = h.getreply()
+    return status, h.getfile().read()
+
+def fail(why):
+    sys.stderr.write(why + "\n")
+    sys.exit(1)
+
+status, page = asked("/search?words=scholarly")
+if status != 200:
+    fail("the search answered %s" % status)
+if string.find(page, "<li><a href=\"/\">Open Press</a><br>") < 0:
+    fail("the search did not give the home page for a word of it")
+if string.find(page, "<strong>scholarly</strong>") < 0:
+    fail("the word found is not marked in the excerpt")
+status, page = asked("/search?words=xylophone")
+if status != 200 or string.find(page, "No page has all of these words.") < 0:
+    fail("a word that is nowhere was not answered with nothing: %s" % status)
+status, page = asked("/cgi-bin/htsearch?words=scholarly")
+if status != 403:
+    fail("htsearch as a CGI was not refused: %s" % status)
+sys.exit(0)' || exit 1

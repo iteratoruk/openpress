@@ -1,0 +1,15 @@
+# What on this site is not worth a robot's visit: the forms of accounts
+# and of authors, and the search itself.  The journals and their
+# articles are for everybody, robots too.
+User-agent: *
+Disallow: /account
+Disallow: /sign-in
+Disallow: /sign-out
+Disallow: /register
+Disallow: /confirm
+Disallow: /forgotten
+Disallow: /reset
+Disallow: /submit
+Disallow: /review
+Disallow: /search
+Disallow: /cgi-bin/

@@ -2421,3 +2421,126 @@ check now pins:
   of the page.
 - What stands between `<!--htdig_noindex-->` and `<!--/htdig_noindex-->`
   is not indexed (the defaults of `noindex_start` and `noindex_end`).
+
+## 11 December 2026: search, the page and the configuration
+
+Note SEARCH-1 in the module. The reader's side of what step `96-htdig`
+installed.
+
+### Choices taken on our own recommendation
+
+The page of the search is a page of Open Press that runs `htsearch` as a
+program, not `htsearch` answering browsers as a CGI from templates in the
+house style. The second is what the technical lead would have done in an
+afternoon, and it is less code: four template files and a form. It was
+passed over because it makes a second copy of the banner and the head to
+keep in step by hand, puts a page outside `HouseStyleTest`, leaves the
+escaping of titles and excerpts to `htsearch` (which prints a title as
+ht://Dig kept it), and needs the site's outside address written into
+ht://Dig's configuration, since the dig reads `http://localhost/` and the
+reader comes by another name. Run as a program, `htsearch` prints lines
+(`matches N`, `page N`, `pages N`, `match ADDRESS TITLE EXCERPT`, `end`),
+each value written with `$%(...)` so that it is one word of its line;
+`Finder` reads them, takes the machine's name off the address, undoes
+the references and escapes everything again itself. The cost is a
+process started from the web application for every search, and about two
+hundred lines of Java with their tests.
+
+The query reaches `htsearch` as one argument, never through a shell, with
+everything but ASCII letters and digits written as `%XX` in ISO 8859-1;
+what is beyond ISO 8859-1 becomes a space. `Finder` is given a time (20
+seconds in the wiring) and a watching thread destroys the process when it
+is up; `Process.destroy()` was not known to work on this JDK until the
+test showed it does.
+
+The configuration is the package's own file, `/etc/htdig/htdig.conf`,
+replaced by the module's `etc/htdig.conf` at each install (the package's
+kept once as `.orig`), so that the package's nightly `rundig -a` from
+`cron.daily` is the dig and nothing of ours runs it. A configuration of
+our own elsewhere would have left the package's job digging `localhost`
+by its defaults every night into an index that `/cgi-bin/htsearch` would
+then serve.
+
+An article is one match: the pages of a single correction, of the
+retraction and of the passing ask `noindex` in a `meta` element, the
+period's own way and one that outside robots obey too. The first design
+excluded addresses by a pattern in ht://Dig's configuration, which
+matches anywhere in an address and would have hidden a journal whose
+code began with the same letters.
+
+The banner has a link, "Search", and the home page no form of its own.
+
+When `htsearch` cannot be run, runs out of time or prints what cannot be
+read, the page says "The search cannot be used at the moment." with
+status 503 and the fault goes to the log as a warning; an index that has
+never been dug is such a fault, so a fresh machine says this until its
+first dig.
+
+### Known and left
+
+The machine of this reconstruction is shut down between sessions, so the
+package's job at 06:25 never runs here: after publishing something in a
+trial, run `/usr/bin/rundig -a` as root (step 99's check also digs).
+Characters beyond ISO 8859-1 are damaged in the search's titles and
+excerpts (the note's 3.6). Nothing takes a withheld text out of the index
+before the night, by decision.
+
+### Red before green
+
+`FinderTest` 7 of 8 against a `Finder` that found nothing (the eighth,
+"nothing found is an answer", passed for the wrong reason);
+`SearchPagesTest` 7 of 7 against an action that answered 404, `robots.txt`
+not yet written. Not seen red: the assertion that the fault is logged,
+added to the page's test with the constructor's third argument just
+before the implementation, and the two new tests of `HouseStyleTest`
+(the marks round banner and foot, and the three pages that ask not to be
+indexed). Green at the first run: `FinderTest` 8, `SearchPagesTest` 7,
+`HouseStyleTest` 15 with 126 pages. Step 99's check, given the search,
+failed with "the wiring has no search" before the install.
+
+### Built, installed and tried
+
+The whole module built with its tests through `scripts/provision.sh`, 85
+test classes in 1316 s, and step 99 installed it and passed its check:
+the dig of the site as it stood, the home page found for "scholarly" with
+the word marked, nothing for a word that is nowhere, and 403 for
+`/cgi-bin/htsearch`.
+
+Tried from the host through Apache on the articles of the earlier trials.
+"railway shares" gives the first article and the issue; "Kellaway" gives
+his article, under its title "Retracted: A Third Count of the
+Subscribers", and the issue, and neither of his withdrawn papers, which
+no stranger is given; "retract" finds "Retracted" and "retracted" by the
+endings; "withheld" gives the article with the press's sentence as its
+excerpt. The abstract of the withheld article was never in this index,
+because the first dig came after the withholding: the case the user
+decided on, an index that still holds an abstract for the rest of a day,
+has not been seen here. `/robots.txt` is served, and `/search.html`, the
+package's sample, is gone.
+
+The trial showed two things no test had. With a named anchor before a
+word found, `htsearch` makes the word a link to the anchor inside the
+excerpt (`<a href="http://localhost/works/1999.1/0004#retraction">`):
+`Finder` escaped it, so the page showed the markup as text, with the
+machine's own name in it. `add_anchors_to_excerpt: no` in the
+configuration stops it. And `htsearch` cuts an excerpt from its page by
+characters, so one began `...;quot; calls it schematic`: the tail of a
+reference. `Finder` now drops the piece of a reference left at the
+beginning or the end of an excerpt (SEARCH-1, 6.3); its test was seen to
+fail first (1 of 9) and then pass, with the page's tests (7).
+
+### Finished the next day
+
+The whole build with that last change was stopped on the evening of
+11 December 2026 so that the guest could be shut down, and nothing of the
+search went into CVS that night. On 12 December 2026 the module was
+built whole again with its tests, 85 classes in 1261 s, and installed;
+after `rundig -a` the search for "Whitcombe" through Apache gave both
+articles with "Signed by Hannah Whitcombe" in plain words, the name
+strong, no `localhost`, no escaped markup, and the second excerpt
+beginning "... calls it schematic". "railway shares", "withheld" and a
+word that is nowhere answered as before, and `/cgi-bin/htsearch` 403.
+An excerpt cut just before a full stop begins with four dots, ht://Dig's
+three and the text's own; left. Then one CVS commit of the fifteen new
+files, each named to `cvs add`, and the eight changed ones; no `?` left
+afterwards; the mirror has 527 history files.

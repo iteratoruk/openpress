@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.11.11.45.02;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.04.14.59.09;	author miles;	state Exp;
@@ -15,11 +20,34 @@ desc
 @@
 
 
+1.2
+log
+@Search of what is published (note SEARCH-1).  ht://Dig digs the pages a
+stranger is given each night, with our configuration in the place of its
+package's own; the page /search runs htsearch as a program, never
+through a shell, reads the lines our templates make it print and sets
+them in the house style: ten matches a page, the words found made
+strong.  The banner links it.  Banner and foot stand between ht://Dig's
+marks so that their words are not indexed; robots.txt names the forms;
+the pages of a single correction, of the retraction and of the passing
+ask not to be indexed, so that an article is one match.  When the engine
+does not answer the page says so with status 503 and the log says why.
+install puts the configuration and the templates in place.
+@
+text
+@<!--htdig_noindex-->
+<hr>
+<address>Open Press: scholarly journals, free to read.</address>
+<!--/htdig_noindex-->
+@
+
+
 1.1
 log
 @The house style (note STYLE-1): every page is valid HTML 4.01 Strict, readable in Lynx, and meets the priority 1 and 2 checkpoints of the W3C's accessibility guidelines.  One style sheet, served by Apache; a banner and foot shared by every page; a home page at /.  HouseStyleTest holds each page to the note with nsgmls and lynx.
 @
 text
-@<hr>
-<address>Open Press: scholarly journals, free to read.</address>
+@d1 1
+d4 1
 @
+

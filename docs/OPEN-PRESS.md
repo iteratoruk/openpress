@@ -186,7 +186,7 @@ the guest and run there at least once.
 | Typesetting | teTeX with pdfTeX and dvips | `tetex-base` 1.0-10, `tetex-bin` 1.0.6-7 (has `pdftex`, `pdflatex`, `dvips`, `bibtex`), `tetex-extra` 1.0-10 | Installed (step `89-tex`) |
 | PostScript | GNU Ghostscript, not Aladdin | `gs` 5.10-10.1 (GNU); `gs-aladdin` 5.50-8 in non-free | `gs` and `gsfonts` installed (step `89-tex`) |
 | Images | ImageMagick | `imagemagick` 4.2.8-9 | Not installed |
-| Search | ht://Dig 3.1 | `htdig` 3.1.5-2.0potato.1 | Not installed |
+| Search | ht://Dig 3.1 | `htdig` 3.1.5-2.0potato.1 (upstream's release of 25 February 2000; January's was 3.1.4), `htdig-doc` | Installed (step `96-htdig`) |
 | Mail | Postfix | `postfix` 0.0.19991231pl11-2, the snapshot of 31 December 1999. Potato's usual mail system, `exim` 3.12, is not installed either | Installed (step `86-postfix`), unable to send to another machine: mail for an outside address is kept in `/var/mail/kept` |
 | Version control | CVS 1.10 | `cvs` 1.10.7-9 | Installed; no repository yet |
 | C compiler and make | not stated | `gcc` 2.95.2-13.1, `binutils` 2.9.5.0.37-1, `make` 3.79.1-1.potato.1, `libc6-dev` 2.1.3-20 | Installed |
@@ -550,6 +550,31 @@ of 1.0.0 **(proposed)**. Journals and issues have contents pages.
 
 **Search.** ht://Dig indexes the public pages each night, and the site's search
 form passes queries to it. PostgreSQL 6.5 has no text search of its own.
+
+Decided 11 December 2026 (note SEARCH-1): the search is at `/search`, linked
+from every page's banner, one field of words sent by GET; a match has all
+the words, a word being itself or one of ht://Dig's English endings of it,
+and the answer is ten matches a page, each the title of its page as a link
+and an excerpt with the words found marked. ht://Dig digs what a stranger
+is given, from the home page by links: the journals, their issues and the
+articles with abstracts, corrections and retractions. The papers
+themselves, being PDF, are not indexed. The banner and foot of every page
+stand between ht://Dig's marks and are not indexed; `/robots.txt` tells
+every robot which addresses are forms; the pages of one correction, of the
+retraction and of the terms as signed ask in their heads not to be
+indexed, so an article is one match. The dig is the package's own nightly
+job with Open Press's configuration in `/etc/htdig/htdig.conf`. **The
+index is therefore a night behind the site, also for a text the press
+withholds** (the user's decision, against our recommendation of digging
+again as the press withholds): the article's page says so at once, and
+the search's excerpts follow at the night's dig. The reader is answered by
+a page of Open Press, not by ht://Dig's: the page runs `htsearch` as a
+program, whose templates make it print lines for a program to read, and
+sets them in the house style; `htsearch` as a CGI is refused by Apache.
+ht://Dig 3.1 knows ISO 8859-1 only: a word with a letter beyond it is not
+found and is shown wrongly in the search's titles and excerpts, though
+rightly on its page, which is the known failing of 1.0.0 named in
+section 3.
 
 **Identifiers.** Every work receives a handle. In the story these are issued
 under a prefix assigned by CNRI and resolved by a handle server on `mx`. Here

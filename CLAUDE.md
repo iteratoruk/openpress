@@ -270,8 +270,8 @@ downloads) instead of leaving them for later.
 
 ## Current state
 
-Update this section as the project moves. Last updated 11 December 2026
-(the editors' list divided by who must act).
+Update this section as the project moves. Last updated 12 December 2026
+(search finished and committed).
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
@@ -1323,6 +1323,42 @@ Update this section as the project moves. Last updated 11 December 2026
   words.
   `HouseStyleTest` has 119 pages. Step 99's check looks for the table
   `op_withholding` and `Withholdings` in the wiring.
+- **Search** (note `openpress/doc/search.txt`, SEARCH-1, 11 December
+  2026; package `org.openpress.search`). Step `96-htdig` installs
+  potato's ht://Dig 3.1.5 and `htdig-doc` (its maintainer script asks a
+  question that `apt-get` cannot answer: the step finishes it with `echo
+  n | dpkg --configure htdig`, runs `/usr/sbin/htdigconfig` and removes
+  the sample `/var/www/search.html`; `provision/checks/htdig.sh` digs two
+  pages of `~miles/public_html` and pins how 3.1.5 writes its answers).
+  The module's `install` makes `/etc/htdig/htdig.conf` Open Press's
+  (`etc/htdig.conf`; the package's kept as `.orig`; `locale: en_GB` so
+  that Latin-1 letters belong to their words) and puts `etc/search/*.txt`
+  in `/etc/openpress/search`: templates that make `htsearch` print
+  `matches N`, `page N`, `pages N`, `match ADDRESS TITLE EXCERPT` (each
+  written with `$%(...)`, words found between `{{{` and `}}}`) and `end`.
+  `Finder(command, secondsToWait).find(words, page)` runs
+  `/usr/lib/cgi-bin/htsearch 'words=...&page=N'` **as a program, never
+  through a shell**, and gives a `Found` (total, page, pages, `Match`es
+  with `path`, `title`, `excerptHtml`); a `SearchException` when the
+  program cannot be run, overruns or prints what cannot be read. Page:
+  `Search(finder, templates, log)` at `/search` (GET; parameters `words`,
+  at most 200 characters, and `page`; 503 and a warning in the log when
+  the engine does not answer); template `search/search.html`; the banner
+  links it. **The banner and foot stand between `<!--htdig_noindex-->`
+  marks**; `static/robots.txt` names the forms; `work/passed.html`,
+  `correction.html` and `retraction.html` carry `<meta name="robots"
+  content="noindex">`. Apache refuses `/cgi-bin/htsearch`
+  (`openpress.conf`, written by step 99). The dig is the package's
+  `/etc/cron.daily/htdig` (`rundig -a`, as root, into
+  `/var/spool/htdig`); **this machine is off at night, so run
+  `/usr/bin/rundig -a` as root after publishing in a trial**. **The index
+  is a night behind, also for a text the press withholds** (the user's
+  decision). ht://Dig 3.1 keeps one byte a character: letters beyond
+  ISO 8859-1 are damaged in the search's titles and excerpts. Tests use
+  `test/org/openpress/search/htsearch.sh` in the place of `htsearch`
+  (`FinderTest.program()`). `HouseStyleTest` has 126 pages. Step 99's
+  check digs, searches through Apache and expects 403 from the CGI. Not
+  done: the text of the PDFs, fields, a description for other robots.
 - In the installed database (trial of 10 December 2026) Robert Kellaway
   has two withdrawn papers: `1999.1/0002`, which he withdrew himself
   after Grace Hopper (`Grace.Hopper@example.invalid`) had agreed to
@@ -1358,7 +1394,7 @@ Update this section as the project moves. Last updated 11 December 2026
   6 December 2026): JUnit 2 keeps every test object of a class, with what
   its `setUp` made, until the class is done, about 2 MB a test in
   `openpress`'s page tests, and a class of seventeen ran out of the default
-  heap. A whole build is now 83 test classes and takes about twenty minutes.
+  heap. A whole build is now 85 test classes and takes about twenty minutes.
 - A session of many builds bloats `openpress_test` by about 45 MB a build
   (measured 6 December 2026), and 6.5's vacuum does not shrink the
   catalogue's indexes: recreate it when test classes take over half a

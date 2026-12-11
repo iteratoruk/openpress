@@ -1,9 +1,14 @@
-head	1.21;
+head	1.22;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.22
+date	2026.12.11.11.45.02;	author miles;	state Exp;
+branches;
+next	1.21;
 
 1.21
 date	2026.12.11.00.54.14;	author miles;	state Exp;
@@ -115,16 +120,19 @@ desc
 @@
 
 
-1.21
+1.22
 log
-@The editors' list of a journal is divided by who must act next
-(note EDITOR-2): each paper lies with its editors, its reviewers,
-its author or nobody, worked out from what is stored whenever the
-list is asked for, and its line gives its state and what is owed.
-A paper of the reader's own is put apart and says nothing of its
-review.  Nothing new is kept; the wiring gains the component
-listings, and ShowSubmissions takes it in place of the submissions
-and typesettings.
+@Search of what is published (note SEARCH-1).  ht://Dig digs the pages a
+stranger is given each night, with our configuration in the place of its
+package's own; the page /search runs htsearch as a program, never
+through a shell, reads the lines our templates make it print and sets
+them in the house style: ten matches a page, the words found made
+strong.  The banner links it.  Banner and foot stand between ht://Dig's
+marks so that their words are not indexed; robots.txt names the forms;
+the pages of a single correction, of the retraction and of the passing
+ask not to be indexed, so that an article is one match.  When the engine
+does not answer the page says so with status 503 and the log says why.
+install puts the configuration and the templates in place.
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -262,6 +270,13 @@ text
   // 1999.1/0001 'what the press says in the place of the text'.
   withholdings: { class: "org.openpress.journal.Withholdings",
                   args: [{ ref: "database" }] },
+
+  // The search of what is published (note SEARCH-1): htsearch run as
+  // a program, and the seconds it is given.
+  finder: { class: "org.openpress.search.Finder",
+            args: ["/usr/lib/cgi-bin/htsearch", "20"] },
+  search: { class: "org.openpress.web.Search",
+            args: [{ ref: "finder" }, { ref: "templates" }, { ref: "log" }] },
 
   // With whom each paper of a journal lies (note EDITOR-2).
   listings: { class: "org.openpress.journal.Listings",
@@ -568,6 +583,8 @@ text
                         { class: "com.iterator.web.Route",
                           args: ["POST", "/sign-out", { ref: "signOut" }] },
                         { class: "com.iterator.web.Route",
+                          args: ["GET", "/search", { ref: "search" }] },
+                        { class: "com.iterator.web.Route",
                           args: ["GET", "/account", { ref: "account" }] },
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/forgotten", { ref: "forgotten" }] },
@@ -586,6 +603,23 @@ text
                           args: ["POST", "/reset/:reset", { ref: "reset" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }
+@
+
+
+1.21
+log
+@The editors' list of a journal is divided by who must act next
+(note EDITOR-2): each paper lies with its editors, its reviewers,
+its author or nobody, worked out from what is stored whenever the
+list is asked for, and its line gives its state and what is owed.
+A paper of the reader's own is put apart and says nothing of its
+review.  Nothing new is kept; the wiring gains the component
+listings, and ShowSubmissions takes it in place of the submissions
+and typesettings.
+@
+text
+@d137 7
+d448 2
 @
 
 

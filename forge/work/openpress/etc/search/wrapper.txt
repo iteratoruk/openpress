@@ -1,0 +1,5 @@
+matches $(MATCHES)
+page $(PAGE)
+pages $(PAGES)
+$(HTSEARCH_RESULTS)
+end

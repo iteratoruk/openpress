@@ -20,6 +20,9 @@
 #   puts the files Apache serves as they are (the style sheet) under
 #     its document root, /var/www;
 #   puts cron's instructions in /etc/cron.d/openpress;
+#   makes ht://Dig's configuration Open Press's, keeping the package's
+#     own as /etc/htdig/htdig.conf.orig, and puts the templates by
+#     which htsearch answers in /etc/openpress/search (SEARCH-1);
 #   puts the wirings of the programs that send the letters and that
 #     typeset the papers in /etc/openpress/mail and typeset the first
 #     time, and their scripts in /etc/init.d/openpress-mail and
@@ -129,6 +132,23 @@ if [ -d /etc/cron.d ]; then
     cp $HERE/etc/cron /etc/cron.d/openpress
     chown root.root /etc/cron.d/openpress
     chmod 644 /etc/cron.d/openpress
+fi
+
+# The search (note SEARCH-1): what ht://Dig digs each night, from its
+# package's own cron job, and how htsearch answers Open Press.
+if [ -d /etc/htdig ]; then
+    if [ ! -f /etc/htdig/htdig.conf.orig ]; then
+        cp -p /etc/htdig/htdig.conf /etc/htdig/htdig.conf.orig
+    fi
+    cp $HERE/etc/htdig.conf /etc/htdig/htdig.conf
+    mkdir -p /etc/openpress/search
+    cp $HERE/etc/search/*.txt /etc/openpress/search/
+    chown -R root.root /etc/htdig/htdig.conf /etc/openpress/search
+    chmod 755 /etc/openpress/search
+    chmod 644 /etc/htdig/htdig.conf /etc/openpress/search/*.txt
+else
+    echo "ht://Dig is not installed here: the search will say that it"
+    echo "cannot be used."
 fi
 
 # The sending of letters and the typesetting: started with the machine,

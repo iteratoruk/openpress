@@ -59,6 +59,12 @@ RewriteCond %{REQUEST_URI} !^/(examples|icons|cgi-bin|doc)/
 RewriteCond %{REQUEST_URI} !^/~
 RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} !-f
 RewriteRule ^/(.*)$ /openpress/$1 [PT]
+# htsearch answers Open Press, which runs it as a program; as a CGI it
+# would answer browsers in lines meant for a program, and is refused.
+<Location /cgi-bin/htsearch>
+order allow,deny
+deny from all
+</Location>
 CONF
 SCRIPT
 )"

@@ -720,6 +720,25 @@ public class HouseStyleTest extends TestCase {
         Request ownReader = new Request("r", "GET", "/", atList);
         SignedIn.signIn(ownReader.beginSession(), ada);
         page("submissions, with one's own", divided.answer(ownReader));
+
+        // The search (SEARCH-1), with a script in the place of htsearch.
+        Search search = new Search(new org.openpress.search.Finder(
+                org.openpress.search.FinderTest.program(), 20), templates,
+                new com.iterator.commons.log.Log("web",
+                        com.iterator.commons.log.Level.INFO,
+                        new com.iterator.commons.log.Destination[0]));
+        page("search", search.answer(new Request("r", "GET", "/search",
+                fields(new String[] {}))));
+        page("search, found", search.answer(new Request("r", "GET",
+                "/search", fields(new String[] { "words", "railway" }))));
+        page("search, a later page", search.answer(new Request("r", "GET",
+                "/search", fields(new String[] { "words", "railway",
+                                                 "page", "2" }))));
+        page("search, nothing found", search.answer(new Request("r", "GET",
+                "/search", fields(new String[] { "words",
+                                                 "turnips <b> & \"so\"" }))));
+        page("search, out of order", search.answer(new Request("r", "GET",
+                "/search", fields(new String[] { "words", "anything" }))));
     }
 
     private Manuscript paper() {
@@ -770,7 +789,43 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(121, names.size());
+        assertEquals(126, names.size());
+    }
+
+    /** SEARCH-1, 3.5, 4.1 */
+    public void testBannerAndFootAreMarkedAsNotToBeIndexed() {
+        for (int i = 0; i < names.size(); i++) {
+            String name = (String) names.get(i);
+            String text = text(name);
+            assertEquals(name, 2, count(text, "<!--htdig_noindex-->"));
+            assertEquals(name, 2, count(text, "<!--/htdig_noindex-->"));
+            int banner = text.indexOf("<div class=\"banner\">");
+            int search = text.indexOf("<li><a href=\"/search\">Search</a></li>");
+            int foot = text.indexOf("<address>");
+            assert(name + ": the banner", text.indexOf("<!--htdig_noindex-->")
+                   < banner && banner < search
+                   && search < text.indexOf("<!--/htdig_noindex-->"));
+            assert(name + ": the foot",
+                   text.lastIndexOf("<!--htdig_noindex-->") < foot
+                   && foot < text.lastIndexOf("<!--/htdig_noindex-->"));
+        }
+    }
+
+    /** SEARCH-1, 3.4 */
+    public void testThreePagesOfAnArticleAskNotToBeIndexed() {
+        String meta = "<meta name=\"robots\" content=\"noindex\">";
+        String[] unindexed = { "passed, published", "correction, published",
+                               "retraction" };
+        for (int i = 0; i < unindexed.length; i++) {
+            assert(unindexed[i], text(unindexed[i]).indexOf(meta) > 0
+                   && text(unindexed[i]).indexOf(meta)
+                      < text(unindexed[i]).indexOf("</head>"));
+        }
+        String[] indexed = { "home", "work, published", "work, retracted",
+                             "issue, retracted", "search, found" };
+        for (int i = 0; i < indexed.length; i++) {
+            assert(indexed[i], text(indexed[i]).indexOf(meta) < 0);
+        }
     }
 
     /** 3.1 */

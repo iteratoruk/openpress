@@ -1,0 +1,56 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Search - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Search</h1>
+
+<form method="get" action="/search">
+<p><label for="words">Words to look for</label>
+<input type="text" name="words" id="words" size="40" maxlength="200" value="${words}">
+<input type="submit" value="Search"></p>
+</form>
+
+#if unavailable
+<p><strong>The search cannot be used at the moment.</strong>
+Please try it again later.</p>
+#elseif found
+#if found.total == 0
+<p>No page has all of these words.</p>
+#else
+#if found.total == 1
+<p>1 page has all of these words.</p>
+#else
+<p>${found.total} pages have all of these words.</p>
+#end
+<ul>
+#each match in found.matches
+<li><a href="${match.path}">${match.title}</a><br>
+$!{match.excerptHtml}</li>
+#end
+</ul>
+#if found.pages > 1
+<p>Page ${found.page} of ${found.pages}.
+#if before
+<a href="${before}">The page before</a>
+#end
+#if after
+<a href="${after}">The next page</a>
+#end
+</p>
+#end
+#end
+#else
+<p>The search gives the pages of the journals that have every word
+you type: titles, authors, abstracts, corrections.  The papers
+themselves are not searched, and what was published today can be
+looked for tomorrow.</p>
+#end
+
+#include site/foot.html
+</body>
+</html>
