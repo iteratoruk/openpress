@@ -691,6 +691,20 @@ that turn out to be one person. Until the second, an editor can name a
 co-author who has an account but no handle only by making a new record of
 them, which the third note will then have to join to their own.
 
+Decided 11 December 2026 for the second note (the user's, on our
+recommendation in all four; `openpress/doc/identity-2.txt`, IDENT-2). The
+submitter **proposes** on a page of their own, at the address where the
+editors identify, from acceptance and after publication; not on the
+submission form and not while passing for press. An account-holder may
+**claim** only a name that stands identified with nobody; the editor
+confirms by identifying. A record an editor made without the person is
+claimed whole, and the confirmation is a **statement that two records are
+one person**, so that neither handle stops leading somewhere; nothing else
+is joined before the third note. An **objection** ("that is not me")
+stops the identification being shown at once, and an editor then sets it
+aside or upholds it with a reason; an upheld one cannot be objected to
+again through the program.
+
 **Mail.** All outgoing mail is queued and sent by Postfix. In this
 reconstruction mail is delivered locally only and never leaves the machine.
 Postfix's `master.cf` has no SMTP client, so no program on the machine can

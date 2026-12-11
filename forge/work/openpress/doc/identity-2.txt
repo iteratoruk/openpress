@@ -1,0 +1,193 @@
+Open Press                                                      Miles
+Note: IDENT-2                                            January 2000
+
+
+         Proposals, Claims and Objections About Who an Author Is
+
+
+Status of this Note
+
+   This note says how the submitter of a paper tells the editors who
+   its authors are, how a person says that a name in a byline is
+   theirs, how a person says that it is not, and how a record made
+   without a person is joined to that person.  It is the second of
+   the notes on identity and rests on the first (IDENT-1).  Comments
+   to the author.
+
+1.  Purpose
+
+   By the first note an editor says who each author of a published
+   article is, and has nothing to go on but the byline.  The people
+   who know are the one who sent the paper in and the authors
+   themselves.  This note lets each of them say what they know, and
+   leaves the saying of who is who with the editors, as it was: a
+   proposal and a claim identify nobody.
+
+   One thing a person may do without an editor: say that an
+   identification of them is wrong.  A page that says in public that
+   somebody wrote what they did not write is a harm to them for as
+   long as it is shown, so it stops being shown at once, and the
+   editors then decide.
+
+2.  Requirements Words
+
+   MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
+
+3.  What the Submitter Proposes
+
+   3.1.  The submitter of a work may propose who its authors are
+         while the work is accepted, passed for press or published,
+         and nobody else may.
+
+   3.2.  A proposal is about one name in the byline of the latest
+         revision of the work, and is one of:
+
+            the submitter themselves;
+
+            the person of a handle (IDENT-1, 3);
+
+            a person the press has no record of, with the name as
+            the submitter would have the press write it, at most
+            200 characters;
+
+            nobody, which takes back what was proposed before.
+
+   3.3.  A proposal is never changed or deleted; the latest about a
+         name of a revision is the one that stands.  A final copy
+         sent afterwards (PRESS-1) is another revision, and nothing
+         proposed of the earlier one is carried to it: the submitter
+         is told so and says again.
+
+   3.4.  A proposal is refused, with words for the submitter, when
+         the handle is that of no person, when the name is lacking
+         or too long, when the same person is already proposed for
+         another name of the byline, and when it is what stands
+         already.
+
+   3.5.  A proposal identifies nobody, gives nobody a handle, and
+         nobody is written to.  Where the editors of the work
+         identify its authors (IDENT-1, 7) each name is shown with
+         what is proposed of it, and its form is set to that until
+         the editor chooses otherwise.
+
+   3.6.  The submitter proposes at the address at which the editors
+         identify, /works/PREFIX/NUMBER/authors, which shows each of
+         them their own page.  The record on the page of the work
+         leads the submitter there, and so does the letter that says
+         the article is published.
+
+4.  What a Person Claims
+
+   4.1.  Whoever holds an account may claim that a name in the
+         byline of a published article is theirs, if the name stands
+         identified with nobody, and unless
+
+            a claim of that name is waiting for the editors;
+
+            a claim of theirs of that name was declined before;
+
+            they are identified with another name of the article, or
+            have a claim of one waiting.
+
+   4.2.  A claim identifies nobody.  Each editor of the work is told
+         of it by letter.
+
+   4.3.  The editors of the work answer where they identify its
+         authors: the form of the name offers the claimant, and
+
+            to identify the name with the claimant confirms the
+            claim;
+
+            to identify it with anybody else, or to choose nobody,
+            declines it.
+
+         The claimant is told the answer by letter, and not why.  A
+         claimant who is confirmed is given a handle if they had
+         none (IDENT-1, 3.1), which is how a person who has written
+         with the submitter comes to have one.
+
+   4.4.  A claim and its answer are never changed or deleted.
+
+   4.5.  A person claims at /works/PREFIX/NUMBER/claim, which lists
+         the names of the byline and offers a button for each that
+         the reader may claim.  A reader who is not signed in is
+         sent to sign in and back.  The page of an article that has
+         a name identified with nobody leads there.
+
+5.  What a Person Objects To
+
+   5.1.  A person who holds an account and stands identified with a
+         name in a byline may object that it is not them, with or
+         without words for the editors (at most 1,000 characters),
+         once for each identification.
+
+   5.2.  From the objection until an editor answers it, the
+         identification is not shown: the name in the byline is not
+         a link, and the article is not listed on the page of the
+         person.
+
+   5.3.  Each editor of the work is told by letter.  An editor of
+         the work answers where they identify its authors, either
+
+            setting the identification aside, which is to identify
+            the name with nobody or with somebody else; or
+
+            upholding it, with the reason in words (at most 1,000
+            characters), after which it is shown again.
+
+   5.4.  The person is told the answer by letter, with the reason
+         if it was upheld.  An identification that was upheld cannot
+         be objected to again here; whoever still disputes it writes
+         to the editors.
+
+   5.5.  An objection and its answer are never changed or deleted.
+
+   5.6.  A person objects at
+         /works/PREFIX/NUMBER/authors/PLACE/objection.  A reader who
+         is not signed in is sent to sign in and back.  The letter
+         that tells a person they have been identified (IDENT-1,
+         4.7) gives this address, and so does the person's own page
+         when it is they who read it.
+
+6.  A Record Made Without the Person
+
+   6.1.  An editor who identifies a name with "a new person" makes a
+         record that has no account.  When that person later holds
+         an account they are two records.  The holder of an account
+         may claim that such a record is themselves, unless a claim
+         of it is waiting, a claim of theirs of it was declined, or
+         the record and they are identified with two names of one
+         article.
+
+   6.2.  An editor of any work in which the record stands identified
+         answers.  To confirm is to state that the two records are
+         one person; the statement is never changed or deleted, and
+         a record is stated to be the same as one person at most.
+
+   6.3.  From then on the handle of the record and the handle of the
+         person, if they have one, both lead to one page, which
+         lists what both were identified with; the address of the
+         later handle sends the reader on to the earlier.  No handle
+         stops leading somewhere (IDENT-1, 3.3).  An identification
+         made afterwards by either handle is of the one person.
+
+   6.4.  A person claims a record, and an editor answers, at
+         /people/PREFIX/NUMBER/claim.  The page of a record that has
+         no account leads a signed-in reader there.
+
+   6.5.  Nothing else is joined by this note: two records of which
+         neither has an account, or both have, wait for the third.
+
+7.  Tables
+
+   op_proposal; op_claim and op_claim_outcome; op_objection and
+   op_objection_outcome; op_record_claim, op_record_claim_outcome
+   and op_same_person.  None is ever changed or deleted from.
+
+8.  Not Yet Covered
+
+   Inviting an author by letter to say who they are, which is the
+   better evidence and needs their address.  A person without an
+   account who objects (they answer the letter of the press, or
+   write).  Taking back a claim.  Two records neither or both of
+   which have an account (IDENT-3).

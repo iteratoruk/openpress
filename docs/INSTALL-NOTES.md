@@ -3091,3 +3091,47 @@ letters were sent, one an identification, so Kellaway got two (read in
 
 One CVS commit, fourteen new files in three new directories, no `?` left;
 564 history files in the mirror.
+
+## 11 December 2026: identity, the decisions for the second note (IDENT-2)
+
+Four questions were put to the user by interest group and our
+recommendation was taken in each.
+
+**Where the submitter proposes.** On the submission form (the founder and
+the preprint-minded: the graph fills from the first day; against it the
+DBA, since a proposal is about a place in one revision's byline and
+bylines change, the charity's secretary, since statements about third
+parties would be held for papers never published, and the technical lead,
+since it touches the most fragile form there is); on the page of passing
+for press (the managing editor: names are settled at proof; against it
+that the page is a signing and a proposal is not part of what is signed);
+**a page of its own from acceptance and after publication** (taken).
+Hindsight: what a submitter says of themselves proved reliable and what
+they type of their co-authors did not.
+
+**What an account-holder may claim.** Any name of any published article;
+**only a name that stands with nobody** (taken: one path a case, and a
+standing identification is contested by objection); by invitation only,
+through a link sent to an address (the sysadmin, the architect and the
+secretary: the only real evidence; a slice of its own, left for later).
+
+**A record an editor made.** Left to the third note, with the old handle
+leading nowhere meanwhile; or **a statement of sameness brought forward
+for this one case**, an account-holder's person and one record without an
+account (taken, for the architect's and the library adviser's reason: a
+handle that stops leading anywhere is the one thing a handle must not do).
+
+**What an objection does.** Takes effect at once and finally (the
+secretary: the person is the authority on who they are not; against it the
+managing editor: an author could drop a retracted article from their
+page); nothing until an editor answers (the editor, the DBA and the
+technical lead; against it that a false statement stays public meanwhile);
+**suspended at once, the editor's answer final** (taken).
+
+Consequences drawn in the note without asking, each the user's to
+reverse: one claim waits on a name at a time, and a declined claimant does
+not claim that name again; a proposal is of a revision and is not carried
+to a final copy sent after it; an editor declines a claim by choosing
+"nobody" or by identifying somebody else; an objection may carry words but
+need not; whoever answers a claim of a record is an editor of any work the
+record stands identified in.
