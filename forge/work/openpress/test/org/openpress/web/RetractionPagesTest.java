@@ -181,6 +181,8 @@ public class RetractionPagesTest extends TestCase {
                     retractions,
                     new org.openpress.journal.Withholdings(scratch.database()),
                     new org.openpress.citation.Citations(scratch.database()),
+                    new org.openpress.identity.Identities(scratch.database(),
+                            "1999.2"),
                     accounts, typesettings, templates);
             journals.found("stubbs", "The Stubbs Review");
             stubbs = journals.named("stubbs");

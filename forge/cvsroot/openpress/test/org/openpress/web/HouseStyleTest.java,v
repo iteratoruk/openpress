@@ -1,9 +1,14 @@
-head	1.22;
+head	1.23;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.23
+date	2026.12.11.18.31.48;	author miles;	state Exp;
+branches;
+next	1.22;
 
 1.22
 date	2026.12.11.16.11.06;	author miles;	state Exp;
@@ -120,20 +125,25 @@ desc
 @@
 
 
-1.22
+1.23
 log
-@Citations between works held here (note CITE-3).  A typesetting
-records, with itself, the handles that its references name (table
-op_cited_handle, change 18, never changed).  A published article cites
-a work when the proof that was passed for press names the handle of
-that work; nothing more is stored, and the citation is read afresh.
-The page of an article lists under "Cited by" the published articles
-that cite it, a retracted one marked, one whose text is withheld left
-out, and the list is kept out of the index of the search.  In the list
-of references, a reference that names a published article here is
-followed by a link to it.  The page of a work is given the citations;
-both wirings have their statements.  The house style test has 129
-pages.
+@Persons and the authors of published articles (note IDENT-1).  A
+person is the record the press keeps of a human being, with or without
+an account.  The editors of a published work say which person each name
+of its byline is: its submitter, the person of a handle, a new person,
+or nobody; a later identification takes the place of an earlier, and
+nothing is changed (tables op_identification and op_person_handle,
+change 19).  A person is given a handle, under a prefix for people that
+is not that of the works, when first identified.  The byline of an
+article links an identified name to the page of its person,
+/people/PREFIX/NUMBER, which lists what that person has published here;
+/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
+person with an account is told by letter.  The page of a work is given
+the identities.  The house style test has 134 pages.
+
+The scratch database of the tests is now made once a test and not once
+for each thing a test makes: every making read all the statement files
+again, and a class of seventeen page tests ran out of memory.
 @
 text
 @/*
@@ -358,6 +368,8 @@ public class HouseStyleTest extends TestCase {
                     new org.openpress.journal.Retractions(scratch.database()),
                     new org.openpress.journal.Withholdings(scratch.database()),
                     new org.openpress.citation.Citations(scratch.database()),
+                    new org.openpress.identity.Identities(scratch.database(),
+                            "1999.2"),
                     accounts,
                 typesettings, templates);
         page("work", showWork.answer(browser.with(named)));
@@ -673,6 +685,36 @@ public class HouseStyleTest extends TestCase {
                 new Request("r", "GET", "/", named)));
         page("work, published, for its author",
              showWork.answer(authorLooking));
+
+        // Who its authors are (IDENT-1): Grace Hopper says, for the
+        // editors.
+        org.openpress.identity.Identities identities =
+            new org.openpress.identity.Identities(scratch.database(),
+                                                  "1999.2");
+        IdentifyAuthors identifyAuthors = new IdentifyAuthors(works,
+                submissions, identities, accounts, templates);
+        Request identifyingLooking = new Request("r", "GET", "/", named);
+        SignedIn.signIn(identifyingLooking.beginSession(), grace);
+        Request identifying = new Request("r", "POST", "/", named);
+        SignedIn.signIn(identifying.beginSession(), grace);
+        page("authors", identifyAuthors.answer(identifyingLooking));
+        page("authors, refused", identifyAuthors.answer(identifying.with(
+                fields(new String[] {
+                    "token", token(identifyAuthors.answer(identifying)),
+                    "place", "2", "who", "handle",
+                    "handle", "1999.2/<9>", "name", "O'Brien & <Sons>" }))));
+        identities.identify(grace, works.find("1999.1/0001"), "1",
+                org.openpress.identity.Identities.SUBMITTER, null, null);
+        identities.identify(grace, works.find("1999.1/0001"), "2",
+                org.openpress.identity.Identities.NEW, null,
+                "Siobhan O'Brien & <Daughters>");
+        page("authors, identified",
+             identifyAuthors.answer(identifyingLooking));
+        page("person", new ShowPerson(identities, templates).answer(
+                new Request("r", "GET", "/", fields(new String[] {
+                    "prefix", "1999.2", "number", "0002" }))));
+        page("work, published, authors identified", showWork.answer(
+                new Request("r", "GET", "/", named)));
         page("issue", showIssue.answer(new Request("r", "GET", "/", atIssue)));
         page("journal", showJournal.answer(anybody));
         page("journal, for an editor", showJournal.answer(openingLooking));
@@ -973,7 +1015,20 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(129, names.size());
+        assertEquals(134, names.size());
+    }
+
+    /** IDENT-1, 5.1, 6.1, 7: the pages are the ones meant. */
+    public void testThePagesOfIdentityShowIt() {
+        assert(text("authors, refused").indexOf(
+                "No person here has that handle.") >= 0);
+        assert(text("authors, identified").indexOf(
+                "<a href=\"/people/1999.2/0002\">") >= 0);
+        assert(text("person").indexOf("<h1>Siobhan O&#39;Brien &amp;"
+                                      + " &lt;Daughters&gt;</h1>") >= 0);
+        assert(text("work, published, authors identified").indexOf(
+                "<li><a href=\"/people/1999.2/0002\">Siobhan O&#39;Brien"
+                + "</a></li>") >= 0);
     }
 
     /** CITE-3, 5.1, 5.4: the two pages are the ones meant. */
@@ -1261,6 +1316,30 @@ public class HouseStyleTest extends TestCase {
         }
     }
 }
+@
+
+
+1.22
+log
+@Citations between works held here (note CITE-3).  A typesetting
+records, with itself, the handles that its references name (table
+op_cited_handle, change 18, never changed).  A published article cites
+a work when the proof that was passed for press names the handle of
+that work; nothing more is stored, and the citation is read afresh.
+The page of an article lists under "Cited by" the published articles
+that cite it, a retracted one marked, one whose text is withheld left
+out, and the list is kept out of the index of the search.  In the list
+of references, a reference that names a published article here is
+followed by a link to it.  The page of a work is given the citations;
+both wirings have their statements.  The house style test has 129
+pages.
+@
+text
+@d223 2
+d540 30
+d870 14
+a883 1
+        assertEquals(129, names.size());
 @
 
 

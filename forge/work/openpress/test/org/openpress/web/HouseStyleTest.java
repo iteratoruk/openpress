@@ -220,6 +220,8 @@ public class HouseStyleTest extends TestCase {
                     new org.openpress.journal.Retractions(scratch.database()),
                     new org.openpress.journal.Withholdings(scratch.database()),
                     new org.openpress.citation.Citations(scratch.database()),
+                    new org.openpress.identity.Identities(scratch.database(),
+                            "1999.2"),
                     accounts,
                 typesettings, templates);
         page("work", showWork.answer(browser.with(named)));
@@ -535,6 +537,36 @@ public class HouseStyleTest extends TestCase {
                 new Request("r", "GET", "/", named)));
         page("work, published, for its author",
              showWork.answer(authorLooking));
+
+        // Who its authors are (IDENT-1): Grace Hopper says, for the
+        // editors.
+        org.openpress.identity.Identities identities =
+            new org.openpress.identity.Identities(scratch.database(),
+                                                  "1999.2");
+        IdentifyAuthors identifyAuthors = new IdentifyAuthors(works,
+                submissions, identities, accounts, templates);
+        Request identifyingLooking = new Request("r", "GET", "/", named);
+        SignedIn.signIn(identifyingLooking.beginSession(), grace);
+        Request identifying = new Request("r", "POST", "/", named);
+        SignedIn.signIn(identifying.beginSession(), grace);
+        page("authors", identifyAuthors.answer(identifyingLooking));
+        page("authors, refused", identifyAuthors.answer(identifying.with(
+                fields(new String[] {
+                    "token", token(identifyAuthors.answer(identifying)),
+                    "place", "2", "who", "handle",
+                    "handle", "1999.2/<9>", "name", "O'Brien & <Sons>" }))));
+        identities.identify(grace, works.find("1999.1/0001"), "1",
+                org.openpress.identity.Identities.SUBMITTER, null, null);
+        identities.identify(grace, works.find("1999.1/0001"), "2",
+                org.openpress.identity.Identities.NEW, null,
+                "Siobhan O'Brien & <Daughters>");
+        page("authors, identified",
+             identifyAuthors.answer(identifyingLooking));
+        page("person", new ShowPerson(identities, templates).answer(
+                new Request("r", "GET", "/", fields(new String[] {
+                    "prefix", "1999.2", "number", "0002" }))));
+        page("work, published, authors identified", showWork.answer(
+                new Request("r", "GET", "/", named)));
         page("issue", showIssue.answer(new Request("r", "GET", "/", atIssue)));
         page("journal", showJournal.answer(anybody));
         page("journal, for an editor", showJournal.answer(openingLooking));
@@ -835,7 +867,20 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(129, names.size());
+        assertEquals(134, names.size());
+    }
+
+    /** IDENT-1, 5.1, 6.1, 7: the pages are the ones meant. */
+    public void testThePagesOfIdentityShowIt() {
+        assert(text("authors, refused").indexOf(
+                "No person here has that handle.") >= 0);
+        assert(text("authors, identified").indexOf(
+                "<a href=\"/people/1999.2/0002\">") >= 0);
+        assert(text("person").indexOf("<h1>Siobhan O&#39;Brien &amp;"
+                                      + " &lt;Daughters&gt;</h1>") >= 0);
+        assert(text("work, published, authors identified").indexOf(
+                "<li><a href=\"/people/1999.2/0002\">Siobhan O&#39;Brien"
+                + "</a></li>") >= 0);
     }
 
     /** CITE-3, 5.1, 5.4: the two pages are the ones meant. */

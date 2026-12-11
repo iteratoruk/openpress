@@ -1,0 +1,26 @@
+Subject: You are recorded as an author in ${letter.journal}
+
+Dear ${letter.name},
+
+For the editors of ${letter.journal},
+${letter.editor} has recorded
+that the author written
+
+    ${letter.written}
+
+on this article is you:
+
+    ${letter.title}
+
+${site}/works/${letter.handle}
+
+Open Press keeps a record of each person who has written what it
+publishes, so that a reader can find everything of theirs.  The
+record of you now lists this article, and is at
+
+${site}/people/${letter.person}
+
+If it is not you who wrote it, please answer this letter and say so.
+
+Open Press
+${site}

@@ -140,6 +140,8 @@ public class CitationPagesTest extends TestCase {
                     new org.openpress.journal.Withdrawals(scratch.database()),
                     retractions, withholdings,
                     new Citations(scratch.database()),
+                    new org.openpress.identity.Identities(scratch.database(),
+                            "1999.2"),
                     accounts, typesettings, templates);
             journals.found("stubbs", "The Stubbs Review");
             Journal stubbs = journals.named("stubbs");

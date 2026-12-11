@@ -194,7 +194,7 @@ public class Publications {
 
     // Within a transaction of the caller's.
 
-    static Article ofWork(DatabaseSession session, int workNo) {
+    public static Article ofWork(DatabaseSession session, int workNo) {
         Article asked = new Article();
         asked.setWorkNo(workNo);
         Article article = (Article) session.queryOne("article.ofWork", asked,

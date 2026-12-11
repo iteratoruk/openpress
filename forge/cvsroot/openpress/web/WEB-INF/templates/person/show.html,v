@@ -1,0 +1,70 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.11.18.31.48;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Persons and the authors of published articles (note IDENT-1).  A
+person is the record the press keeps of a human being, with or without
+an account.  The editors of a published work say which person each name
+of its byline is: its submitter, the person of a handle, a new person,
+or nobody; a later identification takes the place of an earlier, and
+nothing is changed (tables op_identification and op_person_handle,
+change 19).  A person is given a handle, under a prefix for people that
+is not that of the works, when first identified.  The byline of an
+article links an identified name to the page of its person,
+/people/PREFIX/NUMBER, which lists what that person has published here;
+/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
+person with an account is told by letter.  The page of a work is given
+the identities.  The house style test has 134 pages.
+
+The scratch database of the tests is now made once a test and not once
+for each thing a test makes: every making read all the statement files
+again, and a class of seventeen page tests ran out of memory.
+@
+text
+@<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>${person.name} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>${person.name}</h1>
+
+<p>This is the record Open Press keeps of a person who has written
+what it publishes.<br>
+Handle: ${person.handle}</p>
+
+<h2>Articles published here</h2>
+
+<ul>
+#each article in articles
+#if article.retracted
+<li>${article.authors}, <cite><a href="/works/${article.handle}">${article.title}</a></cite>, ${article.citation}. <strong>Retracted.</strong></li>
+#else
+<li>${article.authors}, <cite><a href="/works/${article.handle}">${article.title}</a></cite>, ${article.citation}.</li>
+#end
+#end
+</ul>
+
+<p>The authors of each are named as the article names them.</p>
+#include site/foot.html
+</body>
+</html>
+@

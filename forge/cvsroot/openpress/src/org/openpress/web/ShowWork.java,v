@@ -1,9 +1,14 @@
-head	1.17;
+head	1.18;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.18
+date	2026.12.11.18.31.48;	author miles;	state Exp;
+branches;
+next	1.17;
 
 1.17
 date	2026.12.11.16.11.06;	author miles;	state Exp;
@@ -95,20 +100,25 @@ desc
 @@
 
 
-1.17
+1.18
 log
-@Citations between works held here (note CITE-3).  A typesetting
-records, with itself, the handles that its references name (table
-op_cited_handle, change 18, never changed).  A published article cites
-a work when the proof that was passed for press names the handle of
-that work; nothing more is stored, and the citation is read afresh.
-The page of an article lists under "Cited by" the published articles
-that cite it, a retracted one marked, one whose text is withheld left
-out, and the list is kept out of the index of the search.  In the list
-of references, a reference that names a published article here is
-followed by a link to it.  The page of a work is given the citations;
-both wirings have their statements.  The house style test has 129
-pages.
+@Persons and the authors of published articles (note IDENT-1).  A
+person is the record the press keeps of a human being, with or without
+an account.  The editors of a published work say which person each name
+of its byline is: its submitter, the person of a handle, a new person,
+or nobody; a later identification takes the place of an earlier, and
+nothing is changed (tables op_identification and op_person_handle,
+change 19).  A person is given a handle, under a prefix for people that
+is not that of the works, when first identified.  The byline of an
+article links an identified name to the page of its person,
+/people/PREFIX/NUMBER, which lists what that person has published here;
+/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
+person with an account is told by letter.  The page of a work is given
+the identities.  The house style test has 134 pages.
+
+The scratch database of the tests is now made once a test and not once
+for each thing a test makes: every making read all the statement files
+again, and a class of seventeen page tests ran out of memory.
 @
 text
 @/*
@@ -150,6 +160,8 @@ import org.openpress.account.Accounts;
 import org.openpress.citation.Citation;
 import org.openpress.citation.Citations;
 import org.openpress.citation.Reference;
+import org.openpress.identity.Attribution;
+import org.openpress.identity.Identities;
 import org.openpress.journal.Article;
 import org.openpress.journal.Correction;
 import org.openpress.journal.Corrections;
@@ -168,6 +180,7 @@ import org.openpress.journal.Withholding;
 import org.openpress.journal.Withholdings;
 import org.openpress.typeset.Typesetting;
 import org.openpress.typeset.Typesettings;
+import org.openpress.work.BylineEntry;
 import org.openpress.work.Revision;
 import org.openpress.work.Work;
 import org.openpress.work.WorkEvent;
@@ -192,6 +205,7 @@ public class ShowWork implements Action {
     private Retractions retractions;
     private Withholdings withholdings;
     private Citations citations;
+    private Identities identities;
     private Accounts accounts;
     private Typesettings typesettings;
     private Templates templates;
@@ -201,11 +215,12 @@ public class ShowWork implements Action {
                     Rounds rounds, Publications publications,
                     Corrections corrections, Withdrawals withdrawals,
                     Retractions retractions, Withholdings withholdings,
-                    Citations citations,
+                    Citations citations, Identities identities,
                     Accounts accounts, Typesettings typesettings,
                     Templates templates) {
         this.withholdings = withholdings;
         this.citations = citations;
+        this.identities = identities;
         this.retractions = retractions;
         this.corrections = corrections;
         this.withdrawals = withdrawals;
@@ -255,6 +270,25 @@ public class ShowWork implements Action {
         values.put("work", work);
         Revision current = (Revision) latestFirst.get(0);
         values.put("current", current);
+        // The byline, each name with the handle of the person it is
+        // identified with, if it is (IDENT-1, 5.1).
+        List attributions = article == null ? new ArrayList()
+                : identities.attributions(work);
+        List byline = new ArrayList();
+        for (int i = 0; i < current.getByline().size(); i++) {
+            BylineEntry written = (BylineEntry) current.getByline().get(i);
+            Map author = new HashMap();
+            author.put("it", written);
+            author.put("handle", null);
+            for (int j = 0; j < attributions.size(); j++) {
+                Attribution attribution = (Attribution) attributions.get(j);
+                if (attribution.getPlace() == written.getPlace()) {
+                    author.put("handle", attribution.getHandle());
+                }
+            }
+            byline.add(author);
+        }
+        values.put("byline", byline);
         values.put("article", article);
         values.put("days", article == null ? null : days(work, article));
         // The corrections published beside the article, in full, for
@@ -438,6 +472,10 @@ public class ShowWork implements Action {
         // work (RETRACT-1, 3.1).
         values.put("mayRetract",
                    new Boolean(retractions.mayRetract(reader, work)));
+        // The way to say who the authors are, for the editors of
+        // the work (IDENT-1, 5.2).
+        values.put("mayIdentify",
+                   new Boolean(identities.mayIdentify(reader, work)));
         // The way to write a review, for whoever one is awaited of,
         // and to the review they returned (REVIEW-2, 3.3).
         values.put("awaited",
@@ -445,6 +483,34 @@ public class ShowWork implements Action {
         values.put("returned", reviews.returnedBy(reader, work));
     }
 }
+@
+
+
+1.17
+log
+@Citations between works held here (note CITE-3).  A typesetting
+records, with itself, the handles that its references name (table
+op_cited_handle, change 18, never changed).  A published article cites
+a work when the proof that was passed for press names the handle of
+that work; nothing more is stored, and the citation is read afresh.
+The page of an article lists under "Cited by" the published articles
+that cite it, a retracted one marked, one whose text is withheld left
+out, and the list is kept out of the index of the search.  In the list
+of references, a reference that names a published article here is
+followed by a link to it.  The page of a work is given the citations;
+both wirings have their statements.  The house style test has 129
+pages.
+@
+text
+@d40 2
+d60 1
+d85 1
+d95 1
+a95 1
+                    Citations citations,
+d100 1
+d150 19
+d352 4
 @
 
 

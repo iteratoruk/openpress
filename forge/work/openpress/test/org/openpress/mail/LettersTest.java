@@ -1025,4 +1025,38 @@ public class LettersTest extends TestCase {
                                    + "/works/1999.1/0001"));
         assertReadsWellInPine(letter);
     }
+
+    /** IDENT-1, 4.7 */
+    public void testAPersonIsToldTheyAreRecordedAsAnAuthor()
+            throws Exception {
+        Map body = new HashMap();
+        body.put("message", "person-identified");
+        body.put("to", "Miles.McCarthy@example.ac.uk");
+        body.put("name", "Miles McCarthy");
+        body.put("written", "M. McCarthy");
+        body.put("journal", "The Stubbs Review");
+        body.put("title", "The Speculative Public: Who Bought Railway"
+                          + " Shares in 1845?");
+        body.put("handle", "1999.1/0001");
+        body.put("person", "1999.2/0001");
+        body.put("editor", "Helen Cam");
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        Message letter = letter(job);
+        assertEquals("You are recorded as an author in The Stubbs Review",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Miles McCarthy,") >= 0);
+        assert(text, text.indexOf("Helen Cam has recorded") >= 0);
+        assert(text, hasLine(text, "    M. McCarthy"));
+        assert(text, hasLine(text, "    The Speculative Public: Who Bought"
+                                   + " Railway Shares in 1845?"));
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001"));
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/people/1999.2/0001"));
+        assert(text, text.indexOf("If it is not you") >= 0);
+        assertReadsWellInPine(letter);
+    }
 }

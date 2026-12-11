@@ -1,0 +1,31 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>${person.name} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>${person.name}</h1>
+
+<p>This is the record Open Press keeps of a person who has written
+what it publishes.<br>
+Handle: ${person.handle}</p>
+
+<h2>Articles published here</h2>
+
+<ul>
+#each article in articles
+#if article.retracted
+<li>${article.authors}, <cite><a href="/works/${article.handle}">${article.title}</a></cite>, ${article.citation}. <strong>Retracted.</strong></li>
+#else
+<li>${article.authors}, <cite><a href="/works/${article.handle}">${article.title}</a></cite>, ${article.citation}.</li>
+#end
+#end
+</ul>
+
+<p>The authors of each are named as the article names them.</p>
+#include site/foot.html
+</body>
+</html>

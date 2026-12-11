@@ -1,9 +1,14 @@
-head	1.5;
+head	1.6;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.6
+date	2026.12.11.18.31.48;	author miles;	state Exp;
+branches;
+next	1.5;
 
 1.5
 date	2026.12.06.17.24.54;	author miles;	state Exp;
@@ -35,16 +40,25 @@ desc
 @@
 
 
-1.5
+1.6
 log
-@The second round (note ROUND-1).  Whoever agrees to review a revised
-paper reads the reports on the earlier version, as its author was shown
-them, and the author's reply, on a page of the earlier rounds; not the
-editors' words.  The editors read it too.  The reviewers' page asks an
-earlier reviewer again with one button, by an ordinary request, and the
-letter says which revision it is and whether they have reviewed the paper
-before.  The page of a work gives the proof of each revision.  The form of
-revision and the page of writing a review say who else will read.
+@Persons and the authors of published articles (note IDENT-1).  A
+person is the record the press keeps of a human being, with or without
+an account.  The editors of a published work say which person each name
+of its byline is: its submitter, the person of a handle, a new person,
+or nobody; a later identification takes the place of an earlier, and
+nothing is changed (tables op_identification and op_person_handle,
+change 19).  A person is given a handle, under a prefix for people that
+is not that of the works, when first identified.  The byline of an
+article links an identified name to the page of its person,
+/people/PREFIX/NUMBER, which lists what that person has published here;
+/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
+person with an account is told by letter.  The page of a work is given
+the identities.  The house style test has 134 pages.
+
+The scratch database of the tests is now made once a test and not once
+for each thing a test makes: every making read all the statement files
+again, and a class of seventeen page tests ran out of memory.
 @
 text
 @/*
@@ -743,7 +757,7 @@ public class Reviews {
     }
 
     /** Whether the account is that of one of the editors of the work. */
-    static boolean mayAsk(DatabaseSession session, Account account,
+    public static boolean mayAsk(DatabaseSession session, Account account,
                           Work work) {
         Submission submission = Submissions.ofWork(session, work.getWorkNo());
         if (submission == null
@@ -838,6 +852,24 @@ public class Reviews {
         mail.put(session, job);
     }
 }
+@
+
+
+1.5
+log
+@The second round (note ROUND-1).  Whoever agrees to review a revised
+paper reads the reports on the earlier version, as its author was shown
+them, and the author's reply, on a page of the earlier rounds; not the
+editors' words.  The editors read it too.  The reviewers' page asks an
+earlier reviewer again with one button, by an ordinary request, and the
+letter says which revision it is and whether they have reviewed the paper
+before.  The page of a work gives the proof of each revision.  The form of
+revision and the page of writing a review say who else will read.
+@
+text
+@d697 1
+a697 1
+    static boolean mayAsk(DatabaseSession session, Account account,
 @
 
 

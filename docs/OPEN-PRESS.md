@@ -89,7 +89,8 @@ Four kinds of thing carry the meaning of the system.
   and a person has at most one; a **registration** is one request for an
   account, and the person and account come into being only when the address
   is confirmed (decided 3 December 2026; `openpress/doc/accounts.txt`).
-  Decided 11 December 2026 (the user's; nothing of it is built yet): a
+  Decided 11 December 2026 (the user's; built so far: note IDENT-1,
+  section 8, "Persons"): a
   person is a **record the press keeps** of a human being, in the sense of
   a library's authority file, and may exist without an account. A name at
   a place in a byline is an **attribution**, part of an immutable revision;
@@ -665,6 +666,30 @@ reference list a reference that names a published article here is followed
 by a link to it; a reference to a work not yet published is followed by
 nothing. The "Cited by" list stands between ht://Dig's marks so that the
 citing article's title is not indexed as words of the cited one.
+
+**Persons.** Built 11 December 2026 as the first of three notes
+(`openpress/doc/identity.txt`, IDENT-1; package `org.openpress.identity`).
+The editors of a published work say, on `/works/PREFIX/NUMBER/authors`,
+which person each name of its byline is: the paper's submitter, the person
+of a handle, a new person whose name they write, or nobody. An
+identification is a row that is never changed, and the latest for a place
+stands, so a mistake is put right by saying again and "nobody" sets one
+aside. It is not an assertion: nobody signs it, and it carries only who
+made it and when. A person is given a handle, `1999.2/0001`, under the
+prefix for people set in the wiring, the first time they are identified
+and not before: holding an account, editing or reviewing gives none. The
+byline of the article then links the name, still as its authors wrote it,
+to `/people/PREFIX/NUMBER`, which gives the person's name as the press
+writes it, the handle, and the published articles they are identified in,
+latest first, a retracted one marked. A person identified in no published
+article has no page, and a handle once given is never given to another.
+Somebody identified by another who holds an account is told by letter and
+asked to answer if it is not them. One person cannot stand at two places
+of one byline. Left for the second note: what the submitter proposes, what
+an account-holder claims, and the objection; for the third, two records
+that turn out to be one person. Until the second, an editor can name a
+co-author who has an account but no handle only by making a new record of
+them, which the third note will then have to join to their own.
 
 **Mail.** All outgoing mail is queued and sent by Postfix. In this
 reconstruction mail is delivered locally only and never leaves the machine.

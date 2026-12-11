@@ -130,6 +130,8 @@ public class ReferencePagesTest extends TestCase {
                     new org.openpress.journal.Retractions(scratch.database()),
                     withholdings,
                     new org.openpress.citation.Citations(scratch.database()),
+                    new org.openpress.identity.Identities(scratch.database(),
+                            "1999.2"),
                     accounts, typesettings, templates);
             showReferences = new ShowReferences(works, publications,
                                                 withholdings, typesettings);

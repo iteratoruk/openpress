@@ -1,10 +1,15 @@
-head	1.20;
+head	1.21;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.21
+date	2026.12.11.18.31.48;	author miles;	state Exp;
+branches;
+next	1.20;
 
 1.20
 date	2026.12.11.16.11.06;	author miles;	state Exp;
@@ -117,20 +122,25 @@ desc
 @@
 
 
-1.20
+1.21
 log
-@Citations between works held here (note CITE-3).  A typesetting
-records, with itself, the handles that its references name (table
-op_cited_handle, change 18, never changed).  A published article cites
-a work when the proof that was passed for press names the handle of
-that work; nothing more is stored, and the citation is read afresh.
-The page of an article lists under "Cited by" the published articles
-that cite it, a retracted one marked, one whose text is withheld left
-out, and the list is kept out of the index of the search.  In the list
-of references, a reference that names a published article here is
-followed by a link to it.  The page of a work is given the citations;
-both wirings have their statements.  The house style test has 129
-pages.
+@Persons and the authors of published articles (note IDENT-1).  A
+person is the record the press keeps of a human being, with or without
+an account.  The editors of a published work say which person each name
+of its byline is: its submitter, the person of a handle, a new person,
+or nobody; a later identification takes the place of an earlier, and
+nothing is changed (tables op_identification and op_person_handle,
+change 19).  A person is given a handle, under a prefix for people that
+is not that of the works, when first identified.  The byline of an
+article links an identified name to the page of its person,
+/people/PREFIX/NUMBER, which lists what that person has published here;
+/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
+person with an account is told by letter.  The page of a work is given
+the identities.  The house style test has 134 pages.
+
+The scratch database of the tests is now made once a test and not once
+for each thing a test makes: every making read all the statement files
+again, and a class of seventeen page tests ran out of memory.
 @
 text
 @/*
@@ -196,6 +206,7 @@ public class Scratch {
         "op_correction", "op_correction_outcome",
         "op_withdrawal", "op_release", "op_retraction",
         "op_withholding", "op_cited_handle",
+        "op_person_handle", "op_identification",
         "op_refusal", "job", "schema_change"
     };
 
@@ -207,11 +218,13 @@ public class Scratch {
         "op_password_reset_number", "op_journal_number",
         "op_typesetting_number", "op_review_request_number",
         "op_assertion_number", "op_issue_number",
+        "op_person_handle_number", "op_identification_number",
         "job_sequence_seq"
     };
 
     private Connection onlooker;
     private ConnectionPool pool;
+    private Database database;
     private File root;
     private File desk;
 
@@ -228,7 +241,19 @@ public class Scratch {
         desk.mkdir();
     }
 
+    /**
+     * The database, the same one however often it is asked for: to
+     * make it is to read every statement file, and a test asks once
+     * for each thing it makes.
+     */
     public Database database() {
+        if (database == null) {
+            database = made();
+        }
+        return database;
+    }
+
+    private Database made() {
         return new Database(pool, new Mapper(
                 new StatementFile[] {
                     Works.statements(), Accounts.statements(),
@@ -248,6 +273,7 @@ public class Scratch {
                     org.openpress.journal.Withholdings.statements(),
                     org.openpress.typeset.Typesettings.statements(),
                     org.openpress.citation.Citations.statements(),
+                    org.openpress.identity.Identities.statements(),
                     JobQueue.statements(),
                 },
                 new Binder(PostgresConverters.registry())));
@@ -341,6 +367,31 @@ public class Scratch {
         }
     }
 }
+@
+
+
+1.20
+log
+@Citations between works held here (note CITE-3).  A typesetting
+records, with itself, the handles that its references name (table
+op_cited_handle, change 18, never changed).  A published article cites
+a work when the proof that was passed for press names the handle of
+that work; nothing more is stored, and the citation is read afresh.
+The page of an article lists under "Cited by" the published articles
+that cite it, a retracted one marked, one whose text is withheld left
+out, and the list is kept out of the index of the search.  In the list
+of references, a reference that names a published article here is
+followed by a link to it.  The page of a work is given the citations;
+both wirings have their statements.  The house style test has 129
+pages.
+@
+text
+@d64 1
+d76 1
+d82 1
+d99 5
+d105 7
+d131 1
 @
 
 

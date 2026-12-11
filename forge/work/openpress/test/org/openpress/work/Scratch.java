@@ -61,6 +61,7 @@ public class Scratch {
         "op_correction", "op_correction_outcome",
         "op_withdrawal", "op_release", "op_retraction",
         "op_withholding", "op_cited_handle",
+        "op_person_handle", "op_identification",
         "op_refusal", "job", "schema_change"
     };
 
@@ -72,11 +73,13 @@ public class Scratch {
         "op_password_reset_number", "op_journal_number",
         "op_typesetting_number", "op_review_request_number",
         "op_assertion_number", "op_issue_number",
+        "op_person_handle_number", "op_identification_number",
         "job_sequence_seq"
     };
 
     private Connection onlooker;
     private ConnectionPool pool;
+    private Database database;
     private File root;
     private File desk;
 
@@ -93,7 +96,19 @@ public class Scratch {
         desk.mkdir();
     }
 
+    /**
+     * The database, the same one however often it is asked for: to
+     * make it is to read every statement file, and a test asks once
+     * for each thing it makes.
+     */
     public Database database() {
+        if (database == null) {
+            database = made();
+        }
+        return database;
+    }
+
+    private Database made() {
         return new Database(pool, new Mapper(
                 new StatementFile[] {
                     Works.statements(), Accounts.statements(),
@@ -113,6 +128,7 @@ public class Scratch {
                     org.openpress.journal.Withholdings.statements(),
                     org.openpress.typeset.Typesettings.statements(),
                     org.openpress.citation.Citations.statements(),
+                    org.openpress.identity.Identities.statements(),
                     JobQueue.statements(),
                 },
                 new Binder(PostgresConverters.registry())));

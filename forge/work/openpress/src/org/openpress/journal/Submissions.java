@@ -173,7 +173,7 @@ public class Submissions {
         return may.booleanValue();
     }
 
-    static Submission ofWork(DatabaseSession session, int workNo) {
+    public static Submission ofWork(DatabaseSession session, int workNo) {
         Submission asked = new Submission();
         asked.setWorkNo(workNo);
         return (Submission) session.queryOne("submission.ofWork", asked,

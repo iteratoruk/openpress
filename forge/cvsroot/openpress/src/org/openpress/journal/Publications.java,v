@@ -1,9 +1,14 @@
-head	1.5;
+head	1.6;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.6
+date	2026.12.11.18.31.48;	author miles;	state Exp;
+branches;
+next	1.5;
 
 1.5
 date	2026.12.11.13.56.43;	author miles;	state Exp;
@@ -35,21 +40,25 @@ desc
 @@
 
 
-1.5
+1.6
 log
-@The entry of an article for BibTeX (note CITE-1, the first of three
-on citations).  /works/PREFIX/NUMBER/article.bib gives anybody the
-@@article entry of a published article as plain text, and the page of
-the article links it.  The key is the handle; number is the article's
-number in its volume; the title stands in a second pair of braces; a
-name of the byline with a comma or an "and" in it is given whole; a
-retracted article's note says so; and the entry carries the field
-handle, by which a paper submitted here will cite a work held here.
-Titles and names are written as TeX reads them: TeX's own characters
-as commands, braces as \textbraceleft{} since BibTeX counts a brace
-even after a backslash, the accented letters of ISO 8859-1 as TeX's
-accents.  A test hands an entry to bibtex itself.  SEARCH-1 names
-.bib among the endings that are not dug.
+@Persons and the authors of published articles (note IDENT-1).  A
+person is the record the press keeps of a human being, with or without
+an account.  The editors of a published work say which person each name
+of its byline is: its submitter, the person of a handle, a new person,
+or nobody; a later identification takes the place of an earlier, and
+nothing is changed (tables op_identification and op_person_handle,
+change 19).  A person is given a handle, under a prefix for people that
+is not that of the works, when first identified.  The byline of an
+article links an identified name to the page of its person,
+/people/PREFIX/NUMBER, which lists what that person has published here;
+/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
+person with an account is told by letter.  The page of a work is given
+the identities.  The house style test has 134 pages.
+
+The scratch database of the tests is now made once a test and not once
+for each thing a test makes: every making read all the statement files
+again, and a class of seventeen page tests ran out of memory.
 @
 text
 @/*
@@ -248,7 +257,7 @@ public class Publications {
 
     // Within a transaction of the caller's.
 
-    static Article ofWork(DatabaseSession session, int workNo) {
+    public static Article ofWork(DatabaseSession session, int workNo) {
         Article asked = new Article();
         asked.setWorkNo(workNo);
         Article article = (Article) session.queryOne("article.ofWork", asked,
@@ -290,6 +299,29 @@ public class Publications {
         return article;
     }
 }
+@
+
+
+1.5
+log
+@The entry of an article for BibTeX (note CITE-1, the first of three
+on citations).  /works/PREFIX/NUMBER/article.bib gives anybody the
+@@article entry of a published article as plain text, and the page of
+the article links it.  The key is the handle; number is the article's
+number in its volume; the title stands in a second pair of braces; a
+name of the byline with a comma or an "and" in it is given whole; a
+retracted article's note says so; and the entry carries the field
+handle, by which a paper submitted here will cite a work held here.
+Titles and names are written as TeX reads them: TeX's own characters
+as commands, braces as \textbraceleft{} since BibTeX counts a brace
+even after a backslash, the accented letters of ISO 8859-1 as TeX's
+accents.  A test hands an entry to bibtex itself.  SEARCH-1 names
+.bib among the endings that are not dug.
+@
+text
+@d197 1
+a197 1
+    static Article ofWork(DatabaseSession session, int workNo) {
 @
 
 

@@ -18,11 +18,17 @@
 #end
 
 <ul>
-#each author in current.byline
-#if author.affiliation
-<li>${author.name}, ${author.affiliation}</li>
+#each author in byline
+#if author.handle
+#if author.it.affiliation
+<li><a href="/people/${author.handle}">${author.it.name}</a>, ${author.it.affiliation}</li>
 #else
-<li>${author.name}</li>
+<li><a href="/people/${author.handle}">${author.it.name}</a></li>
+#end
+#elseif author.it.affiliation
+<li>${author.it.name}, ${author.it.affiliation}</li>
+#else
+<li>${author.it.name}</li>
 #end
 #end
 </ul>
@@ -282,6 +288,12 @@ for a fault of the press or where its author cannot.</p>
 <p><a href="/works/${work.handle}/retraction">Retract this article</a>,
 if the editors can no longer stand behind it and a correction will
 not do.</p>
+
+#end
+#if mayIdentify
+<p><a href="/works/${work.handle}/authors">Say who its authors are</a>,
+so that each name leads to everything that person has published
+here.</p>
 
 #end
 #if awaited

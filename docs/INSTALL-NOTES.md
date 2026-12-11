@@ -3002,3 +3002,92 @@ nothing of a scheme between presses.
 Still open: what is done when two records turn out to be one person. With
 tables that are never changed it is a further statement and not a merge;
 it can follow the first note without changing its tables.
+
+## 11 December 2026: persons and the authors of published articles (IDENT-1)
+
+The user agreed the model and three points before the note was written: an
+identification is not an assertion; only a person identified in a
+published article has a public page; an account-holder is told by letter
+in this note, and the objection belongs to the next.
+
+### Choices taken on our own recommendation
+
+A handle is kept in a table of its own, `op_person_handle`, and given at
+the first identification, not when a person is made: every account has a
+person, and numbering them all would hand a public name to reviewers and
+editors who have published nothing. The alternative, a column on
+`op_person`, would have changed a table that is otherwise only added to.
+
+An identification is a plain table, `op_identification`, with who made it
+and when, and the latest for a place stands. "Nobody" is a row with no
+person, which is how one is taken back without changing anything. Refused:
+the same person twice in one byline; saying again what already stands; a
+handle the press never gave; a name over 200 characters.
+
+The package is `org.openpress.identity`, beside `citation`, and not
+`journal`: a person and their handle do not belong to a journal. That cost
+three methods their privacy (`Reviews.mayAsk`, `Publications.ofWork` and
+`Submissions.ofWork`, the forms that take a session), which are now
+public.
+
+The page of identifying has one form an author, each with its own radio
+buttons and fields, because a form of the whole byline would have to be
+refused whole for one wrong handle. What was typed goes back only into the
+form it came from.
+
+The person's page is not kept out of the search's index: a reader who
+searches a name finds the person as well as the articles. Nobody was asked
+about this; it is the user's to reverse.
+
+### Red before green
+
+`IdentitiesTest`: Run 9, Failures 6, Errors 2 against classes that did
+nothing; the ninth, that nobody but an editor of the work identifies,
+rightly passed. Green at the first run. `IdentityPagesTest`: Run 8,
+Failures 3, Errors 5 against pages that answered 404 to everything; green
+at the first run. The letter: one error of 46 in `LettersTest` with its
+template moved aside, then 46. `HouseStyleTest` has five more pages (134)
+and a seventeenth test; its Lynx check failed once, properly: a label
+held the submitter's name, which the test's fixture writes with `<` and
+`&`, and the check looks for a label's words as they are in the source.
+The name now follows the label.
+
+### The first whole build failed, and why
+
+`DecisionPagesTest`, which has nothing to do with identity, ran out of
+memory under `-Xmx128m`. The cause was in the tests and old:
+`Scratch.database()` made a new `Database`, and so read every statement
+file again, each time it was called, and a page test calls it once for
+each thing its `setUp` makes, about fifteen times. JUnit 2 keeps every
+test object until its class is done. Two more statement files and two more
+callers were enough for a class of seventeen. `Scratch` now makes the
+database once a test. Measured afterwards: `DecisionPagesTest` (17 tests)
+and `ReturnReviewPagesTest` (18) both pass under `-Xmx32m`.
+
+This is very probably the true reason for two things recorded earlier as
+limits: the 128 MB heap of BUILD 3.3 (6 December) and "`PublicationPagesTest`
+is full at 16 tests" (11 December). Neither was measured again, and both
+notes stand until they are.
+
+### Build, install, trial
+
+Test database recreated before each run. Second `scripts/provision.sh`:
+"built in 1607 seconds" (94 test classes), installed, change 19 applied,
+the wirings replaced.
+
+Trial through Apache as Hannah Whitcombe. A stranger gets 404 at the
+authors' page, and `/people/1999.2/0001` was 404 before anything was said.
+She identified the one author of `1999.1/0001` as its submitter (Miles
+McCarthy, `1999.2/0001`), of `1999.1/0005` (Grace Hopper, `1999.2/0002`)
+and of `1999.1/0006` (Robert Kellaway, `1999.2/0003`). For the retracted
+and withheld `1999.1/0004` the handle `1999.2/0009` was refused ("No
+person here has that handle.") and `1999.2/0003` taken; saying again who
+wrote `0006` was refused ("This author is identified with that person
+already."). Kellaway's page lists both his articles, the retracted one
+marked; `/people/1999.2/0004` is 404. Each byline links its person. Four
+letters were sent, one an identification, so Kellaway got two (read in
+`/var/mail/kept`; lines within 72, each link on a line of its own). After `rundig -a` a search for
+"Kellaway" finds his page beside his articles.
+
+One CVS commit, fourteen new files in three new directories, no `?` left;
+564 history files in the mirror.

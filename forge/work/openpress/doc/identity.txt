@@ -1,0 +1,161 @@
+Open Press                                                      Miles
+Note: IDENT-1                                            January 2000
+
+
+             Persons and the Authors of Published Articles
+
+
+Status of this Note
+
+   This note says what Open Press keeps of the persons who wrote the
+   articles it publishes, how an editor says which person a name in
+   a byline is, and what readers are shown.  It is the first of the
+   notes on identity.  Comments to the author.
+
+1.  Purpose
+
+   A byline is names as their authors wrote them.  The same scholar
+   is "M. McCarthy" on one paper and "Miles McCarthy" on the next,
+   and two scholars are both "J. Smith".  A library meets this with
+   an authority file: one record a person, and every form of the
+   name in the catalogue led to it.  The press keeps such a file of
+   the authors of what it publishes, so that a reader can be shown
+   all that one person has written here, and so that who has written
+   with whom, and who has cited whom, can one day be worked out from
+   records and not guessed from spellings.
+
+   Three things are kept apart:
+
+   o  An attribution is a name as it is written at a place in the
+      byline of a published article.  It is part of the article and
+      is never altered (WORK-1).
+
+   o  A person is the record the press keeps of a human being.  It
+      may be the person of an account (ACCOUNT-1) or of nobody who
+      has ever signed in.
+
+   o  An identification is the statement that an attribution is a
+      person, made by an editor at a time.
+
+2.  Requirements Words
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" in this
+   note are to be interpreted as described in RFC 2119.
+
+3.  The Handle of a Person
+
+   3.1.  A person who is identified with an attribution for the
+         first time is given a handle.  It is the prefix for people,
+         a solidus, and a number of at least four digits counted
+         from 1 in the order in which handles are given.
+
+   3.2.  The prefix for people is not the prefix under which works
+         are named.  People are a different kind of thing from
+         works, and a naming authority of their own is one that a
+         body other than this press could run.  The program is told
+         the prefix where it is installed.
+
+   3.3.  The handle names the record the press keeps of the person.
+         Once given it is never changed, taken away or given to
+         another.
+
+   3.4.  A person who has not been identified with any attribution
+         has no handle.  To hold an account, to edit a journal or to
+         review a paper gives none.
+
+4.  Identifying an Attribution
+
+   4.1.  The attributions of a work are the entries of the byline of
+         the revision that was published, each with its place from
+         1.  A work that is not published has none.
+
+   4.2.  The editors of a work (REVIEW-1, 3.1) may identify its
+         attributions once it is published, and nobody else may.
+
+   4.3.  An editor identifies one attribution at a time, with one
+         of:
+
+            the person who submitted the work;
+
+            the person of a handle (3);
+
+            a new person, whose name the editor writes as the press
+            shall write it, at most 200 characters; the name as
+            written in the byline is offered;
+
+            nobody, which sets aside an identification made before.
+
+   4.4.  An identification is refused, with words for the editor,
+         when the handle is that of no person, when the name of a
+         new person is lacking or too long, when the person is
+         already identified with another attribution of the same
+         article, and when the attribution is already identified
+         with that person (or, for "nobody", with nobody).
+
+   4.5.  An identification is never changed or deleted.  A later
+         identification of the same attribution takes its place, and
+         the one that stands is the latest.
+
+   4.6.  An article MAY be published, and stay published, with
+         attributions that nobody has identified.
+
+   4.7.  When a person who holds an account is identified with an
+         attribution by somebody else, a letter tells them so, with
+         the article, the name as written, the editor's name and the
+         address of their page (6).
+
+5.  What the Page of an Article Shows
+
+   5.1.  In the byline of a published article, a name whose
+         attribution is identified with a person is a link to the
+         page of that person.  The name stays as it was written.
+
+   5.2.  The editors of the work are shown the way to the page on
+         which the authors are identified (7).
+
+6.  The Page of a Person
+
+   6.1.  GET /people/PREFIX/NUMBER, for anybody, is the page of the
+         person of that handle: the name as the press writes it, the
+         handle, and the published articles with an attribution
+         that is identified with the person, the latest published
+         first, each with its authors as written, its title as a
+         link to its page, and where it is published.  A retracted
+         article is listed and marked "Retracted."; an article whose
+         text is withheld is listed, since its byline is not part of
+         its text (WITHHOLD-1).
+
+   6.2.  There is no such page for a handle that was never given,
+         and none for a person with no article to list.
+
+7.  The Page on Which Authors Are Identified
+
+   7.1.  GET /works/PREFIX/NUMBER/authors shows the editors of a
+         published work its attributions, each with the person it is
+         now identified with, and for each a form of the choices of
+         4.3.  Anybody else is told there is no such page.
+
+   7.2.  POST to the same address, with the place of the attribution
+         in "place", the choice in "who" ("submitter", "handle",
+         "new" or "nobody"), the handle in "handle" and the name in
+         "name", identifies it (4) and shows the page again; what is
+         refused (4.4) is said beside the form it was typed in.
+
+8.  What Is Kept
+
+   The table op_person_handle: person_no, handle, given_at.  The
+   table op_identification: identification_no, work_no,
+   revision_no, place, person_no (empty for nobody), made_by,
+   made_at.  Neither is ever changed.  A new person is a row of
+   op_person as any other.
+
+9.  Not Yet Covered
+
+   What the submitter proposes of the authors when the paper is
+   sent in, and the claim of a person that an attribution, or a
+   record made without them, is theirs; the objection "that is not
+   me" (IDENT-2).  Two records that turn out to be one person
+   (IDENT-3).  Persons among the authors of references (CITE-2).
+   Those a person has written with, and those who cite them.  The
+   handle of a person in the entry of an article for BibTeX
+   (CITE-1).  Resolving the handle of a person outside this site.

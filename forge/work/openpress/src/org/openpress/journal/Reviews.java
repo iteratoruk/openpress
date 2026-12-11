@@ -694,7 +694,7 @@ public class Reviews {
     }
 
     /** Whether the account is that of one of the editors of the work. */
-    static boolean mayAsk(DatabaseSession session, Account account,
+    public static boolean mayAsk(DatabaseSession session, Account account,
                           Work work) {
         Submission submission = Submissions.ofWork(session, work.getWorkNo());
         if (submission == null

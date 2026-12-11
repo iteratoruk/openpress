@@ -37,6 +37,8 @@ import org.openpress.account.Accounts;
 import org.openpress.citation.Citation;
 import org.openpress.citation.Citations;
 import org.openpress.citation.Reference;
+import org.openpress.identity.Attribution;
+import org.openpress.identity.Identities;
 import org.openpress.journal.Article;
 import org.openpress.journal.Correction;
 import org.openpress.journal.Corrections;
@@ -55,6 +57,7 @@ import org.openpress.journal.Withholding;
 import org.openpress.journal.Withholdings;
 import org.openpress.typeset.Typesetting;
 import org.openpress.typeset.Typesettings;
+import org.openpress.work.BylineEntry;
 import org.openpress.work.Revision;
 import org.openpress.work.Work;
 import org.openpress.work.WorkEvent;
@@ -79,6 +82,7 @@ public class ShowWork implements Action {
     private Retractions retractions;
     private Withholdings withholdings;
     private Citations citations;
+    private Identities identities;
     private Accounts accounts;
     private Typesettings typesettings;
     private Templates templates;
@@ -88,11 +92,12 @@ public class ShowWork implements Action {
                     Rounds rounds, Publications publications,
                     Corrections corrections, Withdrawals withdrawals,
                     Retractions retractions, Withholdings withholdings,
-                    Citations citations,
+                    Citations citations, Identities identities,
                     Accounts accounts, Typesettings typesettings,
                     Templates templates) {
         this.withholdings = withholdings;
         this.citations = citations;
+        this.identities = identities;
         this.retractions = retractions;
         this.corrections = corrections;
         this.withdrawals = withdrawals;
@@ -142,6 +147,25 @@ public class ShowWork implements Action {
         values.put("work", work);
         Revision current = (Revision) latestFirst.get(0);
         values.put("current", current);
+        // The byline, each name with the handle of the person it is
+        // identified with, if it is (IDENT-1, 5.1).
+        List attributions = article == null ? new ArrayList()
+                : identities.attributions(work);
+        List byline = new ArrayList();
+        for (int i = 0; i < current.getByline().size(); i++) {
+            BylineEntry written = (BylineEntry) current.getByline().get(i);
+            Map author = new HashMap();
+            author.put("it", written);
+            author.put("handle", null);
+            for (int j = 0; j < attributions.size(); j++) {
+                Attribution attribution = (Attribution) attributions.get(j);
+                if (attribution.getPlace() == written.getPlace()) {
+                    author.put("handle", attribution.getHandle());
+                }
+            }
+            byline.add(author);
+        }
+        values.put("byline", byline);
         values.put("article", article);
         values.put("days", article == null ? null : days(work, article));
         // The corrections published beside the article, in full, for
@@ -325,6 +349,10 @@ public class ShowWork implements Action {
         // work (RETRACT-1, 3.1).
         values.put("mayRetract",
                    new Boolean(retractions.mayRetract(reader, work)));
+        // The way to say who the authors are, for the editors of
+        // the work (IDENT-1, 5.2).
+        values.put("mayIdentify",
+                   new Boolean(identities.mayIdentify(reader, work)));
         // The way to write a review, for whoever one is awaited of,
         // and to the review they returned (REVIEW-2, 3.3).
         values.put("awaited",

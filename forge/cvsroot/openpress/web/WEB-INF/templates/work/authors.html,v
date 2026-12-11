@@ -1,0 +1,115 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.11.18.31.48;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Persons and the authors of published articles (note IDENT-1).  A
+person is the record the press keeps of a human being, with or without
+an account.  The editors of a published work say which person each name
+of its byline is: its submitter, the person of a handle, a new person,
+or nobody; a later identification takes the place of an earlier, and
+nothing is changed (tables op_identification and op_person_handle,
+change 19).  A person is given a handle, under a prefix for people that
+is not that of the works, when first identified.  The byline of an
+article links an identified name to the page of its person,
+/people/PREFIX/NUMBER, which lists what that person has published here;
+/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
+person with an account is told by letter.  The page of a work is given
+the identities.  The house style test has 134 pages.
+
+The scratch database of the tests is now made once a test and not once
+for each thing a test makes: every making read all the statement files
+again, and a class of seventeen page tests ran out of memory.
+@
+text
+@<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>The authors of ${current.title} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>The authors of ${current.title}</h1>
+
+<p>The byline of <a href="/works/${work.handle}">the article</a> gives
+its authors as they wrote their names.  Open Press keeps a record of
+each person who has written what it publishes, so that one name
+written two ways leads to one person and two people of one name are
+kept apart.  Here you say, for the editors of the journal, which
+person each author is.  The byline itself is not altered.</p>
+
+<p>Say only what you know.  An author may be left with nobody, and
+what you say can be put right here later.  A person who has an
+account is written to when you name them.</p>
+
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+#if form.refusals.place
+<p><strong class="refusal">${form.refusals.place}</strong></p>
+#end
+#each entry in entries
+<h2>${entry.it.place}. ${entry.it.name}</h2>
+
+#if entry.it.handle
+<p>Now identified with <a href="/people/${entry.it.handle}">${entry.it.personName}</a>, ${entry.it.handle}.</p>
+#else
+<p>Identified with nobody yet.</p>
+#end
+
+<form method="post" action="/works/${work.handle}/authors">
+<div><input type="hidden" name="token" value="${form.token}">
+<input type="hidden" name="place" value="${entry.it.place}"></div>
+#if entry.refusals.who
+<p><strong class="refusal">${entry.refusals.who}</strong></p>
+#end
+
+<p><input type="radio" name="who" id="submitter${entry.it.place}" value="submitter"$!{entry.checked.submitter}>
+<label for="submitter${entry.it.place}">The person who submitted the paper</label>,
+${submitter}</p>
+
+<p><input type="radio" name="who" id="byhandle${entry.it.place}" value="handle"$!{entry.checked.handle}>
+<label for="byhandle${entry.it.place}">A person the press has a record of</label><br>
+<label for="handle${entry.it.place}">The handle of that person</label>
+<input type="text" name="handle" id="handle${entry.it.place}" size="20" value="${entry.handle}">
+#if entry.refusals.handle
+<br><strong class="refusal">${entry.refusals.handle}</strong>
+#end
+</p>
+
+<p><input type="radio" name="who" id="asnew${entry.it.place}" value="new"$!{entry.checked.new}>
+<label for="asnew${entry.it.place}">A person the press has no record of yet</label><br>
+<label for="name${entry.it.place}">The name as the press shall write it</label>
+<input type="text" name="name" id="name${entry.it.place}" size="40" maxlength="200" value="${entry.name}">
+#if entry.refusals.name
+<br><strong class="refusal">${entry.refusals.name}</strong>
+#end
+</p>
+
+<p><input type="radio" name="who" id="nobody${entry.it.place}" value="nobody"$!{entry.checked.nobody}>
+<label for="nobody${entry.it.place}">Nobody, for now</label></p>
+
+<p><input type="submit" value="Record who author ${entry.it.place} is"></p>
+</form>
+
+#end
+#include site/foot.html
+</body>
+</html>
+@

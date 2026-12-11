@@ -272,7 +272,7 @@ downloads) instead of leaving them for later.
 
 Update this section as the project moves. Last updated 11 December 2026
 (search finished; the provisioning test; citations finished, CITE-1 to
-CITE-3).
+CITE-3; persons, IDENT-1).
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
@@ -1442,6 +1442,50 @@ CITE-3).
   wirings. Not done: handles of typesettings made before (so
   `1999.1/0005` is not under "Cited by" on `1999.1/0001`); telling an
   author that a handle of our prefix names no work.
+- **Persons and the authors of published articles** (decided
+  11 December 2026, guide section 4 "Person" and section 8 "Persons";
+  note `openpress/doc/identity.txt`, IDENT-1; package
+  `org.openpress.identity`; done, installed). A **person** is the record
+  the press keeps (`op_person`), with or without an account; an
+  **attribution** is a name at a place in the byline of the published
+  revision; an **identification** says which person an attribution is.
+  Change `019-identity.sql` beside `Identities`: `op_identification`
+  (work, revision, place, `person_no` null for nobody, `made_by`,
+  `made_at`; never changed, **the latest for a place stands**) and
+  `op_person_handle` (**a handle is given at the first identification**,
+  never changed). `Identities(database, prefix)`, the prefix for people
+  being `1999.2` in the wiring and not that of the works:
+  `mayIdentify(account, work)` (an editor of the work, once published),
+  `attributions(work)` (`Attribution`: place, name, affiliation,
+  `personNo`, `personName`, `handle`), `objections(work, place, who,
+  handle, name)` and `identify(editor, work, place, who, handle, name)`
+  with `who` one of `SUBMITTER`, `HANDLE`, `NEW` (a new person, name at
+  most 200 characters) and `NOBODY`; refused: an unknown handle, the same
+  person at two places of one byline, what already stands. It queues the
+  letter `person-identified` when the person has an account and is not
+  the editor. `person(handle)` (a `PersonRecord`) and `articlesOf(person)`.
+  It is **not an assertion**. Pages: `IdentifyAuthors(works, submissions,
+  identities, accounts, templates)` at `/works/PREFIX/NUMBER/authors`
+  (GET, POST; 404 to all but the editors of a published work; one form an
+  author, fields `place`, `who`, `handle`, `name`; template
+  `work/authors.html`), `ShowPerson(identities, templates)` at
+  `/people/PREFIX/NUMBER` (anybody; **404 for a person identified in no
+  published article**; `person/show.html`; indexed by the search).
+  `ShowWork` takes `identities` after `citations`: the byline links an
+  identified name, as written, to its person, and the record offers the
+  editors of the work "Say who its authors are". `Reviews.mayAsk`,
+  `Publications.ofWork` and `Submissions.ofWork` with a session are now
+  public. `HouseStyleTest` has 134 pages. Step 99's check looks for the
+  table `op_identification` and `IdentifyAuthors` in the wiring. Not
+  done (IDENT-2): the submitter's proposals, an account-holder's claim
+  and the objection "that is not me"; (IDENT-3) two records that are one
+  person. **A co-author with an account and no handle cannot be picked
+  yet**: the editor leaves them nobody or makes a second record.
+- In the installed database (trial of 11 December 2026) Hannah Whitcombe
+  identified the authors of all four articles: Miles McCarthy is
+  `1999.2/0001` (`1999.1/0001`), Grace Hopper `1999.2/0002`
+  (`1999.1/0005`), Robert Kellaway `1999.2/0003` (`1999.1/0006` and the
+  retracted `1999.1/0004`), at `/people/1999.2/0001` and so on.
 - In the installed database (second trial of 11 December 2026)
   `1999.1/0006` is The Stubbs Review 1 (2000), no. 4: "Scrip and
   Signature: A Reply on the Share Lists of 1845" by Robert Kellaway,
@@ -1488,7 +1532,13 @@ CITE-3).
   6 December 2026): JUnit 2 keeps every test object of a class, with what
   its `setUp` made, until the class is done, about 2 MB a test in
   `openpress`'s page tests, and a class of seventeen ran out of the default
-  heap. A whole build is now 92 test classes and takes about 23 minutes.
+  heap. A whole build is now 94 test classes and takes about 27 minutes.
+  **`Scratch.database()` now makes its `Database` once a test** (11
+  December 2026): it used to read every statement file again at each
+  call, about fifteen times a page test, which is very probably what the
+  128 MB and the "full at 16 tests" below were really about; with it,
+  classes of 17 and 18 page tests pass under `-Xmx32m`. Neither limit has
+  been measured again.
 - A session of many builds bloats `openpress_test` by about 45 MB a build
   (measured 6 December 2026), and 6.5's vacuum does not shrink the
   catalogue's indexes: recreate it when test classes take over half a

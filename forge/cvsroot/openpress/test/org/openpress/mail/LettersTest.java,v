@@ -1,9 +1,14 @@
-head	1.15;
+head	1.16;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.16
+date	2026.12.11.18.31.48;	author miles;	state Exp;
+branches;
+next	1.15;
 
 1.15
 date	2026.12.10.21.14.36;	author miles;	state Exp;
@@ -85,19 +90,25 @@ desc
 @@
 
 
-1.15
+1.16
 log
-@Withholding the text of an article (note WITHHOLD-1).  When the law
-requires it the press, from the shell and by no page, stops sending
-the text of a published article: its abstract and everything typeset
-from it, to anybody.  The article keeps its page, its citation, its
-corrections and its retraction, and a statement by the press stands
-where the text was.  Nothing is deleted.  Change 17: op_withholding,
-one row a work, never changed; the event withheld is nobody's.  Every
-address of a proof of such a work leads to the page of the article.
-Letter article-withheld to the author and the editors of the work.
-The fifth of the terms of publication now says: unless the law
-requires it.
+@Persons and the authors of published articles (note IDENT-1).  A
+person is the record the press keeps of a human being, with or without
+an account.  The editors of a published work say which person each name
+of its byline is: its submitter, the person of a handle, a new person,
+or nobody; a later identification takes the place of an earlier, and
+nothing is changed (tables op_identification and op_person_handle,
+change 19).  A person is given a handle, under a prefix for people that
+is not that of the works, when first identified.  The byline of an
+article links an identified name to the page of its person,
+/people/PREFIX/NUMBER, which lists what that person has published here;
+/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
+person with an account is told by letter.  The page of a work is given
+the identities.  The house style test has 134 pages.
+
+The scratch database of the tests is now made once a test and not once
+for each thing a test makes: every making read all the statement files
+again, and a class of seventeen page tests ran out of memory.
 @
 text
 @/*
@@ -1127,7 +1138,60 @@ public class LettersTest extends TestCase {
                                    + "/works/1999.1/0001"));
         assertReadsWellInPine(letter);
     }
+
+    /** IDENT-1, 4.7 */
+    public void testAPersonIsToldTheyAreRecordedAsAnAuthor()
+            throws Exception {
+        Map body = new HashMap();
+        body.put("message", "person-identified");
+        body.put("to", "Miles.McCarthy@@example.ac.uk");
+        body.put("name", "Miles McCarthy");
+        body.put("written", "M. McCarthy");
+        body.put("journal", "The Stubbs Review");
+        body.put("title", "The Speculative Public: Who Bought Railway"
+                          + " Shares in 1845?");
+        body.put("handle", "1999.1/0001");
+        body.put("person", "1999.2/0001");
+        body.put("editor", "Helen Cam");
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        Message letter = letter(job);
+        assertEquals("You are recorded as an author in The Stubbs Review",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Miles McCarthy,") >= 0);
+        assert(text, text.indexOf("Helen Cam has recorded") >= 0);
+        assert(text, hasLine(text, "    M. McCarthy"));
+        assert(text, hasLine(text, "    The Speculative Public: Who Bought"
+                                   + " Railway Shares in 1845?"));
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001"));
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/people/1999.2/0001"));
+        assert(text, text.indexOf("If it is not you") >= 0);
+        assertReadsWellInPine(letter);
+    }
 }
+@
+
+
+1.15
+log
+@Withholding the text of an article (note WITHHOLD-1).  When the law
+requires it the press, from the shell and by no page, stops sending
+the text of a published article: its abstract and everything typeset
+from it, to anybody.  The article keeps its page, its citation, its
+corrections and its retraction, and a statement by the press stands
+where the text was.  Nothing is deleted.  Change 17: op_withholding,
+one row a work, never changed; the event withheld is nobody's.  Every
+address of a proof of such a work leads to the page of the article.
+Letter article-withheld to the author and the editors of the work.
+The fifth of the terms of publication now says: unless the law
+requires it.
+@
+text
+@d1028 34
 @
 
 

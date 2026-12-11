@@ -49,6 +49,8 @@
                       method: "statements" },
                     { class: "org.openpress.citation.Citations",
                       method: "statements" },
+                    { class: "org.openpress.identity.Identities",
+                      method: "statements" },
                     { class: "com.iterator.web.DatabaseSessions",
                       method: "statements" },
                     { class: "com.iterator.queue.JobQueue",
@@ -140,6 +142,12 @@
   citations: { class: "org.openpress.citation.Citations",
                args: [{ ref: "database" }] },
 
+  // The persons who wrote what is published (note IDENT-1).  The
+  // second argument is the prefix of the handles of people, which is
+  // not that of the works.
+  identities: { class: "org.openpress.identity.Identities",
+                args: [{ ref: "database" }, "1999.2"] },
+
   // The search of what is published (note SEARCH-1): htsearch run as
   // a program, and the seconds it is given.
   finder: { class: "org.openpress.search.Finder",
@@ -210,8 +218,14 @@
                      { ref: "publications" }, { ref: "corrections" },
                      { ref: "withdrawals" }, { ref: "retractions" },
                      { ref: "withholdings" }, { ref: "citations" },
-                     { ref: "accounts" }, { ref: "typesettings" },
-                     { ref: "templates" }] },
+                     { ref: "identities" }, { ref: "accounts" },
+                     { ref: "typesettings" }, { ref: "templates" }] },
+  identifyAuthors: { class: "org.openpress.web.IdentifyAuthors",
+                     args: [{ ref: "works" }, { ref: "submissions" },
+                            { ref: "identities" }, { ref: "accounts" },
+                            { ref: "templates" }] },
+  showPerson: { class: "org.openpress.web.ShowPerson",
+                args: [{ ref: "identities" }, { ref: "templates" }] },
   retractArticle: { class: "org.openpress.web.RetractArticle",
                     args: [{ ref: "works" }, { ref: "retractions" },
                            { ref: "publications" }, { ref: "accounts" },
@@ -376,6 +390,15 @@
                           args: ["POST",
                                  "/works/:prefix/:number/publication",
                                  { ref: "publishWork" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/works/:prefix/:number/authors",
+                                 { ref: "identifyAuthors" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["POST", "/works/:prefix/:number/authors",
+                                 { ref: "identifyAuthors" }] },
+                        { class: "com.iterator.web.Route",
+                          args: ["GET", "/people/:prefix/:number",
+                                 { ref: "showPerson" }] },
                         { class: "com.iterator.web.Route",
                           args: ["GET", "/works/:prefix/:number/retraction",
                                  { ref: "retractArticle" }] },

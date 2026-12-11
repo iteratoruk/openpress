@@ -272,6 +272,11 @@ case "$cited" in
 esac
 grep "org.openpress.citation.Citations" /etc/openpress/web >/dev/null || { echo "the wiring knows no citations"; exit 1; }
 grep "org.openpress.citation.Citations" /etc/openpress/typeset >/dev/null || { echo "the typesetter's wiring cannot record the handles a paper names"; exit 1; }
+identified=`PGUSER=openpress PGHOST=127.0.0.1 psql -t -q -d openpress -c "select count(*) from op_identification" 2>&1`
+case "$identified" in
+  *ERROR*|"") echo "no table of the identifications of authors: $identified"; exit 1;;
+esac
+grep "org.openpress.web.IdentifyAuthors" /etc/openpress/web >/dev/null || { echo "the wiring has no page on which authors are identified"; exit 1; }
 grep "org.openpress.search.Finder" /etc/openpress/web >/dev/null || { echo "the wiring has no search"; exit 1; }
 grep "/etc/openpress/search/match.txt" /etc/htdig/htdig.conf >/dev/null 2>&1 || { echo "the configuration of ht://Dig is not that of Open Press"; exit 1; }
 test -f /etc/openpress/search/wrapper.txt || { echo "no templates for htsearch"; exit 1; }
