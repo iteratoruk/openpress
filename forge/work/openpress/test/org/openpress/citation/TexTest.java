@@ -89,4 +89,80 @@ public class TexTest extends TestCase {
         assertEquals("\u0141od\u017a", Tex.of("\u0141od\u017a"));
         assertEquals("\u00de\u00f0 \u00ab", Tex.of("\u00de\u00f0 \u00ab"));
     }
+
+    /** CITE-2, 4.1 */
+    public void testAnAccentAndItsLetterAreTheAccentedLetter() {
+        assertEquals("caf\u00e9 \u00e9 \u00e9 na\u00efve \u00e0"
+                     + " \u00c0 \u00f4 \u00f1 Fran\u00e7aise \u00e7a"
+                     + " \u00c7",
+                     Tex.plain("caf{\\'e} \\'e \\'{e} na{\\\"\\i}ve \\`a"
+                               + " {\\`A}"
+                               + " \\^o {\\~n} Fran\\c{c}aise \\c ca"
+                               + " {\\c{C}}"));
+        // No such letter: the letter without its accent.
+        assertEquals("Dvoz, Zaz", Tex.plain("Dvo\\'z, \\\"Za\\^z"));
+    }
+
+    /** CITE-2, 4.2 */
+    public void testLettersAndSignsThatAreCommands() {
+        assertEquals("Gr\u00fc\u00dfe, \u00c6sop, \u00e6, \u0153uvre,"
+                     + " \u00d8rsted, S\u00f8ren, \u00c5, \u00e5,"
+                     + " \u0141\u00f3, \u0142",
+                     Tex.plain("Gr{\\\"u}{\\ss}e, {\\AE}sop, \\ae, \\oe uvre,"
+                               + " {\\O}rsted, S{\\o}ren, \\AA, {\\aa},"
+                               + " {\\L}{\\'o}, \\l"));
+        assertEquals("\u00a3100, \u00a73, \u00b64, \u00a9 2000,"
+                     + " 2 \u00d7 3, 6 \u00f7 2, $5 & 50% of #3, a_b, {x}",
+                     Tex.plain("\\pounds{}100, \\S{}3, \\P{}4,"
+                               + " \\copyright{} 2000,"
+                               + " 2 $\\times$ 3, 6 $\\div$ 2, \\$5 \\&"
+                               + " 50\\% of \\#3, a\\_b, \\{x\\}"));
+        assertEquals("C:\\TEMP, 1 < 2 > 0, a|b, {1845}, a~b^c",
+                     Tex.plain("C:\\textbackslash{}TEMP, 1 \\textless{} 2"
+                               + " \\textgreater{} 0, a\\textbar{}b,"
+                               + " \\textbraceleft{}1845\\textbraceright{},"
+                               + " a\\~{}b\\^{}c"));
+    }
+
+    /** CITE-2, 4.3 */
+    public void testTiesDashesAndQuotationMarks() {
+        assertEquals("M. C. Reed, 1820\u20131845 \u2014 a \u201cmania\u201d,"
+                     + " it's `so', \u00a1Hola! \u00bfQu\u00e9?",
+                     Tex.plain("M.~C.~Reed, 1820--1845 --- a ``mania'',"
+                               + " it's `so', !`Hola! ?`Qu{\\'e}?"));
+        assertEquals("a b c d ef gh",
+                     Tex.plain("a\\ b\\,c\\\\d e\\-f g\\/h"));
+    }
+
+    /** CITE-2, 4.4 */
+    public void testBracesAndTheNamesOfOtherCommandsAreDropped() {
+        assertEquals("De Jure and De Jure and De Jure, BBC History",
+                     Tex.plain("\\emph{De Jure} and {\\em De Jure} and"
+                               + " \\textit{De Jure}, {BBC} {H}istory"));
+        assertEquals("x^2 + y_1", Tex.plain("$x^2 + y_1$"));
+        assertEquals("", Tex.plain(""));
+        // Whatever it is given, it does not fail.
+        assertEquals("a", Tex.plain("a\\"));
+        assertEquals("a", Tex.plain("a\\'"));
+        assertEquals("ab", Tex.plain("a{b"));
+        assertEquals("a", Tex.plain("a\\c"));
+    }
+
+    /** CITE-2, 4: what CITE-1 wrote comes back as it was typed. */
+    public void testWhatWasWrittenAsTexComesBackAsTyped() {
+        String typed = "Profit & Loss {1845}: 50% of \u00a3100 ~ caf\u00e9,"
+            + " C:\\TEMP, 1 < 2 > 0, a|b, x^y, #3, a_b, $5, \u00a73, \u00b6,"
+            + " \u00a9, 2 \u00d7 3, 6 \u00f7 2, \u00a1Hola! \u00bfQu\u00e9?,"
+            + " Gr\u00fc\u00dfe na\u00eff \u00c5 \u00e7 \u00dd \u00ff \u00c6"
+            + " \u00f8, 1820\u20131845 \u2014 \u201cmania\u201d, it's";
+        assertEquals(typed, Tex.plain(Tex.of(typed)));
+        StringBuffer letters = new StringBuffer();
+        for (char c = 192; c <= 255; c++) {
+            letters.append(c).append(' ');
+        }
+        assertEquals(letters.toString(),
+                     Tex.plain(Tex.of(letters.toString())));
+        assertEquals("p. 3 `so'",
+                     Tex.plain(Tex.of("p.\u00a03 \u2018so\u2019")));
+    }
 }

@@ -271,7 +271,8 @@ downloads) instead of leaving them for later.
 ## Current state
 
 Update this section as the project moves. Last updated 11 December 2026
-(search finished; the provisioning test; the first note of citations).
+(search finished; the provisioning test; citations: CITE-1 and the reader
+of CITE-2).
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
@@ -1389,6 +1390,24 @@ Update this section as the project moves. Last updated 11 December 2026
   guest's `bibtex` on an entry. **`PublicationPagesTest` is full at 16
   tests** (an eighteenth ran out of `-Xmx128m`): put new page tests in a
   class of their own with a small fixture, as `ShowBibtexTest` does.
+- **CITE-2 is half built** (note `openpress/doc/citation-2.txt`,
+  11 December 2026). Built and in CVS, its sections 3 and 4:
+  `BibtexFile.read(text)` (never throws; `getEntries()`, `entry(key)`
+  without regard to capitals, `getFaults()` as `line N: ...`; `@string`,
+  the months, `#`, `@comment`, `@preamble`; no `crossref`),
+  `BibtexEntry(kind, key)` with `put`, `get`, `getNames()` and
+  `written()` (which `ArticleEntry` now uses), and `Tex.plain(tex)`, TeX
+  to the plain text a reader would see. **Not built, its sections 5 and
+  6**: the typesetter is to read the `.aux` file after a proof is made
+  (`\citation` keys in order, `\bibdata` files) and store the cited
+  entries as `typeset/N/references.bib`, writing any fault at the end
+  of the typesetting's log and never failing for it; the article's page
+  is to list them in words under "References" (a new class given the
+  store, so `ShowWork` gains a constructor argument in fourteen test
+  classes) and `/works/PREFIX/NUMBER/references.bib` to send the file;
+  a withheld article shows neither. Then CITE-3: citations by the field
+  `handle` and "cited by". JUnit 2 has no `assertNull`: write
+  `assert(x == null)`.
 - In the installed database (trial of 10 December 2026) Robert Kellaway
   has two withdrawn papers: `1999.1/0002`, which he withdrew himself
   after Grace Hopper (`Grace.Hopper@example.invalid`) had agreed to
@@ -1424,7 +1443,7 @@ Update this section as the project moves. Last updated 11 December 2026
   6 December 2026): JUnit 2 keeps every test object of a class, with what
   its `setUp` made, until the class is done, about 2 MB a test in
   `openpress`'s page tests, and a class of seventeen ran out of the default
-  heap. A whole build is now 88 test classes and takes about twenty minutes.
+  heap. A whole build is now 89 test classes and takes about twenty minutes.
 - A session of many builds bloats `openpress_test` by about 45 MB a build
   (measured 6 December 2026), and 6.5's vacuum does not shrink the
   catalogue's indexes: recreate it when test classes take over half a

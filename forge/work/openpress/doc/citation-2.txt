@@ -1,0 +1,207 @@
+Open Press                                                      Miles
+Note: CITE-2                                             January 2000
+
+
+                     The References of a Paper
+
+
+Status of this Note
+
+   This note says how Open Press reads the BibTeX file that comes
+   with a paper, what it keeps of the paper's references, and how
+   the references of an article are shown and given to its readers.
+   It is the second of three notes on citations (CITE-1).  Comments
+   to the author.
+
+1.  Purpose
+
+   A paper's references are kept as its author wrote them (CITE-1,
+   1): they record what that revision of the paper says it rests on.
+   The author has already written them once, in a BibTeX file, and
+   BibTeX has already chosen among them, since a file may hold more
+   entries than the paper cites.  So:
+
+   o  The references of a paper are the entries it cites, as BibTeX
+      finds them when the paper is typeset (TYPESET-1), in the order
+      in which the paper first cites them.
+
+   o  They are kept as entries, in a file beside the proof, and
+      nothing in the database: the file is what a reader is given,
+      and the list on the page is made from it.
+
+   o  The page of an article lists them in words of the press's own
+      plain form.  The form of the list in the paper itself is the
+      author's choice of style and stays in the PDF.
+
+   Open Press has to read BibTeX files for this, and no program it
+   could use does so; BibTeX itself only writes what LaTeX reads.
+   Sections 3 and 4 are that reader.
+
+2.  Terms
+
+   The key words "MUST", "MUST NOT", "SHOULD" and "MAY" are to be read
+   as in RFC 2119.  "Entry", "key" and "field" are as in CITE-1.
+
+   reference     An entry that a revision of a paper cites.
+
+   abbreviation  A name that stands for a text in a BibTeX file,
+                 made with @string, or one of the twelve months
+                 (jan to dec) that the standard styles know.
+
+3.  Reading a BibTeX File
+
+   The file is read as BibTeX reads it ("BibTeXing", Patashnik,
+   1988), so far as follows.
+
+   3.1.  Everything outside an entry is passed over.  An entry
+         begins with "@", a kind, and "{" or "(", and ends with the
+         "}" or ")" that answers it.
+
+   3.2.  The kinds "comment" and "preamble" are passed over with
+         what they hold.  The kind "string" makes an abbreviation:
+         @string{name = text}.
+
+   3.3.  Any other kind is an entry: a key, then fields parted by
+         commas, each "name = text"; a comma MAY follow the last.
+         Kinds, names of fields and abbreviations are taken without
+         regard to capitals and given in small letters; a key is
+         given as written, and two keys that differ only in capitals
+         are the same key.
+
+   3.4.  A text is one or more pieces joined by "#".  A piece is a
+         number; or an abbreviation; or what stands between braces,
+         in which braces are paired; or what stands between double
+         quotation marks, in which braces are paired and a quotation
+         mark inside braces does not end the piece.
+
+   3.5.  In a text every run of spaces, tabs and ends of line is one
+         space, and spaces at its beginning and end are dropped.
+
+   3.6.  Of two entries with one key, and of two fields with one
+         name in an entry, the first is kept.
+
+   3.7.  What cannot be read is a fault of the file and not an
+         error of the program.  The entry it is in is dropped, the
+         fault is noted with the number of its line, and reading
+         goes on at the next line that begins with "@".  An
+         abbreviation that was never made stands for nothing, and is
+         noted.  Reading a file MUST NOT fail.
+
+   3.8.  An entry can be written again: its kind and key, and each
+         field on a line of its own, its text between braces, the
+         names in a column.  What is written reads as the same
+         entry.
+
+4.  Text out of TeX
+
+   The text of a field is TeX.  To show it on a page it is turned
+   into plain text, as nearly as a reader would see it printed.
+   This is the other way from CITE-1, 4, and a text written that way
+   MUST come back as it was typed, save that a space that does not
+   break comes back an ordinary space and the turned single
+   quotation marks come back as ` and '.
+
+   4.1.  An accent and its letter are the accented letter, however
+         braced: {\'e}, \'e, \'{e}, {\"\i}, \c{c}, \c c.  The
+         accents are ` ' ^ " ~ and \c; a letter for which there is
+         no such accented letter is given without its accent.
+
+   4.2.  The letters and signs that are commands are their
+         characters: \ss \ae \AE \oe \OE \o \O \aa \AA \l \L \i \j,
+         \pounds \S \P \copyright \dag \times \div, and \$ \& \# \_
+         \% \{ \},
+         \textbackslash \textless \textgreater \textbar
+         \textbraceleft \textbraceright; \~{} and \^{} are the tilde
+         and the circumflex.
+
+   4.3.  A tie "~" is a space; "--" and "---" are the dashes; `` and
+         '' are the turned double quotation marks, while ` and ' are
+         left; !` and ?` are the inverted marks of Spanish; "\ ",
+         "\," and "\\" are a space; "\-" and "\/" are nothing.
+
+   4.4.  Braces are dropped, and so is the name of any other
+         command, what it was given being kept: \emph{De Jure} and
+         {\em De Jure} are "De Jure".  Dollar signs are dropped and
+         what stands between them is left as it is: mathematics is
+         not set.
+
+5.  The References of a Revision
+
+   5.1.  When a typesetting has made a proof (TYPESET-1, 4), the
+         typesetter reads the file ".aux" that LaTeX wrote for the
+         paper: the keys of its lines \citation{...}, in order, each
+         once, and the names of the BibTeX files of its line
+         \bibdata{...}.  A key "*" stands for every entry of those
+         files in the order of the files.
+
+   5.2.  The references are the entries of those keys in those
+         files (3), in that order.  A key that no file has is left
+         out; BibTeX has already said so in the log.
+
+   5.3.  When there is at least one, they are written (3.8) to the
+         file "references.bib" beside the proof and the log,
+         "typeset/N/references.bib" in the store, which like them is
+         never changed.
+
+   5.4.  Reading the references MUST NOT make a typesetting fail or
+         a job be tried again: a paper whose BibTeX file cannot be
+         read is typeset as before and has no file of references,
+         and the reason is written in the worker's log.
+
+6.  The References of an Article
+
+   The references of an article are those of the typesetting whose
+   proof was passed for press (PRESS-1).
+
+   6.1.  The page of the article lists them under "References", in
+         their order, each in words:
+
+            the authors, or failing them the editors, "and others"
+            for the "others" of BibTeX, a name written "Surname,
+            Forenames" turned about;
+
+            the title;
+
+            where it was published: for an article, the journal,
+            volume, number, pages; for a part of a book, "in" and
+            the book's title with its editors; then the series, the
+            edition, the school or institution or organisation,
+            the publisher and the address; "howpublished";
+
+            the year, with the month before it if there is one;
+
+            the note.
+
+         Fields the entry lacks are left out, and fields not named
+         here are not shown.  The text of each is out of TeX (4).
+
+   6.2.  The page links "references.bib", and
+
+            GET /works/PREFIX/NUMBER/references.bib
+
+         gives that file as plain text to anybody.  There is no such
+         address for a work that is not published or whose
+         typesetting has no references.
+
+   6.3.  The references are part of the text of an article.  When
+         the press withholds the text (WITHHOLD-1) the page does not
+         list them and the address of 6.2 sends the reader to the
+         page of the article, as the addresses of everything typeset
+         do.
+
+   6.4.  The list is for whoever reads the article.  The record of a
+         paper that is not yet published shows no references; its
+         editors and reviewers have the proof.
+
+7.  What Is Kept
+
+   The file of 5.3, and nothing in the database.
+
+8.  Not Yet Covered
+
+   Citations between works held here, and "cited by" (CITE-3).
+   Cross-references between entries (the field "crossref"), which
+   BibTeX fills in and this reader does not.  The references of the
+   articles typeset before this note.  A paper whose references are
+   typed into it and not kept in a BibTeX file.  Names of the form
+   "Surname, Junior, Forenames".  Mathematics in a title.

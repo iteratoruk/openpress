@@ -1327,3 +1327,10 @@ A6b1c011b|miles|<remote>|openpress/test/org/openpress/citation|1.1|TexTest.java
 M6b1c011b|miles|<remote>|openpress/test/org/openpress/web|1.7|PublicationPagesTest.java
 A6b1c011b|miles|<remote>|openpress/test/org/openpress/web|1.1|ShowBibtexTest.java
 M6b1c011b|miles|<remote>|openpress/web/WEB-INF/templates/work|1.16|show.html
+A6b1c0ccd|miles|<remote>|openpress/doc|1.1|citation-2.txt
+M6b1c0ccd|miles|<remote>|openpress/src/org/openpress/citation|1.2|ArticleEntry.java
+A6b1c0ccd|miles|<remote>|openpress/src/org/openpress/citation|1.1|BibtexEntry.java
+A6b1c0ccd|miles|<remote>|openpress/src/org/openpress/citation|1.1|BibtexFile.java
+M6b1c0ccd|miles|<remote>|openpress/src/org/openpress/citation|1.2|Tex.java
+A6b1c0ccd|miles|<remote>|openpress/test/org/openpress/citation|1.1|BibtexFileTest.java
+M6b1c0ccd|miles|<remote>|openpress/test/org/openpress/citation|1.2|TexTest.java

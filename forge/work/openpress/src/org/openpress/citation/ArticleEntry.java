@@ -34,30 +34,19 @@ public class ArticleEntry {
     /** The entry of an article, whole. */
     public static String of(Article article) {
         String handle = Tex.of(article.getHandle());
-        StringBuffer entry = new StringBuffer();
         // The key is the handle (3.1).
-        entry.append("@article{").append(article.getHandle()).append(",\n");
-        field(entry, "author", authors(article.getNames()), false);
+        BibtexEntry entry = new BibtexEntry("article", article.getHandle());
+        entry.put("author", authors(article.getNames()));
         // As its authors wrote it, capitals and all (3.4).
-        field(entry, "title", "{" + Tex.of(article.getTitle()) + "}", false);
-        field(entry, "journal", Tex.of(article.getJournalTitle()), false);
-        field(entry, "volume", String.valueOf(article.getVolume()), false);
-        field(entry, "number", String.valueOf(article.getArticle()), false);
-        field(entry, "year", String.valueOf(article.getYear()), false);
-        field(entry, "note", (article.isRetracted() ? "Retracted.  " : "")
-                             + "Handle " + handle, false);
-        field(entry, "handle", handle, true);
-        return entry.append("}\n").toString();
-    }
-
-    /** One field on its line, the names in a column (3.2). */
-    private static void field(StringBuffer entry, String name, String text,
-                              boolean last) {
-        entry.append("  ").append(name);
-        for (int i = name.length(); i < 7; i++) {
-            entry.append(' ');
-        }
-        entry.append(" = {").append(text).append(last ? "}\n" : "},\n");
+        entry.put("title", "{" + Tex.of(article.getTitle()) + "}");
+        entry.put("journal", Tex.of(article.getJournalTitle()));
+        entry.put("volume", String.valueOf(article.getVolume()));
+        entry.put("number", String.valueOf(article.getArticle()));
+        entry.put("year", String.valueOf(article.getYear()));
+        entry.put("note", (article.isRetracted() ? "Retracted.  " : "")
+                          + "Handle " + handle);
+        entry.put("handle", handle);
+        return entry.written();
     }
 
     /** The names of the byline as BibTeX takes names (3.2, 3.3). */

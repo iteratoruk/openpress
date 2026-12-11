@@ -2720,3 +2720,61 @@ it will. Not looked at: the typeset page itself, only the logs.
 
 One CVS commit of seven new files, each named to `cvs add`, and six
 changed; no `?` left; the mirror has 534 history files.
+
+## 11 December 2026: citations, reading BibTeX (the first half of CITE-2)
+
+Note CITE-2 in the module (`doc/citation-2.txt`), "The References of a
+Paper". This entry covers its sections 3 and 4; 5 and 6 follow.
+
+### Choices taken on our own recommendation, for the whole note
+
+The references of a paper are the entries it cites, not every entry of
+the file it came with: an author's BibTeX file is often the whole of
+their reading. What is cited is known only to LaTeX, so it is taken from
+the `.aux` file at typesetting (`\citation`, `\bibdata`), in the order of
+first citation. The alternative, reading `\cite` out of the source
+ourselves, breaks on the first macro or `\input`.
+
+They are to be kept as a file, `typeset/N/references.bib` in the store
+beside the proof and the log, and nothing in the database: the file is
+what a reader is given, PostgreSQL 6.5 holds no row over 8,000 bytes
+(an entry with an abstract can be longer), and a typesetting's files are
+never changed already. The articles typeset before have none and are not
+gone back to.
+
+The list on the page is in a plain form of the press's own, made in Java
+from the fields, and not the paper's bibliography as its style set it:
+that would mean turning arbitrary LaTeX from any style file into HTML.
+
+A withheld article's references are treated as part of its text
+(WITHHOLD-1 says "everything typeset"), so they are not shown and the
+file is not sent. **This one is the user's to reverse**: the list is
+unlikely ever to be what a court objects to.
+
+### The reader
+
+`BibtexFile.read(text)` follows Patashnik's "BibTeXing": entries in
+braces or parentheses, `@string` and the months, `#`, `@comment`,
+`@preamble`, the first of two keys or fields kept. It is more forgiving
+than BibTeX in two ways, on purpose: an `@` that is not followed by a
+kind and a brace is passed over without complaint (BibTeX objects to a
+mail address in the prose between entries), and after a fault it goes on
+at the next line that begins with `@`. It never throws. `crossref` is not
+followed.
+
+`Tex.plain(tex)` is `Tex.of` the other way and more: every bracing of an
+accent, the Scandinavian and Polish letters, ties, dashes, quotation
+marks; other commands lose their names and keep what they were given
+(`\emph{De Jure}`). Single quotation marks are left as typed, so that an
+apostrophe stays an apostrophe.
+
+### Red before green
+
+`TexTest`: the five new tests failed against a `plain` that returned its
+text. `BibtexFileTest`: 12 of 13 against a reader that read nothing (the
+thirteenth is that reading never fails), after a first attempt that did
+not compile: JUnit 2 has no `assertNull`. Green at the first run, 12 and
+13. Then, green, `ArticleEntry` was rewritten to make a `BibtexEntry` and
+write that; its seven tests and the page's three passed unchanged. The
+whole module built with its tests, 89 classes; one CVS commit of four new
+files and three changed, no `?` left; 538 history files in the mirror.

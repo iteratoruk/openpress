@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.11.14.46.37;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.11.13.56.43;	author miles;	state Exp;
@@ -15,21 +20,19 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The entry of an article for BibTeX (note CITE-1, the first of three
-on citations).  /works/PREFIX/NUMBER/article.bib gives anybody the
-@@article entry of a published article as plain text, and the page of
-the article links it.  The key is the handle; number is the article's
-number in its volume; the title stands in a second pair of braces; a
-name of the byline with a comma or an "and" in it is given whole; a
-retracted article's note says so; and the entry carries the field
-handle, by which a paper submitted here will cite a work held here.
-Titles and names are written as TeX reads them: TeX's own characters
-as commands, braces as \textbraceleft{} since BibTeX counts a brace
-even after a backslash, the accented letters of ISO 8859-1 as TeX's
-accents.  A test hands an entry to bibtex itself.  SEARCH-1 names
-.bib among the endings that are not dug.
+@Reading BibTeX files, and text out of TeX (note CITE-2, sections 3
+and 4; its sections 5 and 6, the references of a paper, are to follow).
+BibtexFile reads a file as BibTeX does: entries in braces or
+parentheses, @@string abbreviations and the twelve months, texts joined
+by #, @@comment and @@preamble passed over; what cannot be read drops its
+entry, is noted with its line, and never stops the reading.  An entry
+can be written again, and the entry of an article (CITE-1) is now
+written that way.  Tex.plain turns the TeX of a field into the plain
+text a reader would see printed: accents, the letters and signs that
+are commands, ties, dashes and quotation marks; what Tex.of wrote
+comes back as it was typed.
 @
 text
 @/*
@@ -68,30 +71,19 @@ public class ArticleEntry {
     /** The entry of an article, whole. */
     public static String of(Article article) {
         String handle = Tex.of(article.getHandle());
-        StringBuffer entry = new StringBuffer();
         // The key is the handle (3.1).
-        entry.append("@@article{").append(article.getHandle()).append(",\n");
-        field(entry, "author", authors(article.getNames()), false);
+        BibtexEntry entry = new BibtexEntry("article", article.getHandle());
+        entry.put("author", authors(article.getNames()));
         // As its authors wrote it, capitals and all (3.4).
-        field(entry, "title", "{" + Tex.of(article.getTitle()) + "}", false);
-        field(entry, "journal", Tex.of(article.getJournalTitle()), false);
-        field(entry, "volume", String.valueOf(article.getVolume()), false);
-        field(entry, "number", String.valueOf(article.getArticle()), false);
-        field(entry, "year", String.valueOf(article.getYear()), false);
-        field(entry, "note", (article.isRetracted() ? "Retracted.  " : "")
-                             + "Handle " + handle, false);
-        field(entry, "handle", handle, true);
-        return entry.append("}\n").toString();
-    }
-
-    /** One field on its line, the names in a column (3.2). */
-    private static void field(StringBuffer entry, String name, String text,
-                              boolean last) {
-        entry.append("  ").append(name);
-        for (int i = name.length(); i < 7; i++) {
-            entry.append(' ');
-        }
-        entry.append(" = {").append(text).append(last ? "}\n" : "},\n");
+        entry.put("title", "{" + Tex.of(article.getTitle()) + "}");
+        entry.put("journal", Tex.of(article.getJournalTitle()));
+        entry.put("volume", String.valueOf(article.getVolume()));
+        entry.put("number", String.valueOf(article.getArticle()));
+        entry.put("year", String.valueOf(article.getYear()));
+        entry.put("note", (article.isRetracted() ? "Retracted.  " : "")
+                          + "Handle " + handle);
+        entry.put("handle", handle);
+        return entry.written();
     }
 
     /** The names of the byline as BibTeX takes names (3.2, 3.3). */
@@ -115,3 +107,51 @@ public class ArticleEntry {
     }
 }
 @
+
+
+1.1
+log
+@The entry of an article for BibTeX (note CITE-1, the first of three
+on citations).  /works/PREFIX/NUMBER/article.bib gives anybody the
+@@article entry of a published article as plain text, and the page of
+the article links it.  The key is the handle; number is the article's
+number in its volume; the title stands in a second pair of braces; a
+name of the byline with a comma or an "and" in it is given whole; a
+retracted article's note says so; and the entry carries the field
+handle, by which a paper submitted here will cite a work held here.
+Titles and names are written as TeX reads them: TeX's own characters
+as commands, braces as \textbraceleft{} since BibTeX counts a brace
+even after a backslash, the accented letters of ISO 8859-1 as TeX's
+accents.  A test hands an entry to bibtex itself.  SEARCH-1 names
+.bib among the endings that are not dug.
+@
+text
+@a36 1
+        StringBuffer entry = new StringBuffer();
+d38 2
+a39 2
+        entry.append("@@article{").append(article.getHandle()).append(",\n");
+        field(entry, "author", authors(article.getNames()), false);
+d41 9
+a49 19
+        field(entry, "title", "{" + Tex.of(article.getTitle()) + "}", false);
+        field(entry, "journal", Tex.of(article.getJournalTitle()), false);
+        field(entry, "volume", String.valueOf(article.getVolume()), false);
+        field(entry, "number", String.valueOf(article.getArticle()), false);
+        field(entry, "year", String.valueOf(article.getYear()), false);
+        field(entry, "note", (article.isRetracted() ? "Retracted.  " : "")
+                             + "Handle " + handle, false);
+        field(entry, "handle", handle, true);
+        return entry.append("}\n").toString();
+    }
+
+    /** One field on its line, the names in a column (3.2). */
+    private static void field(StringBuffer entry, String name, String text,
+                              boolean last) {
+        entry.append("  ").append(name);
+        for (int i = name.length(); i < 7; i++) {
+            entry.append(' ');
+        }
+        entry.append(" = {").append(text).append(last ? "}\n" : "},\n");
+@
+
