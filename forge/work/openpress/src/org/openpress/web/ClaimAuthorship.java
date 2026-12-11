@@ -93,6 +93,11 @@ public class ClaimAuthorship implements Action {
             entry.put("it", attribution);
             entry.put("why", identities.claimObjection(account, work,
                     String.valueOf(attribution.getPlace())));
+            // A name that is the reader's already leads to where
+            // they say it is not (5.6).
+            entry.put("mine", new Boolean(attribution.getPersonNo() != null
+                    && attribution.getPersonNo().intValue()
+                       == account.getPersonNo()));
             entries.add(entry);
         }
         List revisions = work.getRevisions();

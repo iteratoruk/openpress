@@ -160,11 +160,15 @@ public class ShowWork implements Action {
             author.put("handle", null);
             for (int j = 0; j < attributions.size(); j++) {
                 Attribution attribution = (Attribution) attributions.get(j);
-                if (attribution.getPlace() == written.getPlace()) {
-                    author.put("handle", attribution.getHandle());
+                if (attribution.getPlace() != written.getPlace()) {
+                    continue;
                 }
+                // Not while the person objects (IDENT-2, 5.2).
+                author.put("handle", attribution.isShown()
+                        ? attribution.getHandle() : null);
+                unidentified = unidentified
+                        || attribution.getPersonNo() == null;
             }
-            unidentified = unidentified || author.get("handle") == null;
             byline.add(author);
         }
         values.put("byline", byline);

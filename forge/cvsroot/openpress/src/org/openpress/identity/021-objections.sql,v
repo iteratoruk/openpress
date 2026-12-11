@@ -1,0 +1,95 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.11.21.02.27;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The objection of a person that an identification of them is wrong
+(note IDENT-2, section 5).  Whoever stands identified with a name in a
+byline may say, once, that it is not them, at
+/works/PREFIX/NUMBER/authors/PLACE/objection; from then until an editor
+answers, the name is not a link and the article is not listed with the
+person.  An editor of the work sets the identification aside, by
+choosing nobody or somebody else, or upholds it with a reason, after
+which it is shown again and cannot be objected to here.  The editors
+are told of the objection and the person of the answer.  Tables
+op_objection and op_objection_outcome (change 21).  The letter that
+tells a person they are identified gives the address, and so does the
+page where names are claimed.  The house style test has 143 pages.
+@
+text
+@-- Change 21 of Open Press: the objection of a person that an
+-- identification of them is wrong, and how an editor answered it
+-- (note IDENT-2, 5).  Applied to a database once and never edited
+-- afterwards (note SQL-6 of iterator-sql).
+
+-- name: objection_number
+create sequence op_objection_number;
+
+-- name: objection
+-- That the person an identification names said it is not them.
+-- Until it has an outcome the identification is not shown.
+create table op_objection (
+    objection_no      int4 not null,
+    identification_no int4 not null,
+    person_no         int4 not null,
+    words             text,
+    made_at           datetime not null
+);
+
+-- name: objection_key
+create unique index op_objection_key on op_objection (objection_no);
+
+-- name: objection_identification
+create unique index op_objection_identification
+    on op_objection (identification_no);
+
+-- name: objection_no_update
+create rule op_objection_no_update as on update to op_objection
+    do instead insert into op_refusal values ('update of op_objection');
+
+-- name: objection_no_delete
+create rule op_objection_no_delete as on delete to op_objection
+    do instead insert into op_refusal values ('delete from op_objection');
+
+-- name: objection_outcome
+-- How an editor answered an objection: the identification was set
+-- aside, or upheld for the reason given.
+create table op_objection_outcome (
+    objection_no int4 not null,
+    outcome      text not null
+                 check (outcome = 'set aside' or outcome = 'upheld'),
+    reason       text,
+    answered_by  int4 not null,
+    answered_at  datetime not null
+);
+
+-- name: objection_outcome_key
+create unique index op_objection_outcome_key
+    on op_objection_outcome (objection_no);
+
+-- name: objection_outcome_no_update
+create rule op_objection_outcome_no_update as
+    on update to op_objection_outcome
+    do instead insert into op_refusal
+               values ('update of op_objection_outcome');
+
+-- name: objection_outcome_no_delete
+create rule op_objection_outcome_no_delete as
+    on delete to op_objection_outcome
+    do instead insert into op_refusal
+               values ('delete from op_objection_outcome');
+@

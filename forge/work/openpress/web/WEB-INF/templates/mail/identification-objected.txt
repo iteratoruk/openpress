@@ -1,0 +1,21 @@
+Subject: An author in ${letter.journal} says it is not them
+
+Dear ${letter.name},
+
+${letter.person}
+is recorded as the author written
+
+    ${letter.written}
+
+on this article, and has told Open Press that it is not them:
+
+    ${letter.title}
+
+Until an editor answers, readers are not shown the identification.
+As an editor of the article you can set it aside or uphold it where
+its authors are identified, and read there what was written to you:
+
+${site}/works/${letter.handle}/authors
+
+Open Press
+${site}

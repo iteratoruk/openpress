@@ -48,6 +48,15 @@ account is written to when you name them.</p>
 To confirm it, choose them below; to decline it, choose nobody or
 somebody else.  They are told which, and not why.</p>
 #end
+#if entry.it.objection
+<p><strong>${entry.it.personName} says that this is not them.</strong>
+Until an editor answers, readers are not shown the identification.
+To set it aside, choose nobody or somebody else; or say below that
+it stands, with the reason.</p>
+#if entry.it.objection.words
+<blockquote><p>${entry.it.objection.words}</p></blockquote>
+#end
+#end
 
 <form method="post" action="/works/${work.handle}/authors">
 <div><input type="hidden" name="token" value="${form.token}">
@@ -84,6 +93,17 @@ ${submitter}</p>
 #end
 </p>
 
+#if entry.it.objection
+<p><input type="radio" name="who" id="uphold${entry.it.place}" value="uphold"$!{entry.checked.uphold}>
+<label for="uphold${entry.it.place}">It is them all the same</label><br>
+<label for="reason${entry.it.place}">The reason, which they are told</label>
+<input type="text" name="reason" id="reason${entry.it.place}" size="60" maxlength="1000" value="${entry.reason}">
+#if entry.refusals.reason
+<br><strong class="refusal">${entry.refusals.reason}</strong>
+#end
+</p>
+
+#end
 <p><input type="radio" name="who" id="nobody${entry.it.place}" value="nobody"$!{entry.checked.nobody}>
 <label for="nobody${entry.it.place}">Nobody, for now</label></p>
 

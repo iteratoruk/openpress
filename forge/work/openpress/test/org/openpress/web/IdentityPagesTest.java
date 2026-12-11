@@ -64,6 +64,7 @@ public class IdentityPagesTest extends TestCase {
     private static final String WORK = "/works/1999.1/0001";
     private static final String AUTHORS = WORK + "/authors";
     private static final String CLAIM = WORK + "/claim";
+    private static final String OBJECTION = AUTHORS + "/1/objection";
     private static final String PERSON = "/people/1999.2/0001";
 
     private Scratch scratch;
@@ -79,6 +80,7 @@ public class IdentityPagesTest extends TestCase {
     private IdentifyAuthors identifyAuthors;
     private ShowPerson showPerson;
     private ClaimAuthorship claimAuthorship;
+    private ObjectToAuthorship objectToAuthorship;
     private Account miles;
     private Account helen;
     private Account eileen;
@@ -131,6 +133,8 @@ public class IdentityPagesTest extends TestCase {
             showPerson = new ShowPerson(identities, templates);
             claimAuthorship = new ClaimAuthorship(works, identities,
                                                   accounts, templates);
+            objectToAuthorship = new ObjectToAuthorship(works, identities,
+                    accounts, templates);
             journals.found("stubbs", "The Stubbs Review");
             Journal stubbs = journals.named("stubbs");
             miles = JournalsTest.open(scratch, accounts, "Miles McCarthy",
@@ -584,5 +588,100 @@ public class IdentityPagesTest extends TestCase {
         assertShows(work(null), "<a href=\"" + CLAIM + "\">");
         identified("2", "new", "", "Alan N. Other");
         assertHides(work(null), CLAIM);
+    }
+
+    /** The address of objection for the first name, asked for or sent. */
+    private Request objector(Account by, String method) {
+        return browser(by, method, OBJECTION).with(fields(new String[] {
+                "prefix", "1999.1", "number", "0001", "place", "1" }));
+    }
+
+    /** IDENT-2, 5.6, 5.2 */
+    public void testAPersonObjectsAtAnAddressOfItsOwn() throws Exception {
+        published();
+        assertNotFound(objectToAuthorship.answer(objector(miles, "GET")));
+        identified("1", "submitter", "", "");
+        // Whoever is not signed in is sent to sign in and back.
+        Response page = objectToAuthorship.answer(objector(null, "GET"));
+        assertEquals(302, page.getStatus());
+        assertEquals("/sign-in", page.getHeaders().get("Location"));
+        assertNotFound(objectToAuthorship.answer(objector(eileen, "GET")));
+        page = objectToAuthorship.answer(objector(miles, "GET"));
+        assertEquals(200, page.getStatus());
+        assertShows(page, "<h1>Not an author of The Speculative Public?"
+                          + "</h1>");
+        assertShows(page, "<blockquote><p>M. McCarthy</p></blockquote>");
+        assertShows(page, "<form method=\"post\" action=\"" + OBJECTION
+                          + "\">");
+        assertShows(page, "<textarea name=\"words\" id=\"words\"");
+        Request browser = objector(miles, "POST");
+        Response done = objectToAuthorship.answer(browser.with(fields(
+                new String[] {
+                    "token", hidden(objectToAuthorship.answer(browser),
+                                    "token"),
+                    "prefix", "1999.1", "number", "0001", "place", "1",
+                    "words", "It was my brother." })));
+        assertEquals(302, done.getStatus());
+        assertEquals(OBJECTION, done.getHeaders().get("Location"));
+        assertEquals(1, rows("op_objection"));
+        page = objectToAuthorship.answer(objector(miles, "GET"));
+        assertShows(page, "the editors have yet to answer");
+        assertHides(page, "<form");
+        // Readers are not shown it meanwhile.
+        assertShows(work(null), "<li>M. McCarthy</li>");
+        assertNotFound(person("0001"));
+        // A form without the token objects to nothing.
+        identified("2", "handle", "1999.2/0001", "");
+        assertEquals(1, rows("op_objection"));
+    }
+
+    /** One of the editors' forms sent by Helen Cam with a reason. */
+    private Response answered(String place, String who, String reason)
+            throws Exception {
+        Request browser = browser(helen, "POST", AUTHORS);
+        return identifyAuthors.answer(browser.with(fields(new String[] {
+                "token", hidden(identifyAuthors.answer(browser), "token"),
+                "place", place, "who", who, "reason", reason })));
+    }
+
+    /** IDENT-2, 5.3, 5.4 */
+    public void testAnEditorAnswersAnObjection() throws Exception {
+        published();
+        identified("1", "submitter", "", "");
+        assertHides(authors(helen), "uphold");
+        identities.object(miles, now(), "1", "It was my brother.");
+        Response page = authors(helen);
+        assertShows(page, "<strong>Miles McCarthy says that this is not"
+                          + " them.</strong>");
+        assertShows(page, "<blockquote><p>It was my brother.</p>"
+                          + "</blockquote>");
+        assertShows(page, "id=\"uphold1\" value=\"uphold\">");
+        assertHides(page, "id=\"uphold2\"");
+        page = answered("1", "uphold", "  ");
+        assertEquals(200, page.getStatus());
+        assertShows(page, "<strong class=\"refusal\">Please give the reason,"
+                          + " which the person is told.</strong>");
+        assertShows(page, "id=\"uphold1\" value=\"uphold\" checked>");
+        Response done = answered("1", "uphold", "He signed the terms.");
+        assertEquals(302, done.getStatus());
+        // It is shown again, and the person reads why.
+        assertShows(work(null), "<li><a href=\"" + PERSON
+                                + "\">M. McCarthy</a></li>");
+        assertHides(authors(helen), "uphold");
+        page = objectToAuthorship.answer(objector(miles, "GET"));
+        assertShows(page, "The editors have upheld it");
+        assertShows(page, "<blockquote><p>He signed the terms.</p>"
+                          + "</blockquote>");
+        assertHides(page, "<form");
+    }
+
+    /** IDENT-2, 5.6 */
+    public void testTheClaimPageLeadsAnIdentifiedReaderToTheObjection()
+            throws Exception {
+        published();
+        identified("1", "submitter", "", "");
+        assertShows(claiming(miles, "GET"), "<a href=\"" + OBJECTION
+                                            + "\">");
+        assertHides(claiming(eileen, "GET"), OBJECTION);
     }
 }

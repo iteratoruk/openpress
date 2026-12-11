@@ -1,9 +1,14 @@
-head	1.17;
+head	1.18;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.18
+date	2026.12.11.21.02.27;	author miles;	state Exp;
+branches;
+next	1.17;
 
 1.17
 date	2026.12.11.20.08.47;	author miles;	state Exp;
@@ -95,23 +100,20 @@ desc
 @@
 
 
-1.17
+1.18
 log
-@What the submitter proposes of the authors of a paper, and what a
-person claims (note IDENT-2, sections 3 and 4; the rest of the note is
-not built yet).  From acceptance the submitter says, at the address
-where the editors identify, which person each name of the byline is;
-it identifies nobody, and the editors' form is set to it.  Whoever
-holds an account may claim a name of a published article that stands
-with nobody, at /works/PREFIX/NUMBER/claim; the editors are told, and
-confirm by identifying the claimant, or decline by choosing nobody or
-somebody else; the claimant is told which.  Tables op_proposal,
-op_claim and op_claim_outcome (change 20).  The page of an article
-with a name of nobody leads to the claim, and the letter of
-publication to the proposal.  The statements of identity are worked by
-Proposals and Claims behind Identities; the tests of identity share a
-fixture; a submission knows the number of its latest revision.  The
-house style test has 138 pages.
+@The objection of a person that an identification of them is wrong
+(note IDENT-2, section 5).  Whoever stands identified with a name in a
+byline may say, once, that it is not them, at
+/works/PREFIX/NUMBER/authors/PLACE/objection; from then until an editor
+answers, the name is not a link and the article is not listed with the
+person.  An editor of the work sets the identification aside, by
+choosing nobody or somebody else, or upholds it with a reason, after
+which it is shown again and cannot be objected to here.  The editors
+are told of the objection and the person of the answer.  Tables
+op_objection and op_objection_outcome (change 21).  The letter that
+tells a person they are identified gives the address, and so does the
+page where names are claimed.  The house style test has 143 pages.
 @
 text
 @/*
@@ -1158,6 +1160,7 @@ public class LettersTest extends TestCase {
                           + " Shares in 1845?");
         body.put("handle", "1999.1/0001");
         body.put("person", "1999.2/0001");
+        body.put("place", "2");
         body.put("editor", "Helen Cam");
         Job job = new Job();
         job.setQueue("mail");
@@ -1176,6 +1179,9 @@ public class LettersTest extends TestCase {
         assert(text, hasLine(text, "http://www.openpress.example.org"
                                    + "/people/1999.2/0001"));
         assert(text, text.indexOf("If it is not you") >= 0);
+        // Where to say so (IDENT-2, 5.6).
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                + "/works/1999.1/0001/authors/2/objection"));
         assertReadsWellInPine(letter);
     }
 
@@ -1246,7 +1252,103 @@ public class LettersTest extends TestCase {
                                    + "/works/1999.1/0001"));
         assertReadsWellInPine(letter);
     }
+
+    private Job aboutAnObjection(String kind, String to, String name,
+                                 String outcome, String reason) {
+        Map body = new HashMap();
+        body.put("message", kind);
+        body.put("to", to);
+        body.put("name", name);
+        body.put("person", "Miles McCarthy");
+        body.put("written", "M. McCarthy");
+        body.put("place", "1");
+        body.put("journal", "The Stubbs Review");
+        body.put("title", "The Speculative Public: Who Bought Railway"
+                          + " Shares in 1845?");
+        body.put("handle", "1999.1/0001");
+        if (outcome != null) {
+            body.put("outcome", outcome);
+        }
+        if (reason != null) {
+            body.put("reason", reason);
+        }
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** IDENT-2, 5.3 */
+    public void testAnEditorIsToldThatAPersonObjects() throws Exception {
+        Message letter = letter(aboutAnObjection("identification-objected",
+                "Helen.Cam@@example.ac.uk", "Helen Cam", null, null));
+        assertEquals("An author in The Stubbs Review says it is not them",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Helen Cam,") >= 0);
+        assert(text, hasLine(text, "Miles McCarthy"));
+        assert(text, hasLine(text, "    M. McCarthy"));
+        assert(text, text.indexOf("readers are not shown") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001/authors"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** IDENT-2, 5.4 */
+    public void testAPersonIsToldTheRecordIsSetAside() throws Exception {
+        Message letter = letter(aboutAnObjection("objection-answered",
+                "Miles.McCarthy@@example.ac.uk", "Miles McCarthy",
+                "set aside", null));
+        assertEquals("Your objection about an article in The Stubbs Review",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Miles McCarthy,") >= 0);
+        assert(text, text.indexOf("have set the record aside") >= 0);
+        assert(text, text.indexOf("reason") < 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** IDENT-2, 5.4 */
+    public void testAPersonIsToldWhyTheRecordIsUpheld() throws Exception {
+        Message letter = letter(aboutAnObjection("objection-answered",
+                "Miles.McCarthy@@example.ac.uk", "Miles McCarthy", "upheld",
+                "You signed the terms of publication yourself,\n"
+                + "and wrote to us from the address of the paper."));
+        String text = letter.getText();
+        assert(text, text.indexOf("have upheld the record") >= 0);
+        assert(text, hasLine(text, "You signed the terms of publication"
+                                   + " yourself,"));
+        assert(text, text.indexOf("please write to them") >= 0);
+        assertReadsWellInPine(letter);
+    }
 }
+@
+
+
+1.17
+log
+@What the submitter proposes of the authors of a paper, and what a
+person claims (note IDENT-2, sections 3 and 4; the rest of the note is
+not built yet).  From acceptance the submitter says, at the address
+where the editors identify, which person each name of the byline is;
+it identifies nobody, and the editors' form is set to it.  Whoever
+holds an account may claim a name of a published article that stands
+with nobody, at /works/PREFIX/NUMBER/claim; the editors are told, and
+confirm by identifying the claimant, or decline by choosing nobody or
+somebody else; the claimant is told which.  Tables op_proposal,
+op_claim and op_claim_outcome (change 20).  The page of an article
+with a name of nobody leads to the claim, and the letter of
+publication to the proposal.  The statements of identity are worked by
+Proposals and Claims behind Identities; the tests of identity share a
+fixture; a submission knows the number of its latest revision.  The
+house style test has 138 pages.
+@
+text
+@d1045 1
+d1064 3
+d1135 71
 @
 
 

@@ -1,0 +1,28 @@
+Subject: Your objection about an article in ${letter.journal}
+
+Dear ${letter.name},
+
+You told Open Press that the author written
+
+    ${letter.written}
+
+on this article is not you:
+
+    ${letter.title}
+
+${site}/works/${letter.handle}
+
+#if letter.outcome == "upheld"
+The editors have upheld the record all the same, and it is shown
+again.  They write:
+
+${letter.reason}
+
+If you still dispute it, please write to them.
+#else
+The editors have set the record aside: the article no longer leads
+to you and is not listed with what you have written.
+#end
+
+Open Press
+${site}

@@ -47,12 +47,12 @@ import org.openpress.work.Works;
 public class IdentifyAuthors implements Action {
 
     private static final String[] FIELDS = {
-        "place", "who", "handle", "name"
+        "place", "who", "handle", "name", "reason"
     };
 
     private static final String[] CHOICES = {
         Identities.SUBMITTER, Identities.HANDLE, Identities.NEW,
-        Identities.NOBODY, Identities.CLAIMANT
+        Identities.NOBODY, Identities.CLAIMANT, Identities.UPHOLD
     };
 
     private Works works;
@@ -89,7 +89,13 @@ public class IdentifyAuthors implements Action {
         String who = form.getText("who");
         boolean sent = "POST".equals(request.getMethod());
         if (sent) {
-            Map objections = editing
+            // To uphold what stands against an objection is an
+            // answer of its own (IDENT-2, 5.3).
+            boolean upholding = editing && Identities.UPHOLD.equals(who);
+            Map objections = upholding
+                    ? identities.upholdObjections(work, place,
+                                                  form.getText("reason"))
+                    : editing
                     ? identities.objections(work, place, who,
                             form.getText("handle"), form.getText("name"))
                     : identities.proposalObjections(work, place, who,
@@ -100,7 +106,10 @@ public class IdentifyAuthors implements Action {
             }
             if (form.isAcceptable()) {
                 form.accepted();
-                if (editing) {
+                if (upholding) {
+                    identities.uphold(account, work, place,
+                                      form.getText("reason"));
+                } else if (editing) {
                     identities.identify(account, work, place, who,
                             form.getText("handle"), form.getText("name"));
                 } else {
@@ -135,6 +144,8 @@ public class IdentifyAuthors implements Action {
                     || !(typed || Identities.HANDLE.equals(chosen))
                     ? "" : handle);
             entry.put("name", name == null ? attribution.getName() : name);
+            entry.put("reason", typed && form.getText("reason") != null
+                    ? form.getText("reason") : "");
             Map checked = new HashMap();
             for (int j = 0; j < CHOICES.length; j++) {
                 checked.put(CHOICES[j], CHOICES[j].equals(chosen)

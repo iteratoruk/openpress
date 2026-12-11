@@ -25,6 +25,8 @@ package org.openpress.identity;
  */
 public class Attribution {
 
+    private int identificationNo;
+    private Objection objection;
     private Proposal proposal;
     private Claim claim;
     private int workNo;
@@ -127,5 +129,35 @@ public class Attribution {
 
     public void setClaim(Claim claim) {
         this.claim = claim;
+    }
+
+    /** The number of the identification that stands; 0 if none. */
+    public int getIdentificationNo() {
+        return identificationNo;
+    }
+
+    public void setIdentificationNo(int identificationNo) {
+        this.identificationNo = identificationNo;
+    }
+
+    /**
+     * The objection of the person to the identification that
+     * stands, which no editor has answered; null if none (IDENT-2,
+     * 5.2).
+     */
+    public Objection getObjection() {
+        return objection;
+    }
+
+    public void setObjection(Objection objection) {
+        this.objection = objection;
+    }
+
+    /**
+     * Whether readers are shown the person: one is identified, and
+     * has not objected without an answer (IDENT-2, 5.2).
+     */
+    public boolean isShown() {
+        return personNo != null && objection == null;
     }
 }

@@ -63,6 +63,7 @@ public class Scratch {
         "op_withholding", "op_cited_handle",
         "op_person_handle", "op_identification",
         "op_proposal", "op_claim", "op_claim_outcome",
+        "op_objection", "op_objection_outcome",
         "op_refusal", "job", "schema_change"
     };
 
@@ -75,7 +76,7 @@ public class Scratch {
         "op_typesetting_number", "op_review_request_number",
         "op_assertion_number", "op_issue_number",
         "op_person_handle_number", "op_identification_number",
-        "op_proposal_number", "op_claim_number",
+        "op_proposal_number", "op_claim_number", "op_objection_number",
         "job_sequence_seq"
     };
 

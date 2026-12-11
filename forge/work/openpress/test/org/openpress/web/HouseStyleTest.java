@@ -576,6 +576,23 @@ public class HouseStyleTest extends TestCase {
                 "Siobhan O'Brien & <Daughters>");
         page("authors, identified",
              identifyAuthors.answer(identifyingLooking));
+        // The person objects, and an editor upholds it (IDENT-2, 5).
+        Map firstName = new HashMap(named);
+        firstName.put("place", "1");
+        Request objecting = new Request("r", "GET", "/", firstName);
+        SignedIn.signIn(objecting.beginSession(), ada);
+        ObjectToAuthorship objectToAuthorship = new ObjectToAuthorship(
+                works, identities, accounts, templates);
+        page("objection", objectToAuthorship.answer(objecting));
+        identities.object(ada, works.find("1999.1/0001"), "1",
+                          "Not <me> & never was.");
+        page("objection, made", objectToAuthorship.answer(objecting));
+        page("authors, objected",
+             identifyAuthors.answer(identifyingLooking));
+        page("claim, objected", claimAuthorship.answer(proposing));
+        identities.uphold(grace, works.find("1999.1/0001"), "1",
+                          "It <is> you & nobody else.");
+        page("objection, upheld", objectToAuthorship.answer(objecting));
         page("person", new ShowPerson(identities, templates).answer(
                 new Request("r", "GET", "/", fields(new String[] {
                     "prefix", "1999.2", "number", "0002" }))));
@@ -881,7 +898,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(138, names.size());
+        assertEquals(143, names.size());
     }
 
     /** IDENT-1, 5.1, 6.1, 7: the pages are the ones meant. */
@@ -897,6 +914,15 @@ public class HouseStyleTest extends TestCase {
         assert(text("claim").indexOf("value=\"Author 2 is me\"") >= 0);
         assert(text("claim, made").indexOf("You have said so already")
                >= 0);
+        assert(text("objection").indexOf("value=\"This author is not me\"")
+               >= 0);
+        assert(text("objection, made").indexOf("have yet to answer") >= 0);
+        assert(text("authors, objected").indexOf("<blockquote><p>Not"
+                + " &lt;me&gt; &amp; never was.</p></blockquote>") >= 0);
+        assert(text("claim, objected").indexOf("say that it is not you")
+               >= 0);
+        assert(text("objection, upheld").indexOf("<blockquote><p>It"
+                + " &lt;is&gt; you &amp; nobody else.</p></blockquote>") >= 0);
         assert(text("authors, identified").indexOf(
                 "<a href=\"/people/1999.2/0002\">") >= 0);
         assert(text("person").indexOf("<h1>Siobhan O&#39;Brien &amp;"

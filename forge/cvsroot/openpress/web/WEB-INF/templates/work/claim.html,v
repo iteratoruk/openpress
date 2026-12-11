@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.11.21.02.27;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.11.20.08.47;	author miles;	state Exp;
@@ -15,23 +20,20 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@What the submitter proposes of the authors of a paper, and what a
-person claims (note IDENT-2, sections 3 and 4; the rest of the note is
-not built yet).  From acceptance the submitter says, at the address
-where the editors identify, which person each name of the byline is;
-it identifies nobody, and the editors' form is set to it.  Whoever
-holds an account may claim a name of a published article that stands
-with nobody, at /works/PREFIX/NUMBER/claim; the editors are told, and
-confirm by identifying the claimant, or decline by choosing nobody or
-somebody else; the claimant is told which.  Tables op_proposal,
-op_claim and op_claim_outcome (change 20).  The page of an article
-with a name of nobody leads to the claim, and the letter of
-publication to the proposal.  The statements of identity are worked by
-Proposals and Claims behind Identities; the tests of identity share a
-fixture; a submission knows the number of its latest revision.  The
-house style test has 138 pages.
+@The objection of a person that an identification of them is wrong
+(note IDENT-2, section 5).  Whoever stands identified with a name in a
+byline may say, once, that it is not them, at
+/works/PREFIX/NUMBER/authors/PLACE/objection; from then until an editor
+answers, the name is not a link and the article is not listed with the
+person.  An editor of the work sets the identification aside, by
+choosing nobody or somebody else, or upholds it with a reason, after
+which it is shown again and cannot be objected to here.  The editors
+are told of the objection and the person of the answer.  Tables
+op_objection and op_objection_outcome (change 21).  The letter that
+tells a person they are identified gives the address, and so does the
+page where names are claimed.  The house style test has 143 pages.
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -61,7 +63,10 @@ answered.  Until then nothing is changed.</p>
 #each entry in entries
 <h2>${entry.it.place}. ${entry.it.name}</h2>
 
-#if entry.why
+#if entry.mine
+<p>This author is identified with you.  If that is wrong,
+<a href="/works/${work.handle}/authors/${entry.it.place}/objection">say that it is not you</a>.</p>
+#elseif entry.why
 <p>${entry.why}</p>
 #else
 <form method="post" action="/works/${work.handle}/claim">
@@ -76,3 +81,29 @@ answered.  Until then nothing is changed.</p>
 </body>
 </html>
 @
+
+
+1.1
+log
+@What the submitter proposes of the authors of a paper, and what a
+person claims (note IDENT-2, sections 3 and 4; the rest of the note is
+not built yet).  From acceptance the submitter says, at the address
+where the editors identify, which person each name of the byline is;
+it identifies nobody, and the editors' form is set to it.  Whoever
+holds an account may claim a name of a published article that stands
+with nobody, at /works/PREFIX/NUMBER/claim; the editors are told, and
+confirm by identifying the claimant, or decline by choosing nobody or
+somebody else; the claimant is told which.  Tables op_proposal,
+op_claim and op_claim_outcome (change 20).  The page of an article
+with a name of nobody leads to the claim, and the letter of
+publication to the proposal.  The statements of identity are worked by
+Proposals and Claims behind Identities; the tests of identity share a
+fixture; a submission knows the number of its latest revision.  The
+house style test has 138 pages.
+@
+text
+@d28 4
+a31 1
+#if entry.why
+@
+

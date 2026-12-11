@@ -1,0 +1,62 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.11.21.02.27;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The objection of a person that an identification of them is wrong
+(note IDENT-2, section 5).  Whoever stands identified with a name in a
+byline may say, once, that it is not them, at
+/works/PREFIX/NUMBER/authors/PLACE/objection; from then until an editor
+answers, the name is not a link and the article is not listed with the
+person.  An editor of the work sets the identification aside, by
+choosing nobody or somebody else, or upholds it with a reason, after
+which it is shown again and cannot be objected to here.  The editors
+are told of the objection and the person of the answer.  Tables
+op_objection and op_objection_outcome (change 21).  The letter that
+tells a person they are identified gives the address, and so does the
+page where names are claimed.  The house style test has 143 pages.
+@
+text
+@Subject: Your objection about an article in ${letter.journal}
+
+Dear ${letter.name},
+
+You told Open Press that the author written
+
+    ${letter.written}
+
+on this article is not you:
+
+    ${letter.title}
+
+${site}/works/${letter.handle}
+
+#if letter.outcome == "upheld"
+The editors have upheld the record all the same, and it is shown
+again.  They write:
+
+${letter.reason}
+
+If you still dispute it, please write to them.
+#else
+The editors have set the record aside: the article no longer leads
+to you and is not listed with what you have written.
+#end
+
+Open Press
+${site}
+@

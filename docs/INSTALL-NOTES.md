@@ -3169,3 +3169,41 @@ claimed the name (a stranger is sent to sign in; Kellaway was told that
 somebody had claimed it); both other editors got the letter; Whitcombe
 confirmed by choosing the claimant, the byline links Hopper again and she
 got the answer with the address of her page.
+
+## 11 December 2026: objections (IDENT-2, section 5)
+
+The second stage, change 21. An objection is a row against the
+identification it objects to, and its answer a row against the objection;
+"not shown" is worked out when read (an objection without an answer), in
+`identification.articles` for the person's page and in
+`Attribution.isShown()` for the byline. To set aside is to make the next
+identification, which an editor does on the form they already have; to
+uphold is `Identities.uphold`, a choice the form offers only while an
+objection waits. PostgreSQL 6.5 took a `not exists` inside a `not exists`
+under `select distinct` without complaint.
+
+One change to the note while building: the person is led to the objection
+from the letter and from the page where names are claimed, not from the
+person's own page, which does not know who reads it.
+
+Red before green: `ObjectionsTest` 7 of 8 against methods that did nothing
+(the eighth asserts that the tables refuse update and delete, which the
+rules of the change already did); `IdentityPagesTest` 3 of 17;
+`LettersTest` 4 of 52 (two new letters, and the letter of identification
+without its new address). Not seen red: the house style test's five new
+pages (143). Green at the first run in each.
+
+`scripts/provision.sh`: "built in 2124 seconds", installed, change 21
+applied, the check passed. The test database had been recreated; the
+build is slower than the morning's 1607 seconds with fourteen more tests
+of pages and three more test classes.
+
+Trial through Apache. Robert Kellaway objected to being the author of the
+retracted `1999.1/0004`, with words; at once its byline was no link and
+his page listed one article, not two. Hannah Whitcombe was refused an
+upholding without a reason, then upheld it with one; the link and the
+listing came back, his letter carried her reason folded to 72, and the
+address of objection now shows him that. Miles McCarthy objected to
+`1999.1/0001` without words; his page was 404 meanwhile; Whitcombe set it
+aside; he claimed the name and she confirmed it, so the trial leaves him
+identified as before.

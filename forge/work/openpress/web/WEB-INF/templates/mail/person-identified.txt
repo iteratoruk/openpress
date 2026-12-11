@@ -20,7 +20,10 @@ record of you now lists this article, and is at
 
 ${site}/people/${letter.person}
 
-If it is not you who wrote it, please answer this letter and say so.
+If it is not you who wrote it, say so here, and it will not be shown
+while the editors look into it:
+
+${site}/works/${letter.handle}/authors/${letter.place}/objection
 
 Open Press
 ${site}

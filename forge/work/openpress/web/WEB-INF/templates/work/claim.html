@@ -25,7 +25,10 @@ answered.  Until then nothing is changed.</p>
 #each entry in entries
 <h2>${entry.it.place}. ${entry.it.name}</h2>
 
-#if entry.why
+#if entry.mine
+<p>This author is identified with you.  If that is wrong,
+<a href="/works/${work.handle}/authors/${entry.it.place}/objection">say that it is not you</a>.</p>
+#elseif entry.why
 <p>${entry.why}</p>
 #else
 <form method="post" action="/works/${work.handle}/claim">

@@ -65,6 +65,12 @@ public class Identities {
     /** The person whose claim of the name waits (IDENT-2, 4.3). */
     public static final String CLAIMANT = "claimant";
 
+    /**
+     * What an editor chooses to uphold an identification against
+     * an objection; uphold() does it, not identify() (IDENT-2, 5.3).
+     */
+    public static final String UPHOLD = "uphold";
+
     /** The longest name of a person, in characters (4.3). */
     private static final int LONGEST_NAME = 200;
 
@@ -203,6 +209,13 @@ public class Identities {
                 boolean confirmed = attribution.getClaim() != null
                         && Claims.answer(session, mail, attribution, person,
                                          editor, submission);
+                // An objection that waited on what stood before is
+                // answered by it too: that is set aside (IDENT-2,
+                // 5.3).
+                if (attribution.getObjection() != null) {
+                    Objections.answer(session, mail, attribution,
+                            Objections.SET_ASIDE, null, editor, submission);
+                }
                 // Whoever has an account is told, unless it is their
                 // own doing (4.7).
                 if (person != null && !confirmed
@@ -217,6 +230,8 @@ public class Identities {
                         letter.put("to", theirs.getAddress());
                         letter.put("name", person.getName());
                         letter.put("written", attribution.getName());
+                        letter.put("place",
+                                   String.valueOf(attribution.getPlace()));
                         letter.put("title", submission.getTitle());
                         letter.put("journal", submission.getJournalTitle());
                         letter.put("handle", submission.getHandle());
@@ -358,6 +373,130 @@ public class Identities {
         });
     }
 
+    /**
+     * Why the holder of an account may not object to the
+     * identification of the name at a place, in words for them;
+     * null if they may (IDENT-2, 5.1, 5.4).
+     */
+    public String mayNotObject(final Account account, final Work work,
+                               final String place) {
+        if (account == null) {
+            return "You are not identified with this author.";
+        }
+        return (String) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                return Objections.mayNot(session, account, work, place);
+            }
+        });
+    }
+
+    /**
+     * What is wrong with the words of an objection, under "words";
+     * empty when they will do, as none will (IDENT-2, 5.1).
+     */
+    public Map wordsObjections(String words) {
+        return Objections.wordsObjections(words);
+    }
+
+    /**
+     * Records that the person identified with the name at a place
+     * says it is not them, stops the identification being shown and
+     * tells the editors of the work (IDENT-2, 5.1 to 5.3).
+     *
+     * @return the objection; null, with nothing stored, for nobody
+     *         signed in
+     * @exception IllegalArgumentException if they may not object
+     *            or the words will not do
+     */
+    public Objection object(final Account account, final Work work,
+                            final String place, final String words) {
+        if (account == null || work == null) {
+            return null;
+        }
+        return (Objection) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                Work held = Works.lock(session, work.getHandle());
+                String objection = Objections.mayNot(session, account, held,
+                                                     place);
+                if (objection != null) {
+                    throw new IllegalArgumentException(objection);
+                }
+                Map wrong = Objections.wordsObjections(words);
+                if (!wrong.isEmpty()) {
+                    throw new IllegalArgumentException(
+                            "the objection is not in order: " + wrong);
+                }
+                return Objections.object(session, mail, account, held,
+                                         place, words);
+            }
+        });
+    }
+
+    /**
+     * The objection to the identification that stands at a place,
+     * answered or not; null if there is none.
+     */
+    public Objection objectionAt(final Work work, final String place) {
+        return (Objection) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                Attribution attribution = at(attributions(session,
+                        work.getWorkNo()), place);
+                return attribution == null
+                        || attribution.getIdentificationNo() == 0 ? null
+                        : Objections.of(session,
+                                attribution.getIdentificationNo());
+            }
+        });
+    }
+
+    /**
+     * What is wrong with upholding the identification at a place,
+     * under "who" or "reason" (IDENT-2, 5.3).
+     */
+    public Map upholdObjections(final Work work, final String place,
+                                final String reason) {
+        return (Map) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                return Objections.upholdObjections(session, work, place,
+                                                   reason);
+            }
+        });
+    }
+
+    /**
+     * Upholds the identification at a place against the objection
+     * of the person, for one of the editors of the work, and tells
+     * the person (IDENT-2, 5.3, 5.4).
+     *
+     * @return the objection as answered; null, with nothing stored,
+     *         if they may not
+     * @exception IllegalArgumentException if it will not do
+     */
+    public Objection uphold(final Account editor, final Work work,
+                            final String place, final String reason) {
+        if (editor == null || work == null) {
+            return null;
+        }
+        return (Objection) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                Work held = Works.lock(session, work.getHandle());
+                if (held == null || !mayIdentify(session, editor, held)) {
+                    return null;
+                }
+                Map wrong = Objections.upholdObjections(session, held,
+                                                        place, reason);
+                if (!wrong.isEmpty()) {
+                    throw new IllegalArgumentException(
+                            "it cannot be upheld so: " + wrong);
+                }
+                return Objections.answer(session, mail, at(attributions(
+                        session, held.getWorkNo()), place),
+                        Objections.UPHELD, reason.trim(), editor,
+                        Submissions.ofWork(session, held.getWorkNo()));
+            }
+        });
+    }
+
     /** The person of a handle; null if the handle was never given. */
     public PersonRecord person(final String handle) {
         if (handle == null) {
@@ -410,7 +549,11 @@ public class Identities {
             Identification made = (Identification) standing.get(i);
             Attribution attribution = at(attributions,
                                          String.valueOf(made.getPlace()));
-            if (made.getPersonNo() == null || attribution == null) {
+            if (attribution == null) {
+                continue;
+            }
+            attribution.setIdentificationNo(made.getIdentificationNo());
+            if (made.getPersonNo() == null) {
                 continue;
             }
             PersonRecord asking = new PersonRecord();
@@ -425,6 +568,7 @@ public class Identities {
             Proposals.attach(session, attributions,
                              (Attribution) attributions.get(0));
             Claims.attach(session, attributions, workNo);
+            Objections.attach(session, attributions, workNo);
         }
         return attributions;
     }

@@ -33,7 +33,8 @@ select i.identification_no, i.work_no, i.revision_no, i.place,
 
 -- name: identification.articles
 -- The published works with a place that is now identified with a
--- person, the latest published first.
+-- person, the latest published first.  One the person has objected
+-- to is left out until an editor has answered (IDENT-2, 5.2).
 select distinct a.work_no, a.published_at
   from op_identification i, op_article a
  where i.person_no = :personNo
@@ -41,6 +42,11 @@ select distinct a.work_no, a.published_at
    and i.identification_no =
        (select max(j.identification_no) from op_identification j
          where j.work_no = i.work_no and j.place = i.place)
+   and not exists
+       (select 1 from op_objection o
+         where o.identification_no = i.identification_no
+           and not exists (select 1 from op_objection_outcome u
+                            where u.objection_no = o.objection_no))
  order by a.published_at desc, a.work_no desc;
 
 -- name: personRecord.byNumber
@@ -132,3 +138,38 @@ select c.claim_no
 -- name: claimOutcome.insert
 insert into op_claim_outcome (claim_no, outcome, answered_by, answered_at)
 values (:claimNo, :outcome, :answeredBy, 'now'::datetime);
+
+-- name: objection.nextNumber
+select nextval('op_objection_number') as objection_no;
+
+-- name: objection.insert
+insert into op_objection (objection_no, identification_no, person_no,
+                          words, made_at)
+values (:objectionNo, :identificationNo, :personNo, :words,
+        'now'::datetime);
+
+-- name: objection.open
+-- The objections to identifications of a work that no editor has
+-- answered.
+select o.objection_no, o.identification_no, o.person_no, o.words,
+       o.made_at
+  from op_objection o, op_identification i
+ where i.work_no = :workNo
+   and o.identification_no = i.identification_no
+   and not exists (select 1 from op_objection_outcome u
+                    where u.objection_no = o.objection_no);
+
+-- name: objection.ofIdentification
+select objection_no, identification_no, person_no, words, made_at
+  from op_objection
+ where identification_no = :identificationNo;
+
+-- name: objectionOutcome.ofObjection
+select objection_no, outcome, reason, answered_by
+  from op_objection_outcome
+ where objection_no = :objectionNo;
+
+-- name: objectionOutcome.insert
+insert into op_objection_outcome (objection_no, outcome, reason,
+                                  answered_by, answered_at)
+values (:objectionNo, :outcome, :reason, :answeredBy, 'now'::datetime);

@@ -1,0 +1,58 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Not an author of ${current.title}? - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Not an author of ${current.title}?</h1>
+
+<p>The editors have recorded that the author written</p>
+
+<blockquote><p>${it.name}</p></blockquote>
+
+<p>on <a href="/works/${work.handle}">this article</a> is you,
+${it.personName}.</p>
+
+#if objection
+#if objection.outcome
+<p>You said that it is not you.  The editors have upheld it, and it
+is shown again.  Their reason:</p>
+
+<blockquote><p>${objection.reason}</p></blockquote>
+
+<p>If you still dispute it, please write to them.</p>
+#else
+<p>You have said that it is not you; the editors have yet to answer.
+Until they do, the article does not lead to you and is not listed
+with what you have written.  You will be written to with their
+answer.</p>
+#end
+#else
+<p>If it is not you, say so here.  From that moment the article does
+not lead to you and is not listed with what you have written.  The
+editors are told, and will either set the record aside or uphold it;
+you will be written to with their answer.  The byline of the article
+is not altered either way.</p>
+
+<form method="post" action="/works/${work.handle}/authors/${it.place}/objection">
+<div><input type="hidden" name="token" value="${form.token}"></div>
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+
+<p><label for="words">Words for the editors, if you wish</label><br>
+<textarea name="words" id="words" rows="6" cols="60">${form.texts.words}</textarea>
+#if form.refusals.words
+<br><strong class="refusal">${form.refusals.words}</strong>
+#end
+</p>
+
+<p><input type="submit" value="This author is not me"></p>
+</form>
+#end
+#include site/foot.html
+</body>
+</html>

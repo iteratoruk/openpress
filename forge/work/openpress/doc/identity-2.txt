@@ -146,8 +146,9 @@ Status of this Note
          /works/PREFIX/NUMBER/authors/PLACE/objection.  A reader who
          is not signed in is sent to sign in and back.  The letter
          that tells a person they have been identified (IDENT-1,
-         4.7) gives this address, and so does the person's own page
-         when it is they who read it.
+         4.7) gives this address, and the page at which names are
+         claimed (4.5) leads there from a name that is identified
+         with its reader.
 
 6.  A Record Made Without the Person
 

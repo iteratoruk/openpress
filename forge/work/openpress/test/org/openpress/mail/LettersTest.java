@@ -1042,6 +1042,7 @@ public class LettersTest extends TestCase {
                           + " Shares in 1845?");
         body.put("handle", "1999.1/0001");
         body.put("person", "1999.2/0001");
+        body.put("place", "2");
         body.put("editor", "Helen Cam");
         Job job = new Job();
         job.setQueue("mail");
@@ -1060,6 +1061,9 @@ public class LettersTest extends TestCase {
         assert(text, hasLine(text, "http://www.openpress.example.org"
                                    + "/people/1999.2/0001"));
         assert(text, text.indexOf("If it is not you") >= 0);
+        // Where to say so (IDENT-2, 5.6).
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                + "/works/1999.1/0001/authors/2/objection"));
         assertReadsWellInPine(letter);
     }
 
@@ -1128,6 +1132,77 @@ public class LettersTest extends TestCase {
         assert(text, text.indexOf("/people/") < 0);
         assert(text, hasLine(text, "http://www.openpress.example.org"
                                    + "/works/1999.1/0001"));
+        assertReadsWellInPine(letter);
+    }
+
+    private Job aboutAnObjection(String kind, String to, String name,
+                                 String outcome, String reason) {
+        Map body = new HashMap();
+        body.put("message", kind);
+        body.put("to", to);
+        body.put("name", name);
+        body.put("person", "Miles McCarthy");
+        body.put("written", "M. McCarthy");
+        body.put("place", "1");
+        body.put("journal", "The Stubbs Review");
+        body.put("title", "The Speculative Public: Who Bought Railway"
+                          + " Shares in 1845?");
+        body.put("handle", "1999.1/0001");
+        if (outcome != null) {
+            body.put("outcome", outcome);
+        }
+        if (reason != null) {
+            body.put("reason", reason);
+        }
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** IDENT-2, 5.3 */
+    public void testAnEditorIsToldThatAPersonObjects() throws Exception {
+        Message letter = letter(aboutAnObjection("identification-objected",
+                "Helen.Cam@example.ac.uk", "Helen Cam", null, null));
+        assertEquals("An author in The Stubbs Review says it is not them",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Helen Cam,") >= 0);
+        assert(text, hasLine(text, "Miles McCarthy"));
+        assert(text, hasLine(text, "    M. McCarthy"));
+        assert(text, text.indexOf("readers are not shown") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001/authors"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** IDENT-2, 5.4 */
+    public void testAPersonIsToldTheRecordIsSetAside() throws Exception {
+        Message letter = letter(aboutAnObjection("objection-answered",
+                "Miles.McCarthy@example.ac.uk", "Miles McCarthy",
+                "set aside", null));
+        assertEquals("Your objection about an article in The Stubbs Review",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Miles McCarthy,") >= 0);
+        assert(text, text.indexOf("have set the record aside") >= 0);
+        assert(text, text.indexOf("reason") < 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/works/1999.1/0001"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** IDENT-2, 5.4 */
+    public void testAPersonIsToldWhyTheRecordIsUpheld() throws Exception {
+        Message letter = letter(aboutAnObjection("objection-answered",
+                "Miles.McCarthy@example.ac.uk", "Miles McCarthy", "upheld",
+                "You signed the terms of publication yourself,\n"
+                + "and wrote to us from the address of the paper."));
+        String text = letter.getText();
+        assert(text, text.indexOf("have upheld the record") >= 0);
+        assert(text, hasLine(text, "You signed the terms of publication"
+                                   + " yourself,"));
+        assert(text, text.indexOf("please write to them") >= 0);
         assertReadsWellInPine(letter);
     }
 }
