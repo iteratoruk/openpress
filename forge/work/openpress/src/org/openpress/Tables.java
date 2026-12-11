@@ -68,6 +68,7 @@ public final class Tables {
             SchemaChange.beside(Identities.class,
                                 "020-proposals-claims.sql"),
             SchemaChange.beside(Identities.class, "021-objections.sql"),
+            SchemaChange.beside(Identities.class, "022-same-person.sql"),
         };
     }
 

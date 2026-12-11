@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.11.22.03.31;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.11.21.02.27;	author miles;	state Exp;
@@ -20,20 +25,22 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@The objection of a person that an identification of them is wrong
-(note IDENT-2, section 5).  Whoever stands identified with a name in a
-byline may say, once, that it is not them, at
-/works/PREFIX/NUMBER/authors/PLACE/objection; from then until an editor
-answers, the name is not a link and the article is not listed with the
-person.  An editor of the work sets the identification aside, by
-choosing nobody or somebody else, or upholds it with a reason, after
-which it is shown again and cannot be objected to here.  The editors
-are told of the objection and the person of the answer.  Tables
-op_objection and op_objection_outcome (change 21).  The letter that
-tells a person they are identified gives the address, and so does the
-page where names are claimed.  The house style test has 143 pages.
+@The claim of a person that a record made without them is themselves
+(note IDENT-2, section 6).  Whoever holds an account says so at
+/people/PREFIX/NUMBER/claim of a record that has no account, unless a
+claim of it waits, theirs was declined before, or they and the record
+are two authors of one article.  An editor of any work in which the
+record stands identified answers at the same address, but not their own
+claim.  To confirm is to state that the two are one person (table
+op_same_person): every look-up of a person follows the statement, the
+page lists what both were identified with under the earliest handle, and
+the address of the later handle sends the reader on to it.  The editors
+are told of the claim and the claimant of the answer.  Tables
+op_record_claim, op_record_claim_outcome and op_same_person (change 22).
+The page of a record without an account says where it is claimed.  The
+house style test has 147 pages.
 @
 text
 @Open Press                                                      Miles
@@ -196,10 +203,13 @@ Status of this Note
          may claim that such a record is themselves, unless a claim
          of it is waiting, a claim of theirs of it was declined, or
          the record and they are identified with two names of one
-         article.
+         article.  A record with no published article to its name
+         has no page (IDENT-1, 6.2) and is not claimed.
 
    6.2.  An editor of any work in which the record stands identified
-         answers.  To confirm is to state that the two records are
+         answers, but not their own claim.  Each of them is told of
+         the claim by letter, and the claimant of the answer, and
+         not why.  To confirm is to state that the two records are
          one person; the statement is never changed or deleted, and
          a record is stated to be the same as one person at most.
 
@@ -212,7 +222,8 @@ Status of this Note
 
    6.4.  A person claims a record, and an editor answers, at
          /people/PREFIX/NUMBER/claim.  The page of a record that has
-         no account leads a signed-in reader there.
+         no account leads there; a reader who is not signed in is
+         sent to sign in and back.
 
    6.5.  Nothing else is joined by this note: two records of which
          neither has an account, or both have, wait for the third.
@@ -230,6 +241,34 @@ Status of this Note
    account who objects (they answer the letter of the press, or
    write).  Taking back a claim.  Two records neither or both of
    which have an account (IDENT-3).
+@
+
+
+1.2
+log
+@The objection of a person that an identification of them is wrong
+(note IDENT-2, section 5).  Whoever stands identified with a name in a
+byline may say, once, that it is not them, at
+/works/PREFIX/NUMBER/authors/PLACE/objection; from then until an editor
+answers, the name is not a link and the article is not listed with the
+person.  An editor of the work sets the identification aside, by
+choosing nobody or somebody else, or upholds it with a reason, after
+which it is shown again and cannot be objected to here.  The editors
+are told of the objection and the person of the answer.  Tables
+op_objection and op_objection_outcome (change 21).  The letter that
+tells a person they are identified gives the address, and so does the
+page where names are claimed.  The house style test has 143 pages.
+@
+text
+@d161 2
+a162 1
+         article.
+d165 3
+a167 1
+         answers.  To confirm is to state that the two records are
+d180 2
+a181 1
+         no account leads a signed-in reader there.
 @
 
 

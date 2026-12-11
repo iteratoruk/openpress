@@ -81,6 +81,7 @@ public class IdentityPagesTest extends TestCase {
     private ShowPerson showPerson;
     private ClaimAuthorship claimAuthorship;
     private ObjectToAuthorship objectToAuthorship;
+    private ClaimRecord claimRecord;
     private Account miles;
     private Account helen;
     private Account eileen;
@@ -135,6 +136,7 @@ public class IdentityPagesTest extends TestCase {
                                                   accounts, templates);
             objectToAuthorship = new ObjectToAuthorship(works, identities,
                     accounts, templates);
+            claimRecord = new ClaimRecord(identities, accounts, templates);
             journals.found("stubbs", "The Stubbs Review");
             Journal stubbs = journals.named("stubbs");
             miles = JournalsTest.open(scratch, accounts, "Miles McCarthy",
@@ -683,5 +685,109 @@ public class IdentityPagesTest extends TestCase {
         assertShows(claiming(miles, "GET"), "<a href=\"" + OBJECTION
                                             + "\">");
         assertHides(claiming(eileen, "GET"), OBJECTION);
+    }
+
+    /** The address at which the record of a handle is claimed. */
+    private Request claimant(Account by, String method, String number) {
+        Request browser = new Request("r", method, "/people/1999.2/"
+                                      + number + "/claim", null);
+        if (by != null) {
+            SignedIn.signIn(browser.beginSession(), by);
+        }
+        return browser.with(fields(new String[] {
+                "prefix", "1999.2", "number", number }));
+    }
+
+    /** IDENT-2, 6.4 */
+    public void testThePageOfARecordWithoutAnAccountLeadsToItsClaim()
+            throws Exception {
+        published();
+        identified("2", "new", "", "Alan N. Other");
+        identified("1", "submitter", "", "");
+        assertShows(person("0001"), "<a href=\"" + PERSON + "/claim\">");
+        // Miles McCarthy signs in, and his record is his.
+        assertEquals(200, person("0002").getStatus());
+        assertHides(person("0002"), "/claim");
+    }
+
+    /** IDENT-2, 6.1, 6.2, 6.4 */
+    public void testAReaderClaimsARecordAndAnEditorAnswers()
+            throws Exception {
+        published();
+        assertNotFound(claimRecord.answer(claimant(eileen, "GET", "0001")));
+        identified("2", "new", "", "Alan N. Other");
+        // Whoever is not signed in is sent to sign in and back.
+        Response page = claimRecord.answer(claimant(null, "GET", "0001"));
+        assertEquals(302, page.getStatus());
+        assertEquals("/sign-in", page.getHeaders().get("Location"));
+        page = claimRecord.answer(claimant(eileen, "GET", "0001"));
+        assertEquals(200, page.getStatus());
+        assertShows(page, "<h1>Is Alan N. Other you?</h1>");
+        assertShows(page, "<form method=\"post\" action=\"" + PERSON
+                          + "/claim\">");
+        assertShows(page, "<input type=\"submit\" value=\"This record is"
+                          + " me\">");
+        Request browser = claimant(eileen, "POST", "0001");
+        Response done = claimRecord.answer(browser.with(fields(new String[] {
+                "token", hidden(claimRecord.answer(browser), "token"),
+                "prefix", "1999.2", "number", "0001" })));
+        assertEquals(302, done.getStatus());
+        assertEquals(PERSON + "/claim", done.getHeaders().get("Location"));
+        assertEquals(1, rows("op_record_claim"));
+        page = claimRecord.answer(claimant(eileen, "GET", "0001"));
+        assertShows(page, "<p>You have said so already; the editors have"
+                          + " yet to answer.</p>");
+        assertHides(page, "<form");
+        // An editor of the article the record stands in answers.
+        page = claimRecord.answer(claimant(helen, "GET", "0001"));
+        assertShows(page, "<p>Eileen Power says that this record is them.");
+        assertShows(page, "<label for=\"confirm\">It is the same person"
+                          + "</label>");
+        browser = claimant(helen, "POST", "0001");
+        String token = hidden(claimRecord.answer(browser), "token");
+        // Without saying which, nothing is answered.
+        page = claimRecord.answer(browser.with(fields(new String[] {
+                "token", token, "prefix", "1999.2", "number", "0001" })));
+        assertEquals(200, page.getStatus());
+        assertShows(page, "<strong class=\"refusal\">Please say which."
+                          + "</strong>");
+        browser = claimant(helen, "POST", "0001");
+        done = claimRecord.answer(browser.with(fields(new String[] {
+                "token", hidden(claimRecord.answer(browser), "token"),
+                "prefix", "1999.2", "number", "0001",
+                "answer", "confirm" })));
+        assertEquals(302, done.getStatus());
+        assertEquals(PERSON, done.getHeaders().get("Location"));
+        // The page of the handle is now hers.
+        page = person("0001");
+        assertShows(page, "<h1>Eileen Power</h1>");
+        assertHides(page, "/claim");
+        assertShows(work(null), "<a href=\"" + PERSON + "\">A. N. Other</a>");
+    }
+
+    /** IDENT-2, 6.3 */
+    public void testTheLaterHandleSendsTheReaderOnToTheEarlier()
+            throws Exception {
+        published();
+        // Eileen Power is given 1999.2/0001 for the second name,
+        // which is then set aside; the first is made a record,
+        // 1999.2/0002, which she claims.
+        identities.claim(eileen, now(), "2");
+        identified("2", "claimant", "", "");
+        identified("2", "nobody", "", "");
+        identified("1", "new", "", "E. E. Power");
+        assertEquals(200, person("0002").getStatus());
+        identities.claimRecord(eileen, identities.record("1999.2/0002"));
+        identities.answerRecordClaim(helen,
+                identities.record("1999.2/0002"), true);
+        Response page = person("0002");
+        assertEquals(302, page.getStatus());
+        assertEquals(PERSON, page.getHeaders().get("Location"));
+        page = person("0001");
+        assertEquals(200, page.getStatus());
+        assertShows(page, "<h1>Eileen Power</h1>");
+        assertShows(page, "Handle: 1999.2/0001");
+        assertShows(page, "The handle 1999.2/0002 leads here too.");
+        assertShows(page, "<a href=\"" + WORK + "\">");
     }
 }

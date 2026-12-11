@@ -20,12 +20,16 @@ package org.openpress.identity;
 
 import java.sql.Timestamp;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * The record the press keeps of a person who has a handle (note
  * doc/identity.txt, IDENT-1, 3).
  */
 public class PersonRecord {
 
+    private List otherHandles = new ArrayList();
     private int personNo;
     private String name;
     private String handle;
@@ -73,5 +77,17 @@ public class PersonRecord {
 
     public void setNumber(int number) {
         this.number = number;
+    }
+
+    /**
+     * The other handles that lead to this person, each a String,
+     * in the order they were given; empty for most (IDENT-2, 6.3).
+     */
+    public List getOtherHandles() {
+        return otherHandles;
+    }
+
+    public void setOtherHandles(List otherHandles) {
+        this.otherHandles = otherHandles;
     }
 }

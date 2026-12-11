@@ -1,0 +1,58 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.11.22.03.31;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The claim of a person that a record made without them is themselves
+(note IDENT-2, section 6).  Whoever holds an account says so at
+/people/PREFIX/NUMBER/claim of a record that has no account, unless a
+claim of it waits, theirs was declined before, or they and the record
+are two authors of one article.  An editor of any work in which the
+record stands identified answers at the same address, but not their own
+claim.  To confirm is to state that the two are one person (table
+op_same_person): every look-up of a person follows the statement, the
+page lists what both were identified with under the earliest handle, and
+the address of the later handle sends the reader on to it.  The editors
+are told of the claim and the claimant of the answer.  Tables
+op_record_claim, op_record_claim_outcome and op_same_person (change 22).
+The page of a record without an account says where it is claimed.  The
+house style test has 147 pages.
+@
+text
+@Subject: The record you said is you
+
+Dear ${letter.name},
+
+You told Open Press that the record it keeps of
+
+    ${letter.record}
+
+is you.
+
+#if letter.outcome == "confirmed"
+The editors have confirmed it.  What that record is identified with
+is now listed with what you have written, at
+
+${site}/people/${letter.person}
+#else
+The editors have declined it.  They need not say why; if you believe
+they are mistaken, please write to them.
+#end
+
+Open Press
+${site}
+@

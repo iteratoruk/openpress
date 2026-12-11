@@ -33,11 +33,14 @@ select i.identification_no, i.work_no, i.revision_no, i.place,
 
 -- name: identification.articles
 -- The published works with a place that is now identified with a
--- person, the latest published first.  One the person has objected
--- to is left out until an editor has answered (IDENT-2, 5.2).
+-- person or with a record stated to be that person (IDENT-2, 6.3),
+-- the latest published first.  One the person has objected to is
+-- left out until an editor has answered (IDENT-2, 5.2).
 select distinct a.work_no, a.published_at
   from op_identification i, op_article a
- where i.person_no = :personNo
+ where (i.person_no = :personNo
+        or i.person_no in (select s.record_no from op_same_person s
+                            where s.person_no = :personNo))
    and a.work_no = i.work_no
    and i.identification_no =
        (select max(j.identification_no) from op_identification j
@@ -173,3 +176,69 @@ select objection_no, outcome, reason, answered_by
 insert into op_objection_outcome (objection_no, outcome, reason,
                                   answered_by, answered_at)
 values (:objectionNo, :outcome, :reason, :answeredBy, 'now'::datetime);
+
+-- name: personRecord.handles
+-- The handles that lead to a person: their own and those of the
+-- records stated to be them, the earliest first.
+select h.person_no, h.handle, h.given_at
+  from op_person_handle h
+ where h.person_no = :personNo
+    or h.person_no in (select s.record_no from op_same_person s
+                        where s.person_no = :personNo)
+ order by h.given_at, h.handle;
+
+-- name: samePerson.ofRecord
+select record_no, person_no, claim_no
+  from op_same_person
+ where record_no = :recordNo;
+
+-- name: samePerson.insert
+insert into op_same_person (record_no, person_no, claim_no, made_by,
+                            made_at)
+values (:recordNo, :personNo, :claimNo, :answeredBy, 'now'::datetime);
+
+-- name: samePerson.together
+-- The works in which a record and a person both stand identified.
+select i.work_no as record_no
+  from op_identification i, op_identification k
+ where i.person_no = :recordNo
+   and k.work_no = i.work_no
+   and (k.person_no = :personNo
+        or k.person_no in (select s.record_no from op_same_person s
+                            where s.person_no = :personNo))
+   and i.identification_no =
+       (select max(j.identification_no) from op_identification j
+         where j.work_no = i.work_no and j.place = i.place)
+   and k.identification_no =
+       (select max(j.identification_no) from op_identification j
+         where j.work_no = k.work_no and j.place = k.place);
+
+-- name: recordClaim.nextNumber
+select nextval('op_record_claim_number') as claim_no;
+
+-- name: recordClaim.insert
+insert into op_record_claim (claim_no, record_no, person_no, made_at)
+values (:claimNo, :recordNo, :personNo, 'now'::datetime);
+
+-- name: recordClaim.waiting
+-- The claim of a record that no editor has answered.
+select c.claim_no, c.record_no, c.person_no, c.made_at,
+       p.name as person_name
+  from op_record_claim c, op_person p
+ where c.record_no = :recordNo
+   and p.person_no = c.person_no
+   and not exists (select 1 from op_record_claim_outcome o
+                    where o.claim_no = c.claim_no);
+
+-- name: recordClaim.declined
+select c.claim_no
+  from op_record_claim c, op_record_claim_outcome o
+ where c.record_no = :recordNo
+   and c.person_no = :personNo
+   and o.claim_no = c.claim_no
+   and o.outcome = 'declined';
+
+-- name: recordClaimOutcome.insert
+insert into op_record_claim_outcome (claim_no, outcome, answered_by,
+                                     answered_at)
+values (:claimNo, :outcome, :answeredBy, 'now'::datetime);

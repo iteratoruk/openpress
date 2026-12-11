@@ -1,9 +1,14 @@
-head	1.3;
+head	1.4;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.11.22.03.31;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.11.21.02.27;	author miles;	state Exp;
@@ -25,20 +30,22 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@The objection of a person that an identification of them is wrong
-(note IDENT-2, section 5).  Whoever stands identified with a name in a
-byline may say, once, that it is not them, at
-/works/PREFIX/NUMBER/authors/PLACE/objection; from then until an editor
-answers, the name is not a link and the article is not listed with the
-person.  An editor of the work sets the identification aside, by
-choosing nobody or somebody else, or upholds it with a reason, after
-which it is shown again and cannot be objected to here.  The editors
-are told of the objection and the person of the answer.  Tables
-op_objection and op_objection_outcome (change 21).  The letter that
-tells a person they are identified gives the address, and so does the
-page where names are claimed.  The house style test has 143 pages.
+@The claim of a person that a record made without them is themselves
+(note IDENT-2, section 6).  Whoever holds an account says so at
+/people/PREFIX/NUMBER/claim of a record that has no account, unless a
+claim of it waits, theirs was declined before, or they and the record
+are two authors of one article.  An editor of any work in which the
+record stands identified answers at the same address, but not their own
+claim.  To confirm is to state that the two are one person (table
+op_same_person): every look-up of a person follows the statement, the
+page lists what both were identified with under the earliest handle, and
+the address of the later handle sends the reader on to it.  The editors
+are told of the claim and the claimant of the answer.  Tables
+op_record_claim, op_record_claim_outcome and op_same_person (change 22).
+The page of a record without an account says where it is claimed.  The
+house style test has 147 pages.
 @
 text
 @-- The statements of identity (note IDENT-1).  Identities also uses
@@ -76,11 +83,14 @@ select i.identification_no, i.work_no, i.revision_no, i.place,
 
 -- name: identification.articles
 -- The published works with a place that is now identified with a
--- person, the latest published first.  One the person has objected
--- to is left out until an editor has answered (IDENT-2, 5.2).
+-- person or with a record stated to be that person (IDENT-2, 6.3),
+-- the latest published first.  One the person has objected to is
+-- left out until an editor has answered (IDENT-2, 5.2).
 select distinct a.work_no, a.published_at
   from op_identification i, op_article a
- where i.person_no = :personNo
+ where (i.person_no = :personNo
+        or i.person_no in (select s.record_no from op_same_person s
+                            where s.person_no = :personNo))
    and a.work_no = i.work_no
    and i.identification_no =
        (select max(j.identification_no) from op_identification j
@@ -216,6 +226,99 @@ select objection_no, outcome, reason, answered_by
 insert into op_objection_outcome (objection_no, outcome, reason,
                                   answered_by, answered_at)
 values (:objectionNo, :outcome, :reason, :answeredBy, 'now'::datetime);
+
+-- name: personRecord.handles
+-- The handles that lead to a person: their own and those of the
+-- records stated to be them, the earliest first.
+select h.person_no, h.handle, h.given_at
+  from op_person_handle h
+ where h.person_no = :personNo
+    or h.person_no in (select s.record_no from op_same_person s
+                        where s.person_no = :personNo)
+ order by h.given_at, h.handle;
+
+-- name: samePerson.ofRecord
+select record_no, person_no, claim_no
+  from op_same_person
+ where record_no = :recordNo;
+
+-- name: samePerson.insert
+insert into op_same_person (record_no, person_no, claim_no, made_by,
+                            made_at)
+values (:recordNo, :personNo, :claimNo, :answeredBy, 'now'::datetime);
+
+-- name: samePerson.together
+-- The works in which a record and a person both stand identified.
+select i.work_no as record_no
+  from op_identification i, op_identification k
+ where i.person_no = :recordNo
+   and k.work_no = i.work_no
+   and (k.person_no = :personNo
+        or k.person_no in (select s.record_no from op_same_person s
+                            where s.person_no = :personNo))
+   and i.identification_no =
+       (select max(j.identification_no) from op_identification j
+         where j.work_no = i.work_no and j.place = i.place)
+   and k.identification_no =
+       (select max(j.identification_no) from op_identification j
+         where j.work_no = k.work_no and j.place = k.place);
+
+-- name: recordClaim.nextNumber
+select nextval('op_record_claim_number') as claim_no;
+
+-- name: recordClaim.insert
+insert into op_record_claim (claim_no, record_no, person_no, made_at)
+values (:claimNo, :recordNo, :personNo, 'now'::datetime);
+
+-- name: recordClaim.waiting
+-- The claim of a record that no editor has answered.
+select c.claim_no, c.record_no, c.person_no, c.made_at,
+       p.name as person_name
+  from op_record_claim c, op_person p
+ where c.record_no = :recordNo
+   and p.person_no = c.person_no
+   and not exists (select 1 from op_record_claim_outcome o
+                    where o.claim_no = c.claim_no);
+
+-- name: recordClaim.declined
+select c.claim_no
+  from op_record_claim c, op_record_claim_outcome o
+ where c.record_no = :recordNo
+   and c.person_no = :personNo
+   and o.claim_no = c.claim_no
+   and o.outcome = 'declined';
+
+-- name: recordClaimOutcome.insert
+insert into op_record_claim_outcome (claim_no, outcome, answered_by,
+                                     answered_at)
+values (:claimNo, :outcome, :answeredBy, 'now'::datetime);
+@
+
+
+1.3
+log
+@The objection of a person that an identification of them is wrong
+(note IDENT-2, section 5).  Whoever stands identified with a name in a
+byline may say, once, that it is not them, at
+/works/PREFIX/NUMBER/authors/PLACE/objection; from then until an editor
+answers, the name is not a link and the article is not listed with the
+person.  An editor of the work sets the identification aside, by
+choosing nobody or somebody else, or upholds it with a reason, after
+which it is shown again and cannot be objected to here.  The editors
+are told of the objection and the person of the answer.  Tables
+op_objection and op_objection_outcome (change 21).  The letter that
+tells a person they are identified gives the address, and so does the
+page where names are claimed.  The house style test has 143 pages.
+@
+text
+@d36 3
+a38 2
+-- person, the latest published first.  One the person has objected
+-- to is left out until an editor has answered (IDENT-2, 5.2).
+d41 3
+a43 1
+ where i.person_no = :personNo
+d179 66
 @
 
 

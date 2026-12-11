@@ -1,0 +1,22 @@
+Subject: The record you said is you
+
+Dear ${letter.name},
+
+You told Open Press that the record it keeps of
+
+    ${letter.record}
+
+is you.
+
+#if letter.outcome == "confirmed"
+The editors have confirmed it.  What that record is identified with
+is now listed with what you have written, at
+
+${site}/people/${letter.person}
+#else
+The editors have declined it.  They need not say why; if you believe
+they are mistaken, please write to them.
+#end
+
+Open Press
+${site}

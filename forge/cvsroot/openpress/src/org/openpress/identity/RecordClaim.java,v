@@ -1,0 +1,129 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.11.22.03.31;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The claim of a person that a record made without them is themselves
+(note IDENT-2, section 6).  Whoever holds an account says so at
+/people/PREFIX/NUMBER/claim of a record that has no account, unless a
+claim of it waits, theirs was declined before, or they and the record
+are two authors of one article.  An editor of any work in which the
+record stands identified answers at the same address, but not their own
+claim.  To confirm is to state that the two are one person (table
+op_same_person): every look-up of a person follows the statement, the
+page lists what both were identified with under the earliest handle, and
+the address of the later handle sends the reader on to it.  The editors
+are told of the claim and the claimant of the answer.  Tables
+op_record_claim, op_record_claim_outcome and op_same_person (change 22).
+The page of a record without an account says where it is claimed.  The
+house style test has 147 pages.
+@
+text
+@/*
+ * Open Press: scholarly journals published on the web.
+ * Copyright (C) 2000 The Open Press Project
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+package org.openpress.identity;
+
+import java.sql.Timestamp;
+
+/**
+ * That a person said a record made without them is themselves, and
+ * how an editor answered (note IDENT-2, 6).  The outcome is null
+ * until an editor has answered.
+ */
+public class RecordClaim {
+
+    private int claimNo;
+    private int recordNo;
+    private int personNo;
+    private Timestamp madeAt;
+    private String personName;
+    private String outcome;
+    private int answeredBy;
+
+    public int getClaimNo() {
+        return claimNo;
+    }
+
+    public void setClaimNo(int claimNo) {
+        this.claimNo = claimNo;
+    }
+
+    public int getRecordNo() {
+        return recordNo;
+    }
+
+    public void setRecordNo(int recordNo) {
+        this.recordNo = recordNo;
+    }
+
+    public int getPersonNo() {
+        return personNo;
+    }
+
+    public void setPersonNo(int personNo) {
+        this.personNo = personNo;
+    }
+
+    public Timestamp getMadeAt() {
+        return madeAt;
+    }
+
+    public void setMadeAt(Timestamp madeAt) {
+        this.madeAt = madeAt;
+    }
+
+    public String getPersonName() {
+        return personName;
+    }
+
+    public void setPersonName(String personName) {
+        this.personName = personName;
+    }
+
+    public String getOutcome() {
+        return outcome;
+    }
+
+    public void setOutcome(String outcome) {
+        this.outcome = outcome;
+    }
+
+    public int getAnsweredBy() {
+        return answeredBy;
+    }
+
+    public void setAnsweredBy(int answeredBy) {
+        this.answeredBy = answeredBy;
+    }
+}
+@

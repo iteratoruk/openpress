@@ -158,10 +158,13 @@ Status of this Note
          may claim that such a record is themselves, unless a claim
          of it is waiting, a claim of theirs of it was declined, or
          the record and they are identified with two names of one
-         article.
+         article.  A record with no published article to its name
+         has no page (IDENT-1, 6.2) and is not claimed.
 
    6.2.  An editor of any work in which the record stands identified
-         answers.  To confirm is to state that the two records are
+         answers, but not their own claim.  Each of them is told of
+         the claim by letter, and the claimant of the answer, and
+         not why.  To confirm is to state that the two records are
          one person; the statement is never changed or deleted, and
          a record is stated to be the same as one person at most.
 
@@ -174,7 +177,8 @@ Status of this Note
 
    6.4.  A person claims a record, and an editor answers, at
          /people/PREFIX/NUMBER/claim.  The page of a record that has
-         no account leads a signed-in reader there.
+         no account leads there; a reader who is not signed in is
+         sent to sign in and back.
 
    6.5.  Nothing else is joined by this note: two records of which
          neither has an account, or both have, wait for the third.

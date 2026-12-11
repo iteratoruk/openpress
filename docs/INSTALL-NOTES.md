@@ -3207,3 +3207,57 @@ address of objection now shows him that. Miles McCarthy objected to
 `1999.1/0001` without words; his page was 404 meanwhile; Whitcombe set it
 aside; he claimed the name and she confirmed it, so the trial leaves him
 identified as before.
+
+## 11 December 2026: the claim of a record (IDENT-2, section 6)
+
+The third stage, change 22, which finishes the second note. A record the
+editors made of a person without an account is claimed by an
+account-holder at `/people/PREFIX/NUMBER/claim`; an editor of any work in
+which the record stands identified answers at the same address. To
+confirm is to write one row of `op_same_person`, record and person, and
+nothing else: no identification is rewritten and no handle withdrawn.
+What makes the two one is that every look-up of a person now goes through
+`Records.canonical`, which follows that row and names the person by the
+earliest handle that leads to them. The alternative, rewriting the
+record's identifications to the person, was passed over because nothing
+in those tables is ever changed and the statement can be read back as
+what it was: an editor's word on a day.
+
+Settled while building, without asking, and written into the note. An
+editor does not answer their own claim. A record with no published
+article to its name has no page and is not claimed. A claim is refused
+when claimant and record are two names of one article, and the check is
+made again at confirmation, since an identification may have been made
+between. The resolution is one step deep, which is all this note's case
+needs: a record without an account is stated to be a person with one, and
+such a person is never itself a record somebody claims. Not guarded: two
+editors answering one claim in the same moment; the second meets the
+unique index and is shown the 500 page.
+
+Red before green: `RecordsTest` 6 of 7 against methods that did nothing
+(the seventh, that the tables refuse update and delete, passes on the
+rules alone); `IdentityPagesTest` 3 of 20; `LettersTest` 3 of 55 with
+the two templates absent. Not seen red: the house style test's four new
+pages (147). The five other classes of the package stayed green through
+the change to how a person is looked up.
+
+`scripts/provision.sh`: "built in 2403 seconds", installed, change 22
+applied, the check passed. A whole build is now 98 test classes.
+
+Trial through Apache. Hannah Whitcombe identified the author of
+`1999.1/0005` anew as a new person, "G. M. Hopper", who was given
+`1999.2/0004`; Grace Hopper's own page, with no article left to it, was
+404 meanwhile, as IDENT-1 has it. The new record's page said where to
+claim it; a stranger was sent to sign in; Robert Kellaway was told at his
+own record's address that it belongs to somebody with an account. Hopper
+claimed; Kellaway was then told that somebody had; both editors of the
+work had the letter. Whitcombe was refused an answer that said neither,
+then confirmed: `/people/1999.2/0004` now redirects to
+`/people/1999.2/0002`, which is headed Grace Hopper, says that the handle
+`1999.2/0004` leads there too and lists the article, whose byline links
+`1999.2/0002`. Hopper's letter gives that address. After `rundig -a` a
+search for "Hopper" finds her page under the earlier handle only.
+
+A shell note for the host: a removal written with a variable for the
+directory (`rm -f $D/*.jar`) is refused by the tool that runs commands;
+name the files in full.

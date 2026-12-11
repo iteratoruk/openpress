@@ -1205,4 +1205,66 @@ public class LettersTest extends TestCase {
         assert(text, text.indexOf("please write to them") >= 0);
         assertReadsWellInPine(letter);
     }
+
+    private Job aboutARecord(String kind, String to, String name,
+                             String outcome) {
+        Map body = new HashMap();
+        body.put("message", kind);
+        body.put("to", to);
+        body.put("name", name);
+        body.put("claimant", "Eileen Power");
+        body.put("record", "Alan N. Other");
+        if (!"declined".equals(outcome)) {
+            body.put("person", "1999.2/0001");
+        }
+        if (outcome != null) {
+            body.put("outcome", outcome);
+        }
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** IDENT-2, 6.2 */
+    public void testAnEditorIsToldThatSomebodyClaimsARecord()
+            throws Exception {
+        Message letter = letter(aboutARecord("record-claimed",
+                "Helen.Cam@example.ac.uk", "Helen Cam", null));
+        assertEquals("Somebody says that a record of Open Press is them",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Helen Cam,") >= 0);
+        assert(text, hasLine(text, "Eileen Power"));
+        assert(text, hasLine(text, "    Alan N. Other"));
+        assert(text, text.indexOf("the two are one person") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/people/1999.2/0001/claim"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** IDENT-2, 6.2 */
+    public void testAClaimantIsToldTheRecordIsTheirs() throws Exception {
+        Message letter = letter(aboutARecord("record-claim-answered",
+                "Eileen.Power@example.ac.uk", "Eileen Power", "confirmed"));
+        assertEquals("The record you said is you", letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Eileen Power,") >= 0);
+        assert(text, hasLine(text, "    Alan N. Other"));
+        assert(text, text.indexOf("The editors have confirmed it.") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/people/1999.2/0001"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** IDENT-2, 6.2 */
+    public void testAClaimantIsToldTheRecordIsNotTheirsAndNotWhy()
+            throws Exception {
+        Message letter = letter(aboutARecord("record-claim-answered",
+                "Eileen.Power@example.ac.uk", "Eileen Power", "declined"));
+        String text = letter.getText();
+        assert(text, text.indexOf("The editors have declined it.") >= 0);
+        assert(text, text.indexOf("/people/") < 0);
+        assertReadsWellInPine(letter);
+    }
 }

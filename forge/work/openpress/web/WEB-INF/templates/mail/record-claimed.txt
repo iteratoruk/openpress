@@ -1,0 +1,19 @@
+Subject: Somebody says that a record of Open Press is them
+
+Dear ${letter.name},
+
+${letter.claimant}
+has told Open Press that the record it keeps of
+
+    ${letter.record}
+
+is them.  The editors made that record without the person, and it is
+identified with an author of an article you edit.  You can confirm
+or decline it here:
+
+${site}/people/${letter.person}/claim
+
+To confirm it is to state that the two are one person.
+
+Open Press
+${site}

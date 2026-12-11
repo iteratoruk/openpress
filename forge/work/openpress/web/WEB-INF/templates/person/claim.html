@@ -1,0 +1,56 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Is ${record.name} you? - Open Press</title>
+<meta name="robots" content="noindex">
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Is ${record.name} you?</h1>
+
+<p>Open Press keeps <a href="/people/${record.handle}">a record</a>,
+${record.handle}, of a person who has written what it publishes.  The
+editors made it without the person, who had no account here.</p>
+
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+#if form.refusals.answer
+<p><strong class="refusal">${form.refusals.answer}</strong></p>
+#end
+#if answering
+<p>${claim.personName} says that this record is them.
+To confirm it is to state that the two are one person: both handles
+then lead to one page, which lists what both are identified with.
+That cannot be taken back here.  They are told your answer, and not
+why.</p>
+
+<form method="post" action="/people/${record.handle}/claim">
+<div><input type="hidden" name="token" value="${form.token}"></div>
+
+<p><input type="radio" name="answer" id="confirm" value="confirm">
+<label for="confirm">It is the same person</label></p>
+
+<p><input type="radio" name="answer" id="decline" value="decline">
+<label for="decline">It is not, or I cannot tell</label></p>
+
+<p><input type="submit" value="Answer"></p>
+</form>
+#elseif why
+<p>${why}</p>
+#else
+<p>If you are this person, say so here.  The editors are told, and
+you are written to when they have answered.  If they confirm it,
+what this record is identified with is listed with what you have
+written.</p>
+
+<form method="post" action="/people/${record.handle}/claim">
+<div><input type="hidden" name="token" value="${form.token}"></div>
+<p><input type="submit" value="This record is me"></p>
+</form>
+#end
+#include site/foot.html
+</body>
+</html>

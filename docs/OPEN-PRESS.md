@@ -89,8 +89,8 @@ Four kinds of thing carry the meaning of the system.
   and a person has at most one; a **registration** is one request for an
   account, and the person and account come into being only when the address
   is confirmed (decided 3 December 2026; `openpress/doc/accounts.txt`).
-  Decided 11 December 2026 (the user's; built so far: note IDENT-1,
-  section 8, "Persons"): a
+  Decided 11 December 2026 (the user's; built as notes IDENT-1 and
+  IDENT-2, section 8, "Persons"): a
   person is a **record the press keeps** of a human being, in the sense of
   a library's authority file, and may exist without an account. A name at
   a place in a byline is an **attribution**, part of an immutable revision;
@@ -704,6 +704,33 @@ is joined before the third note. An **objection** ("that is not me")
 stops the identification being shown at once, and an editor then sets it
 aside or upholds it with a reason; an upheld one cannot be objected to
 again through the program.
+
+Built the same day in three stages, each a change to the tables (20 to
+22). The editors' page at `/works/PREFIX/NUMBER/authors` remains the one
+place where anybody is identified; everything else feeds it. The
+submitter, at that same address, is shown a page of their own from
+acceptance and says of each name: myself, the person of a handle, a
+person the press has no record of, or nobody. A proposal is of a
+revision's byline and is not carried to a final copy sent afterwards.
+Whoever holds an account claims a name at `/works/PREFIX/NUMBER/claim`,
+to which the page of an article with an unidentified name leads; one
+claim waits on a name at a time, and the editor confirms by identifying
+the claimant or declines by choosing nobody or somebody else, which is
+also how a person who wrote with the submitter comes to have a handle.
+A person objects at `/works/PREFIX/NUMBER/authors/PLACE/objection`, the
+address the letter of identification now gives; while the objection has
+no answer the byline is no link and the person's page leaves the article
+out, and the editors' form offers "it is them all the same" with a
+reason. A record made without its person is claimed at
+`/people/PREFIX/NUMBER/claim` and answered there by an editor of any work
+it stands identified in; confirmed, the record is stated to be the
+claimant (`op_same_person`), every look-up of a person follows that
+statement, the page lists what both were identified with, and the later
+handle's address sends the reader on to the earlier. Nothing in any of
+these tables is ever changed. Left out: inviting an author by letter,
+which is the better evidence; taking a claim back; and joining two
+records neither or both of which have an account, which is the third
+note.
 
 **Mail.** All outgoing mail is queued and sent by Postfix. In this
 reconstruction mail is delivered locally only and never leaves the machine.

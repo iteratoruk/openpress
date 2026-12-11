@@ -596,6 +596,27 @@ public class HouseStyleTest extends TestCase {
         page("person", new ShowPerson(identities, templates).answer(
                 new Request("r", "GET", "/", fields(new String[] {
                     "prefix", "1999.2", "number", "0002" }))));
+        // The record the editor made is claimed by its person
+        // (IDENT-2, 6).
+        Account siobhan = JournalsTest.open(scratch, accounts,
+                "Siobhan <O'Brien>", "siobhan@example.ac.uk");
+        ClaimRecord claimRecord = new ClaimRecord(identities, accounts,
+                                                  templates);
+        Map ofRecord = fields(new String[] {
+                "prefix", "1999.2", "number", "0002" });
+        Request claimingRecord = new Request("r", "GET", "/", ofRecord);
+        SignedIn.signIn(claimingRecord.beginSession(), siobhan);
+        Request answeringRecord = new Request("r", "GET", "/", ofRecord);
+        SignedIn.signIn(answeringRecord.beginSession(), grace);
+        page("record claim", claimRecord.answer(claimingRecord));
+        identities.claimRecord(siobhan, identities.record("1999.2/0002"));
+        page("record claim, made", claimRecord.answer(claimingRecord));
+        page("record claim, for an editor",
+             claimRecord.answer(answeringRecord));
+        identities.answerRecordClaim(grace,
+                identities.record("1999.2/0002"), true);
+        page("person, joined", new ShowPerson(identities, templates).answer(
+                new Request("r", "GET", "/", ofRecord)));
         page("work, published, authors identified", showWork.answer(
                 new Request("r", "GET", "/", named)));
         page("issue", showIssue.answer(new Request("r", "GET", "/", atIssue)));
@@ -898,7 +919,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(143, names.size());
+        assertEquals(147, names.size());
     }
 
     /** IDENT-1, 5.1, 6.1, 7: the pages are the ones meant. */
@@ -921,6 +942,16 @@ public class HouseStyleTest extends TestCase {
                 + " &lt;me&gt; &amp; never was.</p></blockquote>") >= 0);
         assert(text("claim, objected").indexOf("say that it is not you")
                >= 0);
+        assert(text("person").indexOf("/people/1999.2/0002/claim") >= 0);
+        assert(text("record claim").indexOf("value=\"This record is me\"")
+               >= 0);
+        assert(text("record claim, made").indexOf("have yet to answer")
+               >= 0);
+        assert(text("record claim, for an editor").indexOf(
+                "Siobhan &lt;O&#39;Brien&gt; says that this record is them")
+               >= 0);
+        assert(text("person, joined").indexOf("<h1>Siobhan &lt;O&#39;Brien"
+                                              + "&gt;</h1>") >= 0);
         assert(text("objection, upheld").indexOf("<blockquote><p>It"
                 + " &lt;is&gt; you &amp; nobody else.</p></blockquote>") >= 0);
         assert(text("authors, identified").indexOf(

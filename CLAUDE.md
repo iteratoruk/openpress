@@ -272,7 +272,7 @@ downloads) instead of leaving them for later.
 
 Update this section as the project moves. Last updated 11 December 2026
 (search finished; the provisioning test; citations finished, CITE-1 to
-CITE-3; persons, IDENT-1).
+CITE-3; persons, IDENT-1 and IDENT-2).
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
@@ -1476,11 +1476,87 @@ CITE-3; persons, IDENT-1).
   editors of the work "Say who its authors are". `Reviews.mayAsk`,
   `Publications.ofWork` and `Submissions.ofWork` with a session are now
   public. `HouseStyleTest` has 134 pages. Step 99's check looks for the
-  table `op_identification` and `IdentifyAuthors` in the wiring. Not
-  done (IDENT-2): the submitter's proposals, an account-holder's claim
-  and the objection "that is not me"; (IDENT-3) two records that are one
-  person. **A co-author with an account and no handle cannot be picked
-  yet**: the editor leaves them nobody or makes a second record.
+  table `op_identification` and `IdentifyAuthors` in the wiring.
+- **Proposals, claims, objections and the claim of a record** (decided
+  11 December 2026 on our recommendation in all four questions; note
+  `openpress/doc/identity-2.txt`, IDENT-2; done, installed). **`Identities`
+  is still the one component the pages are given**; the work is in
+  `Proposals`, `Claims`, `Objections` and `Records`, classes of the
+  package with static methods that take the caller's transaction, and
+  every statement is in `identities.sql`. Changes
+  `020-proposals-claims.sql`, `021-objections.sql`, `022-same-person.sql`
+  beside `Identities`; none of their tables is ever changed.
+  *Proposals* (3): `mayPropose(account, work)` (the submitter, while the
+  work is accepted, passed for press or published), `proposed(work)`
+  (the byline of the **latest** revision, each `Attribution` with
+  `getProposal()`), `proposalObjections`, `propose(submitter, work, place,
+  who, handle, name)` (table `op_proposal`, latest of a place of a
+  revision stands; **not carried to a final copy**; identifies nobody,
+  nobody is written to). `IdentifyAuthors` serves the submitter
+  `work/propose.html` at the same address `/works/PREFIX/NUMBER/authors`,
+  and sets the editors' form to the proposal. *Claims* (4):
+  `claimObjection(account, work, place)` (null if they may: the name
+  stands with nobody, no claim waits on it, theirs was not declined
+  before, they are not at another name of the article), `claim(account,
+  work, place)` (tables `op_claim`, `op_claim_outcome`; letter
+  `claim-made` to each editor of the work); the editor answers through
+  `identify`: **`who` = `Identities.CLAIMANT` confirms, nobody or anybody
+  else declines** (so `nobody` is allowed where nobody stands if a claim
+  waits); letter `claim-answered`, and a confirmed claimant gets no
+  `person-identified`. Page `ClaimAuthorship(works, identities, accounts,
+  templates)` at `/works/PREFIX/NUMBER/claim` (a stranger is sent to sign
+  in); the article's page leads there while a name stands with nobody.
+  *Objections* (5): `mayNotObject(account, work, place)`,
+  `wordsObjections`, `object(account, work, place, words)` (words
+  optional, at most 1,000 characters; tables `op_objection`,
+  `op_objection_outcome`; letter `identification-objected`, without the
+  words), `objectionAt(work, place)`, `upholdObjections`, `uphold(editor,
+  work, place, reason)`. **An objection without an answer suspends the
+  identification**: `Attribution.isShown()` is false (the byline does
+  not link) and `identification.articles` leaves the article out; any
+  later identification of the place sets it aside; an upheld one is
+  shown again and cannot be objected to again. Letter
+  `objection-answered` (the reason folded to 72). Page
+  `ObjectToAuthorship` at `/works/PREFIX/NUMBER/authors/PLACE/objection`,
+  which the letter `person-identified` (now with `place`) and the claim
+  page give; the editors' form has `who` = `uphold` with `reason` while
+  one waits. *Records* (6): `record(handle)` is **the record a handle
+  was given to**, `person(handle)` **the one person it now leads to**
+  (`PersonRecord.getOtherHandles()`); `isUnclaimed(record)`,
+  `recordClaimObjection`, `claimRecord(account, record)`,
+  `mayAnswerRecordClaim` (an editor of any work the record stands
+  identified in, not the claimant), `confirmationObjection`,
+  `answerRecordClaim(editor, record, confirm)`. Confirming writes
+  `op_same_person` (record, person): **every look-up of a person goes
+  through `Records.canonical`**, so attributions, `byHandle`, the
+  person's page and the check of one person twice in a byline all see
+  the one person, by the earliest handle. Page `ClaimRecord(identities,
+  accounts, templates)` at `/people/PREFIX/NUMBER/claim` (claimant and
+  answering editor at one address; letters `record-claimed`,
+  `record-claim-answered`); `ShowPerson` redirects a later handle to the
+  earliest and says where an unclaimed record is claimed.
+  `Journals.editors(session, journalNo)` is public and
+  `submission.ofWork` now selects the latest revision's number
+  (`Works.lock` gives a work **without its revisions**). The tests of
+  identity extend `IdentityCase`. `HouseStyleTest` has 147 pages. Step
+  99's check looks for the tables `op_claim`, `op_objection` and
+  `op_same_person` and the three pages in the wiring. Not done: inviting
+  an author by letter; taking a claim back; two editors answering one
+  claim of a record at once (the second gets a 500 from the unique
+  index); IDENT-3, two records neither or both of which have an account.
+- In the installed database (trials of IDENT-2, 11 December 2026): Robert
+  Kellaway's proposal of himself stands on `1999.1/0006`; his objection
+  to being the author of the retracted `1999.1/0004` was upheld by Hannah
+  Whitcombe with a reason, so it cannot be made again; Miles McCarthy
+  objected to `1999.1/0001`, was set aside, claimed the name and was
+  confirmed; Whitcombe made a second record of the author of
+  `1999.1/0005`, "G. M. Hopper", `1999.2/0004`, which Grace Hopper
+  claimed and Whitcombe confirmed, so **`/people/1999.2/0004` redirects
+  to `/people/1999.2/0002`** and `op_same_person` has one row.
+- After a provisioning replay step 99's check has once failed with
+  "guest-run: su did not give a root shell" though the installation was
+  good (11 December 2026, not looked into): run the check again by
+  itself before believing it.
 - In the installed database (trial of 11 December 2026) Hannah Whitcombe
   identified the authors of all four articles: Miles McCarthy is
   `1999.2/0001` (`1999.1/0001`), Grace Hopper `1999.2/0002`
@@ -1532,7 +1608,8 @@ CITE-3; persons, IDENT-1).
   6 December 2026): JUnit 2 keeps every test object of a class, with what
   its `setUp` made, until the class is done, about 2 MB a test in
   `openpress`'s page tests, and a class of seventeen ran out of the default
-  heap. A whole build is now 94 test classes and takes about 27 minutes.
+  heap. A whole build is now 98 test classes and takes about 40 minutes
+  (2403 seconds on 11 December 2026).
   **`Scratch.database()` now makes its `Database` once a test** (11
   December 2026): it used to read every statement file again at each
   call, about fifteen times a page test, which is very probably what the

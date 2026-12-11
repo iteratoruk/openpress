@@ -1,10 +1,15 @@
-head	1.23;
+head	1.24;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.24
+date	2026.12.11.22.03.31;	author miles;	state Exp;
+branches;
+next	1.23;
 
 1.23
 date	2026.12.11.21.02.27;	author miles;	state Exp;
@@ -132,20 +137,22 @@ desc
 @@
 
 
-1.23
+1.24
 log
-@The objection of a person that an identification of them is wrong
-(note IDENT-2, section 5).  Whoever stands identified with a name in a
-byline may say, once, that it is not them, at
-/works/PREFIX/NUMBER/authors/PLACE/objection; from then until an editor
-answers, the name is not a link and the article is not listed with the
-person.  An editor of the work sets the identification aside, by
-choosing nobody or somebody else, or upholds it with a reason, after
-which it is shown again and cannot be objected to here.  The editors
-are told of the objection and the person of the answer.  Tables
-op_objection and op_objection_outcome (change 21).  The letter that
-tells a person they are identified gives the address, and so does the
-page where names are claimed.  The house style test has 143 pages.
+@The claim of a person that a record made without them is themselves
+(note IDENT-2, section 6).  Whoever holds an account says so at
+/people/PREFIX/NUMBER/claim of a record that has no account, unless a
+claim of it waits, theirs was declined before, or they and the record
+are two authors of one article.  An editor of any work in which the
+record stands identified answers at the same address, but not their own
+claim.  To confirm is to state that the two are one person (table
+op_same_person): every look-up of a person follows the statement, the
+page lists what both were identified with under the earliest handle, and
+the address of the later handle sends the reader on to it.  The editors
+are told of the claim and the claimant of the answer.  Tables
+op_record_claim, op_record_claim_outcome and op_same_person (change 22).
+The page of a record without an account says where it is claimed.  The
+house style test has 147 pages.
 @
 text
 @/*
@@ -214,6 +221,7 @@ public class Scratch {
         "op_person_handle", "op_identification",
         "op_proposal", "op_claim", "op_claim_outcome",
         "op_objection", "op_objection_outcome",
+        "op_record_claim", "op_record_claim_outcome", "op_same_person",
         "op_refusal", "job", "schema_change"
     };
 
@@ -227,6 +235,7 @@ public class Scratch {
         "op_assertion_number", "op_issue_number",
         "op_person_handle_number", "op_identification_number",
         "op_proposal_number", "op_claim_number", "op_objection_number",
+        "op_record_claim_number",
         "job_sequence_seq"
     };
 
@@ -375,6 +384,27 @@ public class Scratch {
         }
     }
 }
+@
+
+
+1.23
+log
+@The objection of a person that an identification of them is wrong
+(note IDENT-2, section 5).  Whoever stands identified with a name in a
+byline may say, once, that it is not them, at
+/works/PREFIX/NUMBER/authors/PLACE/objection; from then until an editor
+answers, the name is not a link and the article is not listed with the
+person.  An editor of the work sets the identification aside, by
+choosing nobody or somebody else, or upholds it with a reason, after
+which it is shown again and cannot be objected to here.  The editors
+are told of the objection and the person of the answer.  Tables
+op_objection and op_objection_outcome (change 21).  The letter that
+tells a person they are identified gives the address, and so does the
+page where names are claimed.  The house style test has 143 pages.
+@
+text
+@d67 1
+d81 1
 @
 
 

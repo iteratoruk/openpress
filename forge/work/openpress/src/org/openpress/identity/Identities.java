@@ -497,6 +497,146 @@ public class Identities {
         });
     }
 
+    /**
+     * The record a handle was given to, whoever it has since been
+     * stated to be; null if the handle was never given (IDENT-2,
+     * 6).
+     */
+    public PersonRecord record(final String handle) {
+        if (handle == null) {
+            return null;
+        }
+        return (PersonRecord) database.transact(
+                new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                return Records.raw(session, handle);
+            }
+        });
+    }
+
+    /**
+     * Whether a record is one made without its person, which
+     * somebody may yet claim: it has no account and is stated to be
+     * nobody (IDENT-2, 6.1).
+     */
+    public boolean isUnclaimed(final PersonRecord record) {
+        Boolean is = (Boolean) database.transact(
+                new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                return new Boolean(Records.isUnclaimed(session, record));
+            }
+        });
+        return is.booleanValue();
+    }
+
+    /** The claim of a record that waits for an editor; null if none. */
+    public RecordClaim recordClaim(final PersonRecord record) {
+        return (RecordClaim) database.transact(
+                new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                return Records.waiting(session, record);
+            }
+        });
+    }
+
+    /**
+     * Why the holder of an account may not claim a record, in words
+     * for them; null if they may (IDENT-2, 6.1).
+     */
+    public String recordClaimObjection(final Account account,
+                                       final PersonRecord record) {
+        return (String) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                return Records.objection(session, account, record);
+            }
+        });
+    }
+
+    /**
+     * Records that the holder of an account says a record is
+     * themselves, and tells the editors who may answer (IDENT-2,
+     * 6.1, 6.2).
+     *
+     * @return the claim; null for nobody signed in
+     * @exception IllegalArgumentException if they may not claim it
+     */
+    public RecordClaim claimRecord(final Account account,
+                                   final PersonRecord record) {
+        if (account == null || record == null) {
+            return null;
+        }
+        return (RecordClaim) database.transact(
+                new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                String objection = Records.objection(session, account,
+                                                     record);
+                if (objection != null) {
+                    throw new IllegalArgumentException(objection);
+                }
+                return Records.claim(session, mail, account, record);
+            }
+        });
+    }
+
+    /**
+     * Whether the holder of an account may answer the claim of a
+     * record: an editor of a work in which it stands identified,
+     * and not the claimant (IDENT-2, 6.2).
+     */
+    public boolean mayAnswerRecordClaim(final Account account,
+                                        final PersonRecord record) {
+        Boolean may = (Boolean) database.transact(
+                new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                return new Boolean(Records.mayAnswer(session, account,
+                                                     record));
+            }
+        });
+        return may.booleanValue();
+    }
+
+    /**
+     * Why the claim that waits on a record cannot be confirmed, in
+     * words for the editor; null if it can.
+     */
+    public String confirmationObjection(final PersonRecord record) {
+        return (String) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                return Records.confirmationObjection(session, record);
+            }
+        });
+    }
+
+    /**
+     * Answers the claim that waits on a record.  To confirm is to
+     * state that the record and the claimant are one person
+     * (IDENT-2, 6.2).
+     *
+     * @return the claim as answered; null, with nothing stored, if
+     *         none waits or they may not answer it
+     * @exception IllegalArgumentException if it cannot be confirmed
+     */
+    public RecordClaim answerRecordClaim(final Account editor,
+                                         final PersonRecord record,
+                                         final boolean confirm) {
+        return (RecordClaim) database.transact(
+                new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                if (!Records.mayAnswer(session, editor, record)) {
+                    return null;
+                }
+                String objection = confirm
+                        ? Records.confirmationObjection(session, record)
+                        : null;
+                if (objection != null) {
+                    throw new IllegalArgumentException(objection);
+                }
+                return Records.answer(session, mail, editor, record,
+                                      confirm);
+            }
+        });
+    }
+
     /** The person of a handle; null if the handle was never given. */
     public PersonRecord person(final String handle) {
         if (handle == null) {
@@ -556,11 +696,11 @@ public class Identities {
             if (made.getPersonNo() == null) {
                 continue;
             }
-            PersonRecord asking = new PersonRecord();
-            asking.setPersonNo(made.getPersonNo().intValue());
-            PersonRecord person = (PersonRecord) session.queryOne(
-                    "personRecord.byNumber", asking, PersonRecord.class);
-            attribution.setPersonNo(made.getPersonNo());
+            // The one person, if the record that was named has
+            // since been stated to be somebody (IDENT-2, 6.3).
+            PersonRecord person = Records.canonical(session,
+                    made.getPersonNo().intValue());
+            attribution.setPersonNo(new Integer(person.getPersonNo()));
             attribution.setPersonName(person.getName());
             attribution.setHandle(person.getHandle());
         }
@@ -666,35 +806,33 @@ public class Identities {
         }
     }
 
-    /** The record of a person; null if they have no handle. */
+    /**
+     * The one person a record or a person is, by the earliest
+     * handle that leads to them; null if none does.
+     */
     static PersonRecord byNumber(DatabaseSession session, int personNo) {
-        PersonRecord asked = new PersonRecord();
-        asked.setPersonNo(personNo);
-        return (PersonRecord) session.queryOne("personRecord.byNumber",
-                                               asked, PersonRecord.class);
+        return Records.canonical(session, personNo);
     }
 
+    /** The one person a handle leads to; null if it was never given. */
     static PersonRecord byHandle(DatabaseSession session,
                                  String handle) {
-        PersonRecord asked = new PersonRecord();
-        asked.setHandle(handle);
-        return (PersonRecord) session.queryOne("personRecord.byHandle",
-                                               asked, PersonRecord.class);
+        PersonRecord record = Records.raw(session, handle);
+        return record == null ? null
+                : Records.canonical(session, record.getPersonNo());
     }
 
     /** The record of a person, who is given a handle if they lack one. */
     private PersonRecord withHandle(DatabaseSession session, int personNo) {
-        PersonRecord asked = new PersonRecord();
-        asked.setPersonNo(personNo);
-        PersonRecord person = (PersonRecord) session.queryOne(
-                "personRecord.byNumber", asked, PersonRecord.class);
+        PersonRecord person = Records.canonical(session, personNo);
         if (person == null) {
+            PersonRecord asked = new PersonRecord();
+            asked.setPersonNo(personNo);
             PersonRecord next = (PersonRecord) session.queryOne(
                     "personHandle.nextNumber", null, PersonRecord.class);
             asked.setHandle(prefix + "/" + digits(next.getNumber()));
             session.update("personHandle.insert", asked);
-            person = (PersonRecord) session.queryOne(
-                    "personRecord.byNumber", asked, PersonRecord.class);
+            person = Records.canonical(session, personNo);
         }
         return person;
     }

@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.11.22.03.31;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.11.18.31.48;	author miles;	state Exp;
@@ -13,6 +18,66 @@ next	;
 
 desc
 @@
+
+
+1.2
+log
+@The claim of a person that a record made without them is themselves
+(note IDENT-2, section 6).  Whoever holds an account says so at
+/people/PREFIX/NUMBER/claim of a record that has no account, unless a
+claim of it waits, theirs was declined before, or they and the record
+are two authors of one article.  An editor of any work in which the
+record stands identified answers at the same address, but not their own
+claim.  To confirm is to state that the two are one person (table
+op_same_person): every look-up of a person follows the statement, the
+page lists what both were identified with under the earliest handle, and
+the address of the later handle sends the reader on to it.  The editors
+are told of the claim and the claimant of the answer.  Tables
+op_record_claim, op_record_claim_outcome and op_same_person (change 22).
+The page of a record without an account says where it is claimed.  The
+house style test has 147 pages.
+@
+text
+@<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>${person.name} - Open Press</title>
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>${person.name}</h1>
+
+<p>This is the record Open Press keeps of a person who has written
+what it publishes.<br>
+Handle: ${person.handle}</p>
+#each other in person.otherHandles
+<p>The handle ${other} leads here too.</p>
+#end
+
+<h2>Articles published here</h2>
+
+<ul>
+#each article in articles
+#if article.retracted
+<li>${article.authors}, <cite><a href="/works/${article.handle}">${article.title}</a></cite>, ${article.citation}. <strong>Retracted.</strong></li>
+#else
+<li>${article.authors}, <cite><a href="/works/${article.handle}">${article.title}</a></cite>, ${article.citation}.</li>
+#end
+#end
+</ul>
+
+<p>The authors of each are named as the article names them.</p>
+#if unclaimed
+
+<p>The editors made this record without the person, who had no
+account here.  If it is you, <a href="/people/${person.handle}/claim">say so</a>.</p>
+#end
+#include site/foot.html
+</body>
+</html>
+@
 
 
 1.1
@@ -36,35 +101,7 @@ for each thing a test makes: every making read all the statement files
 again, and a class of seventeen page tests ran out of memory.
 @
 text
-@<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
-        "http://www.w3.org/TR/html4/strict.dtd">
-<html lang="en">
-<head>
-<title>${person.name} - Open Press</title>
-#include site/head.html
-</head>
-<body>
-#include site/banner.html
-<h1>${person.name}</h1>
-
-<p>This is the record Open Press keeps of a person who has written
-what it publishes.<br>
-Handle: ${person.handle}</p>
-
-<h2>Articles published here</h2>
-
-<ul>
-#each article in articles
-#if article.retracted
-<li>${article.authors}, <cite><a href="/works/${article.handle}">${article.title}</a></cite>, ${article.citation}. <strong>Retracted.</strong></li>
-#else
-<li>${article.authors}, <cite><a href="/works/${article.handle}">${article.title}</a></cite>, ${article.citation}.</li>
-#end
-#end
-</ul>
-
-<p>The authors of each are named as the article names them.</p>
-#include site/foot.html
-</body>
-</html>
+@d15 3
+d32 5
 @
+

@@ -1,9 +1,14 @@
-head	1.18;
+head	1.19;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.19
+date	2026.12.11.22.03.31;	author miles;	state Exp;
+branches;
+next	1.18;
 
 1.18
 date	2026.12.11.21.02.27;	author miles;	state Exp;
@@ -100,20 +105,22 @@ desc
 @@
 
 
-1.18
+1.19
 log
-@The objection of a person that an identification of them is wrong
-(note IDENT-2, section 5).  Whoever stands identified with a name in a
-byline may say, once, that it is not them, at
-/works/PREFIX/NUMBER/authors/PLACE/objection; from then until an editor
-answers, the name is not a link and the article is not listed with the
-person.  An editor of the work sets the identification aside, by
-choosing nobody or somebody else, or upholds it with a reason, after
-which it is shown again and cannot be objected to here.  The editors
-are told of the objection and the person of the answer.  Tables
-op_objection and op_objection_outcome (change 21).  The letter that
-tells a person they are identified gives the address, and so does the
-page where names are claimed.  The house style test has 143 pages.
+@The claim of a person that a record made without them is themselves
+(note IDENT-2, section 6).  Whoever holds an account says so at
+/people/PREFIX/NUMBER/claim of a record that has no account, unless a
+claim of it waits, theirs was declined before, or they and the record
+are two authors of one article.  An editor of any work in which the
+record stands identified answers at the same address, but not their own
+claim.  To confirm is to state that the two are one person (table
+op_same_person): every look-up of a person follows the statement, the
+page lists what both were identified with under the earliest handle, and
+the address of the later handle sends the reader on to it.  The editors
+are told of the claim and the claimant of the answer.  Tables
+op_record_claim, op_record_claim_outcome and op_same_person (change 22).
+The page of a record without an account says where it is claimed.  The
+house style test has 147 pages.
 @
 text
 @/*
@@ -1323,7 +1330,89 @@ public class LettersTest extends TestCase {
         assert(text, text.indexOf("please write to them") >= 0);
         assertReadsWellInPine(letter);
     }
+
+    private Job aboutARecord(String kind, String to, String name,
+                             String outcome) {
+        Map body = new HashMap();
+        body.put("message", kind);
+        body.put("to", to);
+        body.put("name", name);
+        body.put("claimant", "Eileen Power");
+        body.put("record", "Alan N. Other");
+        if (!"declined".equals(outcome)) {
+            body.put("person", "1999.2/0001");
+        }
+        if (outcome != null) {
+            body.put("outcome", outcome);
+        }
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** IDENT-2, 6.2 */
+    public void testAnEditorIsToldThatSomebodyClaimsARecord()
+            throws Exception {
+        Message letter = letter(aboutARecord("record-claimed",
+                "Helen.Cam@@example.ac.uk", "Helen Cam", null));
+        assertEquals("Somebody says that a record of Open Press is them",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Helen Cam,") >= 0);
+        assert(text, hasLine(text, "Eileen Power"));
+        assert(text, hasLine(text, "    Alan N. Other"));
+        assert(text, text.indexOf("the two are one person") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/people/1999.2/0001/claim"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** IDENT-2, 6.2 */
+    public void testAClaimantIsToldTheRecordIsTheirs() throws Exception {
+        Message letter = letter(aboutARecord("record-claim-answered",
+                "Eileen.Power@@example.ac.uk", "Eileen Power", "confirmed"));
+        assertEquals("The record you said is you", letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Eileen Power,") >= 0);
+        assert(text, hasLine(text, "    Alan N. Other"));
+        assert(text, text.indexOf("The editors have confirmed it.") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/people/1999.2/0001"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** IDENT-2, 6.2 */
+    public void testAClaimantIsToldTheRecordIsNotTheirsAndNotWhy()
+            throws Exception {
+        Message letter = letter(aboutARecord("record-claim-answered",
+                "Eileen.Power@@example.ac.uk", "Eileen Power", "declined"));
+        String text = letter.getText();
+        assert(text, text.indexOf("The editors have declined it.") >= 0);
+        assert(text, text.indexOf("/people/") < 0);
+        assertReadsWellInPine(letter);
+    }
 }
+@
+
+
+1.18
+log
+@The objection of a person that an identification of them is wrong
+(note IDENT-2, section 5).  Whoever stands identified with a name in a
+byline may say, once, that it is not them, at
+/works/PREFIX/NUMBER/authors/PLACE/objection; from then until an editor
+answers, the name is not a link and the article is not listed with the
+person.  An editor of the work sets the identification aside, by
+choosing nobody or somebody else, or upholds it with a reason, after
+which it is shown again and cannot be objected to here.  The editors
+are told of the objection and the person of the answer.  Tables
+op_objection and op_objection_outcome (change 21).  The letter that
+tells a person they are identified gives the address, and so does the
+page where names are claimed.  The house style test has 143 pages.
+@
+text
+@d1208 62
 @
 
 

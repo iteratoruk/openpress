@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.11.22.03.31;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.11.18.31.48;	author miles;	state Exp;
@@ -15,25 +20,22 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Persons and the authors of published articles (note IDENT-1).  A
-person is the record the press keeps of a human being, with or without
-an account.  The editors of a published work say which person each name
-of its byline is: its submitter, the person of a handle, a new person,
-or nobody; a later identification takes the place of an earlier, and
-nothing is changed (tables op_identification and op_person_handle,
-change 19).  A person is given a handle, under a prefix for people that
-is not that of the works, when first identified.  The byline of an
-article links an identified name to the page of its person,
-/people/PREFIX/NUMBER, which lists what that person has published here;
-/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
-person with an account is told by letter.  The page of a work is given
-the identities.  The house style test has 134 pages.
-
-The scratch database of the tests is now made once a test and not once
-for each thing a test makes: every making read all the statement files
-again, and a class of seventeen page tests ran out of memory.
+@The claim of a person that a record made without them is themselves
+(note IDENT-2, section 6).  Whoever holds an account says so at
+/people/PREFIX/NUMBER/claim of a record that has no account, unless a
+claim of it waits, theirs was declined before, or they and the record
+are two authors of one article.  An editor of any work in which the
+record stands identified answers at the same address, but not their own
+claim.  To confirm is to state that the two are one person (table
+op_same_person): every look-up of a person follows the statement, the
+page lists what both were identified with under the earliest handle, and
+the address of the later handle sends the reader on to it.  The editors
+are told of the claim and the claimant of the answer.  Tables
+op_record_claim, op_record_claim_outcome and op_same_person (change 22).
+The page of a record without an account says where it is claimed.  The
+house style test has 147 pages.
 @
 text
 @/*
@@ -83,9 +85,9 @@ public class ShowPerson implements Action {
     }
 
     public Response answer(Request request) throws Exception {
-        PersonRecord person = identities.person(
-                request.getParameter("prefix") + "/"
-                + request.getParameter("number"));
+        String handle = request.getParameter("prefix") + "/"
+                        + request.getParameter("number");
+        PersonRecord person = identities.person(handle);
         if (person == null) {
             return Response.notFound();
         }
@@ -94,10 +96,52 @@ public class ShowPerson implements Action {
         if (articles.isEmpty()) {
             return Response.notFound();
         }
+        // A handle given to a record that has since been stated to
+        // be this person leads to the earliest of theirs (IDENT-2,
+        // 6.3).
+        if (!handle.equals(person.getHandle())) {
+            return Response.redirect("/people/" + person.getHandle());
+        }
         Map values = new HashMap();
+        // A record made without its person says where to claim it
+        // (IDENT-2, 6.4).
+        values.put("unclaimed", new Boolean(identities.isUnclaimed(
+                identities.record(handle))));
         values.put("person", person);
         values.put("articles", articles);
         return Response.html(templates.render("person/show.html", values));
     }
 }
 @
+
+
+1.1
+log
+@Persons and the authors of published articles (note IDENT-1).  A
+person is the record the press keeps of a human being, with or without
+an account.  The editors of a published work say which person each name
+of its byline is: its submitter, the person of a handle, a new person,
+or nobody; a later identification takes the place of an earlier, and
+nothing is changed (tables op_identification and op_person_handle,
+change 19).  A person is given a handle, under a prefix for people that
+is not that of the works, when first identified.  The byline of an
+article links an identified name to the page of its person,
+/people/PREFIX/NUMBER, which lists what that person has published here;
+/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
+person with an account is told by letter.  The page of a work is given
+the identities.  The house style test has 134 pages.
+
+The scratch database of the tests is now made once a test and not once
+for each thing a test makes: every making read all the statement files
+again, and a class of seventeen page tests ran out of memory.
+@
+text
+@d48 3
+a50 3
+        PersonRecord person = identities.person(
+                request.getParameter("prefix") + "/"
+                + request.getParameter("number"));
+d59 6
+d66 4
+@
+

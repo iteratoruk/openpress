@@ -45,9 +45,9 @@ public class ShowPerson implements Action {
     }
 
     public Response answer(Request request) throws Exception {
-        PersonRecord person = identities.person(
-                request.getParameter("prefix") + "/"
-                + request.getParameter("number"));
+        String handle = request.getParameter("prefix") + "/"
+                        + request.getParameter("number");
+        PersonRecord person = identities.person(handle);
         if (person == null) {
             return Response.notFound();
         }
@@ -56,7 +56,17 @@ public class ShowPerson implements Action {
         if (articles.isEmpty()) {
             return Response.notFound();
         }
+        // A handle given to a record that has since been stated to
+        // be this person leads to the earliest of theirs (IDENT-2,
+        // 6.3).
+        if (!handle.equals(person.getHandle())) {
+            return Response.redirect("/people/" + person.getHandle());
+        }
         Map values = new HashMap();
+        // A record made without its person says where to claim it
+        // (IDENT-2, 6.4).
+        values.put("unclaimed", new Boolean(identities.isUnclaimed(
+                identities.record(handle))));
         values.put("person", person);
         values.put("articles", articles);
         return Response.html(templates.render("person/show.html", values));
