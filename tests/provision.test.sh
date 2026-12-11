@@ -58,6 +58,7 @@ check "cron is running" --via telnet 'test -x /usr/sbin/cron && ps ax | grep "[/
 check "the test database is vacuumed at every boot and not from cron" --root --via telnet --timeout 300 "$(cat provision/checks/vacuum.sh)"
 check "Postfix keeps mail for outside addresses and can send nothing" --root --via telnet --timeout 120 "$(cat provision/checks/postfix.sh)"
 check "Lynx, nsgmls with the HTML 4.01 DTDs and mutt are installed" --via telnet --timeout 120 "$(cat provision/checks/readers.sh)"
+check "ht://Dig digs two pages and htsearch answers as a program" --via telnet --timeout 300 "$(cat provision/checks/htdig.sh)"
 check "Open Press answers through Apache, with sessions and its registration form, and sends its letters" --root --via telnet --timeout 300 "$(cat provision/checks/openpress.sh)"
 want="$(md5sum < forge/cvsroot/CVSROOT/modules,v | cut -c1-32)"
 check "the CVS repository is restored from the mirror" "test \"\`md5sum < /var/lib/cvs/CVSROOT/modules,v | cut -c1-32\`\" = $want"

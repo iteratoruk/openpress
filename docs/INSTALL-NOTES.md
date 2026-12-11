@@ -2351,3 +2351,73 @@ proposal is left unanswered, so that the installed list has something in
 its first part. The parts for reviewers and authors were not seen through
 Apache: nothing in the installed database is open; they are covered by
 `ShowSubmissionsTest` and the two pages of `HouseStyleTest`.
+
+## 11 December 2026: search, ht://Dig installed
+
+The second of the two stories the user asked for. The guide's section 8
+already said that ht://Dig digs the public pages each night; when the
+arguments were listed the day before, our recommendation had been fielded
+search from the database, made without re-reading that sentence, and it
+was withdrawn when the decision was put. Three decisions by the user:
+ht://Dig as the guide says (the technical lead and the sysadmin: it is in
+potato and is a configuration, not a program; the library adviser gets
+words anywhere on a page and no fields; the DBA dislikes the second copy);
+the public pages only, not the text of the PDFs (potato's extractors are
+`xpdf`, which brings X libraries to a server, or unproven); and a text the
+press withholds leaves the search's excerpts at the night's dig like
+everything else, not at once. On the last our recommendation was the
+other way (the press's shell command digging again as it withholds); the
+user's choice is recorded as theirs, and SEARCH-1 says in its first
+section and its last that the index is a night behind for a withheld text
+too.
+
+### Step `96-htdig`
+
+Potato's `htdig` is 3.1.5-2.0potato.1: upstream's security release of
+25 February 2000 with the Debian security team's change of October 2001
+(no `-c` for the CGI). A site in January 2000 would have run 3.1.4;
+potato's package is the baseline. `htdig-doc` is installed with it and is
+where every attribute below was read (`/usr/share/doc/htdig-doc/html`,
+with Lynx).
+
+The check was written first and failed with "no htdig". It is functional,
+as `miles`: two pages in his `public_html` (Apache's `UserDir` is on in
+potato), a private configuration and database under `/tmp`, `htdig -i`,
+`htmerge`, and `htsearch -c CONF 'words=...'` run as a program.
+
+What the package does that the step has to answer. Its maintainer script
+ends by asking on standard input whether to make the endings database,
+under `sh -e`, so end-of-file stops it with status 1. `apt-get` gives the
+script no standard input whatever its own is: `echo n | apt-get -y
+install htdig` failed exactly as `apt-get` alone did, leaving the package
+unpacked and unconfigured (`iF`). `dpkg` does hand it on: `echo n | dpkg
+--configure htdig` finished it. The step runs `apt-get` and, when it
+fails, that; then `/usr/sbin/htdigconfig` for the database. The script
+also copies a sample form to `/var/www/search.html`, which the step
+removes.
+
+What the check found out about 3.1.5, which the Java depends on and the
+check now pins:
+
+- `htsearch` takes one argument as its query when `REQUEST_METHOD` is not
+  set, and prints `Content-type: text/html` and an empty line first all
+  the same.
+- `$%(VAR)` in a template writes a value as for an address: a space is
+  `%20`, and `~` stays itself (the check's first guess, `%7E`, was
+  wrong).
+- With the default locale `C` a letter of Latin-1 ends its word: `café`
+  was indexed as `caf`. With `locale: en_GB` it is found by its byte.
+- A numeric reference up to 255 is decoded when the page is dug. One
+  above 255 loses its high byte: an em dash (8212) came back as the
+  control character 20, and a letter such as U+0141 would come back as
+  `A`. Names outside Latin-1 are damaged in what the search shows, not
+  on the pages; this is the guide's known failing of 1.0.0, now with a
+  concrete face.
+- `&amp;`, `&lt;` and `&gt;` are kept as written. The title is printed
+  as kept; the excerpt is escaped once more by `htsearch` (`&amp;amp;`,
+  `&amp;lt;`), and a typed `"` becomes `&quot;`.
+- A word found only in the title gave, as its excerpt, ht://Dig's own
+  sentence in `<em>` markup; `no_excerpt_show_top: true` gives the top
+  of the page.
+- What stands between `<!--htdig_noindex-->` and `<!--/htdig_noindex-->`
+  is not indexed (the defaults of `noindex_start` and `noindex_end`).
