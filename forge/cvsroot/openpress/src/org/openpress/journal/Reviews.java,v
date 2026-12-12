@@ -1,9 +1,14 @@
-head	1.6;
+head	1.7;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.7
+date	2026.12.12.16.26.20;	author miles;	state Exp;
+branches;
+next	1.6;
 
 1.6
 date	2026.12.11.18.31.48;	author miles;	state Exp;
@@ -40,30 +45,16 @@ desc
 @@
 
 
-1.6
+1.7
 log
-@Persons and the authors of published articles (note IDENT-1).  A
-person is the record the press keeps of a human being, with or without
-an account.  The editors of a published work say which person each name
-of its byline is: its submitter, the person of a handle, a new person,
-or nobody; a later identification takes the place of an earlier, and
-nothing is changed (tables op_identification and op_person_handle,
-change 19).  A person is given a handle, under a prefix for people that
-is not that of the works, when first identified.  The byline of an
-article links an identified name to the page of its person,
-/people/PREFIX/NUMBER, which lists what that person has published here;
-/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
-person with an account is told by letter.  The page of a work is given
-the identities.  The house style test has 134 pages.
-
-The scratch database of the tests is now made once a test and not once
-for each thing a test makes: every making read all the statement files
-again, and a class of seventeen page tests ran out of memory.
+@The copyright of Open Press is held in the name of Open Press: every
+notice now reads "Copyright (C) 2000 Open Press" in place of the
+provisional "The Open Press Project".  No other change.
 @
 text
 @/*
  * Open Press: scholarly journals published on the web.
- * Copyright (C) 2000 The Open Press Project
+ * Copyright (C) 2000 Open Press
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -852,6 +843,33 @@ public class Reviews {
         mail.put(session, job);
     }
 }
+@
+
+
+1.6
+log
+@Persons and the authors of published articles (note IDENT-1).  A
+person is the record the press keeps of a human being, with or without
+an account.  The editors of a published work say which person each name
+of its byline is: its submitter, the person of a handle, a new person,
+or nobody; a later identification takes the place of an earlier, and
+nothing is changed (tables op_identification and op_person_handle,
+change 19).  A person is given a handle, under a prefix for people that
+is not that of the works, when first identified.  The byline of an
+article links an identified name to the page of its person,
+/people/PREFIX/NUMBER, which lists what that person has published here;
+/works/PREFIX/NUMBER/authors is where the editors say who is who.  A
+person with an account is told by letter.  The page of a work is given
+the identities.  The house style test has 134 pages.
+
+The scratch database of the tests is now made once a test and not once
+for each thing a test makes: every making read all the statement files
+again, and a class of seventeen page tests ran out of memory.
+@
+text
+@d3 1
+a3 1
+ * Copyright (C) 2000 The Open Press Project
 @
 
 

@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.12.16.26.20;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.14.45.11;	author miles;	state Exp;
@@ -15,24 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The editors' decision (note DECISION-1).  Any editor of a work decides
-on its latest revision: accept, revise or reject, with words to the
-author, shown first and signed as shown.  Kept as an assertion of the
-kind 'decision' and a row of op_decision (change 010); one decision to
-a revision, never changed.  Each is an event of the work and sets its
-state (Works.record).  Letters to the author, to the reviewers whose
-reviews are in, and to those still asked.  A decision closes the
-requests made before it, by their numbers and not by the clock, and
-nobody is asked while a work is not open.  The author and the editors
-read the decision with the reports, which carry no names.  The list of
-requests is one template for the two pages that show it.
+@The copyright of Open Press is held in the name of Open Press: every
+notice now reads "Copyright (C) 2000 Open Press" in place of the
+provisional "The Open Press Project".  No other change.
 @
 text
 @/*
  * Open Press: scholarly journals published on the web.
- * Copyright (C) 2000 The Open Press Project
+ * Copyright (C) 2000 Open Press
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -173,3 +170,25 @@ public class Decision {
     }
 }
 @
+
+
+1.1
+log
+@The editors' decision (note DECISION-1).  Any editor of a work decides
+on its latest revision: accept, revise or reject, with words to the
+author, shown first and signed as shown.  Kept as an assertion of the
+kind 'decision' and a row of op_decision (change 010); one decision to
+a revision, never changed.  Each is an event of the work and sets its
+state (Works.record).  Letters to the author, to the reviewers whose
+reviews are in, and to those still asked.  A decision closes the
+requests made before it, by their numbers and not by the clock, and
+nobody is asked while a work is not open.  The author and the editors
+read the decision with the reports, which carry no names.  The list of
+requests is one template for the two pages that show it.
+@
+text
+@d3 1
+a3 1
+ * Copyright (C) 2000 The Open Press Project
+@
+

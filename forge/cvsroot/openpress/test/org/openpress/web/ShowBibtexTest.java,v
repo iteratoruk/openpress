@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.12.16.26.20;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.11.13.56.43;	author miles;	state Exp;
@@ -15,26 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The entry of an article for BibTeX (note CITE-1, the first of three
-on citations).  /works/PREFIX/NUMBER/article.bib gives anybody the
-@@article entry of a published article as plain text, and the page of
-the article links it.  The key is the handle; number is the article's
-number in its volume; the title stands in a second pair of braces; a
-name of the byline with a comma or an "and" in it is given whole; a
-retracted article's note says so; and the entry carries the field
-handle, by which a paper submitted here will cite a work held here.
-Titles and names are written as TeX reads them: TeX's own characters
-as commands, braces as \textbraceleft{} since BibTeX counts a brace
-even after a backslash, the accented letters of ISO 8859-1 as TeX's
-accents.  A test hands an entry to bibtex itself.  SEARCH-1 names
-.bib among the endings that are not dug.
+@The copyright of Open Press is held in the name of Open Press: every
+notice now reads "Copyright (C) 2000 Open Press" in place of the
+provisional "The Open Press Project".  No other change.
 @
 text
 @/*
  * Open Press: scholarly journals published on the web.
- * Copyright (C) 2000 The Open Press Project
+ * Copyright (C) 2000 Open Press
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -238,3 +233,27 @@ public class ShowBibtexTest extends TestCase {
     }
 }
 @
+
+
+1.1
+log
+@The entry of an article for BibTeX (note CITE-1, the first of three
+on citations).  /works/PREFIX/NUMBER/article.bib gives anybody the
+@@article entry of a published article as plain text, and the page of
+the article links it.  The key is the handle; number is the article's
+number in its volume; the title stands in a second pair of braces; a
+name of the byline with a comma or an "and" in it is given whole; a
+retracted article's note says so; and the entry carries the field
+handle, by which a paper submitted here will cite a work held here.
+Titles and names are written as TeX reads them: TeX's own characters
+as commands, braces as \textbraceleft{} since BibTeX counts a brace
+even after a backslash, the accented letters of ISO 8859-1 as TeX's
+accents.  A test hands an entry to bibtex itself.  SEARCH-1 names
+.bib among the endings that are not dug.
+@
+text
+@d3 1
+a3 1
+ * Copyright (C) 2000 The Open Press Project
+@
+

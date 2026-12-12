@@ -35,7 +35,7 @@
 # database of the wiring there to be connected to; and a mail system
 # that takes mail by SMTP where /etc/openpress/mail says.
 #
-# Copyright (C) 2000 The Open Press Project.  This program is free
+# Copyright (C) 2000 Open Press.  This program is free
 # software; you can redistribute it and/or modify it under the terms of
 # the GNU General Public License, version 2 or (at your option) any
 # later version.  It comes with NO WARRANTY.  See the file COPYING.

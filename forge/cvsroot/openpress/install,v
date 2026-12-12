@@ -1,9 +1,14 @@
-head	1.7;
+head	1.8;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.8
+date	2026.12.12.16.26.20;	author miles;	state Exp;
+branches;
+next	1.7;
 
 1.7
 date	2026.12.11.11.45.02;	author miles;	state Exp;
@@ -45,19 +50,11 @@ desc
 @@
 
 
-1.7
+1.8
 log
-@Search of what is published (note SEARCH-1).  ht://Dig digs the pages a
-stranger is given each night, with our configuration in the place of its
-package's own; the page /search runs htsearch as a program, never
-through a shell, reads the lines our templates make it print and sets
-them in the house style: ten matches a page, the words found made
-strong.  The banner links it.  Banner and foot stand between ht://Dig's
-marks so that their words are not indexed; robots.txt names the forms;
-the pages of a single correction, of the retraction and of the passing
-ask not to be indexed, so that an article is one match.  When the engine
-does not answer the page says so with status 503 and the log says why.
-install puts the configuration and the templates in place.
+@The copyright of Open Press is held in the name of Open Press: every
+notice now reads "Copyright (C) 2000 Open Press" in place of the
+provisional "The Open Press Project".  No other change.
 @
 text
 @#!/bin/sh
@@ -97,7 +94,7 @@ text
 # database of the wiring there to be connected to; and a mail system
 # that takes mail by SMTP where /etc/openpress/mail says.
 #
-# Copyright (C) 2000 The Open Press Project.  This program is free
+# Copyright (C) 2000 Open Press.  This program is free
 # software; you can redistribute it and/or modify it under the terms of
 # the GNU General Public License, version 2 or (at your option) any
 # later version.  It comes with NO WARRANTY.  See the file COPYING.
@@ -226,6 +223,27 @@ done
 /etc/init.d/openpress-mail start >/dev/null
 /etc/init.d/openpress-typeset start >/dev/null
 echo "Open Press is installed in $PLACE/webapp"
+@
+
+
+1.7
+log
+@Search of what is published (note SEARCH-1).  ht://Dig digs the pages a
+stranger is given each night, with our configuration in the place of its
+package's own; the page /search runs htsearch as a program, never
+through a shell, reads the lines our templates make it print and sets
+them in the house style: ten matches a page, the words found made
+strong.  The banner links it.  Banner and foot stand between ht://Dig's
+marks so that their words are not indexed; robots.txt names the forms;
+the pages of a single correction, of the retraction and of the passing
+ask not to be indexed, so that an article is one match.  When the engine
+does not answer the page says so with status 503 and the log says why.
+install puts the configuration and the templates in place.
+@
+text
+@d38 1
+a38 1
+# Copyright (C) 2000 The Open Press Project.  This program is free
 @
 
 

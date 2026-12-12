@@ -47,7 +47,7 @@ everything else for later.
 
 - Accounts: registration, sign-in, password reset.
 - Journals, volumes, issues and articles.
-- Submission of manuscripts in LaTeX, and in one SGML format (ISO 12083).
+- Submission of manuscripts in LaTeX.
 - Editorial workflow and peer review, with notification by mail.
 - Typesetting to PDF through TeX.
 - Publication and delivery of articles on the web.
@@ -73,6 +73,11 @@ everything else for later.
 | CrossRef and DOIs | Refused on principle at this date |
 | Video | Never |
 | Full Unicode support | A known failing of 1.0.0, fixed later |
+| Full text of articles in HTML | Release 1.1, as soon after 1.0.0 as it can follow (section 14) |
+| Submission in SGML (ISO 12083) | Cut on 12 December 2026 from the first scope: the DTD is not in the distribution, none of the authors the press knows writes it, and it would be a second path through typesetting. A later release may take a markup format for articles |
+| Administration through pages: admitting or migrating a journal, appointing editors, the acts of the press | Later release. In 1.0.0 the editor-in-chief decides and the system administrator does it from the shell (section 16, question 2) |
+| Processing replies to the press's mail; a mailbox of the press in the program | Later release, with administration. Mail is outgoing only |
+| PostScript beside PDF | Not until the load on the work queue is understood: it would double the typesetting |
 
 ## 4. The domain
 
@@ -208,7 +213,7 @@ the guest and run there at least once.
 | Mail | Postfix | `postfix` 0.0.19991231pl11-2, the snapshot of 31 December 1999. Potato's usual mail system, `exim` 3.12, is not installed either | Installed (step `86-postfix`), unable to send to another machine: mail for an outside address is kept in `/var/mail/kept` |
 | Version control | CVS 1.10 | `cvs` 1.10.7-9 | Installed; no repository yet |
 | C compiler and make | not stated | `gcc` 2.95.2-13.1, `binutils` 2.9.5.0.37-1, `make` 3.79.1-1.potato.1, `libc6-dev` 2.1.3-20 | Installed |
-| SGML parser | `nsgmls` (proposed) | `sp` 1.3.4-1.2.1-16, which contains `nsgmls`; `sgml-data` 1.2.1 | Not installed |
+| SGML parser | `nsgmls` | `sp` 1.3.4-1.2.1-16, which contains `nsgmls`; `sgml-data` 1.2.1 | Installed (step `88-readers`) to hold the pages to the HTML 4.01 DTD; not used for submissions, SGML submission being cut (section 3) |
 
 Not in potato under any name: Tomcat, JUnit, Ant, any Java 2, and the ISO
 12083 DTD. OpenSSL and SSH are absent from the main archive as well; in 2000
@@ -295,16 +300,17 @@ Press article class, with its figures and a BibTeX file. Uploads use ordinary
 `multipart/form-data` forms, read by `iterator-web` itself, because Tomcat
 3.0 reads only url-encoded bodies (note WEB-3, 5 December 2026); each file
 is written to a directory as it arrives and removed once the request has
-been answered. The second accepted format is SGML to the
-ISO 12083 article DTD; it has lower priority than LaTeX. Parsing it with
-`nsgmls` as an external program is **(proposed)**.
+been answered. A second format, SGML to the ISO 12083 article DTD, was
+in the first scope with lower priority than LaTeX and was cut on
+12 December 2026 (section 3).
 
 Journals are founded, and editors appointed by the mail address of their
 account, from the shell with the program's own wiring; the first is The
 Stubbs Review, the Oxford postgraduate history journal, edited by Miles. A
 signed-in author submits to a journal at `/submit` (decided 5 December 2026,
 note SUBMIT-1): the LaTeX source, a BibTeX file and up to three PostScript
-figures, each keeping the name the source uses for it. SGML comes later.
+figures, each keeping the name the source uses for it. Only LaTeX is
+taken.
 Until a work is published, its page is seen only by its submitter and the
 editors of its journal; to anyone else it does not exist (a 404 like that of
 a missing work), so that nobody can learn that a paper is under
@@ -564,7 +570,7 @@ Press to whoever may see the work, not by Apache.
 **Publication and delivery.** Publishing an article fixes a revision as the
 version of record and places it in an issue. Each article has a page giving its
 metadata and abstract with the PDF to download; full text in HTML is not part
-of 1.0.0 **(proposed)**. Journals and issues have contents pages.
+of 1.0.0 and is the business of 1.1 (decided 12 December 2026, section 14). Journals and issues have contents pages.
 
 **Search.** ht://Dig indexes the public pages each night, and the site's search
 form passes queries to it. PostgreSQL 6.5 has no text search of its own.
@@ -1061,11 +1067,35 @@ For orientation only. None of this is to be built now.
 
 | Release | When | Adds |
 |---|---|---|
-| 1.1 | Spring 2000 | Santa Fe Convention harvesting; arXiv links |
+| 1.1 | Spring 2000 | **The full text of articles in HTML**; Santa Fe Convention harvesting; arXiv links |
 | 1.2 | Autumn 2000 | RIS export; upload reliability; submission by mail |
 | 2.0 | 2001 | Journal identity and typography (Times); OAI-PMH 1.0; PostgreSQL 7.1 |
 | 2.1 | 2001–02 | Word template and conversion; servlet filters; Tomcat 4 |
 | 2.2 | 2002 | Newsletters and feeds; Unicode; OAI-PMH 2.0; Lucene search |
+
+Release 1.1 is first of all the full text of articles in HTML (decided
+12 December 2026, the user's), to follow 1.0.0 as quickly as it can. The
+pages are **made once, when the article is published, and kept as static
+files**, not rendered for each reader: readers are on slow lines and
+there is no network of mirrors to serve them from. For the same reason an
+article's **figures are a gallery of their own**, linked from the page of
+its text, so that the words arrive without the pictures. Whether
+harvesting and the arXiv links, which this table already gave to 1.1,
+stay in it was not said. Not designed, and nothing of it is to be built
+now; for when it is, the archive this guest installs from has
+`latex2html` 99.1 and `tex4ht` of August 1999 (looked up, not installed
+or tried).
+
+Put off on 12 December 2026 and not yet placed in a release, except that
+PostScript comes after 1.1. **Administration
+through pages**: the editor-in-chief receives and manages requests to found
+a journal on the platform or to move an existing one to it, in time with
+assistant editors; and with it a mailbox of the press and the processing of
+replies to its letters. **PostScript beside PDF**, once the load on the work
+queue and how it scales are understood. **A markup format for articles**, in
+place of the SGML cut from 1.0.0; with hindsight that is JATS, which belongs
+to no release in this table (its ancestor, the NLM DTD, is of 2003, and JATS
+itself of 2012).
 
 ## 15. Departures in this reconstruction
 
@@ -1087,28 +1117,55 @@ For orientation only. None of this is to be built now.
 
 ## 16. Open questions and things to verify
 
-**Open:**
+**Open:** none of the seven is open any longer; an eighth was added and
+closed with them on 12 December 2026.
 
 1. Whether reviews are shown to authors with the reviewer's name. Settled
    6 December 2026: the report is shown without the name (note REVIEW-2).
 2. The roles an account can hold. Settled in part (5 and 6 December 2026):
    an editor is a person appointed to a journal and a reviewer a person who
-   has agreed to review a work; neither is a property of an account. Whether
-   there is an administrator, and what one is, is still open.
+   has agreed to review a work; neither is a property of an account.
+   Settled 12 December 2026 (the user's): there is an administrator in the
+   publishing sense, the **editor-in-chief** of the press. Whether a journal
+   is admitted to Open Press is hers to decide, and in time she will receive
+   and manage requests to found journals or to migrate existing ones, with
+   assistant editors, through pages. None of those pages is in 1.0.0. Nobody,
+   the founder included, expects the platform to grow fast in its first two
+   or three years, and the engineers do not yet know enough about the
+   security model or about scale to open these acts to anything that a
+   technical user does not supervise directly. Until then the
+   editor-in-chief writes to the system administrator, who does it from the
+   shell (section 8, "Submission"), and the press's shell commands are sharp
+   tools without guards (IDENT-3, 6.4). Left for that later release: a
+   record, in somebody's name, of the demand behind a withholding.
 3. Whether replies to review mail are processed, or mail is outgoing only.
-4. Whether PostScript is also offered. (PDF is made by pdfTeX directly:
-   settled 5 December 2026, section 7.)
-5. The handle prefix to use as a placeholder.
-6. The copyright line in the licence notice. The Iterator libraries say
-   "Copyright (C) 2000 Iterator Ltd."; the `openpress` module provisionally
-   says "Copyright (C) 2000 The Open Press Project".
+   Settled 12 December 2026: outgoing only. Processing replies, and a
+   mailbox of the press in the program, come with administration through
+   pages. A reply to a letter reaches a person's mailbox, as now.
+4. Whether PostScript is also offered. Settled 12 December 2026: not in
+   1.0.0. The founder would offer it; the engineers want to understand the
+   load on the work queue, and how it scales, before doubling the
+   typesetting. (PDF is made by pdfTeX directly: settled 5 December 2026,
+   section 7; PostScript would be a second run through `latex` and `dvips`
+   for every proof.)
+5. The handle prefix to use as a placeholder. Settled 12 December 2026: the
+   two in use, `1999.1` for works and `1999.2` for people.
+6. The copyright line in the licence notice. Settled 12 December 2026: the
+   `openpress` module says "Copyright (C) 2000 Open Press" (it said "The
+   Open Press Project" provisionally until then; the year is kept, as the
+   licence's own form of notice has it). The Iterator libraries say
+   "Copyright (C) 2000 Iterator Ltd." and are unchanged.
 7. Whether identity claims and citations are in 1.0.0 as described or cut
    further. Citations settled 11 December 2026 (section 8, "Citations and
    export"): references kept as written, a citation where a reference
    gives a handle, one kind; built in three notes, CITE-1 to CITE-3, the
-   same day. Identity settled in outline the same day (section 3,
-   "Person"); no note is written yet. Open within it: what is done when
-   two records turn out to be one person.
+   same day. Identity settled in outline the same day (section 4,
+   "Person") and built as IDENT-1 and IDENT-2 on 11 December and IDENT-3
+   on 12 December 2026 (section 8, "Persons"), the last of which says what
+   is done when two records turn out to be one person.
+8. Whether manuscripts are taken in SGML (ISO 12083), which the first scope
+   had. Settled 12 December 2026: no (section 3). A later release may take
+   a markup format for articles (section 14).
 
 **Verified from the package archive on 1 December 2026:**
 
@@ -1201,4 +1258,5 @@ For orientation only. None of this is to be built now.
 - Whether the JDK's AWT is needed at all. Its README says it requires the X
   printing library `libXp`, and no X libraries are installed.
 - Whether ISO 12083 was in real use for journal articles in 2000, and whether
-  its DTD can be obtained.
+  its DTD can be obtained, was never established, and no longer needs to
+  be: SGML submission is cut (question 8).

@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.12.16.26.20;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.05.22.25.35;	author miles;	state Exp;
@@ -15,18 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Journals and their editors (note SUBMIT-1, section 3): a journal is
-founded, and an editor appointed by the address of their account, from
-the shell through Command.  Change 5 also makes the table of
-submissions and gives the history of a work the person who made each
-thing happen.
+@The copyright of Open Press is held in the name of Open Press: every
+notice now reads "Copyright (C) 2000 Open Press" in place of the
+provisional "The Open Press Project".  No other change.
 @
 text
 @/*
  * Open Press: scholarly journals published on the web.
- * Copyright (C) 2000 The Open Press Project
+ * Copyright (C) 2000 Open Press
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -87,3 +90,19 @@ public class Journal {
     }
 }
 @
+
+
+1.1
+log
+@Journals and their editors (note SUBMIT-1, section 3): a journal is
+founded, and an editor appointed by the address of their account, from
+the shell through Command.  Change 5 also makes the table of
+submissions and gives the history of a work the person who made each
+thing happen.
+@
+text
+@d3 1
+a3 1
+ * Copyright (C) 2000 The Open Press Project
+@
+

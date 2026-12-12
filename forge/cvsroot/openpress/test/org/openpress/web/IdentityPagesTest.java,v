@@ -1,9 +1,14 @@
-head	1.5;
+head	1.6;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.6
+date	2026.12.12.16.26.20;	author miles;	state Exp;
+branches;
+next	1.5;
 
 1.5
 date	2026.12.12.14.16.13;	author miles;	state Exp;
@@ -35,26 +40,16 @@ desc
 @@
 
 
-1.5
+1.6
 log
-@Records that are one person, and that are not (note doc/identity-3.txt,
-IDENT-3).  Sameness is now a statement between two records, with its
-ground, and a later statement of difference takes one back; change 23
-carries op_same_person into op_sameness and removes it.  The records of
-a person are found by following the statements that stand from record
-to record, and an identification is kept against the record that was
-named.  An editor who edits a work of each joins two records that have
-no account, and parts them, at /people/PREFIX/NUMBER/same.  The holder
-of a second account claims a record that has an account, and only its
-holder answers.  The press joins and parts from the shell by handle
-(identities join, identities part).  Letters records-joined and
-records-parted; the letter that answers a claim says who answered.
-The page of a person lists the other names it is recorded under.
+@The copyright of Open Press is held in the name of Open Press: every
+notice now reads "Copyright (C) 2000 Open Press" in place of the
+provisional "The Open Press Project".  No other change.
 @
 text
 @/*
  * Open Press: scholarly journals published on the web.
- * Copyright (C) 2000 The Open Press Project
+ * Copyright (C) 2000 Open Press
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -848,6 +843,29 @@ public class IdentityPagesTest extends TestCase {
         assertShows(page, "<a href=\"" + WORK + "\">");
     }
 }
+@
+
+
+1.5
+log
+@Records that are one person, and that are not (note doc/identity-3.txt,
+IDENT-3).  Sameness is now a statement between two records, with its
+ground, and a later statement of difference takes one back; change 23
+carries op_same_person into op_sameness and removes it.  The records of
+a person are found by following the statements that stand from record
+to record, and an identification is kept against the record that was
+named.  An editor who edits a work of each joins two records that have
+no account, and parts them, at /people/PREFIX/NUMBER/same.  The holder
+of a second account claims a record that has an account, and only its
+holder answers.  The press joins and parts from the shell by handle
+(identities join, identities part).  Letters records-joined and
+records-parted; the letter that answers a claim says who answered.
+The page of a person lists the other names it is recorded under.
+@
+text
+@d3 1
+a3 1
+ * Copyright (C) 2000 The Open Press Project
 @
 
 

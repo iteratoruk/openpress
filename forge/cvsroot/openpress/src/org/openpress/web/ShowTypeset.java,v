@@ -1,9 +1,14 @@
-head	1.3;
+head	1.4;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.12.16.26.20;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.10.21.14.36;	author miles;	state Exp;
@@ -25,24 +30,16 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@Withholding the text of an article (note WITHHOLD-1).  When the law
-requires it the press, from the shell and by no page, stops sending
-the text of a published article: its abstract and everything typeset
-from it, to anybody.  The article keeps its page, its citation, its
-corrections and its retraction, and a statement by the press stands
-where the text was.  Nothing is deleted.  Change 17: op_withholding,
-one row a work, never changed; the event withheld is nobody's.  Every
-address of a proof of such a work leads to the page of the article.
-Letter article-withheld to the author and the editors of the work.
-The fifth of the terms of publication now says: unless the law
-requires it.
+@The copyright of Open Press is held in the name of Open Press: every
+notice now reads "Copyright (C) 2000 Open Press" in place of the
+provisional "The Open Press Project".  No other change.
 @
 text
 @/*
  * Open Press: scholarly journals published on the web.
- * Copyright (C) 2000 The Open Press Project
+ * Copyright (C) 2000 Open Press
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -160,6 +157,27 @@ public class ShowTypeset implements Action {
         return typesettings.numbered(Integer.parseInt(text));
     }
 }
+@
+
+
+1.3
+log
+@Withholding the text of an article (note WITHHOLD-1).  When the law
+requires it the press, from the shell and by no page, stops sending
+the text of a published article: its abstract and everything typeset
+from it, to anybody.  The article keeps its page, its citation, its
+corrections and its retraction, and a statement by the press stands
+where the text was.  Nothing is deleted.  Change 17: op_withholding,
+one row a work, never changed; the event withheld is nobody's.  Every
+address of a proof of such a work leads to the page of the article.
+Letter article-withheld to the author and the editors of the work.
+The fifth of the terms of publication now says: unless the law
+requires it.
+@
+text
+@d3 1
+a3 1
+ * Copyright (C) 2000 The Open Press Project
 @
 
 

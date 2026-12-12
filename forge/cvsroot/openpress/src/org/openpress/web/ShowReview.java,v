@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.12.16.26.20;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.06.13.37.18;	author miles;	state Exp;
@@ -15,14 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
+@The copyright of Open Press is held in the name of Open Press: every
+notice now reads "Copyright (C) 2000 Open Press" in place of the
+provisional "The Open Press Project".  No other change.
 @
 text
 @/*
  * Open Press: scholarly journals published on the web.
- * Copyright (C) 2000 The Open Press Project
+ * Copyright (C) 2000 Open Press
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -112,3 +119,15 @@ public class ShowReview implements Action {
     }
 }
 @
+
+
+1.1
+log
+@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
+@
+text
+@d3 1
+a3 1
+ * Copyright (C) 2000 The Open Press Project
+@
+

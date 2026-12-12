@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.12.16.26.20;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.11.15.28.43;	author miles;	state Exp;
@@ -15,25 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The references of a paper (note CITE-2, sections 5 and 6).  When a
-proof has been made the typesetter reads the .aux file LaTeX wrote,
-takes from the paper's BibTeX files the entries it cites, in the order
-of first citation, and keeps them as references.bib beside the proof;
-what could not be read of the files is said at the end of the
-typesetting's log and never fails a typesetting.  The page of a
-published article lists its references in words under "References",
-and /works/PREFIX/NUMBER/references.bib sends the file to anybody.
-The references are part of the text: when the press withholds it they
-are not listed and the address sends the reader to the article's page.
-Works gives its file store; Typesettings reads the references of a
-typesetting.  The house style test has 127 pages.
+@The copyright of Open Press is held in the name of Open Press: every
+notice now reads "Copyright (C) 2000 Open Press" in place of the
+provisional "The Open Press Project".  No other change.
 @
 text
 @/*
  * Open Press: scholarly journals published on the web.
- * Copyright (C) 2000 The Open Press Project
+ * Copyright (C) 2000 Open Press
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -345,3 +341,26 @@ public class References {
     }
 }
 @
+
+
+1.1
+log
+@The references of a paper (note CITE-2, sections 5 and 6).  When a
+proof has been made the typesetter reads the .aux file LaTeX wrote,
+takes from the paper's BibTeX files the entries it cites, in the order
+of first citation, and keeps them as references.bib beside the proof;
+what could not be read of the files is said at the end of the
+typesetting's log and never fails a typesetting.  The page of a
+published article lists its references in words under "References",
+and /works/PREFIX/NUMBER/references.bib sends the file to anybody.
+The references are part of the text: when the press withholds it they
+are not listed and the address sends the reader to the article's page.
+Works gives its file store; Typesettings reads the references of a
+typesetting.  The house style test has 127 pages.
+@
+text
+@d3 1
+a3 1
+ * Copyright (C) 2000 The Open Press Project
+@
+

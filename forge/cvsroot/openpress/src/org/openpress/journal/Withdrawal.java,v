@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.12.16.26.20;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.10.19.54.52;	author miles;	state Exp;
@@ -15,23 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Withdrawing a paper (note WITHDRAW-1).  Until its proof is passed for
-press the author withdraws a paper alone, by one signed act: the state
-becomes withdrawn, the editors and whoever is reviewing it are told,
-its requests for review are closed and nothing more is done with it.
-Nothing is deleted.  Once the proof is passed the author can only ask,
-and an editor of the work releases the paper or publishes it.  Change
-15: op_withdrawal and op_release, neither ever changed.  Page
-/works/P/N/withdrawal; the page of publishing says when the author has
-asked.  Letters paper-withdrawn, review-withdrawn, withdrawal-asked
-and paper-released.  The earlier notes point here.
+@The copyright of Open Press is held in the name of Open Press: every
+notice now reads "Copyright (C) 2000 Open Press" in place of the
+provisional "The Open Press Project".  No other change.
 @
 text
 @/*
  * Open Press: scholarly journals published on the web.
- * Copyright (C) 2000 The Open Press Project
+ * Copyright (C) 2000 Open Press
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -188,3 +186,24 @@ public class Withdrawal {
     }
 }
 @
+
+
+1.1
+log
+@Withdrawing a paper (note WITHDRAW-1).  Until its proof is passed for
+press the author withdraws a paper alone, by one signed act: the state
+becomes withdrawn, the editors and whoever is reviewing it are told,
+its requests for review are closed and nothing more is done with it.
+Nothing is deleted.  Once the proof is passed the author can only ask,
+and an editor of the work releases the paper or publishes it.  Change
+15: op_withdrawal and op_release, neither ever changed.  Page
+/works/P/N/withdrawal; the page of publishing says when the author has
+asked.  Letters paper-withdrawn, review-withdrawn, withdrawal-asked
+and paper-released.  The earlier notes point here.
+@
+text
+@d3 1
+a3 1
+ * Copyright (C) 2000 The Open Press Project
+@
+

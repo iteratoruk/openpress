@@ -1,9 +1,14 @@
-head	1.7;
+head	1.8;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.8
+date	2026.12.12.16.26.20;	author miles;	state Exp;
+branches;
+next	1.7;
 
 1.7
 date	2026.12.10.20.43.18;	author miles;	state Exp;
@@ -45,23 +50,16 @@ desc
 @@
 
 
-1.7
+1.8
 log
-@Retracting an article (note RETRACT-1).  An editor of the work signs a
-notice for the editors of the journal, shown before it is signed, and
-it is published beside the article at once.  Nothing is taken away:
-the article keeps its address, its citation and its PDF, and is marked
-as retracted at the head of its page, in its heading and title, and in
-its issue.  One retraction an article, never changed; the state stays
-published and the event is retracted.  Change 16: op_retraction.  Page
-/works/P/N/retraction, the form for the editors of the work and then
-the notice for anybody.  Letter article-retracted to the author and
-the other editors.  A retracted article can still be corrected.
+@The copyright of Open Press is held in the name of Open Press: every
+notice now reads "Copyright (C) 2000 Open Press" in place of the
+provisional "The Open Press Project".  No other change.
 @
 text
 @/*
  * Open Press: scholarly journals published on the web.
- * Copyright (C) 2000 The Open Press Project
+ * Copyright (C) 2000 Open Press
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -182,6 +180,26 @@ public class Assertion {
         this.body = body;
     }
 }
+@
+
+
+1.7
+log
+@Retracting an article (note RETRACT-1).  An editor of the work signs a
+notice for the editors of the journal, shown before it is signed, and
+it is published beside the article at once.  Nothing is taken away:
+the article keeps its address, its citation and its PDF, and is marked
+as retracted at the head of its page, in its heading and title, and in
+its issue.  One retraction an article, never changed; the state stays
+published and the event is retracted.  Change 16: op_retraction.  Page
+/works/P/N/retraction, the form for the editors of the work and then
+the notice for anybody.  Letter article-retracted to the author and
+the other editors.  A retracted article can still be corrected.
+@
+text
+@d3 1
+a3 1
+ * Copyright (C) 2000 The Open Press Project
 @
 
 

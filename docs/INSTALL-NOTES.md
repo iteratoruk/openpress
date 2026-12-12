@@ -3427,3 +3427,65 @@ user's): a command for a privileged user at the shell may be a chainsaw,
 which is how such tools were made at the time, and the guidance is not to
 use it wrongly. The note has it as 6.4. It holds for the press's other
 shell commands too: they are not to be given guards of this kind.
+
+## 12 December 2026: the open questions closed
+
+The guide's seven open questions were put to the user again, with SGML
+submission as an eighth, and all were answered. The positions are the
+user's own account of the interest groups; the role called "the managing
+editor" in earlier entries is **the editor-in-chief** from here on.
+
+**Is there an administrator (question 2).** There is one in the
+publishing sense: the editor-in-chief of the press. Whether a journal is
+admitted is hers to decide, and she and the founder expect that in time
+she will receive and manage requests to found journals on the platform or
+to migrate existing ones, through pages, with assistant editors. **No
+such pages are in 1.0.0.** Nobody, the founder included, expects the
+platform to grow fast in its first eighteen to thirty-six months. The
+sysadmin is not delighted to go on receiving mail asking him to found a
+journal from the shell; the technical lead, the architect and the DBA
+agree that they do not yet know enough about the security model or about
+scale to open these acts to anything a technical user does not supervise
+directly and by hand. This sits with the decision recorded above that
+the press's shell commands are sharp tools. Not answered by it, and left
+for the release that brings administration: the charity secretary's wish
+for a record, in somebody's name, of the demand behind a withholding.
+
+**Replies to mail (question 3).** Out of 1.0.0, with any mailbox of the
+press inside the program; the same later release. Mail stays outgoing
+only.
+
+**PostScript (question 4).** Not in 1.0.0. The founder would offer it;
+the technical lead and the others want to understand the load on the work
+queue, and how it scales, before doubling the typesetting.
+
+**The handle prefixes (question 5).** `1999.1` for works and `1999.2` for
+people, as in use.
+
+**The copyright line (question 6).** "Copyright (C) 2000 Open Press". The
+user wrote it without a year and, asked, kept the year, which is the form
+the licence's own notice gives and the Iterator libraries use. The 192
+files of the `openpress` module that said "The Open Press Project" were
+changed in one sweep and the whole build run before the commit.
+
+**Identity and citations (question 7)** were closed by being built.
+
+**SGML (the eighth).** Cut from 1.0.0. The DTD is not in potato, it was
+never established that anybody wrote ISO 12083 for journal articles, and
+it would have been a second path through typesetting. A later release may
+take a markup format for articles; the user names JATS, which is hindsight
+and belongs to no release in the guide's table.
+
+**The next release (decided the same day, the user's).** Release 1.1 is
+the full text of articles in HTML, as soon after 1.0.0 as it can follow,
+and before PostScript. Because lines are slow and there is nothing to
+serve copies from nearer the reader, the pages are made once and kept as
+static files, and an article's figures are a gallery of their own linked
+from the page of its text. Nothing of it is designed or built. Potato's
+archive has `latex2html` 99.1-pre2 and `tex4ht` 19990804; neither is
+installed.
+
+The guide's sections 3 (scope), 6 (the `nsgmls` row: installed, for the
+pages only), 8, 14 and 16 are changed to match. Every item of the scope
+list is now built. Not built, though the guide's section 9 names them:
+the nightly database dump, link checking and image conversion.

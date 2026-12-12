@@ -272,8 +272,33 @@ downloads) instead of leaving them for later.
 
 Update this section as the project moves. Last updated 11 December 2026
 (search finished; the provisioning test; citations finished, CITE-1 to
-CITE-3; persons, IDENT-1 and IDENT-2) and 12 December 2026 (IDENT-3).
+CITE-3; persons, IDENT-1 and IDENT-2) and 12 December 2026 (IDENT-3; the guide's
+open questions closed).
 
+- **The guide's open questions are all closed** (the user's decisions of
+  12 December 2026; `docs/OPEN-PRESS.md` sections 3, 14 and 16). The
+  administrator in the publishing sense is the **editor-in-chief** of the
+  press, who decides whether a journal is admitted; **no pages for
+  administration are in 1.0.0**: she writes to the sysadmin, who founds
+  journals and appoints editors from the shell, and the press's shell
+  commands are sharp tools without guards. Out of 1.0.0 with it:
+  processing replies to mail and any mailbox of the press in the program
+  (mail is outgoing only); PostScript beside PDF (not until the load on
+  the work queue is understood); **SGML submission (ISO 12083), cut**. **Release 1.1
+  is the full text of articles in HTML** (the user's, same day): made
+  once at publication and kept as static files, the figures a gallery of
+  their own linked from the text's page; before PostScript; not designed,
+  not to be built now. The
+  handle prefixes `1999.1` (works) and `1999.2` (people) are the
+  placeholders. In repository documents the role is "the editor-in-chief"
+  ("the managing editor" in entries before this date). **Every item of the
+  scope list (section 3) is now built.** Not built, though the guide's
+  section 9 names them as jobs of the machine: the nightly database dump,
+  link checking, image conversion (handle registration is the known
+  departure). Also left: the tidying (the author's list on `/account`
+  shows no state; the editors' list does not say how long a paper has
+  lain), the Debian package, and the "still to verify" list of the
+  guide's section 16.
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
   the monitor and the forward to telnetd all work as described above. The
@@ -423,8 +448,8 @@ CITE-3; persons, IDENT-1 and IDENT-2) and 12 December 2026 (IDENT-3).
   dropped except tab, LF and CR.
 - `openpress` is the first module of Open Press itself (imported 2 December
   2026, vendor tag `openpress`; note `doc/works.txt`, WORK-1). Its source
-  files carry "Copyright (C) 2000 The Open Press Project", which is
-  provisional (the guide's open question 6). `org.openpress.work.Works(
+  files carry "Copyright (C) 2000 Open Press" (the user's decision of
+  12 December 2026; "The Open Press Project" until then). `org.openpress.work.Works(
   database, fileStore, prefix)` has `submit(Manuscript)`, `revise(handle,
   Manuscript)`, `find(handle)` and `disagreements()`. A work has a handle
   `PREFIX/0042` from creation; revisions are numbered from 1 and carry
@@ -846,7 +871,7 @@ CITE-3; persons, IDENT-1 and IDENT-2) and 12 December 2026 (IDENT-3).
   submitter and editors; `/account` lists one's submissions; the banner
   has "Submit a paper". Uploads go to `/var/lib/openpress/uploads` (700,
   `tomcat`), ten million bytes a request. `HouseStyleTest` has 19 pages.
-  Only LaTeX for now; ISO 12083 SGML later. A comment under a statement's
+  Only LaTeX: SGML (ISO 12083) was cut from 1.0.0 on 12 December 2026. A comment under a statement's
   heading must not contain an apostrophe: `StatementText` takes it for a
   quoted string and leaves the parameters after it unreplaced.
 - **The installed database holds the first journal and paper** (5 December

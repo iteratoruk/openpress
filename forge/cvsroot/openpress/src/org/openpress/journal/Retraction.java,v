@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.12.16.26.20;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.10.20.43.34;	author miles;	state Exp;
@@ -15,17 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@The new files of the retraction of articles (note RETRACT-1), which
-the commit before this one left out by my mistake: the note, change
-16, the classes Retraction, Retractions and RetractArticle, their
-tests, the two pages and the letter.  The two commits are one change.
+@The copyright of Open Press is held in the name of Open Press: every
+notice now reads "Copyright (C) 2000 Open Press" in place of the
+provisional "The Open Press Project".  No other change.
 @
 text
 @/*
  * Open Press: scholarly journals published on the web.
- * Copyright (C) 2000 The Open Press Project
+ * Copyright (C) 2000 Open Press
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -122,3 +126,18 @@ public class Retraction {
     }
 }
 @
+
+
+1.1
+log
+@The new files of the retraction of articles (note RETRACT-1), which
+the commit before this one left out by my mistake: the note, change
+16, the classes Retraction, Retractions and RetractArticle, their
+tests, the two pages and the letter.  The two commits are one change.
+@
+text
+@d3 1
+a3 1
+ * Copyright (C) 2000 The Open Press Project
+@
+
