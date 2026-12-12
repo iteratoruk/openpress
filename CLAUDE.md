@@ -1582,7 +1582,10 @@ claim a record.**
   identities join 1999.2/0003 1999.2/0005` and `identities part H1 H2`
   (a standing statement directly between those two records), refusals as
   words on the shell; **nothing refuses the press two records that both
-  have accounts** (open question put to the user). Letters
+  have accounts, by the user's decision of 12 December 2026** (IDENT-3,
+  6.4): a shell command for whoever administers the machine is a sharp
+  tool and gets no guard against a wrong argument; that holds for the
+  press's other shell commands too. Letters
   `records-joined` (the press only) and `records-parted` to the holders
   of accounts among the records, not to whoever did it;
   `record-claim-answered` carries `by` (`holder` or `editors`). Pages:

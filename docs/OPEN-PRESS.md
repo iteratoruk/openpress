@@ -771,6 +771,10 @@ signed in with it. The press joins and parts from the shell by handle
 (`identities join H1 H2`, `identities part H1 H2`, through `Command`),
 its refusals in words for the shell. The holders of accounts among the
 records are written to when the press joins and when anybody parts.
+The press is not refused two records that both have accounts (decided
+12 December 2026, the user's): a command run from the shell by whoever
+administers the machine is a sharp tool in the manner of the time, and
+the rule is to use it rightly, not a guard in the program.
 Left out: the press naming a record that has no handle, closing one of
 two accounts, an objection by a person without an account to what was
 stated of their record, and finding likely pairs for the editors.

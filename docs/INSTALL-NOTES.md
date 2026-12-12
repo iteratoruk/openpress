@@ -3417,3 +3417,13 @@ of 61) and `SamenessTest` (1 of 8) first. Because the working copy had
 changed, the whole build was run again before the commit
 (`scripts/forge-install`: "built in 2662 seconds", installed). A whole
 build is now 100 test classes.
+
+**Decided the same day, on the question the mistake raised.** Whether the
+press should be refused, from the shell, two records that both have
+accounts. To refuse it unless a third argument says so in words (our
+recommendation: the proof by signing in with both is otherwise bypassed
+by one mistyped handle); or **to leave the command as it is** (taken, the
+user's): a command for a privileged user at the shell may be a chainsaw,
+which is how such tools were made at the time, and the guidance is not to
+use it wrongly. The note has it as 6.4. It holds for the press's other
+shell commands too: they are not to be given guards of this kind.
