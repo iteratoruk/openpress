@@ -300,7 +300,8 @@ open questions closed).
   lain), the Debian package, and the "still to verify" list of the
   guide's section 16.
 - **Before 1.0.0 is released** (the user's list of 12 December 2026;
-  `docs/OPEN-PRESS.md` section 13): a backup with a restore tried;
+  `docs/OPEN-PRESS.md` section 13): a backup with a restore tried
+  (**done**, the next bullet);
   housekeeping of what only grows (spent tokens, done jobs, PostgreSQL's
   log and the rest); the error pages in the house style (the
   dispatcher's and Apache's); operator's notes, a run book for the data centre's support, and how the
@@ -314,6 +315,32 @@ open questions closed).
   of concurrency; Iterator's forge web site ("Forge Source"); a
   refactoring pass, first of all the schema changes into one directory
   in numeric order. Tick these off here as they are done.
+- **The night's copy** (note `openpress/doc/backup.txt`, BACKUP-1,
+  12 December 2026; done, installed). `/usr/local/lib/openpress/backup
+  /etc/openpress/backup` (the module's `etc/backup`, a shell script, and
+  `etc/backup.settings`, read as shell: `DATABASE`, `STANDBY`, `PGUSER`,
+  `PGHOST`, `STORE`, `BACKUPS`, `NIGHTS`, `TAG`), run by cron as root at
+  02:17 (`etc/cron`): `pg_dump` of `openpress`; **the dump is restored
+  into the database `openpress_standby`, made anew each night, and a dump
+  of that compared with it** (equal with spaces removed: 6.5 respaces
+  serial defaults); only then kept as
+  `/var/backups/openpress/dumps/openpress.DATE.sql.gz`, fourteen nights;
+  then every file of the store not yet in
+  `/var/backups/openpress/store` is added to it (never written over;
+  `*.partial` left out; a file there of another length fails the run and
+  is left for a person). The dump comes before the store on purpose. One
+  line to syslog `local0` under `openpress-backup` and into
+  `/var/backups/openpress/last`; on failure a line on standard error and
+  status 1. **`openpress_standby` is never to be written to.** 6.5 facts:
+  `pg_dump` exits 1 when it cannot connect; `psql -f` exits 0 whatever
+  happened, so grep its output for `ERROR`; potato's base has no
+  `rsync`, `cpio` or `sha1sum`. `BackupTest` runs the script on the
+  scratch database with the standby `openpress_test_standby` and logs
+  under `openpress-backup-test`. Step 99's check runs the backup and
+  compares a count in the standby; the step removes
+  `/etc/openpress/backup` with the wirings before installing. Restoring
+  by hand is the note's section 4. Not done: copies to another machine,
+  checking files against the database's SHA-1.
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
   the monitor and the forward to telnetd all work as described above. The

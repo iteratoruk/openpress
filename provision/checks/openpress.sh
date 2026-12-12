@@ -293,6 +293,15 @@ case "$same" in
 esac
 grep "org.openpress.web.ClaimRecord" /etc/openpress/web >/dev/null || { echo "the wiring has no page on which a record is claimed"; exit 1; }
 grep "org.openpress.web.SamePerson" /etc/openpress/web >/dev/null || { echo "the wiring has no page on which records are stated to be one person"; exit 1; }
+grep "/usr/local/lib/openpress/backup /etc/openpress/backup" /etc/cron.d/openpress >/dev/null || { echo "cron is not told to make the night's copy"; exit 1; }
+/usr/local/lib/openpress/backup /etc/openpress/backup || { echo "the night's copy of the database and the file store failed"; exit 1; }
+test -s /var/backups/openpress/dumps/openpress.`date +%Y-%m-%d`.sql.gz || { echo "the night's copy kept no dump of today"; exit 1; }
+events=`PGUSER=openpress PGHOST=127.0.0.1 psql -t -q -d openpress -c "select count(*) from schema_change" 2>&1`
+standby=`PGUSER=openpress PGHOST=127.0.0.1 psql -t -q -d openpress_standby -c "select count(*) from schema_change" 2>&1`
+case "$standby" in
+  *ERROR*|*failed*|"") echo "there is no standby database: $standby"; exit 1;;
+esac
+test "$events" = "$standby" || { echo "the standby does not hold what the database holds: $events, $standby"; exit 1; }
 grep "org.openpress.search.Finder" /etc/openpress/web >/dev/null || { echo "the wiring has no search"; exit 1; }
 grep "/etc/openpress/search/match.txt" /etc/htdig/htdig.conf >/dev/null 2>&1 || { echo "the configuration of ht://Dig is not that of Open Press"; exit 1; }
 test -f /etc/openpress/search/wrapper.txt || { echo "no templates for htsearch"; exit 1; }

@@ -1,0 +1,58 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.12.17.49.50;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The night's copy of what the press holds (note doc/backup.txt,
+BACKUP-1).  etc/backup dumps the database, restores the dump into a
+standby database made anew and compares the two, and keeps the dump only
+then, a fortnight of them; it adds what is new in the file store to a
+copy that is never written over.  One line in the system log says it
+was done; a failure is also said on standard error with status 1.  The
+install script puts it in /usr/local/lib/openpress with its settings in
+/etc/openpress/backup, and cron runs it as root at 02:17.
+@
+text
+@# /etc/openpress/backup: what the night's copy of Open Press is told
+# (note BACKUP-1, 2.1).  Read as shell by
+# /usr/local/lib/openpress/backup.  Put here the first time by the
+# "install" script of Open Press and afterwards the machine's own.
+
+# The database, and the second one the dump is restored into each
+# night.  The standby is removed and made anew every time: never keep
+# anything in it.
+DATABASE=openpress
+STANDBY=openpress_standby
+
+# As whom and where the database is reached.  The user must be allowed
+# to make databases.
+PGUSER=openpress
+PGHOST=127.0.0.1
+
+# The root of the file store, as the wirings have it.
+STORE=/var/lib/openpress/store
+
+# Where the copies are kept: dumps of the database in dumps, the copy
+# of the file store in store.  It may be mounted from another machine.
+BACKUPS=/var/backups/openpress
+
+# How many nights' dumps are kept.
+NIGHTS=14
+
+# The name in the system log (facility local0).
+TAG=openpress-backup
+@

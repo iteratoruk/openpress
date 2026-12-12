@@ -3516,3 +3516,47 @@ the browser would fail before it saw a certificate. Offered: period SSL
 in the guest proved by the guest's own clients, a modern front on the
 host, both, or leaving it out. **Left out** (the user's); the guide's
 departure says why. Nothing was installed and no port was forwarded.
+
+## 12 December 2026: the night's copy (BACKUP-1)
+
+The first item of the list before release. Tried by hand in the guest
+before anything was written: 6.5's `pg_dump` of the installed database
+(46 tables, 68 rules, 21 sequences, 147 KB) restores into an empty
+database in about a second with no error, and a dump of the restored
+database differs from the first only in the spacing of three serial
+columns' defaults (`nextval('"x"')` comes back as `nextval ( '"x"' )`).
+`pg_dump` ends with status 1 when it cannot connect; `psql -f` ends with 0
+whatever the database said, so its output has to be read for `ERROR`.
+Potato's base has `comm`, `logger`, `gzip`, `md5sum` and GNU `find` with
+`-printf`; it has no `rsync`, no `cpio` installed and no `sha1sum`.
+
+The design is the guide's own sentence about `db2`, "a standby restored
+nightly from `pg_dump`": the dump is restored every night into a second
+database and compared, and only a dump that restored is kept. Settled
+without asking, and written into the note. The dump is taken before the
+store is copied (a file is stored before the row that names it is
+committed). The copy of the store is added to and never written over; a
+file there with another length is reported and left, because the program
+cannot tell a damaged copy from a store that changed a file, and the
+second must never happen. Fourteen nights of dumps. The program is a
+shell script in the module (`etc/backup`), its settings a file read as
+shell (`etc/backup.settings`, installed once as `/etc/openpress/backup`),
+run by cron as root at 02:17. Passed over: `logrotate`-style dated tar
+files of the whole store each night (the store only grows, so every night
+would copy all of it again); checking each file against the SHA-1 the
+database keeps (no `sha1sum`; a Java program could, later); carrying the
+copies to another machine, which here would be play-acting on one disk.
+
+Test-first, as a JUnit class that runs the script (`BackupTest`, 5 tests,
+on the scratch database with a standby `openpress_test_standby` and a
+directory of its own): red 5 of 5 with no script (status 127), green at
+the first run of it. The tests write to the system log under the tag
+`openpress-backup-test`, so `/var/log/openpress.log` has their lines,
+the failures among them, after every build.
+
+`scripts/provision.sh`: "built in 2743 seconds" (101 test classes),
+installed, the check passed, which now runs the backup itself and
+compares a count in the standby. On the installed machine the first run
+kept a dump of 29 KB compressed, restored it into `openpress_standby`
+and copied all 40 files of the store; `/var/backups/openpress` and what
+is in it are root's alone.

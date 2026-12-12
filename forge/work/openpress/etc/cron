@@ -5,3 +5,9 @@
 # (note WEB-2 of iterator-web, 4.10).  What goes wrong is said in the
 # log beside the web application's.
 23 4 * * * tomcat /usr/local/jdk1.2.2/bin/java -classpath /usr/local/openpress/webapp/WEB-INF/classes:/usr/local/lib/postgresql.jar com.iterator.container.Command /etc/openpress/web sessions sweep >> /var/log/openpress/cron.log 2>&1
+#
+# Each night, dump the database, prove the dump by restoring it into
+# the standby, and add what is new in the file store to the copy of it
+# (note BACKUP-1).  Before PostgreSQL's own maintenance at 04:00.  What
+# goes wrong is mailed to root by cron and is in the system log.
+17 2 * * * root /usr/local/lib/openpress/backup /etc/openpress/backup

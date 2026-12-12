@@ -20,6 +20,9 @@
 #   puts the files Apache serves as they are (the style sheet) under
 #     its document root, /var/www;
 #   puts cron's instructions in /etc/cron.d/openpress;
+#   puts the program that makes the night's copy of the database and
+#     the file store in /usr/local/lib/openpress/backup, and its
+#     settings in /etc/openpress/backup the first time (BACKUP-1);
 #   makes ht://Dig's configuration Open Press's, keeping the package's
 #     own as /etc/htdig/htdig.conf.orig, and puts the templates by
 #     which htsearch answers in /etc/openpress/search (SEARCH-1);
@@ -125,6 +128,20 @@ if [ -d /var/www ]; then
     cp -R $HERE/static/. /var/www/
     find /var/www -name CVS -type d -prune -exec rm -rf {} \;
     chmod -R a+rX /var/www/style
+fi
+
+# The night's copy of the database and the file store (note BACKUP-1),
+# which cron runs as root.
+cp $HERE/etc/backup /usr/local/lib/openpress/backup
+chown root.root /usr/local/lib/openpress/backup
+chmod 755 /usr/local/lib/openpress/backup
+if [ ! -f /etc/openpress/backup ]; then
+    cp $HERE/etc/backup.settings /etc/openpress/backup
+    chown root.root /etc/openpress/backup
+    chmod 644 /etc/openpress/backup
+elif ! cmp -s $HERE/etc/backup.settings /etc/openpress/backup; then
+    echo "/etc/openpress/backup is not the one this Open Press comes with."
+    echo "It is left as it is; compare it with $HERE/etc/backup.settings."
 fi
 
 # What cron is to do for us.

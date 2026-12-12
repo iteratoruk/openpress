@@ -1,0 +1,162 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.12.17.49.50;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The night's copy of what the press holds (note doc/backup.txt,
+BACKUP-1).  etc/backup dumps the database, restores the dump into a
+standby database made anew and compares the two, and keeps the dump only
+then, a fortnight of them; it adds what is new in the file store to a
+copy that is never written over.  One line in the system log says it
+was done; a failure is also said on standard error with status 1.  The
+install script puts it in /usr/local/lib/openpress with its settings in
+/etc/openpress/backup, and cron runs it as root at 02:17.
+@
+text
+@Open Press                                                      Miles
+Note: BACKUP-1                                           January 2000
+
+
+               Keeping a Copy of What the Press Holds
+
+
+Status of this Note
+
+   This note says what is copied each night so that the press can be
+   put back after the loss of a disk or of a machine, how the copy
+   is proved to be one that can be restored, and what whoever runs
+   the machine is told of it.  Comments to the author.
+
+1.  Purpose
+
+   What the press holds is in two places: the database, and the file
+   store (WORK-1), where the files of every revision lie with what
+   was typeset from them.  Neither can be made again from the other,
+   and the press has promised its authors that what it publishes
+   stays published.
+
+   PostgreSQL 6.5 keeps no log from which a database can be brought
+   forward to the moment it was lost.  What can be had back is what
+   was last dumped, and a dump that nobody has restored is a hope
+   and not a copy.  Decided January 2000:
+
+   o  The database is dumped each night with pg_dump, the dump is
+      restored at once into a second database, the standby, and the
+      two are compared.  A dump is kept only if it restored.
+
+   o  The file store never changes a file and never removes one
+      (WORK-1), so it is copied by adding what is new to a copy that
+      is never taken from.
+
+   o  A fortnight of dumps is kept.  An article damaged by a fault
+      of ours may not be noticed the next morning.
+
+   o  When a night's copy fails, somebody is told that morning.
+
+2.  What Is Done Each Night
+
+   2.1.  The program is given the name of a file of settings, which
+         is read as shell: DATABASE and STANDBY (the names of the
+         two databases), PGUSER and PGHOST (as whom, and where, the
+         database is reached), STORE (the root of the file store),
+         BACKUPS (the directory the copies are kept in), NIGHTS (how
+         many dumps are kept) and TAG (the name it gives itself in
+         the system log).
+
+   2.2.  It MUST dump the database before it copies the store.  A
+         file is in the store before the row that names it is
+         committed, so a store copied after the dump has every file
+         the dump names.  The other order could keep a row whose
+         file is missing.
+
+   2.3.  The standby is removed and made anew and the dump is
+         restored into it.  The restoring MUST report no error, and
+         a dump then taken of the standby MUST be the dump it was
+         restored from, spaces apart.  (6.5 writes the default of a
+         serial column with other spacing the second time; nothing
+         else differs.)
+
+   2.4.  Only then is the dump kept, compressed, as
+         BACKUPS/dumps/DATABASE.YYYY-MM-DD.sql.gz.  A second run in
+         one day replaces the first.  When more than NIGHTS are
+         kept, the oldest are removed.
+
+   2.5.  Every file of the store is copied to BACKUPS/store under
+         the name it has in the store, unless a file of that name is
+         there already.  A file whose name ends ".partial" is one
+         the store has not finished writing, and is no part of the
+         copy.  When the copying is done, every file the store held
+         when it began MUST be in the copy with the same length.
+
+   2.6.  Nothing is ever removed from the copy of the store, and
+         nothing in it is ever written over.  A file that is in the
+         copy with another length than in the store is reported
+         (3.2) and left: either the copy is damaged or the store has
+         changed a file, and a person must say which.
+
+3.  What Is Said
+
+   3.1.  When all of it is done the program writes one line to the
+         system log, facility local0, priority info, and the same
+         line with the time into BACKUPS/last, and ends with status
+         0.
+
+   3.2.  When any of it fails the program says why in one line, on
+         its standard error (which cron mails to root) and in the
+         system log with priority err, does nothing further, and
+         ends with status 1.  A dump that did not restore is not
+         kept among the dumps.
+
+   3.3.  The dumps hold the digests of passwords and the addresses
+         of everybody.  BACKUPS and what is in it are readable by
+         whoever ran the program and by nobody else.
+
+4.  Restoring
+
+   The standby is the database as it was last night.  It may be
+   looked at with psql at any time and MUST NOT be written to, since
+   it is removed the next night.
+
+   To put the press back: stop Tomcat and the two workers; make an
+   empty database of the name in the wirings; restore into it the
+   dump of the night wanted,
+
+      zcat BACKUPS/dumps/DATABASE.YYYY-MM-DD.sql.gz | psql -q DATABASE
+
+   looking for the word ERROR in what psql prints; copy BACKUPS/store
+   to the root of the file store, as the user tomcat or given to
+   tomcat afterwards; start them again.  What was stored after that
+   night's dump is lost.  Files stored after it are still in the
+   store and are named by no row; they do no harm.
+
+5.  When
+
+   The install script puts the program in
+   /usr/local/lib/openpress/backup and its settings, the first time,
+   in /etc/openpress/backup; cron runs it as root at 02:17, before
+   PostgreSQL's own maintenance at 04:00 and before the search
+   engine digs.
+
+6.  Not Covered
+
+   Carrying the copies to another machine or to tape: BACKUPS may be
+   a directory mounted from another machine, and what is in it is
+   ordinary files.  The wirings in /etc/openpress.  Comparing the
+   files of the store with the SHA-1 the database keeps of each.
+   The index of the search engine, which is dug again.  The CVS
+   repository, which is not the press's.
+@

@@ -1,9 +1,14 @@
-head	1.8;
+head	1.9;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.9
+date	2026.12.12.17.49.50;	author miles;	state Exp;
+branches;
+next	1.8;
 
 1.8
 date	2026.12.12.16.26.20;	author miles;	state Exp;
@@ -50,11 +55,16 @@ desc
 @@
 
 
-1.8
+1.9
 log
-@The copyright of Open Press is held in the name of Open Press: every
-notice now reads "Copyright (C) 2000 Open Press" in place of the
-provisional "The Open Press Project".  No other change.
+@The night's copy of what the press holds (note doc/backup.txt,
+BACKUP-1).  etc/backup dumps the database, restores the dump into a
+standby database made anew and compares the two, and keeps the dump only
+then, a fortnight of them; it adds what is new in the file store to a
+copy that is never written over.  One line in the system log says it
+was done; a failure is also said on standard error with status 1.  The
+install script puts it in /usr/local/lib/openpress with its settings in
+/etc/openpress/backup, and cron runs it as root at 02:17.
 @
 text
 @#!/bin/sh
@@ -79,6 +89,9 @@ text
 #   puts the files Apache serves as they are (the style sheet) under
 #     its document root, /var/www;
 #   puts cron's instructions in /etc/cron.d/openpress;
+#   puts the program that makes the night's copy of the database and
+#     the file store in /usr/local/lib/openpress/backup, and its
+#     settings in /etc/openpress/backup the first time (BACKUP-1);
 #   makes ht://Dig's configuration Open Press's, keeping the package's
 #     own as /etc/htdig/htdig.conf.orig, and puts the templates by
 #     which htsearch answers in /etc/openpress/search (SEARCH-1);
@@ -186,6 +199,20 @@ if [ -d /var/www ]; then
     chmod -R a+rX /var/www/style
 fi
 
+# The night's copy of the database and the file store (note BACKUP-1),
+# which cron runs as root.
+cp $HERE/etc/backup /usr/local/lib/openpress/backup
+chown root.root /usr/local/lib/openpress/backup
+chmod 755 /usr/local/lib/openpress/backup
+if [ ! -f /etc/openpress/backup ]; then
+    cp $HERE/etc/backup.settings /etc/openpress/backup
+    chown root.root /etc/openpress/backup
+    chmod 644 /etc/openpress/backup
+elif ! cmp -s $HERE/etc/backup.settings /etc/openpress/backup; then
+    echo "/etc/openpress/backup is not the one this Open Press comes with."
+    echo "It is left as it is; compare it with $HERE/etc/backup.settings."
+fi
+
 # What cron is to do for us.
 if [ -d /etc/cron.d ]; then
     cp $HERE/etc/cron /etc/cron.d/openpress
@@ -223,6 +250,18 @@ done
 /etc/init.d/openpress-mail start >/dev/null
 /etc/init.d/openpress-typeset start >/dev/null
 echo "Open Press is installed in $PLACE/webapp"
+@
+
+
+1.8
+log
+@The copyright of Open Press is held in the name of Open Press: every
+notice now reads "Copyright (C) 2000 Open Press" in place of the
+provisional "The Open Press Project".  No other change.
+@
+text
+@d23 3
+d131 14
 @
 
 

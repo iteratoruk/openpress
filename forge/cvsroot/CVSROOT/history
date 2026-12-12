@@ -1718,3 +1718,9 @@ M6b1d75ac|miles|<remote>|openpress/test/org/openpress/web|1.6|WithdrawalPagesTes
 M6b1d75ac|miles|<remote>|openpress/test/org/openpress/web|1.4|WithholdingPagesTest.java
 M6b1d75ac|miles|<remote>|openpress/test/org/openpress/work|1.26|Scratch.java
 M6b1d75ac|miles|<remote>|openpress/test/org/openpress/work|1.2|WorksTest.java
+M6b1d893e|miles|<remote>|openpress|1.9|install
+A6b1d893e|miles|<remote>|openpress/doc|1.1|backup.txt
+A6b1d893e|miles|<remote>|openpress/etc|1.1|backup
+A6b1d893e|miles|<remote>|openpress/etc|1.1|backup.settings
+M6b1d893e|miles|<remote>|openpress/etc|1.2|cron
+A6b1d893e|miles|<remote>|openpress/test/org/openpress/backup|1.1|BackupTest.java

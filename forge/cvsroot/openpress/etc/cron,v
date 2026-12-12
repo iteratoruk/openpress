@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.12.17.49.50;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.03.20.00.29;	author miles;	state Exp;
@@ -15,12 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Installed with accounts and sessions: the wiring has the sessions,
-the accounts, the pages of registration and a migrator for each
-series of changes; install runs the three and gives cron its
-instructions (etc/cron: ended sessions are removed each night).
+@The night's copy of what the press holds (note doc/backup.txt,
+BACKUP-1).  etc/backup dumps the database, restores the dump into a
+standby database made anew and compares the two, and keeps the dump only
+then, a fortnight of them; it adds what is new in the file store to a
+copy that is never written over.  One line in the system log says it
+was done; a failure is also said on standard error with status 1.  The
+install script puts it in /usr/local/lib/openpress with its settings in
+/etc/openpress/backup, and cron runs it as root at 02:17.
 @
 text
 @# /etc/cron.d/openpress: what Open Press has cron do.  Installed by the
@@ -30,4 +39,23 @@ text
 # (note WEB-2 of iterator-web, 4.10).  What goes wrong is said in the
 # log beside the web application's.
 23 4 * * * tomcat /usr/local/jdk1.2.2/bin/java -classpath /usr/local/openpress/webapp/WEB-INF/classes:/usr/local/lib/postgresql.jar com.iterator.container.Command /etc/openpress/web sessions sweep >> /var/log/openpress/cron.log 2>&1
+#
+# Each night, dump the database, prove the dump by restoring it into
+# the standby, and add what is new in the file store to the copy of it
+# (note BACKUP-1).  Before PostgreSQL's own maintenance at 04:00.  What
+# goes wrong is mailed to root by cron and is in the system log.
+17 2 * * * root /usr/local/lib/openpress/backup /etc/openpress/backup
 @
+
+
+1.1
+log
+@Installed with accounts and sessions: the wiring has the sessions,
+the accounts, the pages of registration and a migrator for each
+series of changes; install runs the three and gives cron its
+instructions (etc/cron: ended sessions are removed each night).
+@
+text
+@d8 6
+@
+

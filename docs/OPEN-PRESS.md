@@ -845,6 +845,27 @@ Queue consumers do typesetting, image conversion, outgoing mail, handle
 registration and citation processing. Nightly jobs do the database dump,
 `VACUUM`, the search index and link checking.
 
+**The night's copy** (built 12 December 2026; note
+`openpress/doc/backup.txt`, BACKUP-1). In the story `db2` is "a standby
+restored nightly from `pg_dump`", and that sentence is the design: a dump
+is believed only when it has been restored. `/usr/local/lib/openpress/backup`
+(the module's `etc/backup`, a shell script run by cron as root at 02:17
+with the settings `/etc/openpress/backup`) dumps the database, makes the
+standby database anew, restores the dump into it, dumps the standby and
+compares the two dumps, which are equal but for spacing; only then is the
+dump kept, compressed, in `/var/backups/openpress/dumps`, fourteen nights
+of them. Then it adds to `/var/backups/openpress/store` whatever the file
+store holds that the copy has not: the store never changes or removes a
+file, so the copy is only ever added to, and a file found in the copy
+with another length is reported and left for a person. The dump is taken
+before the store is copied because a file is stored before the row that
+names it is committed, so the copy always has every file the dump names.
+One line goes to the system log when it is done; when anything fails, the
+line also goes to standard error, which cron mails to root, and the status
+is 1. Here the standby is a second database, `openpress_standby`, on the
+one postmaster, and the copies are on the one disk: the directory stands
+for `db2` and its tape. Restoring by hand is in the note's section 4.
+
 ### Message format
 
 Java serialization is not used. A serialized object breaks when its class
@@ -1069,7 +1090,7 @@ of those who would hold them.
 
 - **A backup.** The system administrator will not let it go live without
   one: the database dumped each night and the file store copied, and a
-  restore tried.
+  restore tried. *Done 12 December 2026* (section 9, "The night's copy").
 - **Housekeeping of what only grows.** The system administrator and the
   DBA want the spent tokens (done rows of the work queue among them) and
   PostgreSQL's log dealt with before go-live: on machines of this size
