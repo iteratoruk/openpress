@@ -304,7 +304,8 @@ open questions closed).
   (**done**, the next bullet);
   housekeeping of what only grows (spent tokens, done jobs, PostgreSQL's
   log and the rest; **done**, the bullet after it); the error pages in the house style (the
-  dispatcher's and Apache's); operator's notes, a run book for the data centre's support, and how the
+  dispatcher's and Apache's; **done**, the bullet "The pages nobody
+  designed"); operator's notes, a run book for the data centre's support, and how the
   machine is watched and its errors reported (**decided 12 December
   2026: a morning report of our own by cron, one letter a day to root,
   and potato's `logcheck`; `mon` with a `/status` address is for a later
@@ -377,6 +378,33 @@ open questions closed).
   `DoneJobsTest`, `HousekeepingTest`, `OldLogsTest` (runs the script, as
   `BackupTest` does). Not done: the first password's digest in a
   confirmed registration; shrinking 6.5's indexes.
+- **The pages nobody designed** (notes `iterator-web/doc/web-5.txt`,
+  WEB-5, and STYLE-1 section 8, 12 December 2026; done, installed). In
+  `iterator-web` a **notice** is a response the library made of a status,
+  a title and a sentence in HTML (`Response.notFound()`,
+  `Response.redirect`, the dispatcher's 400, 405, 413, 500):
+  `isNotice()`, `getTitle()`, `getSentence()`, kept through `withHeader`
+  and `withCookie`. `Dispatcher(routes, log, sessions, noticePage)`: the
+  fourth argument is a `NoticePage` (`String page(status, title,
+  sentence)`), to which every notice is given before it is sent, whether
+  an action returned it or the dispatcher made it; the text it returns
+  goes out with the same status, headers and cookies; if it throws or
+  returns null the bare page is sent and an error logged. **Actions still
+  return `Response.notFound()` and tests still compare with its bare
+  text**: only a dispatcher dresses it. Open Press's is
+  `org.openpress.web.HouseNotice(templates)` (wiring component
+  `houseNotice`), template `site/notice.html` (values `status` as text,
+  `title`, `sentence` written with `$!{...}`; `noindex`; a 404 adds how to
+  go on: sign in, the first page, the search). `HouseNotice.write(
+  directory)` and its `main TEMPLATES DIRECTORY` write `403.html`
+  ("Not Open to Readers"), `404.html` and `500.html` ("Not Answering Just
+  Now"), which `install` puts in `/var/www/errors` and step 99's
+  `openpress.conf` names with `ErrorDocument`: **Apache answers 500
+  whenever Tomcat does not (every restart), 403 and 404 for what it keeps
+  itself**. Every such page is over 512 bytes because of Internet
+  Explorer 5's own error pages (from memory, not tried). `HouseStyleTest`
+  has 160 pages. Step 99's check asks Apache for a 403, a 404 of its own
+  and a 404 of Open Press's and looks for the banner in each.
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
   the monitor and the forward to telnetd all work as described above. The
@@ -842,7 +870,6 @@ open questions closed).
   `88-readers` installs `lynx` 2.8.3, `sp` (nsgmls), `sgml-data` and `mutt`
   from potato; potato has no Pine. Over telnet `TERM` is `network`; set
   `TERM=vt100` for Lynx or mutt. `/` is now the home page (`home.html`).
-  Not in the style: the 404, 500 and redirect pages `iterator-web` makes.
   Never seen in a real Netscape 4 or IE 5.
 - **Reading the guest's mail from the host**: `scripts/guest-mail` lists
   `/var/mail/kept`, `scripts/guest-mail last` (or a number) prints a
@@ -1783,8 +1810,8 @@ claim a record.**
   6 December 2026): JUnit 2 keeps every test object of a class, with what
   its `setUp` made, until the class is done, about 2 MB a test in
   `openpress`'s page tests, and a class of seventeen ran out of the default
-  heap. A whole build is now 104 test classes and takes about 48 minutes
-  (2743 and 2943 seconds on 12 December 2026).
+  heap. A whole build is now 105 test classes and takes about 49 minutes
+  (2943 and 2949 seconds on 12 December 2026).
   **`Scratch.database()` now makes its `Database` once a test** (11
   December 2026): it used to read every statement file again at each
   call, about fifteen times a page test, which is very probably what the

@@ -42,6 +42,9 @@ public class Dispatcher {
     /** Null when the application keeps none. */
     private Sessions sessions;
 
+    /** Null when the library's own pages are sent bare. */
+    private NoticePage noticePage;
+
     /**
      * A dispatcher of an application that keeps no sessions: an
      * action that begins one has failed.
@@ -56,9 +59,19 @@ public class Dispatcher {
      * @param sessions where sessions are kept
      */
     public Dispatcher(Route[] routes, Log log, Sessions sessions) {
+        this(routes, log, sessions, null);
+    }
+
+    /**
+     * @param noticePage how the application sets the library's own
+     *        pages (note WEB-5); null for the bare ones
+     */
+    public Dispatcher(Route[] routes, Log log, Sessions sessions,
+                      NoticePage noticePage) {
         this.routes = routes;
         this.log = log;
         this.sessions = sessions;
+        this.noticePage = noticePage;
     }
 
     /**
@@ -66,7 +79,7 @@ public class Dispatcher {
      * route matches, and when the action fails, the response says so.
      */
     public Response dispatch(Request request) {
-        Response response = answer(request);
+        Response response = set(request, answer(request));
         log.info(said(request) + " " + response.getStatus());
         return response;
     }
@@ -78,18 +91,42 @@ public class Dispatcher {
     Response refused(Request request, RefusedBody refusal) {
         Response response;
         if (refusal.getStatus() == 413) {
-            response = new Response(413, "text/html", Response.page(
-                    "Too Much Was Sent",
-                    "What was sent is more than this address will take."));
+            response = Response.notice(413, "Too Much Was Sent",
+                    "What was sent is more than this address will take.");
         } else {
-            response = new Response(refusal.getStatus(), "text/html",
-                    Response.page("Bad Request",
+            response = Response.notice(refusal.getStatus(), "Bad Request",
                     "What was sent could not be read.  If you were"
-                    + " sending a file, please send it again."));
+                    + " sending a file, please send it again.");
         }
+        response = set(request, response);
         log.info(said(request) + " " + response.getStatus() + " "
                  + refusal.getMessage());
         return response;
+    }
+
+    /**
+     * A notice set as the application's own page, if it has a notice
+     * page; any other response as it is (WEB-5, 4.2 to 4.5).
+     */
+    private Response set(Request request, Response response) {
+        if (noticePage == null || !response.isNotice()) {
+            return response;
+        }
+        try {
+            String page = noticePage.page(response.getStatus(),
+                    response.getTitle(), response.getSentence());
+            if (page == null) {
+                throw new IllegalStateException(
+                        noticePage.getClass().getName() + " gave no page");
+            }
+            return response.set(page);
+        } catch (Throwable thrown) {
+            if (thrown instanceof ThreadDeath) {
+                throw (ThreadDeath) thrown;
+            }
+            log.error(said(request), thrown);
+            return response;
+        }
     }
 
     private Response answer(Request request) {
@@ -105,9 +142,8 @@ public class Dispatcher {
             }
         }
         if (pathKnown) {
-            return new Response(405, "text/html", Response.page(
-                    "Method Not Allowed",
-                    "This address does not take that kind of request."));
+            return Response.notice(405, "Method Not Allowed",
+                    "This address does not take that kind of request.");
         }
         return Response.notFound();
     }
@@ -133,11 +169,10 @@ public class Dispatcher {
                 throw (ThreadDeath) thrown;
             }
             log.error(said(request), thrown);
-            return new Response(500, "text/html", Response.page(
-                    "Something Went Wrong",
+            return Response.notice(500, "Something Went Wrong",
                     "The fault is ours and has been recorded.  If you"
                     + " write to us about it, please quote "
-                    + request.getIdentifier() + "."));
+                    + request.getIdentifier() + ".");
         }
     }
 

@@ -317,6 +317,11 @@ grep "/etc/openpress/search/match.txt" /etc/htdig/htdig.conf >/dev/null 2>&1 || 
 test -f /etc/openpress/search/wrapper.txt || { echo "no templates for htsearch"; exit 1; }
 test -f /var/www/robots.txt || { echo "no /robots.txt"; exit 1; }
 grep "/cgi-bin/htsearch" /etc/apache/openpress.conf >/dev/null || { echo "Apache does not refuse htsearch as a CGI"; exit 1; }
+grep "org.openpress.web.HouseNotice" /etc/openpress/web >/dev/null || { echo "the wiring sets no notice in the house style"; exit 1; }
+for status in 403 404 500; do
+  grep "^ErrorDocument $status /errors/$status.html" /etc/apache/openpress.conf >/dev/null || { echo "Apache has no page of the press for $status"; exit 1; }
+  test -s /var/www/errors/$status.html || { echo "there is no /var/www/errors/$status.html"; exit 1; }
+done
 /usr/bin/rundig -a > /tmp/dig.$$ 2>&1 || { echo "the dig failed:"; tail -5 /tmp/dig.$$; rm -f /tmp/dig.$$; exit 1; }
 rm -f /tmp/dig.$$
 python -c '
@@ -347,4 +352,13 @@ if status != 200 or string.find(page, "No page has all of these words.") < 0:
 status, page = asked("/cgi-bin/htsearch?words=scholarly")
 if status != 403:
     fail("htsearch as a CGI was not refused: %s" % status)
+banner = "<p class=\"name\"><a href=\"/\">Open Press</a></p>"
+if string.find(page, banner) < 0 or string.find(page, "Not Open to Readers") < 0:
+    fail("what Apache refuses is not refused on a page of the press")
+status, page = asked("/icons/no-such-picture.gif")
+if status != 404 or string.find(page, banner) < 0:
+    fail("what Apache does not find is not answered on a page of the press: %s" % status)
+status, page = asked("/no/such/page")
+if status != 404 or string.find(page, banner) < 0 or string.find(page, "<h1>Not Found</h1>") < 0:
+    fail("what Open Press does not find is not answered on a page of the press: %s" % status)
 sys.exit(0)' || exit 1

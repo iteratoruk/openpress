@@ -216,7 +216,8 @@ Status of this Note
 
 9.  Not Yet Covered
 
-   A designed page for 404 and 500.  Files that are not text.
+   A designed page for 404 and 500 (now WEB-5).  Files that are not
+   text.
    Anything about who may ask for what.  Sessions, forms, cookies
    and sending the reader elsewhere are in WEB-2; the sending of
    files is still to come.

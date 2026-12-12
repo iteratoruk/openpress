@@ -18,7 +18,8 @@
 #     alone one that is there;
 #   brings the tables of the database up to date;
 #   puts the files Apache serves as they are (the style sheet) under
-#     its document root, /var/www;
+#     its document root, /var/www, and makes in /var/www/errors the
+#     pages Apache sends when it answers by itself (STYLE-1, 8.4);
 #   puts cron's instructions in /etc/cron.d/openpress;
 #   puts the program that removes the logs of days long past in
 #     /usr/local/lib/openpress/old-logs (HOUSE-1);
@@ -130,6 +131,15 @@ if [ -d /var/www ]; then
     cp -R $HERE/static/. /var/www/
     find /var/www -name CVS -type d -prune -exec rm -rf {} \;
     chmod -R a+rX /var/www/style
+    # The pages Apache sends when it answers by itself, which it is
+    # told of with ErrorDocument (note STYLE-1, 8.4).  They are made
+    # here, from the template of the application just installed, and
+    # are files so as to be there when Tomcat is not.
+    mkdir -p /var/www/errors
+    $JAVA -classpath $PLACE/webapp/WEB-INF/classes \
+        org.openpress.web.HouseNotice $PLACE/webapp/WEB-INF/templates \
+        /var/www/errors
+    chmod -R a+rX /var/www/errors
 fi
 
 # The night's copy of the database and the file store (note BACKUP-1),

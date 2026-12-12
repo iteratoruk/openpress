@@ -160,12 +160,43 @@ Status of this Note
          times the size apart, and headings and the spaces about
          them are sized to keep to that measure.
 
-8.  Not Yet Covered
+8.  The Pages Nobody Designed
 
-   The pages the dispatcher makes for itself (not found, something
-   went wrong, the few words under a redirect) are iterator-web's
-   and are not in this style.  A statement of conformance on the
-   site.  Pictures, when there are some (WCAG 1.1).  Mathematics.  The press's device, a tree
+   8.1.  Some pages no action makes: iterator-web says that there is
+         nothing at an address, that an address does not take that
+         kind of request, that what was sent was too long or could
+         not be read, that the fault is ours, and where a page has
+         gone (WEB-5 calls them notices).  A reader who meets one has
+         not left the press, and it MUST be a page in this style like
+         any other: the template site/notice.html, given the status,
+         the title and the sentence, set by HouseNotice, which the
+         dispatcher is given.
+
+   8.2.  Such a page asks robots not to index it.
+
+   8.3.  The page for 404 says besides how to go on.  Many pages of
+         the press are shown only to those they concern, and to
+         anybody else are not there: the reader is told to sign in
+         and try again, or to begin at the first page or the search.
+
+   8.4.  The web server answers some requests before any program of
+         ours is asked: 403 and 404 for what it keeps itself, and 500
+         when the servlet engine does not answer.  Those pages are of
+         the same template and are made when Open Press is installed
+         (HouseNotice.write), because they must be there when the
+         programs are not; they are files, errors/403.html and so on
+         under the document root, which Apache is told of with
+         ErrorDocument.  The page for 500 says that the press is not
+         answering just now and asks the reader to try again.
+
+   8.5.  Every page of this section is longer than 512 bytes.
+         Internet Explorer 5 puts a page of its own in the place of
+         a shorter one that comes with an error.
+
+9.  Not Yet Covered
+
+   A statement of conformance on the site.  Pictures, when there
+   are some (WCAG 1.1).  Mathematics.  The press's device, a tree
    within a circle, which is being drawn.
    Languages other than English within a page (WCAG 4.1).  Access
    keys and the order of tabbing (priority 3).  Printing.

@@ -1,0 +1,77 @@
+Iterator Ltd.                                                   Miles
+Internal Note: WEB-5                                     January 2000
+
+
+                  Answering Requests from the Web
+               Part 5: The Pages the Library Makes Itself
+
+
+Status of this Note
+
+   This note continues WEB-1 to WEB-4.  It says how an application
+   gives its own appearance to the pages the library has to make
+   when no action has a page to give.  Comments to the author.
+
+1.  Purpose
+
+   The library answers some requests itself: there is nothing at
+   the address, the address does not take that kind of request, the
+   body was too long or could not be read, the action failed.  It
+   also writes the few words a browser shows if it will not follow
+   a redirection.  Until now each was a bare page of a heading and
+   a sentence (WEB-1, 9), and a reader who met one seemed to have
+   left the site: no name, no way back, none of the site's style.
+
+   An application has a style of its own, and the library cannot
+   know it.  The library therefore says what has to be said and
+   lets the application set it as a page.
+
+2.  Terms
+
+   notice         A response the library makes of a status, a title
+                  and a sentence, there being no designed page:
+                  Response.notFound(), Response.redirect(address),
+                  and what the dispatcher answers with 400, 405, 413
+                  and 500.
+
+   notice page    What an application gives the dispatcher to set a
+                  notice as a page of its own.
+
+3.  Notices
+
+   3.1.  A response says whether it is a notice (isNotice), and a
+         notice gives its title (getTitle) and its sentence
+         (getSentence).  The sentence is HTML: what in it came from
+         outside is already escaped, and it may hold a link.
+
+   3.2.  A notice stays one when headers and cookies are added to
+         it.
+
+   3.3.  A response an action made in any other way is not a
+         notice, whatever its status.
+
+4.  The Notice Page
+
+   4.1.  NoticePage has one method, page(status, title, sentence),
+         which returns the whole text of a page of HTML.  It is the
+         dispatcher's fourth argument and may be left out.
+
+   4.2.  When a dispatcher has one, every notice it would send is
+         given to it first, whether an action returned the notice
+         or the dispatcher made it, and the text it returns is sent
+         in the notice's place with the same status, headers and
+         cookies.  That is so of a body refused (WEB-3, 5) as of
+         any other.
+
+   4.3.  A response that is not a notice is sent as it is.
+
+   4.4.  A notice page that throws, or returns nothing, MUST NOT
+         cost the reader the answer: the bare page is sent, and what
+         was thrown is written to the log as an error.
+
+   4.5.  A dispatcher without one sends the bare pages, as before.
+
+5.  Not Yet Covered
+
+   The pages the web server makes before the library is asked.  A
+   notice in a language other than English.

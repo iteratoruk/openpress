@@ -1,10 +1,15 @@
-head	1.6;
+head	1.7;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.7
+date	2026.12.12.19.59.13;	author miles;	state Exp;
+branches;
+next	1.6;
 
 1.6
 date	2026.12.06.13.37.17;	author miles;	state Exp;
@@ -47,9 +52,13 @@ desc
 @@
 
 
-1.6
+1.7
 log
-@The texts of an ordinary form are read as UTF-8, as those of a form that sends files already were (WEB-1, 3.3): the engine makes of each byte a character and Servlet 2.2 gives no way of telling it otherwise.
+@The pages the library makes itself can be set by the application
+(note WEB-5).  A response made of a title and a sentence is a notice:
+not found, a redirection, and the dispatcher's 400, 405, 413 and 500.
+A dispatcher given a NoticePage hands it every notice before sending
+it; if that fails the bare page goes out and the failure is logged.
 @
 text
 @Iterator Ltd.                                                   Miles
@@ -270,10 +279,22 @@ Status of this Note
 
 9.  Not Yet Covered
 
-   A designed page for 404 and 500.  Files that are not text.
+   A designed page for 404 and 500 (now WEB-5).  Files that are not
+   text.
    Anything about who may ask for what.  Sessions, forms, cookies
    and sending the reader elsewhere are in WEB-2; the sending of
    files is still to come.
+@
+
+
+1.6
+log
+@The texts of an ordinary form are read as UTF-8, as those of a form that sends files already were (WEB-1, 3.3): the engine makes of each byte a character and Servlet 2.2 gives no way of telling it otherwise.
+@
+text
+@d219 2
+a220 1
+   A designed page for 404 and 500.  Files that are not text.
 @
 
 

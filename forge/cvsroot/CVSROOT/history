@@ -1739,3 +1739,15 @@ M6b1d96d2|miles|<remote>|openpress/src/org/openpress/account|1.2|reset.sql
 M6b1d96d2|miles|<remote>|openpress/src/org/openpress/account|1.2|sign-in.sql
 A6b1d96d2|miles|<remote>|openpress/test/org/openpress/account|1.1|HousekeepingTest.java
 A6b1d96d2|miles|<remote>|openpress/test/org/openpress/log|1.1|OldLogsTest.java
+A6b1da791|miles|<remote>|iterator-web/doc|1.1|web-5.txt
+M6b1da791|miles|<remote>|iterator-web/doc|1.7|web.txt
+M6b1da791|miles|<remote>|iterator-web/src/com/iterator/web|1.6|Dispatcher.java
+A6b1da791|miles|<remote>|iterator-web/src/com/iterator/web|1.1|NoticePage.java
+M6b1da791|miles|<remote>|iterator-web/src/com/iterator/web|1.4|Response.java
+A6b1da791|miles|<remote>|iterator-web/test/com/iterator/web|1.1|NoticeTest.java
+M6b1da794|miles|<remote>|openpress|1.11|install
+M6b1da794|miles|<remote>|openpress/doc|1.4|style.txt
+M6b1da794|miles|<remote>|openpress/etc|1.32|web
+A6b1da794|miles|<remote>|openpress/src/org/openpress/web|1.1|HouseNotice.java
+M6b1da794|miles|<remote>|openpress/test/org/openpress/web|1.29|HouseStyleTest.java
+A6b1da794|miles|<remote>|openpress/web/WEB-INF/templates/site|1.1|notice.html

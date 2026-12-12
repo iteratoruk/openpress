@@ -3637,3 +3637,49 @@ warnings and errors in `/var/log/openpress.log` by way of syslog, cron
 mailing root whatever a job prints, and the line the night's copy
 leaves; nothing notices a daemon that has died, and nothing runs
 `Works.disagreements()`.
+
+## 12 December 2026: the pages nobody designed (WEB-5; STYLE-1, 8)
+
+The third item of the list before release: the designer will not have
+the error pages go out bare. Looked at first: `Response.notFound()` is
+returned in 46 places of 28 pages of Open Press, mostly for what a reader
+may not see, and the tests compare with its text; the dispatcher makes a
+404, 405, 400, 413 and 500 of its own, and `Response.redirect` a few
+words. With the guest's Tomcat stopped for a minute, Apache answered 500
+(527 bytes of its own words, with "webmaster@openpress") to every
+address that is not a file, 404 for `/icons/no-such.gif` and
+`/~nobody/`, and 403 for `/cgi-bin/htsearch` and `/doc/no-such`.
+
+Settled without asking, as engineering. The library does not learn
+templates and the pages do not each learn to make a 404: the library
+marks what it made as a notice and hands it to a `NoticePage` the
+application gives the dispatcher, so that all 46 places are dressed
+without being touched and their tests stand. Passed over: a template
+directory known to `iterator-web` (it would then depend on
+`iterator-template` for one page); changing every action to render a
+template of its own (46 edits, and the dispatcher's own pages would
+still be bare). The titles are the library's ("Not Found", "Something
+Went Wrong", "Found"); the designer may want other words, and the
+template is where they would go. Apache's three pages are made from the
+same template by `HouseNotice`'s `main` at installation, not kept as
+files in the module, so that the banner is written in one place; they
+are static because the 500 is sent exactly when Tomcat is away.
+
+Test-first: `NoticeTest` in `iterator-web` red 6 of 8 against stubs
+(the two that cannot fail against a dispatcher that dresses nothing
+passed), then OK (8), and the module's `DispatcherTest` (12),
+`ResponseTest` (14), `DispatchServletTest` (23) and `UploadsTest` (22)
+still pass; `HouseStyleTest` red 18 of 18 with a stub, then OK (18) with
+160 pages. The pages were read in Lynx. Step 99's check failed on the
+machine as it was ("the wiring sets no notice in the house style").
+The 512 bytes for Internet Explorer 5 are from memory of the period and
+could not be tried here.
+
+`scripts/provision.sh`: "built in 2949 seconds" (105 test classes),
+installed, step 99's check passed. Through Apache from the host:
+`/no/such/page`, a paper not for the asker and `/icons/no-such.gif`
+answer 404 with "Not Found" under the banner; `/cgi-bin/htsearch` 403
+with "Not Open to Readers"; the body under the redirect from `/account`
+is the house's page too. With Tomcat stopped, a work's address answers
+500 with "Not Answering Just Now" while the style sheet is still served,
+and 200 again 45 seconds after Tomcat was started.

@@ -65,6 +65,13 @@ RewriteRule ^/(.*)$ /openpress/$1 [PT]
 order allow,deny
 deny from all
 </Location>
+# What Apache answers by itself it answers with pages in the style of
+# the press, which the install script of Open Press makes as files
+# (its note STYLE-1, 8.4): they are there when Tomcat is not, and 500 is
+# what mod_jserv gives when Tomcat does not answer.
+ErrorDocument 403 /errors/403.html
+ErrorDocument 404 /errors/404.html
+ErrorDocument 500 /errors/500.html
 CONF
 SCRIPT
 )"

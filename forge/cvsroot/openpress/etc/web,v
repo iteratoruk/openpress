@@ -1,9 +1,14 @@
-head	1.31;
+head	1.32;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.32
+date	2026.12.12.19.59.16;	author miles;	state Exp;
+branches;
+next	1.31;
 
 1.31
 date	2026.12.12.18.47.46;	author miles;	state Exp;
@@ -165,16 +170,14 @@ desc
 @@
 
 
-1.31
+1.32
 log
-@What is not kept for ever (note doc/housekeeping.txt, HOUSE-1): the
-one list of what Open Press removes again and when.  Housekeeping
-removes registrations never confirmed, attempts to sign in and askings
-for a new password thirty days after they ran out or happened;
-etc/old-logs removes the day's logs older than so many days; the wiring
-has both and iterator-queue's DoneJobs, and cron runs them and the sweep
-of sessions each night after the copy and before PostgreSQL's own
-maintenance.
+@The pages nobody designed are in the house style (note STYLE-1,
+new section 8).  HouseNotice sets iterator-web's notices with the
+template site/notice.html, and the page for 404 says how to go on.  The
+pages Apache sends by itself, 403, 404 and the 500 it gives when Tomcat
+does not answer, are made from the same template by the install script
+and kept as files in /var/www/errors.
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -539,6 +542,12 @@ text
                     { ref: "journals" }, { ref: "reviews" },
                     { ref: "templates" }] },
 
+  // The pages nobody designed, in the house style (note STYLE-1, 8):
+  // what iterator-web says when there is nothing at an address, when
+  // the fault is ours, and the like.
+  houseNotice: { class: "org.openpress.web.HouseNotice",
+                 args: [{ ref: "templates" }] },
+
   // Which page answers which address.
   dispatcher: { class: "com.iterator.web.Dispatcher",
                 args: [[{ class: "com.iterator.web.Route",
@@ -736,8 +745,28 @@ text
                           args: ["GET", "/reset/:reset", { ref: "reset" }] },
                         { class: "com.iterator.web.Route",
                           args: ["POST", "/reset/:reset", { ref: "reset" }] }],
-                       { ref: "log" }, { ref: "sessions" }] }
+                       { ref: "log" }, { ref: "sessions" },
+                       { ref: "houseNotice" }] }
 }
+@
+
+
+1.31
+log
+@What is not kept for ever (note doc/housekeeping.txt, HOUSE-1): the
+one list of what Open Press removes again and when.  Housekeeping
+removes registrations never confirmed, attempts to sign in and askings
+for a new password thirty days after they ran out or happened;
+etc/old-logs removes the day's logs older than so many days; the wiring
+has both and iterator-queue's DoneJobs, and cron runs them and the sweep
+of sessions each night after the copy and before PostgreSQL's own
+maintenance.
+@
+text
+@d363 6
+d566 2
+a567 1
+                       { ref: "log" }, { ref: "sessions" }] }
 @
 
 

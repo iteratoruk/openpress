@@ -971,6 +971,31 @@ left to a person: whether the words are plain, whether a link's text makes
 sense alone, and how the pages look in a real Netscape 4 or Internet
 Explorer 5, in which they have never been seen.
 
+**The pages nobody designed** (built 12 December 2026; `iterator-web`'s
+note WEB-5 and STYLE-1 section 8). A reader who asks for what is not
+there, or meets a fault, has not left the press, and the designer would
+not have the release go out with bare pages for them. There were two
+kinds. The first `iterator-web` makes: the 404 that forty-six places in
+the pages return for what a reader may not see, the dispatcher's own
+404, 405, 400, 413 and 500, and the few words under a redirect. The
+library cannot know an application's style, so it now calls each of
+these a **notice** (a status, a title, a sentence) and gives it to the
+application's **notice page** before it is sent; Open Press's is
+`HouseNotice`, which sets it with the template `site/notice.html`, and no
+page had to change. If setting it fails the bare page still goes out:
+the reader is not to lose the answer to a fault in the page that
+announces a fault. The 404 says besides how to go on, because here a 404
+very often means "not for you until you sign in". The second kind Apache
+makes before any program of ours is asked: 403 and 404 for what it keeps
+itself, and 500 whenever Tomcat does not answer, which is the page a
+reader sees during every restart. Those are the same template, written
+out as files under `/errors` when Open Press is installed, because they
+must be there exactly when the programs are not, and named to Apache with
+`ErrorDocument`. All are longer than 512 bytes: Internet Explorer 5 puts
+a "friendly" page of its own in place of a shorter one that comes with an
+error (stated from memory of the period, not tried: there is no Internet
+Explorer here).
+
 ## 11. Period constraints
 
 ### Java 1.2
@@ -1138,7 +1163,8 @@ of those who would hold them.
   "What is not kept for ever").
 - **The error pages in the house style.** The designer insists: the 404,
   the 500 and the body of a redirect that `iterator-web` makes, and
-  Apache's own.
+  Apache's own. *Done 12 December 2026* (section 10, "The pages nobody
+  designed").
 - HTTPS was on this list and was taken off it the same day: it stays the
   departure of section 15.
 - **Operator's notes**, for whoever administers the press from the shell;
@@ -1383,8 +1409,8 @@ closed with them on 12 December 2026.
   and short trials pass in every mode (section 6).
 - How the pages look in Netscape 4 and Internet Explorer 5: the style
   sheet was written to what those browsers are known to do, and has been
-  seen in neither. The pages the dispatcher of `iterator-web` makes itself
-  (404, 500, the body of a redirect) are not in the house style. Potato's
+  seen in neither; nor has what Internet Explorer 5 does with the error
+  pages (section 10). Potato's
   archive has no Pine package (only `pine-docs`); whether a Pine of the
   period can be had for the guest has not been looked into, and mutt reads
   `/var/mail/kept` meanwhile.

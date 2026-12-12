@@ -1,10 +1,15 @@
-head	1.5;
+head	1.6;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.6
+date	2026.12.12.19.59.13;	author miles;	state Exp;
+branches;
+next	1.5;
 
 1.5
 date	2026.12.05.21.43.03;	author miles;	state Exp;
@@ -42,14 +47,13 @@ desc
 @@
 
 
-1.5
+1.6
 log
-@Forms that send files (note WEB-3): a body in multipart/form-data
-is read by the program, its files written to the directory of an
-Uploads component of the wiring and removed once the request has been
-answered.  Field texts are parameters.  A body longer than allowed is
-refused with 413, one that cannot be read with 400, and no action is
-asked.
+@The pages the library makes itself can be set by the application
+(note WEB-5).  A response made of a title and a sentence is a notice:
+not found, a redirection, and the dispatcher's 400, 405, 413 and 500.
+A dispatcher given a NoticePage hands it every notice before sending
+it; if that fails the bare page goes out and the failure is logged.
 @
 text
 @/*
@@ -96,6 +100,9 @@ public class Dispatcher {
     /** Null when the application keeps none. */
     private Sessions sessions;
 
+    /** Null when the library's own pages are sent bare. */
+    private NoticePage noticePage;
+
     /**
      * A dispatcher of an application that keeps no sessions: an
      * action that begins one has failed.
@@ -110,9 +117,19 @@ public class Dispatcher {
      * @@param sessions where sessions are kept
      */
     public Dispatcher(Route[] routes, Log log, Sessions sessions) {
+        this(routes, log, sessions, null);
+    }
+
+    /**
+     * @@param noticePage how the application sets the library's own
+     *        pages (note WEB-5); null for the bare ones
+     */
+    public Dispatcher(Route[] routes, Log log, Sessions sessions,
+                      NoticePage noticePage) {
         this.routes = routes;
         this.log = log;
         this.sessions = sessions;
+        this.noticePage = noticePage;
     }
 
     /**
@@ -120,7 +137,7 @@ public class Dispatcher {
      * route matches, and when the action fails, the response says so.
      */
     public Response dispatch(Request request) {
-        Response response = answer(request);
+        Response response = set(request, answer(request));
         log.info(said(request) + " " + response.getStatus());
         return response;
     }
@@ -132,18 +149,42 @@ public class Dispatcher {
     Response refused(Request request, RefusedBody refusal) {
         Response response;
         if (refusal.getStatus() == 413) {
-            response = new Response(413, "text/html", Response.page(
-                    "Too Much Was Sent",
-                    "What was sent is more than this address will take."));
+            response = Response.notice(413, "Too Much Was Sent",
+                    "What was sent is more than this address will take.");
         } else {
-            response = new Response(refusal.getStatus(), "text/html",
-                    Response.page("Bad Request",
+            response = Response.notice(refusal.getStatus(), "Bad Request",
                     "What was sent could not be read.  If you were"
-                    + " sending a file, please send it again."));
+                    + " sending a file, please send it again.");
         }
+        response = set(request, response);
         log.info(said(request) + " " + response.getStatus() + " "
                  + refusal.getMessage());
         return response;
+    }
+
+    /**
+     * A notice set as the application's own page, if it has a notice
+     * page; any other response as it is (WEB-5, 4.2 to 4.5).
+     */
+    private Response set(Request request, Response response) {
+        if (noticePage == null || !response.isNotice()) {
+            return response;
+        }
+        try {
+            String page = noticePage.page(response.getStatus(),
+                    response.getTitle(), response.getSentence());
+            if (page == null) {
+                throw new IllegalStateException(
+                        noticePage.getClass().getName() + " gave no page");
+            }
+            return response.set(page);
+        } catch (Throwable thrown) {
+            if (thrown instanceof ThreadDeath) {
+                throw (ThreadDeath) thrown;
+            }
+            log.error(said(request), thrown);
+            return response;
+        }
     }
 
     private Response answer(Request request) {
@@ -159,9 +200,8 @@ public class Dispatcher {
             }
         }
         if (pathKnown) {
-            return new Response(405, "text/html", Response.page(
-                    "Method Not Allowed",
-                    "This address does not take that kind of request."));
+            return Response.notice(405, "Method Not Allowed",
+                    "This address does not take that kind of request.");
         }
         return Response.notFound();
     }
@@ -187,11 +227,10 @@ public class Dispatcher {
                 throw (ThreadDeath) thrown;
             }
             log.error(said(request), thrown);
-            return new Response(500, "text/html", Response.page(
-                    "Something Went Wrong",
+            return Response.notice(500, "Something Went Wrong",
                     "The fault is ours and has been recorded.  If you"
                     + " write to us about it, please quote "
-                    + request.getIdentifier() + "."));
+                    + request.getIdentifier() + ".");
         }
     }
 
@@ -233,6 +272,51 @@ public class Dispatcher {
                 + request.getPath();
     }
 }
+@
+
+
+1.5
+log
+@Forms that send files (note WEB-3): a body in multipart/form-data
+is read by the program, its files written to the directory of an
+Uploads component of the wiring and removed once the request has been
+answered.  Field texts are parameters.  A body longer than allowed is
+refused with 413, one that cannot be read with 400, and no action is
+asked.
+@
+text
+@d45 3
+d62 9
+d74 1
+d82 1
+a82 1
+        Response response = answer(request);
+d94 2
+a95 3
+            response = new Response(413, "text/html", Response.page(
+                    "Too Much Was Sent",
+                    "What was sent is more than this address will take."));
+d97 1
+a97 2
+            response = new Response(refusal.getStatus(), "text/html",
+                    Response.page("Bad Request",
+d99 1
+a99 1
+                    + " sending a file, please send it again."));
+d101 1
+d107 25
+d145 2
+a146 3
+            return new Response(405, "text/html", Response.page(
+                    "Method Not Allowed",
+                    "This address does not take that kind of request."));
+d172 1
+a172 2
+            return new Response(500, "text/html", Response.page(
+                    "Something Went Wrong",
+d175 1
+a175 1
+                    + request.getIdentifier() + "."));
 @
 
 

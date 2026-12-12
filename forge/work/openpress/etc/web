@@ -360,6 +360,12 @@
                     { ref: "journals" }, { ref: "reviews" },
                     { ref: "templates" }] },
 
+  // The pages nobody designed, in the house style (note STYLE-1, 8):
+  // what iterator-web says when there is nothing at an address, when
+  // the fault is ours, and the like.
+  houseNotice: { class: "org.openpress.web.HouseNotice",
+                 args: [{ ref: "templates" }] },
+
   // Which page answers which address.
   dispatcher: { class: "com.iterator.web.Dispatcher",
                 args: [[{ class: "com.iterator.web.Route",
@@ -557,5 +563,6 @@
                           args: ["GET", "/reset/:reset", { ref: "reset" }] },
                         { class: "com.iterator.web.Route",
                           args: ["POST", "/reset/:reset", { ref: "reset" }] }],
-                       { ref: "log" }, { ref: "sessions" }] }
+                       { ref: "log" }, { ref: "sessions" },
+                       { ref: "houseNotice" }] }
 }

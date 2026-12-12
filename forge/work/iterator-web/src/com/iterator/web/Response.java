@@ -52,6 +52,10 @@ public class Response {
     /** Texts by name; a null text is a cookie to be forgotten. */
     private Map cookies;
 
+    /** What a notice says (WEB-5, 3.1); null in any other response. */
+    private String title;
+    private String sentence;
+
     /**
      * @param status HTTP's number
      * @param contentType the type alone, "text/html", without a
@@ -80,8 +84,36 @@ public class Response {
         this.contentType = like.contentType;
         this.text = like.text;
         this.file = like.file;
+        this.title = like.title;
+        this.sentence = like.sentence;
         this.headers = Collections.unmodifiableMap(headers);
         this.cookies = Collections.unmodifiableMap(cookies);
+    }
+
+    /**
+     * A notice (WEB-5, 2): the bare page of a title and a sentence,
+     * which an application's notice page may set as its own.
+     *
+     * @param sentence in HTML
+     */
+    static Response notice(int status, String title, String sentence) {
+        Response notice = new Response(status, "text/html",
+                                       page(title, sentence));
+        notice.title = title;
+        notice.sentence = sentence;
+        return notice;
+    }
+
+    /**
+     * This notice set as a page: the same status, headers and
+     * cookies with another text.  It is a notice no longer.
+     */
+    Response set(String page) {
+        Response set = new Response(this, headers, cookies);
+        set.text = page;
+        set.title = null;
+        set.sentence = null;
+        return set;
     }
 
     /**
@@ -164,8 +196,7 @@ public class Response {
 
     /** The response to a request for a thing that does not exist. */
     public static Response notFound() {
-        return new Response(404, "text/html", page("Not Found",
-                "There is nothing at this address."));
+        return notice(404, "Not Found", "There is nothing at this address.");
     }
 
     /**
@@ -174,18 +205,34 @@ public class Response {
      * address on the host the browser asked.
      */
     public static Response redirect(String address) {
-        StringBuffer link = new StringBuffer("The page you want is <a href=\"");
+        StringBuffer link = new StringBuffer(
+                "The page you want is <a href=\"");
         Html.escape(address, link);
         link.append("\">here</a>.");
-        return new Response(302, "text/html", page("Found", link.toString()))
+        return notice(302, "Found", link.toString())
                 .withHeader("Location", address);
     }
 
-    /** A plain page for when there is no designed one. */
-    static String page(String title, String sentence) {
+    /** A bare page for when there is no designed one. */
+    private static String page(String title, String sentence) {
         return "<html><head><title>" + title + "</title></head>\n"
                 + "<body><h1>" + title + "</h1>\n"
                 + "<p>" + sentence + "</p></body></html>\n";
+    }
+
+    /** Whether the library made this of a title and a sentence. */
+    public boolean isNotice() {
+        return title != null;
+    }
+
+    /** A notice's title; else null. */
+    public String getTitle() {
+        return title;
+    }
+
+    /** A notice's sentence, in HTML; else null. */
+    public String getSentence() {
+        return sentence;
     }
 
     public int getStatus() {

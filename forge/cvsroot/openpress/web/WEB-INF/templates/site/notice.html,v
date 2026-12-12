@@ -1,0 +1,52 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.12.19.59.16;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The pages nobody designed are in the house style (note STYLE-1,
+new section 8).  HouseNotice sets iterator-web's notices with the
+template site/notice.html, and the page for 404 says how to go on.  The
+pages Apache sends by itself, 403, 404 and the 500 it gives when Tomcat
+does not answer, are made from the same template by the install script
+and kept as files in /var/www/errors.
+@
+text
+@<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>${title} - Open Press</title>
+<meta name="robots" content="noindex">
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>${title}</h1>
+
+<p>$!{sentence}</p>
+#if status == "404"
+
+<p>Some pages of the press are shown only to those they concern.
+If the address is right and the page is for you, please
+<a href="/sign-in">sign in</a> and ask for it again.  Otherwise
+<a href="/">the first page</a> lists the journals, and
+<a href="/search">the search</a> finds what has been published.</p>
+#end
+#include site/foot.html
+</body>
+</html>
+@

@@ -20,6 +20,7 @@ package org.openpress.web;
 
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
@@ -31,10 +32,16 @@ import junit.framework.TestCase;
 
 import com.iterator.bind.Binder;
 import com.iterator.commons.literal.ObjectLiteral;
+import com.iterator.commons.log.Destination;
+import com.iterator.commons.log.Level;
+import com.iterator.commons.log.Log;
 import com.iterator.sql.PostgresConverters;
 import com.iterator.template.Templates;
+import com.iterator.web.Action;
+import com.iterator.web.Dispatcher;
 import com.iterator.web.Request;
 import com.iterator.web.Response;
+import com.iterator.web.Route;
 
 import org.openpress.account.Account;
 import org.openpress.account.Accounts;
@@ -95,8 +102,55 @@ public class HouseStyleTest extends TestCase {
     }
 
     private void page(String name, Response response) {
+        page(name, response.getText());
+    }
+
+    private void page(String name, String text) {
         names.add(name);
-        pages.put(name, response.getText());
+        pages.put(name, text);
+    }
+
+    /** The pages nobody designed (8). */
+    private void noticePages(Templates templates) throws Exception {
+        HouseNotice notice = new HouseNotice(templates);
+        Dispatcher dispatcher = new Dispatcher(new Route[] {
+            new Route("GET", "/elsewhere", new Action() {
+                public Response answer(Request request) {
+                    return Response.redirect("/works?a=1&b=2");
+                }
+            }),
+            new Route("GET", "/fault", new Action() {
+                public Response answer(Request request) throws Exception {
+                    throw new Exception("for the test");
+                }
+            }),
+        }, new Log("web", Level.ERROR, new Destination[0]), null, notice);
+        page("notice, not found", dispatcher.dispatch(
+                new Request("a1-7", "GET", "/nowhere", null)));
+        page("notice, wrong method", dispatcher.dispatch(
+                new Request("a1-7", "POST", "/elsewhere", null)));
+        page("notice, elsewhere", dispatcher.dispatch(
+                new Request("a1-7", "GET", "/elsewhere", null)));
+        page("notice, fault", dispatcher.dispatch(
+                new Request("a1-7", "GET", "/fault", null)));
+        // What the dispatcher says of a body it refused.
+        page("notice, too much", notice.page(413, "Too Much Was Sent",
+                "What was sent is more than this address will take."));
+        page("notice, unreadable", notice.page(400, "Bad Request",
+                "What was sent could not be read.  If you were"
+                + " sending a file, please send it again."));
+        File directory = new File(scratch.root(), "errors");
+        directory.mkdirs();
+        notice.write(directory);
+        String[] servers = { "403", "404", "500" };
+        for (int i = 0; i < servers.length; i++) {
+            File file = new File(directory, servers[i] + ".html");
+            char[] read = new char[(int) file.length()];
+            FileReader reader = new FileReader(file);
+            int length = reader.read(read);
+            reader.close();
+            page("apache, " + servers[i], new String(read, 0, length));
+        }
     }
 
     private static String token(Response page) {
@@ -119,6 +173,7 @@ public class HouseStyleTest extends TestCase {
         Templates templates = new Templates(new File(
                 System.getProperty("module.directory"),
                 "web/WEB-INF/templates"), binder);
+        noticePages(templates);
         Accounts accounts = new Accounts(scratch.database(), 259200);
         Works works = new Works(scratch.database(),
                                 new FileStore(scratch.root()), "1999.1");
@@ -945,7 +1000,49 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(151, names.size());
+        assertEquals(160, names.size());
+    }
+
+    /** 8: the pages are the ones meant. */
+    public void testThePagesNobodyDesignedShowIt() {
+        assert(text("notice, not found").indexOf("<h1>Not Found</h1>") > 0);
+        assert(text("notice, not found").indexOf(
+                "<p>There is nothing at this address.</p>") > 0);
+        assert(text("notice, wrong method").indexOf(
+                "<h1>Method Not Allowed</h1>") > 0);
+        // 8.1: the sentence is HTML already and is not escaped again.
+        assert(text("notice, elsewhere").indexOf("<p>The page you want is"
+                + " <a href=\"/works?a=1&amp;b=2\">here</a>.</p>") > 0);
+        assert(text("notice, fault").indexOf("please quote a1-7.</p>") > 0);
+        assert(text("notice, fault").indexOf("for the test") < 0);
+        assert(text("notice, too much").indexOf(
+                "<h1>Too Much Was Sent</h1>") > 0);
+        assert(text("notice, unreadable").indexOf("<h1>Bad Request</h1>")
+               > 0);
+        // 8.3
+        String more = "<a href=\"/sign-in\">sign in</a>";
+        assert(text("notice, not found").indexOf(more) > 0);
+        assert(text("apache, 404").indexOf(more) > 0);
+        assert(text("notice, fault").indexOf(more) < 0);
+        assert(text("apache, 403").indexOf(more) < 0);
+        // 8.4
+        assert(text("apache, 403").indexOf("<h1>Not Open to Readers</h1>")
+               > 0);
+        assert(text("apache, 404").indexOf("<h1>Not Found</h1>") > 0);
+        assert(text("apache, 500").indexOf("<h1>Not Answering Just Now</h1>")
+               > 0);
+        assert(text("apache, 500").indexOf("try again in a few minutes")
+               > 0);
+        // 8.2, 8.5
+        String meta = "<meta name=\"robots\" content=\"noindex\">";
+        for (int i = 0; i < names.size(); i++) {
+            String name = (String) names.get(i);
+            if (name.startsWith("notice, ") || name.startsWith("apache, ")) {
+                assert(name, text(name).indexOf(meta) > 0);
+                assert(name + " is " + text(name).length() + " long",
+                       text(name).length() > 512);
+            }
+        }
     }
 
     /** IDENT-1, 5.1, 6.1, 7: the pages are the ones meant. */

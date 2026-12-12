@@ -1,9 +1,14 @@
-head	1.10;
+head	1.11;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.11
+date	2026.12.12.19.59.16;	author miles;	state Exp;
+branches;
+next	1.10;
 
 1.10
 date	2026.12.12.18.47.46;	author miles;	state Exp;
@@ -60,16 +65,14 @@ desc
 @@
 
 
-1.10
+1.11
 log
-@What is not kept for ever (note doc/housekeeping.txt, HOUSE-1): the
-one list of what Open Press removes again and when.  Housekeeping
-removes registrations never confirmed, attempts to sign in and askings
-for a new password thirty days after they ran out or happened;
-etc/old-logs removes the day's logs older than so many days; the wiring
-has both and iterator-queue's DoneJobs, and cron runs them and the sweep
-of sessions each night after the copy and before PostgreSQL's own
-maintenance.
+@The pages nobody designed are in the house style (note STYLE-1,
+new section 8).  HouseNotice sets iterator-web's notices with the
+template site/notice.html, and the page for 404 says how to go on.  The
+pages Apache sends by itself, 403, 404 and the 500 it gives when Tomcat
+does not answer, are made from the same template by the install script
+and kept as files in /var/www/errors.
 @
 text
 @#!/bin/sh
@@ -92,7 +95,8 @@ text
 #     alone one that is there;
 #   brings the tables of the database up to date;
 #   puts the files Apache serves as they are (the style sheet) under
-#     its document root, /var/www;
+#     its document root, /var/www, and makes in /var/www/errors the
+#     pages Apache sends when it answers by itself (STYLE-1, 8.4);
 #   puts cron's instructions in /etc/cron.d/openpress;
 #   puts the program that removes the logs of days long past in
 #     /usr/local/lib/openpress/old-logs (HOUSE-1);
@@ -204,6 +208,15 @@ if [ -d /var/www ]; then
     cp -R $HERE/static/. /var/www/
     find /var/www -name CVS -type d -prune -exec rm -rf {} \;
     chmod -R a+rX /var/www/style
+    # The pages Apache sends when it answers by itself, which it is
+    # told of with ErrorDocument (note STYLE-1, 8.4).  They are made
+    # here, from the template of the application just installed, and
+    # are files so as to be there when Tomcat is not.
+    mkdir -p /var/www/errors
+    $JAVA -classpath $PLACE/webapp/WEB-INF/classes \
+        org.openpress.web.HouseNotice $PLACE/webapp/WEB-INF/templates \
+        /var/www/errors
+    chmod -R a+rX /var/www/errors
 fi
 
 # The night's copy of the database and the file store (note BACKUP-1),
@@ -263,6 +276,25 @@ done
 /etc/init.d/openpress-mail start >/dev/null
 /etc/init.d/openpress-typeset start >/dev/null
 echo "Open Press is installed in $PLACE/webapp"
+@
+
+
+1.10
+log
+@What is not kept for ever (note doc/housekeeping.txt, HOUSE-1): the
+one list of what Open Press removes again and when.  Housekeeping
+removes registrations never confirmed, attempts to sign in and askings
+for a new password thirty days after they ran out or happened;
+etc/old-logs removes the day's logs older than so many days; the wiring
+has both and iterator-queue's DoneJobs, and cron runs them and the sweep
+of sessions each night after the copy and before PostgreSQL's own
+maintenance.
+@
+text
+@d21 2
+a22 1
+#     its document root, /var/www;
+d134 9
 @
 
 
