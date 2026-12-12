@@ -3261,3 +3261,51 @@ search for "Hopper" finds her page under the earlier handle only.
 A shell note for the host: a removal written with a variable for the
 directory (`rm -f $D/*.jar`) is refused by the tool that runs commands;
 name the files in full.
+
+## 12 December 2026: identity, the decisions for the third note (IDENT-3)
+
+Four questions were put to the user by interest group and our
+recommendation was taken in each. The note is written
+(`openpress/doc/identity-3.txt`) and nothing of it is built.
+
+**Who may state that two records are one person.** Any editor of a work
+either stands in (the managing editor and the founder; against it the DBA
+and the charity's secretary, since an editor of one journal would be
+speaking of a person in another's articles); **an editor who edits a work
+of each, otherwise the press from the shell** (taken: the DBA's and the
+architect's rule that nobody joins what they do not edit, with no waiting
+state); the press only (the technical lead, the sysadmin and the library
+adviser; against it that every duplicate becomes a letter to two
+part-timers). Hindsight: wrong joins come from curators with wide reach
+and thin evidence.
+
+**Two accounts that are one human being.** Not joined in 1.0.0; **the
+holder proves it by signing in with both, both accounts stay, and
+sameness reaches the pages of people only** (taken); or the second
+account closed on confirmation (the architect and the DBA, to keep "a
+person has at most one account"; against it that a closed account may be
+a submitter's or an editor's, so every rule of who may act would have to
+follow sameness). Accepted knowingly: the rules that keep a submitter
+from editing or reviewing their own paper do not see through the join,
+which is no worse than two accounts nobody knows to be one.
+
+**Whether a statement can be taken back.** Never through the program, as
+the second note had it (the library adviser: a handle that redirected has
+been cited as such); **by a later statement of difference, the latest
+standing** (taken, and applied to the second note's joins too).
+Hindsight: every registry that joined records had to learn to part them.
+
+**Whose name heads the joined page.** The earliest record's alone; the
+joiner's choice; **one heading with the other names beneath** (taken: the
+library's heading and "see" references).
+
+Settled without asking, and written into the note. Sameness is a relation
+between two records followed from record to record, not a pointer from a
+record to a person, so three records can be one person and parting one
+statement leaves the others standing. An identification is kept against
+the record that was named, not against the person it was then, so that
+parting gives each record back what was said of it. The second note's
+table `op_same_person` is carried into the new one by the change and
+removed. The press names records by handle only, so it cannot part a
+record from a claimant who has no handle of their own; the editors can.
+Two authors of one article are never joined.

@@ -1,0 +1,228 @@
+Open Press                                                      Miles
+Note: IDENT-3                                            January 2000
+
+
+              Records That Are One Person, and That Are Not
+
+
+Status of this Note
+
+   This note says how two records of persons are stated to be one
+   person when neither was made by the other's claim, how one human
+   being who holds two accounts joins them, and how any such
+   statement is taken back.  It is the third of the notes on identity
+   and rests on the first two (IDENT-1, IDENT-2), one rule of the
+   second being replaced (section 10).  Comments to the author.
+
+1.  Purpose
+
+   The press keeps a record of a person and gives it a handle so that
+   what one human being has written can be found in one place.  Two
+   records of one human being defeat that, and they will be made: an
+   editor writes "a new person" for an author already recorded under
+   another spelling, and somebody who moved between universities
+   registers a second time from the new address.
+
+   A library meets the same thing in its catalogue and does not
+   destroy either entry.  It chooses one heading, and files under the
+   others a reference to it.  This note does likewise: nothing is
+   removed, a statement is added that the two are one person, every
+   handle goes on leading somewhere, and the names the person was
+   recorded under are shown beneath the one that heads the page.
+
+   A statement of that kind can be wrong, two people of one name
+   being the usual case, and a wrong one says in public that somebody
+   wrote what another wrote.  So it can be taken back, by a second
+   statement, and the first is kept.
+
+2.  Requirements Words
+
+   MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
+
+3.  One Person, Several Records
+
+   3.1.  A statement of sameness names two records and says they are
+         one person.  It carries its ground (section 3.2), who made
+         it, and when.  It is never changed or deleted.  It stands
+         until a statement of difference names it (section 7).
+
+   3.2.  The ground is one of: "claim", an editor's confirmation of
+         the claim of a record that has no account (IDENT-2, 6);
+         "holder", the confirmation by the holder of an account of
+         another holder's claim (section 5); "editor" (section 4);
+         "press" (section 6).
+
+   3.3.  Sameness is followed from record to record: if A and B are
+         one person and B and C are, all three are, for as long as
+         both statements stand.  The records so joined are called
+         here the records of one person.
+
+   3.4.  Of the records of one person, one heads the page.  If any of
+         them has an account it is the one with an account whose
+         handle is the earliest, a record with no handle counting
+         after those that have one; otherwise it is the record whose
+         handle is the earliest.  The person is shown under the name
+         of that record.  The other names they are recorded under,
+         where they differ, MUST be shown beneath it.
+
+   3.5.  The handle shown is the earliest of all their handles,
+         whichever record it was given to.  The address of any other
+         of them sends the reader on to it (IDENT-2, 6.3).
+
+   3.6.  An identification (IDENT-1, 4) is kept against the record
+         that was named when it was made, and is read as being of the
+         person that record now is.  So when two records are parted
+         each has again what was said of it.
+
+   3.7.  Two records identified with two names of one article are two
+         authors of it and MUST NOT be stated to be one person, by
+         anybody.  One person MUST NOT come to stand at two places of
+         a byline (IDENT-1, 4.4), whichever of their records is
+         named.
+
+   3.8.  Whether a person "is" the holder of an account, wherever the
+         first two notes ask it (the claim of a name, the objection),
+         is whether the account's record is among the records of that
+         person.
+
+4.  An Editor Joins Two Records
+
+   4.1.  An editor may state that two records are one person when
+         neither is, or is joined to, a record with an account, and
+         the editor is one of the editors of a work in which each of
+         them stands identified (IDENT-1, 4.2).  Nobody else may,
+         but the press (section 6).
+
+   4.2.  The editor names the second record by its handle.  It is
+         refused, with words for the editor: with no handle or one
+         never given; when the two are one person already; when
+         either has an account, the holder being the one to say so
+         (section 5); when the editor edits nothing the second is
+         identified with; and by 3.7.
+
+   4.3.  Nobody is told by letter: neither record has an address.
+
+5.  One Human Being With Two Accounts
+
+   5.1.  The holder of an account may claim a record that has an
+         account of its own, as they may one that has none (IDENT-2,
+         6.1), and under the same conditions.  This replaces the
+         refusal of the second note (section 10).
+
+   5.2.  The claim is answered by the holder of the account of the
+         record claimed, signed in with that account, and by nobody
+         else: no editor judges it.  That the same human being can
+         sign in with both is the whole of the evidence, and it is
+         better evidence than an editor has.
+
+   5.3.  The holder of the record claimed is told of the claim by
+         letter, which says who claims and where to answer, and that
+         to do nothing leaves the two apart.  The claimant is told
+         the answer (IDENT-2, 6.2).
+
+   5.4.  To confirm is to state that the two are one person, on the
+         ground "holder".  Both accounts remain in use.  The rules of
+         who may act on a paper (its submitter, the editors of the
+         work, its reviewers) look at the account that is signed in
+         and are not changed by this note; that one human being holds
+         two accounts was as true before they said so.
+
+   5.5.  Both names are then shown on one page (3.4).  The page on
+         which the claim is confirmed MUST say so.
+
+6.  The Press
+
+   6.1.  The press states that two records are one person from the
+         shell, naming each by its handle, where no editor may and
+         no holder will: commonly two records in journals that have
+         no editor in common.  It is refused, with words for the
+         shell, for a handle never given, for two that are one person
+         already, and by 3.7.  The statement has the ground "press"
+         and no person.
+
+   6.2.  The press takes back from the shell a statement that joins
+         the records two handles were given to, whatever its ground
+         (section 7).  It is refused when no statement that stands
+         names those two records.
+
+   6.3.  Each holder of an account among the records is told by
+         letter what the press has stated.
+
+7.  Stating That They Are Two People
+
+   7.1.  A statement of difference names one statement of sameness,
+         which from then on does not stand.  It carries who made it
+         and when, and is never changed or deleted.  There is one at
+         most of a statement of sameness.  The two records may be
+         stated to be one person again, by a new statement.
+
+   7.2.  It may be made by whoever could have made the statement it
+         names: for the ground "editor", an editor of a work in which
+         each of the two parts stands identified, the parts being the
+         records each side would be joined to without it; for
+         "claim", an editor of a work in which the part of the record
+         that was claimed stands identified, and not the claimant;
+         for "holder", the holder of an account among the records of
+         either part; and for any ground, the press (6.2).
+
+   7.3.  Each holder of an account among the records that were one
+         person is told by letter, but not the one who did it.
+
+   7.4.  From then on each part has its own page, heading and handle
+         as section 3 gives them, and the address of each handle
+         leads where it led before the two were joined, or to the
+         page of its part.  What was identified by naming a record
+         stays with that record (3.6); the page on which they are
+         parted SHOULD remind an editor to look at what was
+         identified while they were one.
+
+8.  Pages
+
+   8.1.  /people/PREFIX/NUMBER/same shows the statements of sameness
+         that stand among the records of the person, each with who
+         made it and on what ground, and with the means to state the
+         two to be different for a reader who may (7.2).  For an
+         editor who may join the record to another (4.1) it has a
+         field for the handle of the other.
+
+   8.2.  It is shown to the editors of any work in which one of the
+         records stands identified and to the holder of an account
+         among them.  A reader who is not signed in is sent to sign
+         in and back; anybody else is told there is no such page, as
+         is everybody for a person with no page (IDENT-1, 6.2).
+
+   8.3.  The page on which the editors identify the authors of a
+         work leads there from each name that is identified, and so
+         do the letters of sections 6 and 7.
+
+   8.4.  The page of the person (IDENT-1, 6) shows the other names
+         (3.4) and the other handles (3.5), and says where a holder
+         of another account claims it (5.1).
+
+9.  Tables
+
+   op_sameness holds the statements of sameness and op_difference the
+   statements of difference.  Neither is ever changed or deleted
+   from.  The statements the second note kept in op_same_person are
+   carried into op_sameness with the ground "claim" by the change
+   that makes it, and op_same_person is then removed: a table that
+   is read no longer and looks as if it were is a trap.
+
+10. What This Changes in the Second Note
+
+   IDENT-2, 6.1, let a person claim only a record that has no
+   account.  They may now claim any record (5.1); who answers
+   depends on whether it has one (5.2; IDENT-2, 6.2).  IDENT-2, 6.2,
+   said that a record is stated to be the same as one person at
+   most; it may now be joined to several records, which are then all
+   one person (3.3).  IDENT-2, 6.3, kept an identification made by
+   either handle against the one person; it is kept against the
+   record named (3.6), which reads the same until they are parted.
+
+11. Not Yet Covered
+
+   The press naming a record that has no handle.  Closing one of two
+   accounts.  Rules of who may act that see through two accounts
+   (5.4).  An objection, through the program, by a person who has no
+   account to what an editor or the press has stated of their record.
+   Finding likely pairs for the editors.

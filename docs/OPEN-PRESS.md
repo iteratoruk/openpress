@@ -732,6 +732,23 @@ which is the better evidence; taking a claim back; and joining two
 records neither or both of which have an account, which is the third
 note.
 
+Decided 12 December 2026 for the third note (the user's, on our
+recommendation in all four; `openpress/doc/identity-3.txt`, IDENT-3).
+Two records neither of which has an account are stated to be one person
+by **an editor who edits a work of each**, and otherwise by the press
+from the shell; not by any editor of either, and not by the press alone.
+One human being with **two accounts** joins them by proof: signed in with
+one they claim the other's record, and only the holder of that other
+account, signed in with it, confirms. Both accounts stay in use, and
+sameness reaches the pages of people and the bylines only: the rules of
+who may act on a paper go on looking at the account signed in. A
+statement of sameness **can be taken back** by a later statement that the
+two are different people, made by whoever could have joined them, and
+this holds for the joins of the second note too. The joined page is
+headed by **one name with the others beneath**, in the manner of a
+catalogue's heading and its references: the name of the record with an
+account where there is one, the earlier of two, and the earliest handle.
+
 **Mail.** All outgoing mail is queued and sent by Postfix. In this
 reconstruction mail is delivered locally only and never leaves the machine.
 Postfix's `master.cf` has no SMTP client, so no program on the machine can
