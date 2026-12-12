@@ -749,6 +749,32 @@ headed by **one name with the others beneath**, in the manner of a
 catalogue's heading and its references: the name of the record with an
 account where there is one, the earlier of two, and the earliest handle.
 
+Built the same day (change 23). Sameness is no longer a pointer from a
+record to a person but a **statement between two records**
+(`op_sameness`: the two, the ground `claim`, `holder`, `editor` or
+`press`, who and when), and a statement of difference (`op_difference`)
+names the statement it takes back; neither table is ever changed, and
+the second note's `op_same_person` was carried into the first by the
+change and removed. The records of a person are found by following the
+standing statements from record to record, in the program, since
+PostgreSQL 6.5 has no query that follows a chain; three records can be
+one person, and taking one statement back leaves the others standing. An
+identification is kept against the record that was named and read as the
+person that record now is, so parting gives each record back what was
+said of it. An editor joins and parts at `/people/PREFIX/NUMBER/same`,
+which the editors' page of authors leads to and which is shown to the
+editors of any work the person stands in and to the holders of accounts
+among the records. The holder of a second account claims a record that
+has an account at the address of the second note's claim; the letter
+goes to that account, an editor is not asked, and the holder confirms
+signed in with it. The press joins and parts from the shell by handle
+(`identities join H1 H2`, `identities part H1 H2`, through `Command`),
+its refusals in words for the shell. The holders of accounts among the
+records are written to when the press joins and when anybody parts.
+Left out: the press naming a record that has no handle, closing one of
+two accounts, an objection by a person without an account to what was
+stated of their record, and finding likely pairs for the editors.
+
 **Mail.** All outgoing mail is queued and sent by Postfix. In this
 reconstruction mail is delivered locally only and never leaves the machine.
 Postfix's `master.cf` has no SMTP client, so no program on the machine can

@@ -8,7 +8,16 @@ You told Open Press that the record it keeps of
 
 is you.
 
+#if letter.by == "holder"
 #if letter.outcome == "confirmed"
+The holder of its account has confirmed it.  Both names are now
+shown on one page, with what both are identified with, at
+
+${site}/people/${letter.person}
+#else
+The holder of its account has declined it.  The two stay apart.
+#end
+#elseif letter.outcome == "confirmed"
 The editors have confirmed it.  What that record is identified with
 is now listed with what you have written, at
 

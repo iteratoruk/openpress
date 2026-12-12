@@ -3309,3 +3309,111 @@ table `op_same_person` is carried into the new one by the change and
 removed. The press names records by handle only, so it cannot part a
 record from a claimant who has no handle of their own; the editors can.
 Two authors of one article are never joined.
+
+## 12 December 2026: records that are one person, and that are not (IDENT-3)
+
+The third note, change 23, built in three steps.
+
+**The storage, moved under green tests.** Sameness was a row of
+`op_same_person` pointing a record at a person. It is now a statement
+between two records in `op_sameness`, with its ground, and a statement of
+difference in `op_difference` names the statement it takes back. The
+change carries the old table's rows across (`insert ... select
+nextval(...)`, ground `claim`) and drops it, both inside the change's
+transaction, which 6.5 allows. `Records.members` follows the standing
+statements breadth-first from a record, in Java, because 6.5 has no query
+that follows a chain; it takes a statement number to leave out, which is
+how the two parts a statement holds together are found before it is taken
+back. `Records.canonical` heads the person by the record with an account
+whose handle is earliest, failing that by the earliest handle. An
+identification is now stored against the record that was named
+(`Identities.identify`), and everything that asked "is this attribution
+that person" asks `isOf`, which looks among the records. This step was a
+refactoring, not test-first: the six classes of identity (58 tests) were
+green before and after, and no test was written for it. The carrying of
+rows is exercised by the tests only on an empty table; it was proved on
+the installed database's one row at installation.
+
+**The domain, test-first.** `SamenessTest` (8 tests) against methods that
+did nothing: 6 failures and 2 errors, all eight red; two assertions of
+`RecordsTest` changed by the decision on two accounts were red with them.
+Green at the first run of the code. `Identities` gained `sameness`,
+`mayJoin`, `joinObjection`, `join`, `mayPart`, `part`, `maySeeSameness`
+and, for the shell, `join(handle, handle)` and `part(handle, handle)`.
+`Command` discards what a method returns and reports an
+`IllegalArgumentException` by its words, so the press's refusals are
+written for the shell and begin with a small letter.
+
+**The pages and letters, test-first.** `SamePersonPagesTest` (3 tests, a
+class of its own on `IdentityCase`'s fixture) 3 of 3 red against a page
+that answered 404; `LettersTest` red in 3 of 58. Not seen red: the house
+style test's four new pages (151). Four older assertions of
+`IdentityPagesTest` went red on the way: two because a line of the
+editors' page was needlessly rewritten, which was put back; two because
+the page of a record with an account now says where the holder of another
+account claims it, which the decision requires, and those two assertions
+were changed.
+
+Settled without asking. An editor is offered the field for another handle
+only when the record has no account among its records. The page of
+statements gives each statement its own button, and a statement of the
+press has none. The letter that says two records are parted gives the
+reader their own page and not the page of statements (the note's 8.3 was
+amended to say so). Nobody is written to when an editor joins or parts
+two records without accounts: there is nobody to write to.
+
+`scripts/provision.sh`: "built in 2601 seconds", installed, change 23
+applied, the check passed first time. In the installed database
+`op_sameness` holds the second note's statement (record 6, person 2,
+ground `claim`, claim 1, made by 4, its time kept) and `op_same_person`
+is gone; `/people/1999.2/0004` still leads to `/people/1999.2/0002`,
+which now also says "Also recorded as G. M. Hopper."
+
+Trial through Apache. Hannah Whitcombe identified the author of
+`1999.1/0006` anew as "R. J. Kellaway" (`1999.2/0005`) and of
+`1999.1/0004` as "Robert Kellaway of Oxford" (`1999.2/0006`); Kellaway's
+own page, with nothing left to it, was 404. The editors' page of authors
+linked the page of statements; a stranger was sent to sign in, Grace
+Hopper got 404, both editors got the page. Whitcombe was refused an empty
+handle, an unknown one, Kellaway's own ("the record of somebody who has
+an account"), and the record itself; then joined the two: the later
+handle redirected, the page had both names and both articles. Miles
+McCarthy, the other editor, took it back, and Whitcombe's second attempt
+at the same button was refused. The press, from the shell as `tomcat`,
+was refused an unknown handle and the parting of two records nothing
+joins, then joined each of the two records to Kellaway's: his page is
+back under `1999.2/0003` with both other names, both other handles lead
+to it, and he had a letter for each. Signed in, he is shown both
+statements "by the press" and no button.
+
+**A mistake in the trial.** A sixth line of that shell script, `identities
+join 1999.2/0003 1999.2/0002`, was put in expecting a refusal. Nothing in
+the note refuses the press two records that both have accounts, so for
+about a minute the installed database held Robert Kellaway and Grace
+Hopper to be one person: one page, headed by Hopper, with five names. It
+was taken back with `identities part 1999.2/0002 1999.2/0003` (statement
+5 and its difference stay in the tables; four letters about it are in
+`/var/mail/kept`), which is also how the press's parting came to be
+tried. It shows what that command can do with one mistyped handle, and it
+is put to the user as an open question whether the press should be
+refused two records with accounts.
+
+Two accounts. "Grace M. Hopper" registered at `G.M.Hopper@example.org`
+(password `the first compiler`) and confirmed. Hopper's page says where
+the holder of another account says so; Hopper herself is told the record
+is hers already; the second account claimed; Hopper had the letter;
+Whitcombe is shown no form to answer; Hopper was refused an answer that
+said neither, then confirmed. The page has "Also recorded as G. M.
+Hopper." and "Also recorded as Grace M. Hopper."; the second account is
+offered the button to take that statement back, Whitcombe only the
+button of the claim she confirmed, and Kellaway gets 404. After `rundig -a` a search
+for "Kellaway" finds `/people/1999.2/0003` and for "Hopper"
+`/people/1999.2/0002`, each once.
+
+**A fault the trial found.** The letter to the second account said "The
+editors have confirmed it." The job now carries `by` (`holder` or
+`editors`) and the template has words for each; red in `LettersTest` (2
+of 61) and `SamenessTest` (1 of 8) first. Because the working copy had
+changed, the whole build was run again before the commit
+(`scripts/forge-install`: "built in 2662 seconds", installed). A whole
+build is now 100 test classes.

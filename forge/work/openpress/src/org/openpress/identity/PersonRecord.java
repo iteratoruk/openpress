@@ -30,6 +30,8 @@ import java.util.List;
 public class PersonRecord {
 
     private List otherHandles = new ArrayList();
+    private List otherNames = new ArrayList();
+    private List members = new ArrayList();
     private int personNo;
     private String name;
     private String handle;
@@ -89,5 +91,35 @@ public class PersonRecord {
 
     public void setOtherHandles(List otherHandles) {
         this.otherHandles = otherHandles;
+    }
+
+    /**
+     * The other names the person is recorded under, each a String,
+     * where they differ from the one that heads (IDENT-3, 3.4).
+     */
+    public List getOtherNames() {
+        return otherNames;
+    }
+
+    public void setOtherNames(List otherNames) {
+        this.otherNames = otherNames;
+    }
+
+    /**
+     * The numbers of the records that are this one person, each an
+     * Integer (IDENT-3, 3.3).
+     */
+    public List getMembers() {
+        return members;
+    }
+
+    public void setMembers(List members) {
+        this.members = members;
+    }
+
+    /** Whether a record is one of those of this person (IDENT-3, 3.8). */
+    public boolean isOf(int personNo) {
+        return this.personNo == personNo
+               || members.contains(new Integer(personNo));
     }
 }

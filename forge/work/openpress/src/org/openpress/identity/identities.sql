@@ -32,15 +32,12 @@ select i.identification_no, i.work_no, i.revision_no, i.place,
  order by i.place;
 
 -- name: identification.articles
--- The published works with a place that is now identified with a
--- person or with a record stated to be that person (IDENT-2, 6.3),
--- the latest published first.  One the person has objected to is
--- left out until an editor has answered (IDENT-2, 5.2).
+-- The published works with a place that is now identified with one
+-- record, the latest published first.  One the person has objected
+-- to is left out until an editor has answered (IDENT-2, 5.2).
 select distinct a.work_no, a.published_at
   from op_identification i, op_article a
- where (i.person_no = :personNo
-        or i.person_no in (select s.record_no from op_same_person s
-                            where s.person_no = :personNo))
+ where i.person_no = :personNo
    and a.work_no = i.work_no
    and i.identification_no =
        (select max(j.identification_no) from op_identification j
@@ -177,35 +174,45 @@ insert into op_objection_outcome (objection_no, outcome, reason,
                                   answered_by, answered_at)
 values (:objectionNo, :outcome, :reason, :answeredBy, 'now'::datetime);
 
--- name: personRecord.handles
--- The handles that lead to a person: their own and those of the
--- records stated to be them, the earliest first.
-select h.person_no, h.handle, h.given_at
-  from op_person_handle h
- where h.person_no = :personNo
-    or h.person_no in (select s.record_no from op_same_person s
-                        where s.person_no = :personNo)
- order by h.given_at, h.handle;
+-- name: sameness.nextNumber
+select nextval('op_sameness_number') as statement_no;
 
--- name: samePerson.ofRecord
-select record_no, person_no, claim_no
-  from op_same_person
- where record_no = :recordNo;
+-- name: sameness.insert
+insert into op_sameness (statement_no, one_no, other_no, ground, claim_no,
+                         made_by, made_at)
+values (:statementNo, :oneNo, :otherNo, :ground, :claimNo, :madeBy,
+        'now'::datetime);
 
--- name: samePerson.insert
-insert into op_same_person (record_no, person_no, claim_no, made_by,
-                            made_at)
-values (:recordNo, :personNo, :claimNo, :answeredBy, 'now'::datetime);
+-- name: sameness.standing
+-- The statements that name a record and stand (IDENT-3, 3.1).
+select s.statement_no, s.one_no, s.other_no, s.ground, s.claim_no,
+       s.made_by, s.made_at
+  from op_sameness s
+ where (s.one_no = :oneNo or s.other_no = :oneNo)
+   and not exists (select 1 from op_difference d
+                    where d.statement_no = s.statement_no)
+ order by s.statement_no;
 
--- name: samePerson.together
--- The works in which a record and a person both stand identified.
-select i.work_no as record_no
+-- name: sameness.numbered
+-- One statement, if it stands.
+select s.statement_no, s.one_no, s.other_no, s.ground, s.claim_no,
+       s.made_by, s.made_at
+  from op_sameness s
+ where s.statement_no = :statementNo
+   and not exists (select 1 from op_difference d
+                    where d.statement_no = s.statement_no);
+
+-- name: difference.insert
+insert into op_difference (statement_no, made_by, made_at)
+values (:statementNo, :madeBy, 'now'::datetime);
+
+-- name: sameness.together
+-- The works in which two records both stand identified.
+select i.work_no
   from op_identification i, op_identification k
- where i.person_no = :recordNo
+ where i.person_no = :oneNo
+   and k.person_no = :otherNo
    and k.work_no = i.work_no
-   and (k.person_no = :personNo
-        or k.person_no in (select s.record_no from op_same_person s
-                            where s.person_no = :personNo))
    and i.identification_no =
        (select max(j.identification_no) from op_identification j
          where j.work_no = i.work_no and j.place = i.place)

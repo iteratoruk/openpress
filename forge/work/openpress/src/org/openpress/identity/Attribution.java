@@ -18,6 +18,9 @@
  */
 package org.openpress.identity;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * A name as it is written at a place in the byline of a published
  * article, with the person it is now identified with, if any (note
@@ -35,6 +38,7 @@ public class Attribution {
     private String name;
     private String affiliation;
     private Integer personNo;
+    private List persons = new ArrayList();
     private String personName;
     private String handle;
 
@@ -159,5 +163,27 @@ public class Attribution {
      */
     public boolean isShown() {
         return personNo != null && objection == null;
+    }
+
+    /**
+     * The numbers of the records of the person it is identified
+     * with, each an Integer; empty for nobody (IDENT-3, 3.3).
+     */
+    public List getPersons() {
+        return persons;
+    }
+
+    public void setPersons(List persons) {
+        this.persons = persons;
+    }
+
+    /**
+     * Whether it is identified with the person a record is one of
+     * (IDENT-3, 3.8).
+     */
+    public boolean isOf(int personNo) {
+        return this.personNo != null
+               && (this.personNo.intValue() == personNo
+                   || persons.contains(new Integer(personNo)));
     }
 }

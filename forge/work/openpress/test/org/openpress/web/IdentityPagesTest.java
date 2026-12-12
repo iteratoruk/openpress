@@ -705,9 +705,12 @@ public class IdentityPagesTest extends TestCase {
         identified("2", "new", "", "Alan N. Other");
         identified("1", "submitter", "", "");
         assertShows(person("0001"), "<a href=\"" + PERSON + "/claim\">");
-        // Miles McCarthy signs in, and his record is his.
+        // The record of Miles McCarthy has his account; only the
+        // holder of another account is led to claim it (IDENT-3,
+        // 5.1, 8.4).
         assertEquals(200, person("0002").getStatus());
-        assertHides(person("0002"), "/claim");
+        assertHides(person("0002"), "The editors made this record");
+        assertShows(person("0002"), "you hold another account");
     }
 
     /** IDENT-2, 6.1, 6.2, 6.4 */
@@ -761,7 +764,7 @@ public class IdentityPagesTest extends TestCase {
         // The page of the handle is now hers.
         page = person("0001");
         assertShows(page, "<h1>Eileen Power</h1>");
-        assertHides(page, "/claim");
+        assertHides(page, "The editors made this record");
         assertShows(work(null), "<a href=\"" + PERSON + "\">A. N. Other</a>");
     }
 

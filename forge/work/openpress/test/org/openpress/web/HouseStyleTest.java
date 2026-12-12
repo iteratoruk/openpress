@@ -596,6 +596,15 @@ public class HouseStyleTest extends TestCase {
         page("person", new ShowPerson(identities, templates).answer(
                 new Request("r", "GET", "/", fields(new String[] {
                     "prefix", "1999.2", "number", "0002" }))));
+        // What is stated of the records of a person (IDENT-3, 8):
+        // nothing yet, and the editor may join another to it.
+        SamePerson samePerson = new SamePerson(identities, accounts,
+                                               templates);
+        Request statements = new Request("r", "GET", "/",
+                fields(new String[] {
+                    "prefix", "1999.2", "number", "0002" }));
+        SignedIn.signIn(statements.beginSession(), grace);
+        page("same, none", samePerson.answer(statements));
         // The record the editor made is claimed by its person
         // (IDENT-2, 6).
         Account siobhan = JournalsTest.open(scratch, accounts,
@@ -617,6 +626,23 @@ public class HouseStyleTest extends TestCase {
                 identities.record("1999.2/0002"), true);
         page("person, joined", new ShowPerson(identities, templates).answer(
                 new Request("r", "GET", "/", ofRecord)));
+        page("same", samePerson.answer(statements));
+        // The holder of a second account says that the record of
+        // the first author is theirs too, and its holder is asked
+        // (IDENT-3, 5).
+        Account again = JournalsTest.open(scratch, accounts,
+                "A. A. <Lovelace>", "aal@example.ac.uk");
+        Map ofHolder = fields(new String[] {
+                "prefix", "1999.2", "number", "0001" });
+        Request claimingHeld = new Request("r", "GET", "/", ofHolder);
+        SignedIn.signIn(claimingHeld.beginSession(), again);
+        page("record claim, of an account",
+             claimRecord.answer(claimingHeld));
+        identities.claimRecord(again, identities.record("1999.2/0001"));
+        Request answeringHeld = new Request("r", "GET", "/", ofHolder);
+        SignedIn.signIn(answeringHeld.beginSession(), ada);
+        page("record claim, for its holder",
+             claimRecord.answer(answeringHeld));
         page("work, published, authors identified", showWork.answer(
                 new Request("r", "GET", "/", named)));
         page("issue", showIssue.answer(new Request("r", "GET", "/", atIssue)));
@@ -919,7 +945,7 @@ public class HouseStyleTest extends TestCase {
     }
 
     public void testThereAreAllThePages() {
-        assertEquals(147, names.size());
+        assertEquals(151, names.size());
     }
 
     /** IDENT-1, 5.1, 6.1, 7: the pages are the ones meant. */
@@ -943,6 +969,15 @@ public class HouseStyleTest extends TestCase {
         assert(text("claim, objected").indexOf("say that it is not you")
                >= 0);
         assert(text("person").indexOf("/people/1999.2/0002/claim") >= 0);
+        assert(text("same, none").indexOf("name=\"handle\"") >= 0);
+        assert(text("same").indexOf("value=\"They are two people\"") >= 0);
+        assert(text("person, joined").indexOf("<p>Also recorded as Siobhan"
+               + " O&#39;Brien &amp; &lt;Daughters&gt;.</p>") >= 0);
+        assert(text("record claim, of an account").indexOf(
+                "The holder of that account is written to") >= 0);
+        assert(text("record claim, for its holder").indexOf(
+                "A. A. &lt;Lovelace&gt; says that this record, which is"
+                + " yours,") >= 0);
         assert(text("record claim").indexOf("value=\"This record is me\"")
                >= 0);
         assert(text("record claim, made").indexOf("have yet to answer")

@@ -104,8 +104,7 @@ final class Objections {
         if (attribution == null) {
             return "This article has no author at that place.";
         }
-        if (attribution.getPersonNo() == null || attribution.getPersonNo()
-                .intValue() != account.getPersonNo()) {
+        if (!attribution.isOf(account.getPersonNo())) {
             return "You are not identified with this author.";
         }
         Objection made = of(session, attribution.getIdentificationNo());

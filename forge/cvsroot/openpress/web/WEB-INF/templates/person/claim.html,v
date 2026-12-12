@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.12.14.16.13;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.11.22.03.31;	author miles;	state Exp;
@@ -13,6 +18,107 @@ next	;
 
 desc
 @@
+
+
+1.2
+log
+@Records that are one person, and that are not (note doc/identity-3.txt,
+IDENT-3).  Sameness is now a statement between two records, with its
+ground, and a later statement of difference takes one back; change 23
+carries op_same_person into op_sameness and removes it.  The records of
+a person are found by following the statements that stand from record
+to record, and an identification is kept against the record that was
+named.  An editor who edits a work of each joins two records that have
+no account, and parts them, at /people/PREFIX/NUMBER/same.  The holder
+of a second account claims a record that has an account, and only its
+holder answers.  The press joins and parts from the shell by handle
+(identities join, identities part).  Letters records-joined and
+records-parted; the letter that answers a claim says who answered.
+The page of a person lists the other names it is recorded under.
+@
+text
+@<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Is ${record.name} you? - Open Press</title>
+<meta name="robots" content="noindex">
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Is ${record.name} you?</h1>
+
+#if held
+<p>Open Press keeps <a href="/people/${record.handle}">a record</a>,
+${record.handle}, of a person who has written what it publishes.
+That person has an account here.</p>
+#else
+<p>Open Press keeps <a href="/people/${record.handle}">a record</a>,
+${record.handle}, of a person who has written what it publishes.
+The editors made it without the person, who had no account here.</p>
+#end
+
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+#if form.refusals.answer
+<p><strong class="refusal">${form.refusals.answer}</strong></p>
+#end
+#if answering
+#if held
+<p>${claim.personName} says that this record, which is yours,
+and their own are one person.  If you hold both accounts, confirm it.
+Both names are then shown on one page, which lists what both are
+identified with.  Either account can take it back afterwards.  If you
+do not know of the other account, decline.</p>
+#else
+<p>${claim.personName} says that this record is them.
+To confirm it is to state that the two are one person: both handles
+then lead to one page, which lists what both are identified with.
+An editor can take it back afterwards.  They are told your answer,
+and not why.</p>
+#end
+
+<form method="post" action="/people/${record.handle}/claim">
+<div><input type="hidden" name="token" value="${form.token}"></div>
+
+<p><input type="radio" name="answer" id="confirm" value="confirm">
+<label for="confirm">It is the same person</label></p>
+
+<p><input type="radio" name="answer" id="decline" value="decline">
+<label for="decline">It is not, or I cannot tell</label></p>
+
+<p><input type="submit" value="Answer"></p>
+</form>
+#elseif why
+<p>${why}</p>
+#elseif held
+<p>If this is you as well, and you hold the account it belongs to,
+say so here.
+The holder of that account is written to, and must sign in with it to
+confirm: that one person can sign in with both is the proof.
+Both names are then shown on one page.</p>
+
+<form method="post" action="/people/${record.handle}/claim">
+<div><input type="hidden" name="token" value="${form.token}"></div>
+<p><input type="submit" value="This record is me"></p>
+</form>
+#else
+<p>If you are this person, say so here.  The editors are told, and
+you are written to when they have answered.  If they confirm it,
+what this record is identified with is listed with what you have
+written.</p>
+
+<form method="post" action="/people/${record.handle}/claim">
+<div><input type="hidden" name="token" value="${form.token}"></div>
+<p><input type="submit" value="This record is me"></p>
+</form>
+#end
+#include site/foot.html
+</body>
+</html>
+@
 
 
 1.1
@@ -33,60 +139,16 @@ The page of a record without an account says where it is claimed.  The
 house style test has 147 pages.
 @
 text
-@<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
-        "http://www.w3.org/TR/html4/strict.dtd">
-<html lang="en">
-<head>
-<title>Is ${record.name} you? - Open Press</title>
-<meta name="robots" content="noindex">
-#include site/head.html
-</head>
-<body>
-#include site/banner.html
-<h1>Is ${record.name} you?</h1>
-
-<p>Open Press keeps <a href="/people/${record.handle}">a record</a>,
+@d13 1
+d15 7
+a21 2
 ${record.handle}, of a person who has written what it publishes.  The
 editors made it without the person, who had no account here.</p>
-
-#if form.refusals.form
-<p><strong class="refusal">${form.refusals.form}</strong></p>
-#end
-#if form.refusals.answer
-<p><strong class="refusal">${form.refusals.answer}</strong></p>
-#end
-#if answering
-<p>${claim.personName} says that this record is them.
-To confirm it is to state that the two are one person: both handles
-then lead to one page, which lists what both are identified with.
+d30 7
+d40 3
+a42 2
 That cannot be taken back here.  They are told your answer, and not
 why.</p>
-
-<form method="post" action="/people/${record.handle}/claim">
-<div><input type="hidden" name="token" value="${form.token}"></div>
-
-<p><input type="radio" name="answer" id="confirm" value="confirm">
-<label for="confirm">It is the same person</label></p>
-
-<p><input type="radio" name="answer" id="decline" value="decline">
-<label for="decline">It is not, or I cannot tell</label></p>
-
-<p><input type="submit" value="Answer"></p>
-</form>
-#elseif why
-<p>${why}</p>
-#else
-<p>If you are this person, say so here.  The editors are told, and
-you are written to when they have answered.  If they confirm it,
-what this record is identified with is listed with what you have
-written.</p>
-
-<form method="post" action="/people/${record.handle}/claim">
-<div><input type="hidden" name="token" value="${form.token}"></div>
-<p><input type="submit" value="This record is me"></p>
-</form>
-#end
-#include site/foot.html
-</body>
-</html>
+d57 11
 @
+

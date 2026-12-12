@@ -67,7 +67,7 @@ public class RecordsTest extends IdentityCase {
                      identities.recordClaim(record).getPersonName());
         // Nothing is joined by it.
         assertEquals("Alan N. Other", identities.person(ALAN).getName());
-        assertEquals(0, rows("op_same_person"));
+        assertEquals(0, rows("op_sameness"));
         // The editors of the work the record is identified in are
         // told: Helen Cam, since its submitter is not one of them.
         assertEquals(1, letters().size());
@@ -89,9 +89,11 @@ public class RecordsTest extends IdentityCase {
         // The record of somebody who signs in is theirs.
         PersonRecord ofMiles = identities.record("1999.2/0002");
         assert(!identities.isUnclaimed(ofMiles));
-        assertEquals("This is the record of somebody who has an account of"
-                     + " their own.",
-                     identities.recordClaimObjection(eileen, ofMiles));
+        // She may still say it is her, and he would answer (IDENT-3,
+        // 5.1, 5.2).
+        assert(identities.recordClaimObjection(eileen, ofMiles) == null);
+        assertEquals("This record is yours already.",
+                     identities.recordClaimObjection(miles, ofMiles));
         // He and the record are two authors of one article.
         assertEquals("You and this record are both authors of one"
                      + " article.",
@@ -129,7 +131,7 @@ public class RecordsTest extends IdentityCase {
                                                             true);
         assertNotNull(answered);
         assertEquals("confirmed", answered.getOutcome());
-        assertEquals(1, rows("op_same_person"));
+        assertEquals(1, rows("op_sameness"));
         // Both handles lead to the one person, by the earlier,
         PersonRecord one = identities.person(ALAN);
         assertEquals(eileen.getPersonNo(), one.getPersonNo());
@@ -150,8 +152,8 @@ public class RecordsTest extends IdentityCase {
         // The record is still the record the handle was given to.
         assertEquals("Alan N. Other", identities.record(ALAN).getName());
         assert(!identities.isUnclaimed(identities.record(ALAN)));
-        assertEquals("This record is joined to a person already.",
-                     identities.recordClaimObjection(helen, record));
+        assertEquals("This record is yours already.",
+                     identities.recordClaimObjection(eileen, record));
         assert(identities.recordClaim(record) == null);
         // The claimant is told.
         assertEquals(1, letters().size());
@@ -190,7 +192,7 @@ public class RecordsTest extends IdentityCase {
         RecordClaim answered = identities.answerRecordClaim(helen, record,
                                                             false);
         assertEquals("declined", answered.getOutcome());
-        assertEquals(0, rows("op_same_person"));
+        assertEquals(0, rows("op_sameness"));
         assertEquals("Alan N. Other", identities.person(ALAN).getName());
         assert(identities.isUnclaimed(record));
         assertEquals(1, letters().size());
@@ -222,7 +224,7 @@ public class RecordsTest extends IdentityCase {
             identities.answerRecordClaim(helen, record, true);
             fail("joined all the same");
         } catch (IllegalArgumentException e) {
-            assertEquals(0, rows("op_same_person"));
+            assertEquals(0, rows("op_sameness"));
             assertEquals(0, rows("op_record_claim_outcome"));
         }
     }
@@ -233,7 +235,7 @@ public class RecordsTest extends IdentityCase {
         identities.claimRecord(eileen, record);
         identities.answerRecordClaim(helen, record, true);
         assertNeverChanged("op_record_claim");
-        assertNeverChanged("op_same_person");
+        assertNeverChanged("op_sameness");
         try {
             scratch.run("delete from op_record_claim_outcome");
             fail("deleted");

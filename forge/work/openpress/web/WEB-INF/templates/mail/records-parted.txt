@@ -1,0 +1,22 @@
+Subject: Two records of Open Press are no longer one person
+
+Dear ${letter.name},
+
+Open Press had stated that the records it keeps of
+
+    ${letter.first}
+    ${letter.second}
+
+are one person.  That has been taken back: they are now held to be
+two people.  One of them is yours, or was joined to yours.
+
+#if letter.person
+Your own page is
+
+${site}/people/${letter.person}
+
+#end
+If that is wrong, please write to the editors or to the press.
+
+Open Press
+${site}

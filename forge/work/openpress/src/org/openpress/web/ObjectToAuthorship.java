@@ -81,8 +81,7 @@ public class ObjectToAuthorship implements Action {
             return SignedIn.signInFirst(request, request.getPath());
         }
         // Only the person it is identified with is shown anything.
-        if (attribution.getPersonNo() == null || attribution.getPersonNo()
-                .intValue() != account.getPersonNo()) {
+        if (!attribution.isOf(account.getPersonNo())) {
             return Response.notFound();
         }
         Objection made = identities.objectionAt(work, place);

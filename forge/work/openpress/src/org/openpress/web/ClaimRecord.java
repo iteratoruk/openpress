@@ -103,6 +103,9 @@ public class ClaimRecord implements Action {
         }
         Map values = new HashMap();
         values.put("record", record);
+        // A record with an account is answered for by its holder
+        // (IDENT-3, 5.2).
+        values.put("held", new Boolean(!identities.isUnclaimed(record)));
         values.put("claim", waiting);
         values.put("answering", new Boolean(answering));
         values.put("why", why);

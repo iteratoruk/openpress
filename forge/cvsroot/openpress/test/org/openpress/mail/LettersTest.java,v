@@ -1,9 +1,14 @@
-head	1.19;
+head	1.20;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.20
+date	2026.12.12.14.16.13;	author miles;	state Exp;
+branches;
+next	1.19;
 
 1.19
 date	2026.12.11.22.03.31;	author miles;	state Exp;
@@ -105,22 +110,21 @@ desc
 @@
 
 
-1.19
+1.20
 log
-@The claim of a person that a record made without them is themselves
-(note IDENT-2, section 6).  Whoever holds an account says so at
-/people/PREFIX/NUMBER/claim of a record that has no account, unless a
-claim of it waits, theirs was declined before, or they and the record
-are two authors of one article.  An editor of any work in which the
-record stands identified answers at the same address, but not their own
-claim.  To confirm is to state that the two are one person (table
-op_same_person): every look-up of a person follows the statement, the
-page lists what both were identified with under the earliest handle, and
-the address of the later handle sends the reader on to it.  The editors
-are told of the claim and the claimant of the answer.  Tables
-op_record_claim, op_record_claim_outcome and op_same_person (change 22).
-The page of a record without an account says where it is claimed.  The
-house style test has 147 pages.
+@Records that are one person, and that are not (note doc/identity-3.txt,
+IDENT-3).  Sameness is now a statement between two records, with its
+ground, and a later statement of difference takes one back; change 23
+carries op_same_person into op_sameness and removes it.  The records of
+a person are found by following the statements that stand from record
+to record, and an identification is kept against the record that was
+named.  An editor who edits a work of each joins two records that have
+no account, and parts them, at /people/PREFIX/NUMBER/same.  The holder
+of a second account claims a record that has an account, and only its
+holder answers.  The press joins and parts from the shell by handle
+(identities join, identities part).  Letters records-joined and
+records-parted; the letter that answers a claim says who answered.
+The page of a person lists the other names it is recorded under.
 @
 text
 @/*
@@ -1392,7 +1396,160 @@ public class LettersTest extends TestCase {
         assert(text, text.indexOf("/people/") < 0);
         assertReadsWellInPine(letter);
     }
+
+    private Job answeredByItsHolder(String outcome) {
+        Map body = new HashMap();
+        body.put("message", "record-claim-answered");
+        body.put("to", "eep@@example.org");
+        body.put("name", "E. E. Power");
+        body.put("outcome", outcome);
+        body.put("by", "holder");
+        body.put("record", "Eileen Power");
+        if ("confirmed".equals(outcome)) {
+            body.put("person", "1999.2/0001");
+        }
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** IDENT-3, 5.2: it was the holder who answered, not the editors. */
+    public void testAClaimantIsToldTheHolderOfTheRecordConfirmed()
+            throws Exception {
+        Message letter = letter(answeredByItsHolder("confirmed"));
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear E. E. Power,") >= 0);
+        assert(text, hasLine(text, "    Eileen Power"));
+        assert(text, text.indexOf("The holder of its account has confirmed"
+                                  + " it.") >= 0);
+        assert(text, text.indexOf("editors") < 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/people/1999.2/0001"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** IDENT-3, 5.2 */
+    public void testAClaimantIsToldTheHolderOfTheRecordDeclined()
+            throws Exception {
+        Message letter = letter(answeredByItsHolder("declined"));
+        String text = letter.getText();
+        assert(text, text.indexOf("The holder of its account has declined"
+                                  + " it.") >= 0);
+        assert(text, text.indexOf("editors") < 0);
+        assert(text, text.indexOf("/people/") < 0);
+        assertReadsWellInPine(letter);
+    }
+
+    private Job ofTwoRecords(String kind, String person) {
+        Map body = new HashMap();
+        body.put("message", kind);
+        body.put("to", "Miles.McCarthy@@example.ac.uk");
+        body.put("name", "Miles McCarthy");
+        body.put("first", "Miles McCarthy");
+        body.put("second", "M. J. McCarthy");
+        if (person != null) {
+            body.put("person", person);
+        }
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** IDENT-3, 5.3 */
+    public void testTheHolderOfARecordIsToldThatSomebodyClaimsIt()
+            throws Exception {
+        Job job = aboutARecord("record-claimed",
+                "Eileen.Power@@example.ac.uk", "Eileen Power", null);
+        Map body = new HashMap();
+        body.put("message", "record-claimed");
+        body.put("to", "Eileen.Power@@example.ac.uk");
+        body.put("name", "Eileen Power");
+        body.put("claimant", "E. E. Power");
+        body.put("record", "Eileen Power");
+        body.put("person", "1999.2/0001");
+        body.put("yours", "yes");
+        job.writeBody(body);
+        Message letter = letter(job);
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Eileen Power,") >= 0);
+        assert(text, hasLine(text, "E. E. Power"));
+        assert(text, text.indexOf("That record is yours") >= 0);
+        assert(text, text.indexOf("sign in with") >= 0);
+        assert(text, text.indexOf("Both names are then shown") >= 0);
+        assert(text, text.indexOf("The editors made") < 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/people/1999.2/0001/claim"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** IDENT-3, 6.3 */
+    public void testAHolderIsToldThatThePressJoinedTheirRecord()
+            throws Exception {
+        Message letter = letter(ofTwoRecords("records-joined",
+                                             "1999.2/0002"));
+        assertEquals("Two records of Open Press are stated to be one person",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Miles McCarthy,") >= 0);
+        assert(text, hasLine(text, "    Miles McCarthy"));
+        assert(text, hasLine(text, "    M. J. McCarthy"));
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/people/1999.2/0002"));
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/people/1999.2/0002/same"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** IDENT-3, 7.3 */
+    public void testAHolderIsToldThatTwoRecordsAreParted()
+            throws Exception {
+        Message letter = letter(ofTwoRecords("records-parted",
+                                             "1999.2/0003"));
+        assertEquals("Two records of Open Press are no longer one person",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, hasLine(text, "    Miles McCarthy"));
+        assert(text, hasLine(text, "    M. J. McCarthy"));
+        assert(text, text.indexOf("two people") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/people/1999.2/0003"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** IDENT-3, 7.3: no address for whoever has no page of their own. */
+    public void testAHolderWithoutAPageIsToldThatTwoRecordsAreParted()
+            throws Exception {
+        Message letter = letter(ofTwoRecords("records-parted", null));
+        assert(letter.getText(), hasLine(letter.getText(),
+                                         "    M. J. McCarthy"));
+        assert(letter.getText(), letter.getText().indexOf("/people/") < 0);
+        assertReadsWellInPine(letter);
+    }
 }
+@
+
+
+1.19
+log
+@The claim of a person that a record made without them is themselves
+(note IDENT-2, section 6).  Whoever holds an account says so at
+/people/PREFIX/NUMBER/claim of a record that has no account, unless a
+claim of it waits, theirs was declined before, or they and the record
+are two authors of one article.  An editor of any work in which the
+record stands identified answers at the same address, but not their own
+claim.  To confirm is to state that the two are one person (table
+op_same_person): every look-up of a person follows the statement, the
+page lists what both were identified with under the earliest handle, and
+the address of the later handle sends the reader on to it.  The editors
+are told of the claim and the claimant of the answer.  Tables
+op_record_claim, op_record_claim_outcome and op_same_person (change 22).
+The page of a record without an account says where it is claimed.  The
+house style test has 147 pages.
+@
+text
+@d1270 131
 @
 
 

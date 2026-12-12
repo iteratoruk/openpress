@@ -178,29 +178,33 @@ public class Identities {
                                                            held.getWorkNo());
                 Attribution attribution = at(
                         attributions(session, held.getWorkNo()), place);
-                PersonRecord person = null;
+                // It is kept against the record that is named, and
+                // read as the person that record is (IDENT-3, 3.6).
+                Integer named = null;
                 if (SUBMITTER.equals(who)) {
-                    person = withHandle(session, submission.getPersonNo());
+                    named = new Integer(submission.getPersonNo());
                 } else if (HANDLE.equals(who)) {
-                    person = byHandle(session, handle.trim());
+                    named = new Integer(Records.raw(session,
+                            handle.trim()).getPersonNo());
                 } else if (CLAIMANT.equals(who)) {
-                    person = withHandle(session,
+                    named = new Integer(
                             attribution.getClaim().getPersonNo());
                 } else if (NEW.equals(who)) {
                     Person made = (Person) session.queryOne(
                             "person.nextNumber", null, Person.class);
                     made.setName(name.trim());
                     session.update("person.insert", made);
-                    person = withHandle(session, made.getPersonNo());
+                    named = new Integer(made.getPersonNo());
                 }
+                PersonRecord person = named == null ? null
+                        : withHandle(session, named.intValue());
                 Identification made = (Identification) session.queryOne(
                         "identification.nextNumber", null,
                         Identification.class);
                 made.setWorkNo(attribution.getWorkNo());
                 made.setRevisionNo(attribution.getRevisionNo());
                 made.setPlace(attribution.getPlace());
-                made.setPersonNo(person == null ? null
-                        : new Integer(person.getPersonNo()));
+                made.setPersonNo(named);
                 made.setMadeBy(editor.getPersonNo());
                 session.update("identification.insert", made);
                 // A claim that waited on the name is answered by
@@ -219,7 +223,7 @@ public class Identities {
                 // Whoever has an account is told, unless it is their
                 // own doing (4.7).
                 if (person != null && !confirmed
-                        && person.getPersonNo() != editor.getPersonNo()) {
+                        && !person.isOf(editor.getPersonNo())) {
                     Account theirs = (Account) session.queryOne(
                             "identification.account", person, Account.class);
                     if (theirs != null) {
@@ -637,6 +641,168 @@ public class Identities {
         });
     }
 
+    /**
+     * The statements of sameness that stand among the records of a
+     * person, each a Sameness with the names and handles of its two
+     * records, the earliest first (IDENT-3, 3.1, 8.1).
+     */
+    public List sameness(final PersonRecord person) {
+        return (List) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                return Records.standing(session, Records.members(session,
+                        person.getPersonNo()));
+            }
+        });
+    }
+
+    /**
+     * Whether the holder of an account is shown the statements of
+     * sameness among the records of a person: an editor of a work
+     * in which one of them stands identified, or the holder of an
+     * account among them (IDENT-3, 8.2).
+     */
+    public boolean maySeeSameness(final Account account,
+                                  final PersonRecord record) {
+        Boolean may = (Boolean) database.transact(
+                new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                return new Boolean(Records.maySee(session, account,
+                                                  record));
+            }
+        });
+        return may.booleanValue();
+    }
+
+    /**
+     * Whether the holder of an account may state that a record is
+     * one person with another: neither it nor any record it is
+     * joined to has an account, and they are an editor of a work it
+     * stands identified in (IDENT-3, 4.1).
+     */
+    public boolean mayJoin(final Account account,
+                           final PersonRecord record) {
+        Boolean may = (Boolean) database.transact(
+                new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                return new Boolean(Records.mayJoin(session, account,
+                                                   record));
+            }
+        });
+        return may.booleanValue();
+    }
+
+    /**
+     * Why an editor may not state that a record and the record of a
+     * handle are one person, in words for them; null if they may
+     * (IDENT-3, 4.2).
+     */
+    public String joinObjection(final Account editor,
+                                final PersonRecord record,
+                                final String handle) {
+        return (String) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                return Records.joinObjection(session, editor, record,
+                                             handle);
+            }
+        });
+    }
+
+    /**
+     * States for an editor that a record and the record of a handle
+     * are one person (IDENT-3, 4).
+     *
+     * @return the statement; null, with nothing stored, if they may
+     *         not join this record to any
+     * @exception IllegalArgumentException if it will not do (4.2)
+     */
+    public Sameness join(final Account editor, final PersonRecord record,
+                         final String handle) {
+        return (Sameness) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                if (!Records.mayJoin(session, editor, record)) {
+                    return null;
+                }
+                String objection = Records.joinObjection(session, editor,
+                                                         record, handle);
+                if (objection != null) {
+                    throw new IllegalArgumentException(objection);
+                }
+                return Records.state(session, record.getPersonNo(),
+                        Records.raw(session, handle.trim()).getPersonNo(),
+                        Records.EDITOR, null,
+                        new Integer(editor.getPersonNo()));
+            }
+        });
+    }
+
+    /**
+     * Whether the holder of an account may state that the two
+     * records of a statement of sameness are two people: whoever
+     * could have made the statement (IDENT-3, 7.2).
+     */
+    public boolean mayPart(final Account account, final int statementNo) {
+        Boolean may = (Boolean) database.transact(
+                new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                return new Boolean(Records.mayPart(session, account,
+                        Records.standing(session, statementNo)));
+            }
+        });
+        return may.booleanValue();
+    }
+
+    /**
+     * States that the two records of a statement of sameness are
+     * two people, and tells whoever has an account among them
+     * (IDENT-3, 7).
+     *
+     * @return the statement that stands no longer; null, with
+     *         nothing stored, if it does not stand or they may not
+     */
+    public Sameness part(final Account account, final int statementNo) {
+        return (Sameness) database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                Sameness same = Records.standing(session, statementNo);
+                if (!Records.mayPart(session, account, same)) {
+                    return null;
+                }
+                return Records.part(session, mail, account, same);
+            }
+        });
+    }
+
+    /**
+     * For the press, from the shell: states that the records two
+     * handles were given to are one person (IDENT-3, 6.1).
+     *
+     * @exception IllegalArgumentException with words for the shell
+     *            if it is refused
+     */
+    public void join(final String handle, final String other) {
+        database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                return Records.joinForPress(session, mail, handle, other);
+            }
+        });
+    }
+
+    /**
+     * For the press, from the shell: states that the records two
+     * handles were given to are two people, whoever said they were
+     * one (IDENT-3, 6.2).
+     *
+     * @exception IllegalArgumentException with words for the shell
+     *            if no statement that stands names the two
+     */
+    public void part(final String handle, final String other) {
+        database.transact(new com.iterator.sql.Work() {
+            public Object run(DatabaseSession session) {
+                Records.partForPress(session, mail, handle, other);
+                return null;
+            }
+        });
+    }
+
     /** The person of a handle; null if the handle was never given. */
     public PersonRecord person(final String handle) {
         if (handle == null) {
@@ -658,8 +824,8 @@ public class Identities {
     public List articlesOf(final PersonRecord person) {
         return (List) database.transact(new com.iterator.sql.Work() {
             public Object run(DatabaseSession session) {
-                List found = session.query("identification.articles", person,
-                                           Article.class);
+                List found = Records.articles(session,
+                        Records.members(session, person.getPersonNo()));
                 List articles = new ArrayList();
                 for (int i = 0; i < found.size(); i++) {
                     articles.add(Publications.ofWork(session,
@@ -701,6 +867,7 @@ public class Identities {
             PersonRecord person = Records.canonical(session,
                     made.getPersonNo().intValue());
             attribution.setPersonNo(new Integer(person.getPersonNo()));
+            attribution.setPersons(person.getMembers());
             attribution.setPersonName(person.getName());
             attribution.setHandle(person.getHandle());
         }
@@ -764,7 +931,7 @@ public class Identities {
         if (personNo != null) {
             for (int i = 0; i < attributions.size(); i++) {
                 Attribution other = (Attribution) attributions.get(i);
-                if (!personNo.equals(other.getPersonNo())) {
+                if (!other.isOf(personNo.intValue())) {
                     continue;
                 }
                 objections.put("who", other == attribution

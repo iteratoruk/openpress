@@ -1,10 +1,15 @@
-head	1.24;
+head	1.25;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.25
+date	2026.12.12.14.16.13;	author miles;	state Exp;
+branches;
+next	1.24;
 
 1.24
 date	2026.12.11.22.03.31;	author miles;	state Exp;
@@ -137,22 +142,21 @@ desc
 @@
 
 
-1.24
+1.25
 log
-@The claim of a person that a record made without them is themselves
-(note IDENT-2, section 6).  Whoever holds an account says so at
-/people/PREFIX/NUMBER/claim of a record that has no account, unless a
-claim of it waits, theirs was declined before, or they and the record
-are two authors of one article.  An editor of any work in which the
-record stands identified answers at the same address, but not their own
-claim.  To confirm is to state that the two are one person (table
-op_same_person): every look-up of a person follows the statement, the
-page lists what both were identified with under the earliest handle, and
-the address of the later handle sends the reader on to it.  The editors
-are told of the claim and the claimant of the answer.  Tables
-op_record_claim, op_record_claim_outcome and op_same_person (change 22).
-The page of a record without an account says where it is claimed.  The
-house style test has 147 pages.
+@Records that are one person, and that are not (note doc/identity-3.txt,
+IDENT-3).  Sameness is now a statement between two records, with its
+ground, and a later statement of difference takes one back; change 23
+carries op_same_person into op_sameness and removes it.  The records of
+a person are found by following the statements that stand from record
+to record, and an identification is kept against the record that was
+named.  An editor who edits a work of each joins two records that have
+no account, and parts them, at /people/PREFIX/NUMBER/same.  The holder
+of a second account claims a record that has an account, and only its
+holder answers.  The press joins and parts from the shell by handle
+(identities join, identities part).  Letters records-joined and
+records-parted; the letter that answers a claim says who answered.
+The page of a person lists the other names it is recorded under.
 @
 text
 @/*
@@ -222,6 +226,7 @@ public class Scratch {
         "op_proposal", "op_claim", "op_claim_outcome",
         "op_objection", "op_objection_outcome",
         "op_record_claim", "op_record_claim_outcome", "op_same_person",
+        "op_sameness", "op_difference",
         "op_refusal", "job", "schema_change"
     };
 
@@ -235,7 +240,7 @@ public class Scratch {
         "op_assertion_number", "op_issue_number",
         "op_person_handle_number", "op_identification_number",
         "op_proposal_number", "op_claim_number", "op_objection_number",
-        "op_record_claim_number",
+        "op_record_claim_number", "op_sameness_number",
         "job_sequence_seq"
     };
 
@@ -384,6 +389,31 @@ public class Scratch {
         }
     }
 }
+@
+
+
+1.24
+log
+@The claim of a person that a record made without them is themselves
+(note IDENT-2, section 6).  Whoever holds an account says so at
+/people/PREFIX/NUMBER/claim of a record that has no account, unless a
+claim of it waits, theirs was declined before, or they and the record
+are two authors of one article.  An editor of any work in which the
+record stands identified answers at the same address, but not their own
+claim.  To confirm is to state that the two are one person (table
+op_same_person): every look-up of a person follows the statement, the
+page lists what both were identified with under the earliest handle, and
+the address of the later handle sends the reader on to it.  The editors
+are told of the claim and the claimant of the answer.  Tables
+op_record_claim, op_record_claim_outcome and op_same_person (change 22).
+The page of a record without an account says where it is claimed.  The
+house style test has 147 pages.
+@
+text
+@d68 1
+d82 1
+a82 1
+        "op_record_claim_number",
 @
 
 

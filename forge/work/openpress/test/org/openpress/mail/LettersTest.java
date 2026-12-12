@@ -1267,4 +1267,135 @@ public class LettersTest extends TestCase {
         assert(text, text.indexOf("/people/") < 0);
         assertReadsWellInPine(letter);
     }
+
+    private Job answeredByItsHolder(String outcome) {
+        Map body = new HashMap();
+        body.put("message", "record-claim-answered");
+        body.put("to", "eep@example.org");
+        body.put("name", "E. E. Power");
+        body.put("outcome", outcome);
+        body.put("by", "holder");
+        body.put("record", "Eileen Power");
+        if ("confirmed".equals(outcome)) {
+            body.put("person", "1999.2/0001");
+        }
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** IDENT-3, 5.2: it was the holder who answered, not the editors. */
+    public void testAClaimantIsToldTheHolderOfTheRecordConfirmed()
+            throws Exception {
+        Message letter = letter(answeredByItsHolder("confirmed"));
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear E. E. Power,") >= 0);
+        assert(text, hasLine(text, "    Eileen Power"));
+        assert(text, text.indexOf("The holder of its account has confirmed"
+                                  + " it.") >= 0);
+        assert(text, text.indexOf("editors") < 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/people/1999.2/0001"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** IDENT-3, 5.2 */
+    public void testAClaimantIsToldTheHolderOfTheRecordDeclined()
+            throws Exception {
+        Message letter = letter(answeredByItsHolder("declined"));
+        String text = letter.getText();
+        assert(text, text.indexOf("The holder of its account has declined"
+                                  + " it.") >= 0);
+        assert(text, text.indexOf("editors") < 0);
+        assert(text, text.indexOf("/people/") < 0);
+        assertReadsWellInPine(letter);
+    }
+
+    private Job ofTwoRecords(String kind, String person) {
+        Map body = new HashMap();
+        body.put("message", kind);
+        body.put("to", "Miles.McCarthy@example.ac.uk");
+        body.put("name", "Miles McCarthy");
+        body.put("first", "Miles McCarthy");
+        body.put("second", "M. J. McCarthy");
+        if (person != null) {
+            body.put("person", person);
+        }
+        Job job = new Job();
+        job.setQueue("mail");
+        job.writeBody(body);
+        return job;
+    }
+
+    /** IDENT-3, 5.3 */
+    public void testTheHolderOfARecordIsToldThatSomebodyClaimsIt()
+            throws Exception {
+        Job job = aboutARecord("record-claimed",
+                "Eileen.Power@example.ac.uk", "Eileen Power", null);
+        Map body = new HashMap();
+        body.put("message", "record-claimed");
+        body.put("to", "Eileen.Power@example.ac.uk");
+        body.put("name", "Eileen Power");
+        body.put("claimant", "E. E. Power");
+        body.put("record", "Eileen Power");
+        body.put("person", "1999.2/0001");
+        body.put("yours", "yes");
+        job.writeBody(body);
+        Message letter = letter(job);
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Eileen Power,") >= 0);
+        assert(text, hasLine(text, "E. E. Power"));
+        assert(text, text.indexOf("That record is yours") >= 0);
+        assert(text, text.indexOf("sign in with") >= 0);
+        assert(text, text.indexOf("Both names are then shown") >= 0);
+        assert(text, text.indexOf("The editors made") < 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/people/1999.2/0001/claim"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** IDENT-3, 6.3 */
+    public void testAHolderIsToldThatThePressJoinedTheirRecord()
+            throws Exception {
+        Message letter = letter(ofTwoRecords("records-joined",
+                                             "1999.2/0002"));
+        assertEquals("Two records of Open Press are stated to be one person",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, text.indexOf("Dear Miles McCarthy,") >= 0);
+        assert(text, hasLine(text, "    Miles McCarthy"));
+        assert(text, hasLine(text, "    M. J. McCarthy"));
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/people/1999.2/0002"));
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/people/1999.2/0002/same"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** IDENT-3, 7.3 */
+    public void testAHolderIsToldThatTwoRecordsAreParted()
+            throws Exception {
+        Message letter = letter(ofTwoRecords("records-parted",
+                                             "1999.2/0003"));
+        assertEquals("Two records of Open Press are no longer one person",
+                     letter.getSubject());
+        String text = letter.getText();
+        assert(text, hasLine(text, "    Miles McCarthy"));
+        assert(text, hasLine(text, "    M. J. McCarthy"));
+        assert(text, text.indexOf("two people") >= 0);
+        assert(text, hasLine(text, "http://www.openpress.example.org"
+                                   + "/people/1999.2/0003"));
+        assertReadsWellInPine(letter);
+    }
+
+    /** IDENT-3, 7.3: no address for whoever has no page of their own. */
+    public void testAHolderWithoutAPageIsToldThatTwoRecordsAreParted()
+            throws Exception {
+        Message letter = letter(ofTwoRecords("records-parted", null));
+        assert(letter.getText(), hasLine(letter.getText(),
+                                         "    M. J. McCarthy"));
+        assert(letter.getText(), letter.getText().indexOf("/people/") < 0);
+        assertReadsWellInPine(letter);
+    }
 }

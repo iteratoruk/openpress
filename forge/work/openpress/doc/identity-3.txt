@@ -118,7 +118,8 @@ Status of this Note
    5.3.  The holder of the record claimed is told of the claim by
          letter, which says who claims and where to answer, and that
          to do nothing leaves the two apart.  The claimant is told
-         the answer (IDENT-2, 6.2).
+         the answer (IDENT-2, 6.2), in a letter that says the holder
+         gave it and does not speak of the editors.
 
    5.4.  To confirm is to state that the two are one person, on the
          ground "holder".  Both accounts remain in use.  The rules of
@@ -193,7 +194,9 @@ Status of this Note
 
    8.3.  The page on which the editors identify the authors of a
          work leads there from each name that is identified, and so
-         do the letters of sections 6 and 7.
+         does the letter of 6.3 when the press has joined.  A letter
+         that says two records are parted gives the page of the
+         person it is sent to, where they have one.
 
    8.4.  The page of the person (IDENT-1, 6) shows the other names
          (3.4) and the other handles (3.5), and says where a holder

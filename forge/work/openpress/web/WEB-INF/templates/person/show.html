@@ -12,6 +12,9 @@
 <p>This is the record Open Press keeps of a person who has written
 what it publishes.<br>
 Handle: ${person.handle}</p>
+#each name in person.otherNames
+<p>Also recorded as ${name}.</p>
+#end
 #each other in person.otherHandles
 <p>The handle ${other} leads here too.</p>
 #end
@@ -33,6 +36,10 @@ Handle: ${person.handle}</p>
 
 <p>The editors made this record without the person, who had no
 account here.  If it is you, <a href="/people/${person.handle}/claim">say so</a>.</p>
+#else
+
+<p>If this is you, and you hold another account here as well, sign in
+with that account and <a href="/people/${person.handle}/claim">say so</a>.</p>
 #end
 #include site/foot.html
 </body>

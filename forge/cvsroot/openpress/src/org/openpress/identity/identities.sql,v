@@ -1,9 +1,14 @@
-head	1.4;
+head	1.5;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.12.14.16.13;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.11.22.03.31;	author miles;	state Exp;
@@ -30,22 +35,21 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@The claim of a person that a record made without them is themselves
-(note IDENT-2, section 6).  Whoever holds an account says so at
-/people/PREFIX/NUMBER/claim of a record that has no account, unless a
-claim of it waits, theirs was declined before, or they and the record
-are two authors of one article.  An editor of any work in which the
-record stands identified answers at the same address, but not their own
-claim.  To confirm is to state that the two are one person (table
-op_same_person): every look-up of a person follows the statement, the
-page lists what both were identified with under the earliest handle, and
-the address of the later handle sends the reader on to it.  The editors
-are told of the claim and the claimant of the answer.  Tables
-op_record_claim, op_record_claim_outcome and op_same_person (change 22).
-The page of a record without an account says where it is claimed.  The
-house style test has 147 pages.
+@Records that are one person, and that are not (note doc/identity-3.txt,
+IDENT-3).  Sameness is now a statement between two records, with its
+ground, and a later statement of difference takes one back; change 23
+carries op_same_person into op_sameness and removes it.  The records of
+a person are found by following the statements that stand from record
+to record, and an identification is kept against the record that was
+named.  An editor who edits a work of each joins two records that have
+no account, and parts them, at /people/PREFIX/NUMBER/same.  The holder
+of a second account claims a record that has an account, and only its
+holder answers.  The press joins and parts from the shell by handle
+(identities join, identities part).  Letters records-joined and
+records-parted; the letter that answers a claim says who answered.
+The page of a person lists the other names it is recorded under.
 @
 text
 @-- The statements of identity (note IDENT-1).  Identities also uses
@@ -82,15 +86,12 @@ select i.identification_no, i.work_no, i.revision_no, i.place,
  order by i.place;
 
 -- name: identification.articles
--- The published works with a place that is now identified with a
--- person or with a record stated to be that person (IDENT-2, 6.3),
--- the latest published first.  One the person has objected to is
--- left out until an editor has answered (IDENT-2, 5.2).
+-- The published works with a place that is now identified with one
+-- record, the latest published first.  One the person has objected
+-- to is left out until an editor has answered (IDENT-2, 5.2).
 select distinct a.work_no, a.published_at
   from op_identification i, op_article a
- where (i.person_no = :personNo
-        or i.person_no in (select s.record_no from op_same_person s
-                            where s.person_no = :personNo))
+ where i.person_no = :personNo
    and a.work_no = i.work_no
    and i.identification_no =
        (select max(j.identification_no) from op_identification j
@@ -227,35 +228,45 @@ insert into op_objection_outcome (objection_no, outcome, reason,
                                   answered_by, answered_at)
 values (:objectionNo, :outcome, :reason, :answeredBy, 'now'::datetime);
 
--- name: personRecord.handles
--- The handles that lead to a person: their own and those of the
--- records stated to be them, the earliest first.
-select h.person_no, h.handle, h.given_at
-  from op_person_handle h
- where h.person_no = :personNo
-    or h.person_no in (select s.record_no from op_same_person s
-                        where s.person_no = :personNo)
- order by h.given_at, h.handle;
+-- name: sameness.nextNumber
+select nextval('op_sameness_number') as statement_no;
 
--- name: samePerson.ofRecord
-select record_no, person_no, claim_no
-  from op_same_person
- where record_no = :recordNo;
+-- name: sameness.insert
+insert into op_sameness (statement_no, one_no, other_no, ground, claim_no,
+                         made_by, made_at)
+values (:statementNo, :oneNo, :otherNo, :ground, :claimNo, :madeBy,
+        'now'::datetime);
 
--- name: samePerson.insert
-insert into op_same_person (record_no, person_no, claim_no, made_by,
-                            made_at)
-values (:recordNo, :personNo, :claimNo, :answeredBy, 'now'::datetime);
+-- name: sameness.standing
+-- The statements that name a record and stand (IDENT-3, 3.1).
+select s.statement_no, s.one_no, s.other_no, s.ground, s.claim_no,
+       s.made_by, s.made_at
+  from op_sameness s
+ where (s.one_no = :oneNo or s.other_no = :oneNo)
+   and not exists (select 1 from op_difference d
+                    where d.statement_no = s.statement_no)
+ order by s.statement_no;
 
--- name: samePerson.together
--- The works in which a record and a person both stand identified.
-select i.work_no as record_no
+-- name: sameness.numbered
+-- One statement, if it stands.
+select s.statement_no, s.one_no, s.other_no, s.ground, s.claim_no,
+       s.made_by, s.made_at
+  from op_sameness s
+ where s.statement_no = :statementNo
+   and not exists (select 1 from op_difference d
+                    where d.statement_no = s.statement_no);
+
+-- name: difference.insert
+insert into op_difference (statement_no, made_by, made_at)
+values (:statementNo, :madeBy, 'now'::datetime);
+
+-- name: sameness.together
+-- The works in which two records both stand identified.
+select i.work_no
   from op_identification i, op_identification k
- where i.person_no = :recordNo
+ where i.person_no = :oneNo
+   and k.person_no = :otherNo
    and k.work_no = i.work_no
-   and (k.person_no = :personNo
-        or k.person_no in (select s.record_no from op_same_person s
-                            where s.person_no = :personNo))
    and i.identification_no =
        (select max(j.identification_no) from op_identification j
          where j.work_no = i.work_no and j.place = i.place)
@@ -292,6 +303,70 @@ select c.claim_no
 insert into op_record_claim_outcome (claim_no, outcome, answered_by,
                                      answered_at)
 values (:claimNo, :outcome, :answeredBy, 'now'::datetime);
+@
+
+
+1.4
+log
+@The claim of a person that a record made without them is themselves
+(note IDENT-2, section 6).  Whoever holds an account says so at
+/people/PREFIX/NUMBER/claim of a record that has no account, unless a
+claim of it waits, theirs was declined before, or they and the record
+are two authors of one article.  An editor of any work in which the
+record stands identified answers at the same address, but not their own
+claim.  To confirm is to state that the two are one person (table
+op_same_person): every look-up of a person follows the statement, the
+page lists what both were identified with under the earliest handle, and
+the address of the later handle sends the reader on to it.  The editors
+are told of the claim and the claimant of the answer.  Tables
+op_record_claim, op_record_claim_outcome and op_same_person (change 22).
+The page of a record without an account says where it is claimed.  The
+house style test has 147 pages.
+@
+text
+@d35 3
+a37 4
+-- The published works with a place that is now identified with a
+-- person or with a record stated to be that person (IDENT-2, 6.3),
+-- the latest published first.  One the person has objected to is
+-- left out until an editor has answered (IDENT-2, 5.2).
+d40 1
+a40 3
+ where (i.person_no = :personNo
+        or i.person_no in (select s.record_no from op_same_person s
+                            where s.person_no = :personNo))
+d177 35
+a211 23
+-- name: personRecord.handles
+-- The handles that lead to a person: their own and those of the
+-- records stated to be them, the earliest first.
+select h.person_no, h.handle, h.given_at
+  from op_person_handle h
+ where h.person_no = :personNo
+    or h.person_no in (select s.record_no from op_same_person s
+                        where s.person_no = :personNo)
+ order by h.given_at, h.handle;
+
+-- name: samePerson.ofRecord
+select record_no, person_no, claim_no
+  from op_same_person
+ where record_no = :recordNo;
+
+-- name: samePerson.insert
+insert into op_same_person (record_no, person_no, claim_no, made_by,
+                            made_at)
+values (:recordNo, :personNo, :claimNo, :answeredBy, 'now'::datetime);
+
+-- name: samePerson.together
+-- The works in which a record and a person both stand identified.
+select i.work_no as record_no
+d213 2
+a214 1
+ where i.person_no = :recordNo
+a215 3
+   and (k.person_no = :personNo
+        or k.person_no in (select s.record_no from op_same_person s
+                            where s.person_no = :personNo))
 @
 
 

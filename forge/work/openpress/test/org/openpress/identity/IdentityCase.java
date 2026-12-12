@@ -53,6 +53,8 @@ import org.openpress.work.Works;
 public abstract class IdentityCase extends TestCase {
 
     protected Scratch scratch;
+    protected Accounts accounts;
+    protected Journals journals;
     protected Works works;
     protected Submissions submissions;
     protected Decisions decisions;
@@ -80,8 +82,8 @@ public abstract class IdentityCase extends TestCase {
     protected void setUp() {
         try {
             scratch = new Scratch();
-            Accounts accounts = new Accounts(scratch.database(), 259200);
-            Journals journals = new Journals(scratch.database());
+            accounts = new Accounts(scratch.database(), 259200);
+            journals = new Journals(scratch.database());
             works = new Works(scratch.database(),
                               new FileStore(scratch.root()), "1999.1");
             submissions = new Submissions(scratch.database(), works);

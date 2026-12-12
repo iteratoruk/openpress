@@ -85,8 +85,7 @@ final class Claims {
         }
         for (int i = 0; i < attributions.size(); i++) {
             Attribution other = (Attribution) attributions.get(i);
-            if (other.getPersonNo() != null
-                    && other.getPersonNo().intValue() == personNo) {
+            if (other.isOf(personNo)) {
                 return "You are identified with another author of this"
                        + " article.";
             }
@@ -155,7 +154,7 @@ final class Claims {
                           Account editor, Submission submission) {
         Claim claim = attribution.getClaim();
         boolean confirmed = person != null
-                && person.getPersonNo() == claim.getPersonNo();
+                && person.isOf(claim.getPersonNo());
         claim.setOutcome(confirmed ? CONFIRMED : DECLINED);
         claim.setAnsweredBy(editor.getPersonNo());
         session.update("claimOutcome.insert", claim);

@@ -1,0 +1,123 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.12.14.16.13;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Records that are one person, and that are not (note doc/identity-3.txt,
+IDENT-3).  Sameness is now a statement between two records, with its
+ground, and a later statement of difference takes one back; change 23
+carries op_same_person into op_sameness and removes it.  The records of
+a person are found by following the statements that stand from record
+to record, and an identification is kept against the record that was
+named.  An editor who edits a work of each joins two records that have
+no account, and parts them, at /people/PREFIX/NUMBER/same.  The holder
+of a second account claims a record that has an account, and only its
+holder answers.  The press joins and parts from the shell by handle
+(identities join, identities part).  Letters records-joined and
+records-parted; the letter that answers a claim says who answered.
+The page of a person lists the other names it is recorded under.
+@
+text
+@<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+        "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+<head>
+<title>Records of ${person.name} - Open Press</title>
+<meta name="robots" content="noindex">
+#include site/head.html
+</head>
+<body>
+#include site/banner.html
+<h1>Records of ${person.name}</h1>
+
+<p>Open Press keeps <a href="/people/${person.handle}">a record</a> of
+each person who has written what it publishes.  When it has made two
+records of one human being they are stated to be one person: both
+handles then lead to one page, which has both names.  Nothing is
+removed, and what is stated can be taken back.</p>
+
+#if form.refusals.form
+<p><strong class="refusal">${form.refusals.form}</strong></p>
+#end
+#if form.refusals.statement
+<p><strong class="refusal">${form.refusals.statement}</strong></p>
+#end
+#if none
+<p>Nothing is stated of this record: the press holds it to be the
+only one of this person.</p>
+#else
+<h2>What is stated</h2>
+
+#each entry in statements
+<p>${entry.it.oneName}
+#if entry.it.oneHandle
+(${entry.it.oneHandle})
+#end
+and ${entry.it.otherName}
+#if entry.it.otherHandle
+(${entry.it.otherHandle})
+#end
+are stated to be one person,
+#if entry.it.ground == "editor"
+by ${entry.it.madeByName}, an editor.
+#elseif entry.it.ground == "claim"
+by ${entry.it.madeByName}, an editor, confirming what the second said.
+#elseif entry.it.ground == "holder"
+by the holder of both accounts.
+#else
+by the press.
+#end
+</p>
+#if entry.mayPart
+<form method="post" action="/people/${record.handle}/same">
+<div><input type="hidden" name="token" value="${form.token}">
+<input type="hidden" name="statement" value="${entry.it.statementNo}"></div>
+<p><input type="submit" value="They are two people"></p>
+</form>
+#end
+#end
+
+<p>When two records are parted, each keeps what was identified by
+naming it.  An editor should look again at what was identified while
+they were one.</p>
+#end
+#if mayJoin
+
+<h2>Another record of the same person</h2>
+
+<p>If the press has made another record of this person, give its
+handle here.  You can join only records identified in articles you
+edit, and neither may belong to an account: the holder of an account
+says so for themselves.</p>
+
+<form method="post" action="/people/${record.handle}/same">
+<div><input type="hidden" name="token" value="${form.token}"></div>
+
+<p><label for="handle">The handle of the other record</label>
+<input type="text" name="handle" id="handle" size="20" value="${form.texts.handle}">
+#if form.refusals.handle
+<br><strong class="refusal">${form.refusals.handle}</strong>
+#end
+</p>
+
+<p><input type="submit" value="They are one person"></p>
+</form>
+#end
+#include site/foot.html
+</body>
+</html>
+@

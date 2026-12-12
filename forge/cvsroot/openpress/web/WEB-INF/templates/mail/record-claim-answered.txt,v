@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.12.14.16.13;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.11.22.03.31;	author miles;	state Exp;
@@ -13,6 +18,57 @@ next	;
 
 desc
 @@
+
+
+1.2
+log
+@Records that are one person, and that are not (note doc/identity-3.txt,
+IDENT-3).  Sameness is now a statement between two records, with its
+ground, and a later statement of difference takes one back; change 23
+carries op_same_person into op_sameness and removes it.  The records of
+a person are found by following the statements that stand from record
+to record, and an identification is kept against the record that was
+named.  An editor who edits a work of each joins two records that have
+no account, and parts them, at /people/PREFIX/NUMBER/same.  The holder
+of a second account claims a record that has an account, and only its
+holder answers.  The press joins and parts from the shell by handle
+(identities join, identities part).  Letters records-joined and
+records-parted; the letter that answers a claim says who answered.
+The page of a person lists the other names it is recorded under.
+@
+text
+@Subject: The record you said is you
+
+Dear ${letter.name},
+
+You told Open Press that the record it keeps of
+
+    ${letter.record}
+
+is you.
+
+#if letter.by == "holder"
+#if letter.outcome == "confirmed"
+The holder of its account has confirmed it.  Both names are now
+shown on one page, with what both are identified with, at
+
+${site}/people/${letter.person}
+#else
+The holder of its account has declined it.  The two stay apart.
+#end
+#elseif letter.outcome == "confirmed"
+The editors have confirmed it.  What that record is identified with
+is now listed with what you have written, at
+
+${site}/people/${letter.person}
+#else
+The editors have declined it.  They need not say why; if you believe
+they are mistaken, please write to them.
+#end
+
+Open Press
+${site}
+@
 
 
 1.1
@@ -33,26 +89,7 @@ The page of a record without an account says where it is claimed.  The
 house style test has 147 pages.
 @
 text
-@Subject: The record you said is you
-
-Dear ${letter.name},
-
-You told Open Press that the record it keeps of
-
-    ${letter.record}
-
-is you.
-
-#if letter.outcome == "confirmed"
-The editors have confirmed it.  What that record is identified with
-is now listed with what you have written, at
-
-${site}/people/${letter.person}
-#else
-The editors have declined it.  They need not say why; if you believe
-they are mistaken, please write to them.
-#end
-
-Open Press
-${site}
+@d11 1
+d13 8
 @
+

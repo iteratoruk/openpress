@@ -272,7 +272,7 @@ downloads) instead of leaving them for later.
 
 Update this section as the project moves. Last updated 11 December 2026
 (search finished; the provisioning test; citations finished, CITE-1 to
-CITE-3; persons, IDENT-1 and IDENT-2).
+CITE-3; persons, IDENT-1 and IDENT-2) and 12 December 2026 (IDENT-3).
 
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
@@ -1526,9 +1526,9 @@ CITE-3; persons, IDENT-1 and IDENT-2).
   `recordClaimObjection`, `claimRecord(account, record)`,
   `mayAnswerRecordClaim` (an editor of any work the record stands
   identified in, not the claimant), `confirmationObjection`,
-  `answerRecordClaim(editor, record, confirm)`. Confirming writes
-  `op_same_person` (record, person): **every look-up of a person goes
-  through `Records.canonical`**, so attributions, `byHandle`, the
+  `answerRecordClaim(editor, record, confirm)`. Confirming states
+  that the two are one person (in `op_sameness` since IDENT-3): **every
+  look-up of a person goes through `Records.canonical`**, so attributions, `byHandle`, the
   person's page and the check of one person twice in a byline all see
   the one person, by the earliest handle. Page `ClaimRecord(identities,
   accounts, templates)` at `/people/PREFIX/NUMBER/claim` (claimant and
@@ -1539,11 +1539,79 @@ CITE-3; persons, IDENT-1 and IDENT-2).
   `submission.ofWork` now selects the latest revision's number
   (`Works.lock` gives a work **without its revisions**). The tests of
   identity extend `IdentityCase`. `HouseStyleTest` has 147 pages. Step
-  99's check looks for the tables `op_claim`, `op_objection` and
-  `op_same_person` and the three pages in the wiring. Not done: inviting
+  99's check looks for the tables `op_claim` and `op_objection` and
+  the three pages in the wiring. Not done: inviting
   an author by letter; taking a claim back; two editors answering one
   claim of a record at once (the second gets a 500 from the unique
-  index); IDENT-3, two records neither or both of which have an account.
+  index). **IDENT-3 (below) replaced `op_same_person` and changed who may
+claim a record.**
+- **Records that are one person, and that are not** (decided 12 December
+  2026 on our recommendation in all four questions; note
+  `openpress/doc/identity-3.txt`, IDENT-3; done, installed). Sameness is
+  a **statement between two records** (`op_sameness`: `one_no`,
+  `other_no`, ground `claim`, `holder`, `editor` or `press`, `claim_no`,
+  `made_by` null for the press) and a statement of difference
+  (`op_difference`) names the statement it takes back; change
+  `023-sameness.sql` carried `op_same_person` across and dropped it;
+  neither table is ever changed. `Records.members(session, personNo
+  [, without])` follows the standing statements from record to record in
+  Java (6.5 has no query that follows a chain), `Records.canonical` heads
+  the person by **the record with an account whose handle is earliest,
+  else the earliest handle** (`PersonRecord.getOtherNames()`,
+  `getOtherHandles()`, `getMembers()`, `isOf(personNo)`;
+  `Attribution.isOf`). **An identification is stored against the record
+  named**, and read as the person that record now is, so parting gives
+  each record back what was said of it. `Identities`: `sameness(record)`
+  (a `Sameness` each, with both names and handles and `madeByName`),
+  `maySeeSameness`, `mayJoin(editor, record)` (no account among its
+  records, and the editor edits a work one of them stands in),
+  `joinObjection(editor, record, handle)` (the other must have no account
+  either and stand in a work this editor edits; never two authors of one
+  article), `join(editor, record, handle)`, `mayPart(account,
+  statementNo)` (ground `editor`: an editor of a work of each part;
+  `claim`: an editor of a work of the claimed record's part, not the
+  claimant; `holder`: either holder; `press`: nobody), `part(account,
+  statementNo)`. **A record that has an account may now be claimed** by
+  the holder of another account (`claimRecord`; refused only "This record
+  is yours already." and for two authors of one article); the letter
+  `record-claimed` goes to the record's holder (`yours: "yes"`), **only
+  that holder answers**, no editor, and the statement has the ground
+  `holder`; both accounts stay in use and **the rules of who may act on a
+  paper do not see through the join** (accepted knowingly). The press,
+  from the shell: `... com.iterator.container.Command /etc/openpress/web
+  identities join 1999.2/0003 1999.2/0005` and `identities part H1 H2`
+  (a standing statement directly between those two records), refusals as
+  words on the shell; **nothing refuses the press two records that both
+  have accounts** (open question put to the user). Letters
+  `records-joined` (the press only) and `records-parted` to the holders
+  of accounts among the records, not to whoever did it;
+  `record-claim-answered` carries `by` (`holder` or `editors`). Pages:
+  `SamePerson(identities, accounts, templates)` at
+  `/people/PREFIX/NUMBER/same` (GET, POST; field `handle` to join, hidden
+  `statement` to part; for the editors of any work the records stand in
+  and the holders among them; a stranger is sent to sign in; 404
+  otherwise; template `person/same.html`, not indexed); the editors'
+  page of authors links it; `person/show.html` has "Also recorded as
+  NAME." and, for a record with an account, where the holder of another
+  account says so; `ClaimRecord` gives the template `held`. Tests:
+  `SamenessTest` and `SamePersonPagesTest` (both on `IdentityCase`, whose
+  `accounts` and `journals` are now fields). `HouseStyleTest` has 151
+  pages. Step 99's check looks for the table `op_sameness` and
+  `SamePerson` in the wiring. Not done: the press naming a record that
+  has no handle; closing one of two accounts; an objection by a person
+  without an account; finding likely pairs.
+- In the installed database (trial of IDENT-3, 12 December 2026):
+  Whitcombe identified the authors of `1999.1/0006` and `1999.1/0004`
+  anew as "R. J. Kellaway" (`1999.2/0005`) and "Robert Kellaway of
+  Oxford" (`1999.2/0006`), **which set aside Kellaway's upheld
+  objection on `1999.1/0004`**; she joined the two and Miles McCarthy
+  parted them (statement 2); the press joined each to Kellaway
+  (statements 3 and 4), so `/people/1999.2/0005` and `/0006` redirect to
+  `/people/1999.2/0003`. Statement 5, the press joining Kellaway and
+  Hopper, was a mistake of the trial and is taken back. A second account
+  of Grace Hopper's, "Grace M. Hopper" (`G.M.Hopper@example.org`,
+  password `the first compiler`), claimed her record and she confirmed
+  (statement 6, ground `holder`); it has no handle of its own.
 - In the installed database (trials of IDENT-2, 11 December 2026): Robert
   Kellaway's proposal of himself stands on `1999.1/0006`; his objection
   to being the author of the retracted `1999.1/0004` was upheld by Hannah
@@ -1552,7 +1620,8 @@ CITE-3; persons, IDENT-1 and IDENT-2).
   confirmed; Whitcombe made a second record of the author of
   `1999.1/0005`, "G. M. Hopper", `1999.2/0004`, which Grace Hopper
   claimed and Whitcombe confirmed, so **`/people/1999.2/0004` redirects
-  to `/people/1999.2/0002`** and `op_same_person` has one row.
+  to `/people/1999.2/0002`** (statement 1 of `op_sameness`, ground
+  `claim`).
 - After a provisioning replay step 99's check has once failed with
   "guest-run: su did not give a root shell" though the installation was
   good (11 December 2026, not looked into): run the check again by
@@ -1608,8 +1677,8 @@ CITE-3; persons, IDENT-1 and IDENT-2).
   6 December 2026): JUnit 2 keeps every test object of a class, with what
   its `setUp` made, until the class is done, about 2 MB a test in
   `openpress`'s page tests, and a class of seventeen ran out of the default
-  heap. A whole build is now 98 test classes and takes about 40 minutes
-  (2403 seconds on 11 December 2026).
+  heap. A whole build is now 100 test classes and takes about 43 minutes
+  (2601 and 2662 seconds on 12 December 2026).
   **`Scratch.database()` now makes its `Database` once a test** (11
   December 2026): it used to read every statement file again at each
   call, about fifteen times a page test, which is very probably what the

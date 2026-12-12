@@ -1,0 +1,22 @@
+Subject: Two records of Open Press are stated to be one person
+
+Dear ${letter.name},
+
+The press has stated that the records it keeps of
+
+    ${letter.first}
+    ${letter.second}
+
+are one person.  One of them is yours.  Both names are now shown on
+one page, with what both are identified with:
+
+${site}/people/${letter.person}
+
+What is stated of them can be seen here, signed in:
+
+${site}/people/${letter.person}/same
+
+If it is wrong, please write to the press.
+
+Open Press
+${site}

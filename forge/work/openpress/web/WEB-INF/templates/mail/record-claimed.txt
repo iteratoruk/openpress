@@ -7,13 +7,26 @@ has told Open Press that the record it keeps of
 
     ${letter.record}
 
-is them.  The editors made that record without the person, and it is
+is them.
+
+#if letter.yours == "yes"
+That record is yours: it belongs to the account this letter is sent
+to.  If you hold both accounts, sign in with this one and confirm it
+here:
+
+${site}/people/${letter.person}/claim
+
+Both names are then shown on one page.  If you know nothing of the
+other account, decline it there, or do nothing: the two stay apart.
+#else
+The editors made that record without the person, and it is
 identified with an author of an article you edit.  You can confirm
 or decline it here:
 
 ${site}/people/${letter.person}/claim
 
 To confirm it is to state that the two are one person.
+#end
 
 Open Press
 ${site}

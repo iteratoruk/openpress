@@ -1,9 +1,14 @@
-head	1.4;
+head	1.5;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.12.14.16.13;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.11.22.03.31;	author miles;	state Exp;
@@ -30,22 +35,21 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@The claim of a person that a record made without them is themselves
-(note IDENT-2, section 6).  Whoever holds an account says so at
-/people/PREFIX/NUMBER/claim of a record that has no account, unless a
-claim of it waits, theirs was declined before, or they and the record
-are two authors of one article.  An editor of any work in which the
-record stands identified answers at the same address, but not their own
-claim.  To confirm is to state that the two are one person (table
-op_same_person): every look-up of a person follows the statement, the
-page lists what both were identified with under the earliest handle, and
-the address of the later handle sends the reader on to it.  The editors
-are told of the claim and the claimant of the answer.  Tables
-op_record_claim, op_record_claim_outcome and op_same_person (change 22).
-The page of a record without an account says where it is claimed.  The
-house style test has 147 pages.
+@Records that are one person, and that are not (note doc/identity-3.txt,
+IDENT-3).  Sameness is now a statement between two records, with its
+ground, and a later statement of difference takes one back; change 23
+carries op_same_person into op_sameness and removes it.  The records of
+a person are found by following the statements that stand from record
+to record, and an identification is kept against the record that was
+named.  An editor who edits a work of each joins two records that have
+no account, and parts them, at /people/PREFIX/NUMBER/same.  The holder
+of a second account claims a record that has an account, and only its
+holder answers.  The press joins and parts from the shell by handle
+(identities join, identities part).  Letters records-joined and
+records-parted; the letter that answers a claim says who answered.
+The page of a person lists the other names it is recorded under.
 @
 text
 @/*
@@ -755,9 +759,12 @@ public class IdentityPagesTest extends TestCase {
         identified("2", "new", "", "Alan N. Other");
         identified("1", "submitter", "", "");
         assertShows(person("0001"), "<a href=\"" + PERSON + "/claim\">");
-        // Miles McCarthy signs in, and his record is his.
+        // The record of Miles McCarthy has his account; only the
+        // holder of another account is led to claim it (IDENT-3,
+        // 5.1, 8.4).
         assertEquals(200, person("0002").getStatus());
-        assertHides(person("0002"), "/claim");
+        assertHides(person("0002"), "The editors made this record");
+        assertShows(person("0002"), "you hold another account");
     }
 
     /** IDENT-2, 6.1, 6.2, 6.4 */
@@ -811,7 +818,7 @@ public class IdentityPagesTest extends TestCase {
         // The page of the handle is now hers.
         page = person("0001");
         assertShows(page, "<h1>Eileen Power</h1>");
-        assertHides(page, "/claim");
+        assertHides(page, "The editors made this record");
         assertShows(work(null), "<a href=\"" + PERSON + "\">A. N. Other</a>");
     }
 
@@ -841,6 +848,36 @@ public class IdentityPagesTest extends TestCase {
         assertShows(page, "<a href=\"" + WORK + "\">");
     }
 }
+@
+
+
+1.4
+log
+@The claim of a person that a record made without them is themselves
+(note IDENT-2, section 6).  Whoever holds an account says so at
+/people/PREFIX/NUMBER/claim of a record that has no account, unless a
+claim of it waits, theirs was declined before, or they and the record
+are two authors of one article.  An editor of any work in which the
+record stands identified answers at the same address, but not their own
+claim.  To confirm is to state that the two are one person (table
+op_same_person): every look-up of a person follows the statement, the
+page lists what both were identified with under the earliest handle, and
+the address of the later handle sends the reader on to it.  The editors
+are told of the claim and the claimant of the answer.  Tables
+op_record_claim, op_record_claim_outcome and op_same_person (change 22).
+The page of a record without an account says where it is claimed.  The
+house style test has 147 pages.
+@
+text
+@d708 3
+a710 1
+        // Miles McCarthy signs in, and his record is his.
+d712 2
+a713 1
+        assertHides(person("0002"), "/claim");
+d767 1
+a767 1
+        assertHides(page, "/claim");
 @
 
 
