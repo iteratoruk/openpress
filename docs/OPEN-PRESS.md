@@ -1078,8 +1078,8 @@ of those who would hold them.
 - **The error pages in the house style.** The designer insists: the 404,
   the 500 and the body of a redirect that `iterator-web` makes, and
   Apache's own.
-- **HTTPS.** With a certificate of our own making that stands for a real
-  one.
+- HTTPS was on this list and was taken off it the same day: it stays the
+  departure of section 15.
 - **Operator's notes**, for whoever administers the press from the shell;
   **a run book** for the technical support on site at the data centre,
   who do not know the system; and an answer to how the machine's state is
@@ -1155,7 +1155,16 @@ itself of 2012).
 - Real-time clock.
 - One machine for all roles; no packet filter, DNS or standby database.
 - No virus scanner and no CNRI handle server.
-- No HTTPS certificate.
+- No HTTPS (confirmed 12 December 2026, when a certificate of our own
+  making was considered). In the story the site has a certificate and
+  serves its forms over SSL. Here it could be built, but not seen: potato's
+  OpenSSL 0.9.4 and mod_ssl 2.4.10 (in its non-US archive, not in this
+  guest's sources) speak SSL 2 and 3 and TLS 1.0 with RC4, DES and
+  triple-DES, a client of today has dropped all three ciphers, and potato
+  predates AES, so a browser of today fails for want of a common cipher
+  before any certificate is shown. Passwords and session cookies therefore
+  cross in the clear, which is harmless only because every port is bound
+  to 127.0.0.1.
 - Mail never leaves the machine.
 - The Java 2 SDK is not a Debian package; potato has none. It was installed
   by hand from Blackdown's own installer, as it would have been in 2000.

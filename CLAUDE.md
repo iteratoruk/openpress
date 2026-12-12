@@ -303,10 +303,12 @@ open questions closed).
   `docs/OPEN-PRESS.md` section 13): a backup with a restore tried;
   housekeeping of what only grows (spent tokens, done jobs, PostgreSQL's
   log and the rest); the error pages in the house style (the
-  dispatcher's and Apache's); HTTPS with a certificate of our own;
-  operator's notes, a run book for the data centre's support, and how the
+  dispatcher's and Apache's); operator's notes, a run book for the data centre's support, and how the
   machine is watched and its errors reported; then
-  `tests/provision.test.sh`; **only then any tag**. Open Press and the
+  `tests/provision.test.sh`; **only then any tag**. **HTTPS was struck from the
+  list** (the user's, same day; guide section 15): potato's SSL and a
+  browser of today have no cipher in common, so it could be built but
+  not seen. Open Press and the
   Iterator libraries are versioned separately. `iterator-test` is not
   needed and will not be written. Not blocking, for later: small faults
   of concurrency; Iterator's forge web site ("Forge Source"); a

@@ -3503,3 +3503,16 @@ reporting; then the rebuild from the base image, and only then the tags.
 Open Press and the Iterator libraries are to be versioned separately.
 `iterator-test` was never needed. The forge web site and the refactoring
 pass are Iterator's own wishes and hold nothing up.
+
+HTTPS came off that list within the hour. The user had proposed a
+certificate of our own, expecting a browser of today to complain and go
+on. Looked up before anything was installed: potato's non-US archive (on
+`archive.debian.org`, not in the guest's `sources.list`) has `openssl`
+and `libssl09` 0.9.4-5, `libapache-mod-ssl` 2.4.10-1.3.9 and `lynx-ssl`
+2.8.3.1; the host's OpenSSL 3.5.5 lists, for SSL 3 and TLS 1.0, only AES
+and Camellia suites and the two with no encryption at all, and no RC4,
+DES or triple-DES, while 0.9.4 predates AES. The two share no cipher, so
+the browser would fail before it saw a certificate. Offered: period SSL
+in the guest proved by the guest's own clients, a modern front on the
+host, both, or leaving it out. **Left out** (the user's); the guide's
+departure says why. Nothing was installed and no port was forwarded.
