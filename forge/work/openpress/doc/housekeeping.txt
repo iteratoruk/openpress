@@ -1,0 +1,98 @@
+Open Press                                                      Miles
+Note: HOUSE-1                                            January 2000
+
+
+                       What Is Not Kept For Ever
+
+
+Status of this Note
+
+   This note says which of the things Open Press writes down are
+   removed again, when, and by what, so that nothing on the machine
+   grows without limit except what the press has promised to keep.
+   Comments to the author.
+
+1.  Purpose
+
+   Nearly everything Open Press stores is the record of scholarship
+   and is never changed or removed: works, revisions and their
+   files, assertions, events, articles, identifications.  That
+   grows with the press, and disks are bought for it.
+
+   Beside the record lies what only served a moment: a session, a
+   link sent by letter, the count of wrong passwords, a job that
+   has been done, yesterday's log.  Left alone these grow with
+   every visit and not with the press, a full disk stops the
+   database, and some of them hold what ought not to lie about.
+   Decided January 2000: each is removed after a stated time, by
+   cron, and this note is the one list of them.
+
+2.  In the Database
+
+   2.1.  Housekeeping, made with a database and a number of days,
+         has one method, sweep, which removes in one transaction
+         what 2.2 to 2.4 name.  It is for cron, through the
+         container's Command.  The days are thirty as installed.
+
+   2.2.  A registration (ACCOUNT-1) that was never confirmed and
+         whose time to confirm ran out more than that many days ago
+         is removed.  It holds the name, the address and the digest
+         of a password of somebody who never became a person here.
+         A registration that was confirmed is kept.
+
+   2.3.  An attempt to sign in (ACCOUNT-2) made more than that many
+         days ago is removed, accepted or not.  Only the last
+         quarter of an hour is ever counted; the rest of the month
+         is for whoever looks into an attack.
+
+   2.4.  The asking for a new password (ACCOUNT-3) whose link ran
+         out more than that many days ago is removed, used or not.
+         That a password was changed is in the history of the
+         account, which is kept.
+
+   2.5.  Nothing that could still be used is removed, whatever the
+         number of days: each of the three is judged by the time it
+         ran out or happened, not by when it was made.
+
+   2.6.  Sessions that have ended are removed by iterator-web (WEB-2,
+         4.10) and done jobs by iterator-queue (QUEUE-1, 8), each by
+         its own sweep; a done job is kept thirty days as installed,
+         which is as long as any link a letter carries can be used.
+         A job that failed is kept until a person removes it.
+
+   2.7.  Never removed: a request for a review, with the digest of
+         its token, which is part of the record of who was asked;
+         and everything section 1 calls the record.
+
+3.  On the Disk
+
+   3.1.  The programs of Open Press each write a log a day
+         (LOG-1), web.DATE.log, mail.DATE.log and typeset.DATE.log
+         in /var/log/openpress.  A day's log older than sixty days
+         is removed.
+
+   3.2.  What the press holds for the moment only, the files sent
+         with a form and the directories papers are typeset in, is
+         removed by the program that made it when it has done
+         (WEB-3; TYPESET-1).
+
+   3.3.  The night's copies are kept as BACKUP-1 says.
+
+   3.4.  Not Open Press's to remove, and whoever runs the machine
+         must see to them: the logs of PostgreSQL, of Tomcat and of
+         Apache, the system log, and the mail system's own files.
+
+4.  When
+
+   cron does these as the user tomcat between 03:20 and 03:45 each
+   night (the file etc/cron), after the night's copy and before
+   PostgreSQL's own maintenance at 04:00, whose VACUUM then gives
+   back the room of what was removed.
+
+5.  Not Covered
+
+   The digest of the first password, which a confirmed registration
+   still holds.  The indexes of PostgreSQL 6.5, which VACUUM does
+   not shrink: a table much swept is in time dumped and made again.
+   The index of the search engine and the pages Tomcat has
+   compiled, which are made again.

@@ -35,3 +35,9 @@ update job
    set state = 'failed', attempts = attempts + 1, trouble = :trouble,
        finished_at = 'now'::datetime
  where sequence = :sequence and state = 'claimed';
+
+-- name: queue.sweep
+-- The done jobs of every queue finished longer ago than they are kept
+-- (section 8).  Failed jobs stay.
+delete from job
+ where state = 'done' and finished_at <= 'now'::datetime - :age::timespan;

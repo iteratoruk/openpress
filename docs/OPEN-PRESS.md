@@ -866,6 +866,43 @@ is 1. Here the standby is a second database, `openpress_standby`, on the
 one postmaster, and the copies are on the one disk: the directory stands
 for `db2` and its tape. Restoring by hand is in the note's section 4.
 
+**What is not kept for ever** (built 12 December 2026; note
+`openpress/doc/housekeeping.txt`, HOUSE-1, which is the one list). The
+record of scholarship is never removed and grows with the press. Beside
+it lies what served a moment, which grows with every visit: left alone it
+fills a disk, and some of it holds what should not lie about. Each kind
+is removed after a stated time, by cron, between the night's copy and
+PostgreSQL's own maintenance at 04:00, whose `VACUUM` gives the room
+back. In the database: sessions that have ended (as before); done jobs of
+every queue thirty days after they were finished (`DoneJobs` in
+`iterator-queue`, QUEUE-1 section 8; a letter's job carries the secret of
+its link, and thirty days is as long as any such link can be used; **a
+failed job is never removed** but by a person); and, thirty days after
+they ran out or happened, registrations never confirmed, attempts to sign
+in and askings for a new password (`Housekeeping` in
+`org.openpress.account`). Nothing that could still be used is removed.
+A request for a review, with the digest of its token, is part of the
+record and stays. On the disk: Open Press's own daily logs older than
+sixty days (`etc/old-logs`, installed in `/usr/local/lib/openpress`).
+The numbers are in the wiring and the cron file and are the machine's to
+change.
+
+The logs that are not Open Press's are the machine's business, and
+potato's packages see to most of them (`sysklogd` turns over the system
+log and with it `/var/log/openpress.log`; `apache` its access and error
+logs). Four files belong to no package's arrangement: PostgreSQL's log,
+which the package appends to and never rotates (28 MB after ten days of
+builds here); Tomcat's, Tomcat being no package; `mod_jserv`'s; and the
+file of kept mail, this reconstruction's stand-in for mail that leaves.
+Provisioning step `98-logs` installs `/etc/cron.weekly/local-logs`,
+which copies each and empties it where it lies (the programs hold their
+logs open, so a log that was moved would go on being written under its
+new name) and keeps four old ones. `logrotate` 3.2 is in potato and was
+passed over: nothing else on the machine uses it (potato's own packages
+turn their logs over with `savelog`, which moves them), whether that
+version can empty a log in place was not established, and thirty lines
+of shell do the whole of what is wanted.
+
 ### Message format
 
 Java serialization is not used. A serialized object breaks when its class
@@ -1019,7 +1056,9 @@ It speaks TCP only. Observed in the guest on 2 December 2026:
   arrived in 1.3). A JVM sent `SIGTERM` dies at once and runs no Java code:
   a program that printed "started" and slept printed nothing more.
 - `syslogd` runs without `-r`, so it takes no messages over UDP. `logrotate`
-  3.2-11 is in potato but not installed; `savelog` is absent.
+  3.2-11 is in potato but not installed; `savelog` is there
+  (`debianutils`, corrected 12 December 2026: this line once said it was
+  absent) and is what potato's own packages turn their logs over with.
 - The postmaster listens on every address or on none (`-i`); there is no
   option to bind it to one. Access is limited by `pg_hba.conf`.
 - `work` and `position` are reserved words in 6.5 and cannot be column
@@ -1095,7 +1134,8 @@ of those who would hold them.
   DBA want the spent tokens (done rows of the work queue among them) and
   PostgreSQL's log dealt with before go-live: on machines of this size
   they are outages waiting to happen. The same eye goes over everything
-  else that grows without limit.
+  else that grows without limit. *Done 12 December 2026* (section 9,
+  "What is not kept for ever").
 - **The error pages in the house style.** The designer insists: the 404,
   the 500 and the body of a redirect that `iterator-web` makes, and
   Apache's own.
@@ -1104,7 +1144,16 @@ of those who would hold them.
 - **Operator's notes**, for whoever administers the press from the shell;
   **a run book** for the technical support on site at the data centre,
   who do not know the system; and an answer to how the machine's state is
-  watched and its errors reported.
+  watched and its errors reported. The answer (the user's, 12 December
+  2026): **a morning report of our own**, one letter a day to root from
+  cron, saying what the night's copy said, which jobs failed or have
+  waited long, whether the record and the convenience disagree
+  (`Works.disagreements()`, which nothing ran until now), how full the
+  disks are and whether each daemon is up; and **`logcheck`** from
+  potato, which mails whatever is unusual in the system log, Open Press's
+  own warnings and errors among it. A watcher that polls the services
+  and raises an alarm within minutes (`mon`, with an address of ours for
+  it to ask) is for a later release (section 14).
 - Then the rebuild from the base image (`tests/provision.test.sh`), and
   only then the tags.
 
@@ -1162,7 +1211,12 @@ through pages**: the editor-in-chief receives and manages requests to found
 a journal on the platform or to move an existing one to it, in time with
 assistant editors; and with it a mailbox of the press and the processing of
 replies to its letters. **PostScript beside PDF**, once the load on the work
-queue and how it scales are understood. **A markup format for articles**, in
+queue and how it scales are understood. **A watcher of the services**
+(`mon` 0.38 is in potato, looked up and not installed) that asks HTTP,
+SMTP and PostgreSQL every few minutes and raises an alarm, with an
+address of Open Press's own that says in a line whether it is well; 1.0.0
+has the morning report and `logcheck` instead, which are a day and an
+hour late and notice nothing that dies without a word. **A markup format for articles**, in
 place of the SGML cut from 1.0.0; with hindsight that is JATS, which belongs
 to no release in this table (its ancestor, the NLM DTD, is of 2003, and JATS
 itself of 2012).

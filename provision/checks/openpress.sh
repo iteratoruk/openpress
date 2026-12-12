@@ -293,6 +293,16 @@ case "$same" in
 esac
 grep "org.openpress.web.ClaimRecord" /etc/openpress/web >/dev/null || { echo "the wiring has no page on which a record is claimed"; exit 1; }
 grep "org.openpress.web.SamePerson" /etc/openpress/web >/dev/null || { echo "the wiring has no page on which records are stated to be one person"; exit 1; }
+grep "org.openpress.account.Housekeeping" /etc/openpress/web >/dev/null || { echo "the wiring has nothing that removes what is not kept for ever"; exit 1; }
+grep "com.iterator.queue.DoneJobs" /etc/openpress/web >/dev/null || { echo "the wiring has nothing that removes done jobs"; exit 1; }
+for swept in "sessions sweep" "doneJobs sweep" "housekeeping sweep" "/usr/local/lib/openpress/old-logs /var/log/openpress 60"; do
+  grep "tomcat .*$swept" /etc/cron.d/openpress >/dev/null || { echo "cron is not told: $swept"; exit 1; }
+done
+for swept in doneJobs housekeeping; do
+  said=`su tomcat -s /bin/sh -c "/usr/local/jdk1.2.2/bin/java -classpath /usr/local/openpress/webapp/WEB-INF/classes:/usr/local/lib/postgresql.jar com.iterator.container.Command /etc/openpress/web $swept sweep" 2>&1`
+  test -z "$said" || { echo "$swept sweep: $said"; exit 1; }
+done
+su tomcat -s /bin/sh -c "/usr/local/lib/openpress/old-logs /var/log/openpress 60" || { echo "the logs of days long past could not be removed"; exit 1; }
 grep "/usr/local/lib/openpress/backup /etc/openpress/backup" /etc/cron.d/openpress >/dev/null || { echo "cron is not told to make the night's copy"; exit 1; }
 /usr/local/lib/openpress/backup /etc/openpress/backup || { echo "the night's copy of the database and the file store failed"; exit 1; }
 test -s /var/backups/openpress/dumps/openpress.`date +%Y-%m-%d`.sql.gz || { echo "the night's copy kept no dump of today"; exit 1; }

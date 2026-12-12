@@ -3560,3 +3560,80 @@ compares a count in the standby. On the installed machine the first run
 kept a dump of 29 KB compressed, restored it into `openpress_standby`
 and copied all 40 files of the store; `/var/backups/openpress` and what
 is in it are root's alone.
+
+## 12 December 2026: what is not kept for ever (HOUSE-1)
+
+The second item of the list before release: the system administrator
+and the DBA want the spent tokens and PostgreSQL's log dealt with, "and
+the same eye over everything else that grows without limit". What was
+found growing on the installed machine, read before anything was
+written: `job` kept every done row (154 of the queue `mail`, 8 of
+`typeset`), and a letter's job has the token of its link in its body;
+`op_sign_in_attempt` (86 rows), `op_registration` and
+`op_password_reset` were never swept; `/var/log/postgres.log` was 28 MB
+after ten days and nothing rotates it; `/var/log/tomcat/tomcat.log`,
+`/var/log/apache/mod_jserv.log` and `/var/mail/kept` likewise; and
+`/var/log/openpress` gains three files a day for ever. Already seen to:
+sessions (cron's sweep at night), the system log with
+`/var/log/openpress.log` (`syslogd-listfiles --weekly` names it, so
+`/etc/cron.weekly/sysklogd` turns it over), Apache's access and error
+logs (`/etc/cron.daily/apache`), uploads and the typesetting directories
+(both empty: their programs clear up).
+
+Settled without asking, as engineering, and written into the note
+`openpress/doc/housekeeping.txt` so that there is one list: done jobs go
+thirty days after they were finished, which is as long as the
+longest-lived link a letter carries (a request for a review); a failed
+job is never removed by the program, because it is the evidence of a
+fault and somebody has to look at it; registrations never confirmed,
+attempts to sign in and askings for a new password go thirty days after
+they ran out or happened, each judged by that time and not by when it
+was made, so that nothing still usable can go; a confirmed registration
+stays; a request for a review stays, token digest and all, being part
+of the record of who was asked. Daily logs of the programs go after
+sixty days. The days are arguments in the wiring and the cron file. The
+machine's four unowned logs are turned over weekly, four old ones kept,
+by a script of our own that copies and empties in place, because the
+programs hold their logs open for appending and `savelog` moves.
+`logrotate` 3.2 is in potato; it was not installed to find out whether
+it can do the same.
+
+Where each thing lives followed who owns the table: the sweep of done
+jobs is `DoneJobs` in `iterator-queue` (QUEUE-1, new section 8), as the
+sweep of sessions is in `iterator-web`; the rest is `Housekeeping` in
+`org.openpress.account`; the daily logs are a shell script,
+`etc/old-logs`, tested from JUnit as the backup is; the machine's logs
+are provisioning step `98-logs` with a check that tries the script on a
+file of its own.
+
+Test-first: `DoneJobsTest` red 2 of 2 against a class that did nothing,
+then green; `HousekeepingTest` red 3 of 4 (the fourth, that nothing
+still usable is removed, cannot fail against a class that removes
+nothing, and was seen to pass only), then green; `OldLogsTest` red 2 of
+2 with no script, then green; the check of step `98-logs` failed in the
+guest before the step was applied. The parts in `install`, the cron
+file and the probes in step 99's check were not seen red.
+
+`scripts/provision.sh`: step `98-logs` applied, "built in 2943 seconds"
+(104 test classes), installed, step 99's check passed, which now runs
+the two new sweeps and the removing of old logs as `tomcat`. Nothing on
+the installed machine was old enough to go: `job` still has its 166
+done rows.
+
+PostgreSQL's log on this machine is still its 30 MB: cron's weekly
+turn is at 06:47 on Sundays and this machine is off at night. To turn
+the four over by hand, as root: `/etc/cron.weekly/local-logs`.
+
+## 12 December 2026: how the machine is watched (decided)
+
+Put to the user as four options that do not exclude one another: a
+morning report of our own by cron; `logcheck` 1.1.1 from potato; `mon`
+0.38 from potato with a `/status` address of ours for it to ask; graphs
+(`mrtg` 2.8.9, `cricket` 0.70 and `snmpd` 4.1.1 are all in potato).
+The user's answer: **the morning report and `logcheck` for 1.0.0, `mon`
+later**. Graphs were not chosen. Nothing of this was installed to look
+it up. What exists before either is built: each program's daily log,
+warnings and errors in `/var/log/openpress.log` by way of syslog, cron
+mailing root whatever a job prints, and the line the night's copy
+leaves; nothing notices a daemon that has died, and nothing runs
+`Works.disagreements()`.

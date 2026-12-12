@@ -20,6 +20,8 @@
 #   puts the files Apache serves as they are (the style sheet) under
 #     its document root, /var/www;
 #   puts cron's instructions in /etc/cron.d/openpress;
+#   puts the program that removes the logs of days long past in
+#     /usr/local/lib/openpress/old-logs (HOUSE-1);
 #   puts the program that makes the night's copy of the database and
 #     the file store in /usr/local/lib/openpress/backup, and its
 #     settings in /etc/openpress/backup the first time (BACKUP-1);
@@ -143,6 +145,12 @@ elif ! cmp -s $HERE/etc/backup.settings /etc/openpress/backup; then
     echo "/etc/openpress/backup is not the one this Open Press comes with."
     echo "It is left as it is; compare it with $HERE/etc/backup.settings."
 fi
+
+# The removing of logs of days long past (note HOUSE-1, 3.1), which
+# cron runs as tomcat.
+cp $HERE/etc/old-logs /usr/local/lib/openpress/old-logs
+chown root.root /usr/local/lib/openpress/old-logs
+chmod 755 /usr/local/lib/openpress/old-logs
 
 # What cron is to do for us.
 if [ -d /etc/cron.d ]; then

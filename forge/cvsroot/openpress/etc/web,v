@@ -1,9 +1,14 @@
-head	1.30;
+head	1.31;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.31
+date	2026.12.12.18.47.46;	author miles;	state Exp;
+branches;
+next	1.30;
 
 1.30
 date	2026.12.12.14.16.13;	author miles;	state Exp;
@@ -160,21 +165,16 @@ desc
 @@
 
 
-1.30
+1.31
 log
-@Records that are one person, and that are not (note doc/identity-3.txt,
-IDENT-3).  Sameness is now a statement between two records, with its
-ground, and a later statement of difference takes one back; change 23
-carries op_same_person into op_sameness and removes it.  The records of
-a person are found by following the statements that stand from record
-to record, and an identification is kept against the record that was
-named.  An editor who edits a work of each joins two records that have
-no account, and parts them, at /people/PREFIX/NUMBER/same.  The holder
-of a second account claims a record that has an account, and only its
-holder answers.  The press joins and parts from the shell by handle
-(identities join, identities part).  Letters records-joined and
-records-parted; the letter that answers a claim says who answered.
-The page of a person lists the other names it is recorded under.
+@What is not kept for ever (note doc/housekeeping.txt, HOUSE-1): the
+one list of what Open Press removes again and when.  Housekeeping
+removes registrations never confirmed, attempts to sign in and askings
+for a new password thirty days after they ran out or happened;
+etc/old-logs removes the day's logs older than so many days; the wiring
+has both and iterator-queue's DoneJobs, and cron runs them and the sweep
+of sessions each night after the copy and before PostgreSQL's own
+maintenance.
 @
 text
 @// Open Press on the web: the parts of the web application and how
@@ -258,6 +258,16 @@ text
                           { class: "com.iterator.queue.JobQueue",
                             method: "changes" }],
                    start: "check" },
+
+  // What only served a moment is removed by cron each night
+  // (/etc/cron.d/openpress; note HOUSE-1): registrations never
+  // confirmed, attempts to sign in and askings for a new password
+  // thirty days after they ran out or happened, and done jobs thirty
+  // days after they were finished.  A failed job is kept.
+  housekeeping: { class: "org.openpress.account.Housekeeping",
+                  args: [{ ref: "database" }, 30] },
+  doneJobs: { class: "com.iterator.queue.DoneJobs",
+              args: [{ ref: "database" }, 30] },
 
   // Sessions end after eight hours unused.  cron removes the ended
   // ones each night (/etc/cron.d/openpress).
@@ -728,6 +738,27 @@ text
                           args: ["POST", "/reset/:reset", { ref: "reset" }] }],
                        { ref: "log" }, { ref: "sessions" }] }
 }
+@
+
+
+1.30
+log
+@Records that are one person, and that are not (note doc/identity-3.txt,
+IDENT-3).  Sameness is now a statement between two records, with its
+ground, and a later statement of difference takes one back; change 23
+carries op_same_person into op_sameness and removes it.  The records of
+a person are found by following the statements that stand from record
+to record, and an identification is kept against the record that was
+named.  An editor who edits a work of each joins two records that have
+no account, and parts them, at /people/PREFIX/NUMBER/same.  The holder
+of a second account claims a record that has an account, and only its
+holder answers.  The press joins and parts from the shell by handle
+(identities join, identities part).  Letters records-joined and
+records-parted; the letter that answers a claim says who answered.
+The page of a person lists the other names it is recorded under.
+@
+text
+@d83 10
 @
 
 

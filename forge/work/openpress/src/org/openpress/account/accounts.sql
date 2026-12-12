@@ -57,3 +57,10 @@ update op_account set state = :state where account_no = :accountNo;
 -- name: accountEvent.insert
 insert into op_account_event (account_no, event, state, happened_at)
 values (:accountNo, :event, :state, 'now'::datetime);
+
+-- name: registration.sweep
+-- Registrations never confirmed whose time ran out longer ago than
+-- they are kept (HOUSE-1, 2.2).
+delete from op_registration
+ where used_at is null
+   and expires_at <= 'now'::datetime - :age::timespan;

@@ -34,3 +34,9 @@ select count(*) as letters
 -- Every reset of the account that was still to be used.
 update op_password_reset set used_at = 'now'::datetime
  where account_no = :accountNo and used_at is null;
+
+-- name: reset.sweep
+-- Askings whose link ran out longer ago than they are kept, used or
+-- not (HOUSE-1, 2.4).
+delete from op_password_reset
+ where expires_at <= 'now'::datetime - :age::timespan;

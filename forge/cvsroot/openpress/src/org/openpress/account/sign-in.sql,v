@@ -1,9 +1,14 @@
-head	1.1;
+head	1.2;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.2
+date	2026.12.12.18.47.46;	author miles;	state Exp;
+branches;
+next	1.1;
 
 1.1
 date	2026.12.04.13.37.03;	author miles;	state Exp;
@@ -15,9 +20,16 @@ desc
 @@
 
 
-1.1
+1.2
 log
-@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@What is not kept for ever (note doc/housekeeping.txt, HOUSE-1): the
+one list of what Open Press removes again and when.  Housekeeping
+removes registrations never confirmed, attempts to sign in and askings
+for a new password thirty days after they ran out or happened;
+etc/old-logs removes the day's logs older than so many days; the wiring
+has both and iterator-queue's DoneJobs, and cron runs them and the sweep
+of sessions each night after the copy and before PostgreSQL's own
+maintenance.
 @
 text
 @-- The statements of signing in (note ACCOUNT-2).  Times are the
@@ -40,4 +52,19 @@ select count(*) as failures
 -- name: signIn.insert
 insert into op_sign_in_attempt (attempt_no, address_key, accepted, happened_at)
 values (nextval('op_sign_in_number'), :addressKey, :accepted, 'now'::datetime);
+
+-- name: signIn.sweep
+-- Attempts made longer ago than they are kept (HOUSE-1, 2.3).
+delete from op_sign_in_attempt
+ where happened_at <= 'now'::datetime - :age::timespan;
 @
+
+
+1.1
+log
+@Signing in and out (note ACCOUNT-2): /sign-in, /account and /sign-out.  A wrong address and a wrong password are answered alike and take as long; an address at which five attempts fail in a quarter of an hour is refused for now; the session is renewed on signing in.  Attempts are recorded by address in op_sign_in_attempt, change 3.
+@
+text
+@d21 5
+@
+

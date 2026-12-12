@@ -303,9 +303,12 @@ open questions closed).
   `docs/OPEN-PRESS.md` section 13): a backup with a restore tried
   (**done**, the next bullet);
   housekeeping of what only grows (spent tokens, done jobs, PostgreSQL's
-  log and the rest); the error pages in the house style (the
+  log and the rest; **done**, the bullet after it); the error pages in the house style (the
   dispatcher's and Apache's); operator's notes, a run book for the data centre's support, and how the
-  machine is watched and its errors reported; then
+  machine is watched and its errors reported (**decided 12 December
+  2026: a morning report of our own by cron, one letter a day to root,
+  and potato's `logcheck`; `mon` with a `/status` address is for a later
+  release**); then
   `tests/provision.test.sh`; **only then any tag**. **HTTPS was struck from the
   list** (the user's, same day; guide section 15): potato's SSL and a
   browser of today have no cipher in common, so it could be built but
@@ -341,6 +344,39 @@ open questions closed).
   `/etc/openpress/backup` with the wirings before installing. Restoring
   by hand is the note's section 4. Not done: copies to another machine,
   checking files against the database's SHA-1.
+- **What is not kept for ever** (note `openpress/doc/housekeeping.txt`,
+  HOUSE-1, 12 December 2026; done, installed; **the note is the one list
+  of what is removed and when: a new thing that only grows goes into
+  it**). Cron as `tomcat`, each night after the backup and before
+  PostgreSQL's 04:00 maintenance (`etc/cron`): 03:23 `sessions sweep`
+  (as before), 03:29 `doneJobs sweep` (`com.iterator.queue.DoneJobs(
+  database, 30)`, QUEUE-1 section 8: done jobs of every queue thirty
+  days after `finished_at`; **failed jobs are never removed**), 03:35
+  `housekeeping sweep` (`org.openpress.account.Housekeeping(database,
+  30)`: unconfirmed registrations thirty days after `expires_at`, every
+  sign-in attempt thirty days after it happened, every password reset
+  thirty days after `expires_at`; confirmed registrations and requests
+  for review stay), 03:41 `/usr/local/lib/openpress/old-logs
+  /var/log/openpress 60` (the module's `etc/old-logs DIRECTORY DAYS`:
+  only files named `NAME.YYYY-MM-DD.log`, by time last written). Each
+  sweep runs through `Command` with the web wiring and prints nothing
+  when it succeeds. The machine's own logs that no package rotates
+  (`/var/log/postgres.log`, `/var/log/tomcat/tomcat.log`,
+  `/var/log/apache/mod_jserv.log`, `/var/mail/kept`) are step `98-logs`:
+  `/etc/cron.weekly/local-logs` copies each to `FILE.0` and empties it in
+  place (their programs hold them open; `savelog` would move them), four
+  old ones kept, `.1.gz` to `.3.gz`; given file names it turns those
+  instead, which is how `provision/checks/logs.sh` tries it. **Old
+  letters are therefore in `/var/mail/kept.0` and its `.gz` files after
+  a Sunday on which the machine was up at 06:47**, and
+  `scripts/guest-mail` reads only `/var/mail/kept`. On this machine,
+  off at night, none of the cron lines ever runs by itself: as root,
+  `/etc/cron.weekly/local-logs` turns the logs by hand. Potato's own
+  arrangements cover the rest (`/var/log/openpress.log` is turned weekly
+  with the system log; Apache's access and error logs daily). Tests:
+  `DoneJobsTest`, `HousekeepingTest`, `OldLogsTest` (runs the script, as
+  `BackupTest` does). Not done: the first password's digest in a
+  confirmed registration; shrinking 6.5's indexes.
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
   the monitor and the forward to telnetd all work as described above. The
@@ -1747,8 +1783,8 @@ claim a record.**
   6 December 2026): JUnit 2 keeps every test object of a class, with what
   its `setUp` made, until the class is done, about 2 MB a test in
   `openpress`'s page tests, and a class of seventeen ran out of the default
-  heap. A whole build is now 100 test classes and takes about 43 minutes
-  (2601 and 2662 seconds on 12 December 2026).
+  heap. A whole build is now 104 test classes and takes about 48 minutes
+  (2743 and 2943 seconds on 12 December 2026).
   **`Scratch.database()` now makes its `Database` once a test** (11
   December 2026): it used to read every statement file again at each
   call, about fifteen times a page test, which is very probably what the

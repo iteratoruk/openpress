@@ -18,3 +18,8 @@ select count(*) as failures
 -- name: signIn.insert
 insert into op_sign_in_attempt (attempt_no, address_key, accepted, happened_at)
 values (nextval('op_sign_in_number'), :addressKey, :accepted, 'now'::datetime);
+
+-- name: signIn.sweep
+-- Attempts made longer ago than they are kept (HOUSE-1, 2.3).
+delete from op_sign_in_attempt
+ where happened_at <= 'now'::datetime - :age::timespan;

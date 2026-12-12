@@ -1,9 +1,14 @@
-head	1.3;
+head	1.4;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.12.18.47.46;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.04.18.27.18;	author miles;	state Exp;
@@ -25,9 +30,16 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
+@What is not kept for ever (note doc/housekeeping.txt, HOUSE-1): the
+one list of what Open Press removes again and when.  Housekeeping
+removes registrations never confirmed, attempts to sign in and askings
+for a new password thirty days after they ran out or happened;
+etc/old-logs removes the day's logs older than so many days; the wiring
+has both and iterator-queue's DoneJobs, and cron runs them and the sweep
+of sessions each night after the copy and before PostgreSQL's own
+maintenance.
 @
 text
 @-- The statements of persons, accounts and registrations (note
@@ -89,6 +101,22 @@ update op_account set state = :state where account_no = :accountNo;
 -- name: accountEvent.insert
 insert into op_account_event (account_no, event, state, happened_at)
 values (:accountNo, :event, :state, 'now'::datetime);
+
+-- name: registration.sweep
+-- Registrations never confirmed whose time ran out longer ago than
+-- they are kept (HOUSE-1, 2.2).
+delete from op_registration
+ where used_at is null
+   and expires_at <= 'now'::datetime - :age::timespan;
+@
+
+
+1.3
+log
+@A forgotten password (note ACCOUNT-3): /forgotten sends the holder of an account a letter with a link, good for a day and once, at which a new password is chosen.  An address without an account is sent nothing and answered alike; three letters a day to one address at most.  A session carries a mark of the password it was signed in with, so a changed password signs everybody out.  Resets are in op_password_reset, change 4.
+@
+text
+@d60 7
 @
 
 

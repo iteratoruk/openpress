@@ -1,10 +1,15 @@
-head	1.2;
+head	1.3;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.12.18.47.29;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.02.15.17.00;	author miles;	state Exp;
@@ -27,11 +32,12 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@The claimer: takes the jobs of a queue one at a time in the order of
-their sequence; a job is done, or fails an attempt and waits to be
-tried again, or is given up as failed (note QUEUE-1, section 4).
+@Done jobs are removed in time (note QUEUE-1, new section 8).
+DoneJobs, made with a database and a number of days, removes the jobs of
+every queue that were done longer ago than that; a failed job is never
+removed by it.  For cron, through the container's Command.
 @
 text
 @-- The statements of iterator-queue (note QUEUE-1).  An application
@@ -71,6 +77,23 @@ update job
    set state = 'failed', attempts = attempts + 1, trouble = :trouble,
        finished_at = 'now'::datetime
  where sequence = :sequence and state = 'claimed';
+
+-- name: queue.sweep
+-- The done jobs of every queue finished longer ago than they are kept
+-- (section 8).  Failed jobs stay.
+delete from job
+ where state = 'done' and finished_at <= 'now'::datetime - :age::timespan;
+@
+
+
+1.2
+log
+@The claimer: takes the jobs of a queue one at a time in the order of
+their sequence; a job is done, or fails an attempt and waits to be
+tried again, or is given up as failed (note QUEUE-1, section 4).
+@
+text
+@d38 6
 @
 
 

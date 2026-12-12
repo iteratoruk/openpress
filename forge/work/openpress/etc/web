@@ -80,6 +80,16 @@
                             method: "changes" }],
                    start: "check" },
 
+  // What only served a moment is removed by cron each night
+  // (/etc/cron.d/openpress; note HOUSE-1): registrations never
+  // confirmed, attempts to sign in and askings for a new password
+  // thirty days after they ran out or happened, and done jobs thirty
+  // days after they were finished.  A failed job is kept.
+  housekeeping: { class: "org.openpress.account.Housekeeping",
+                  args: [{ ref: "database" }, 30] },
+  doneJobs: { class: "com.iterator.queue.DoneJobs",
+              args: [{ ref: "database" }, 30] },
+
   // Sessions end after eight hours unused.  cron removes the ended
   // ones each night (/etc/cron.d/openpress).
   sessions: { class: "com.iterator.web.DatabaseSessions",

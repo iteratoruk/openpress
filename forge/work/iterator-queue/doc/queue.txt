@@ -201,11 +201,29 @@ Status of this Note
    7.4.  The times given to a claimer for trying again are good to
          a second: the database's "now" has no fraction.
 
-8.  Not Yet Covered
+8.  Removing What Is Done
 
-   8.1.  An index for the claimer's query, should the done jobs kept
+   8.1.  A done job is kept, so that it can be seen afterwards that
+         the work was done and when.  It is not kept for ever: the
+         table would only grow, the claimer reads past every row of
+         it, and the body of a job may hold what should not lie
+         about (a letter's job has the secret of its link).
+
+   8.2.  DoneJobs, made with a database and a number of days, has
+         one method, sweep, which removes the jobs of every queue
+         that are done and were finished more than that many days
+         ago by the database's clock.  It is for cron, through the
+         container's Command.
+
+   8.3.  A job that failed is never removed by it, nor one that
+         waits or is claimed, however old: a failed job is kept
+         until a person has looked at it.
+
+9.  Not Yet Covered
+
+   9.1.  An index for the claimer's query, should the done jobs kept
          make it slow.
 
-   8.2.  Making the body from a bean.
+   9.2.  Making the body from a bean.
 
-   8.3.  A script for /etc/init.d.
+   9.3.  A script for /etc/init.d.
