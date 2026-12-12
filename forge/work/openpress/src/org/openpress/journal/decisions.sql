@@ -8,6 +8,8 @@ values (:assertionNo, :workNo, :revisionNo, :lastRequestNo, :decision);
 -- name: decision.lastRequest
 -- The number of the last request for a review there is, of any work;
 -- null when nobody has ever been asked.
+-- ad: requests are closed by number and not by time, on purpose.
+-- now in 6.5 is whole seconds, and two things do happen in one second.
 select max(request_no) as last_request_no from op_review_request;
 
 -- name: decision.ofWork

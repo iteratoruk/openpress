@@ -22,7 +22,7 @@ import com.iterator.sql.Database;
 import com.iterator.sql.DatabaseSession;
 import com.iterator.sql.StatementFile;
 
-import org.openpress.Tables;
+import org.openpress.tables.Tables;
 
 /**
  * Signing in: the trying of an address and a password, and the

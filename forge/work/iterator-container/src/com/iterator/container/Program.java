@@ -36,6 +36,11 @@ import java.io.File;
  */
 public class Program {
 
+    // mm: before anybody asks for a signal handler: TERM kills this
+    // JVM before one line of ours runs, and 1.2 has nothing to hang
+    // a last word on.  Hence the file.  The init script makes it
+    // and waits.
+
     private File wiring;
     private File stopFile;
     private long pause;

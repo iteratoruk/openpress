@@ -3762,3 +3762,62 @@ be tried on one machine was tried (the `ps` lines of its section 3.2,
 starting Tomcat and waiting, the report by hand). Not written:
 anything about the hardware, the network or the tape, which are the
 machine room's own.
+
+### 12 December 2026: the rebuild from the base image fails on a vacuum; the schema changes in one directory; the last touch
+
+`tests/provision.test.sh` was run from the golden image with two new
+checks (the weekly turning of the logs, and logcheck). Provisioning
+succeeded ("built in 2943 seconds"); **28 checks passed and 3 failed,
+for one reason**. The test boots the machine it has made and runs its
+checks at once; the eleventh, `provision/checks/jdbc.sh`, makes a table
+in `openpress_test`, which the boot was still vacuuming in the
+background after a whole build had bloated it to over 100 MB. In
+PostgreSQL 6.5 that wrecks the database: the scratch machine's
+`postgres.log` has the check's `drop table` followed at once by the
+vacuum's "NUMBER OF INDEX' TUPLES (429) IS NOT THE SAME AS HEAP' (422)"
+and then "cannot find attribute 1 of relation jdbc_check" at every later
+vacuum. The check of step 87 (which vacuums) and "a second run finds
+nothing left to do" failed after it. Nothing that was built or installed
+was at fault. The JDBC check now waits, up to ten minutes, until no
+vacuum is running, and its two callers allow it 900 seconds. The hazard
+is older than this test run and was a matter of timing: a longer build
+leaves more for the boot's vacuum to do.
+
+**The schema changes in one directory** (note TABLES-1 in the module;
+the user's decision that the technical lead does this before the tag,
+and of the two ways put to them the one that keeps a hand-written list
+in the source tree). `TablesTest` was written first and did not
+compile, there being no `org.openpress.tables.Tables`. After the move
+its first run was red in earnest, 2 of 3: the list had been generated
+in the order of the old directories and not of the numbers ("expected:
+<001-works.sql> but was:<002-accounts.sql>"). Sorted, OK (3 tests).
+The 23 change files were moved without alteration; `Tables` moved with
+them; twenty classes' imports, the web and typesetting wirings and the
+module's README follow. Step 99's check now looks for the class in both
+wirings, which is what made provisioning install the move. In CVS: 24
+files removed and 26 added, each named, one commit whose message says
+where each change came from; the earlier history is in the Attic of the
+seven old directories. Copying the `,v` files inside the repository so
+that history followed the files was not done.
+
+**The last touch**: twelve comments, signed with initials, beside the
+workarounds, in seven modules; comments only, and saying only what the
+notes already record. The list was shown to the user and approved
+before anything was changed. One was amended by five words when the
+code was read again (the generator is still left to seed itself on a
+system that has no `/dev/urandom`), and the class comment of `Secret`,
+which still said the generator takes twelve seconds to find its seed,
+was corrected with the user's leave. In one file (`Assertions.java`)
+the comment was taken out for the commit of the move and put back for
+the commit of the comments, so that each commit is one thing.
+
+`scripts/provision.sh` with both in the working copy: "built in 2880
+seconds" (107 test classes), installed, step 99's check passed; the
+migrator's check at Tomcat's start accepted the database as it was (23
+changes of the series, as before), and an article, the journal and a
+person's page answered through Apache. Both CVS commits were made from
+that one built state; the state between them differs by comments and
+was not built by itself. The second dozen CVS connections of the move
+passed inetd's limit of forty a minute after the last commit was
+complete; inetd was sent a HUP and the working copy checked against the
+repository again: nothing left over. Mirror: 651 history files.

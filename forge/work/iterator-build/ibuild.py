@@ -197,6 +197,8 @@ def _build_java(tree, area, name, log):
 def _passed(output):
     """Whether JUnit's text runner reported success.  It exits with
     status 0 whatever happened, so what it printed is all there is."""
+    # pn: a test runner that exits 0 when tests fail.  It is JUnit's,
+    # not ours.  We go by "OK" and nothing else.
     for line in string.split(output, '\n'):
         if line[:2] == 'OK':
             return 1

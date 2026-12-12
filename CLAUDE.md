@@ -315,10 +315,15 @@ open questions closed).
   browser of today have no cipher in common, so it could be built but
   not seen. Open Press and the
   Iterator libraries are versioned separately. `iterator-test` is not
-  needed and will not be written. Not blocking, for later: small faults
-  of concurrency; Iterator's forge web site ("Forge Source"); a
-  refactoring pass, first of all the schema changes into one directory
-  in numeric order. Tick these off here as they are done.
+  needed and will not be written. **The refactoring's first item, the
+  schema changes in one directory in numeric order, was done before the
+  tag after all** (the user's, 12 December 2026: the technical lead
+  will not have tagged what he means to change; the bullet "Where the
+  tables are made"), and with it the last touch, **twelve in-character
+  comments** in `forge/work` (the bullet after that one). Not blocking,
+  for later: small faults of concurrency; Iterator's forge web site
+  ("Forge Source"); whatever else of the refactoring pass is named.
+  Tick these off here as they are done.
 - **The night's copy** (note `openpress/doc/backup.txt`, BACKUP-1,
   12 December 2026; done, installed). `/usr/local/lib/openpress/backup
   /etc/openpress/backup` (the module's `etc/backup`, a shell script, and
@@ -442,6 +447,48 @@ open questions closed).
   installed or watched goes into OPS-1 and RUN-1 too.** Not done: `mon`;
   a `/status` address; graphs; how long a job has waited (`job` has no
   time of putting).
+- **Where the tables are made** (note `openpress/doc/tables.txt`,
+  TABLES-1, 12 December 2026; done, installed). All 23 changes of the
+  series `openpress` are in `openpress/src/org/openpress/tables`, with
+  the class that lists them, **`org.openpress.tables.Tables`** (it was
+  `org.openpress.Tables`; `changes()` and `file(Class, name)` as
+  before; the web and typesetting wirings name it). **A new change is a
+  file there with the next number, added at the end of the list by
+  hand**; `TablesTest` fails if a change lies anywhere else in the
+  source, if the list is not the directory in the order of the numbers,
+  or if the numbers have a gap. No change file was altered by the move
+  (and none is ever to be: SQL-6 4.1), so a database made before agrees
+  with the program after. Statement files stay beside their classes;
+  the libraries' series (`queue`, `web`) stay in their modules. In CVS
+  the files were removed and added, so their earlier history is in the
+  `Attic` of the seven old directories. Step 99's check looks for the
+  class in both wirings. Finding the changes by reading the directory
+  at run time was considered and left (TABLES-1, 4.3).
+- **The in-character comments** (the user's ask of 12 December 2026;
+  done). Twelve comments in `forge/work`, signed with lower-case
+  initials and sometimes a date or time (`mm 30/1`, `mm 04.10`), stand
+  beside the workarounds: `openpress/web/WEB-INF/web.xml`,
+  `Uploads.java`, `iterator-sql/BUILD`, `Secret.java`, `Program.java`,
+  `Typesetter.java`, `etc/typeset-as`, `Assertions.java`,
+  `Condition.java`, `ibuild.py`, `decisions.sql`, `Mapper.java`. They
+  say only what the notes already record. **Twelve is the number: do
+  not add more, and do not name whose the initials are in any document
+  of the repository.**
+- **A vacuum meets whatever uses the test database in the first
+  minutes after a boot.** On 12 December 2026 the provisioning test
+  failed 3 of 31 checks for that alone: it boots the rebuilt machine,
+  whose test database a whole build has just bloated, and its JDBC
+  check made a table while the boot's vacuum ran; the database was
+  wrecked ("cannot find attribute 1 of relation jdbc_check"), and the
+  vacuum check and the second provisioning run failed after it.
+  `provision/checks/jdbc.sh` now waits up to ten minutes until `ps ax |
+  grep "[v]acuum"` finds nothing (its callers allow 900 seconds). **A
+  build begun straight after a boot is the same hazard and is not
+  guarded: look first.**
+- **A CVS command is a connection**: two dozen `cvs remove` and `cvs
+  add` one after another passed inetd's forty a minute and the pserver
+  was turned off (the commits before it were complete); `kill -HUP` of
+  inetd as root. Give several files to one command when there are many.
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
   the monitor and the forward to telnetd all work as described above. The
@@ -801,7 +848,7 @@ open questions closed).
   own); the file store `/var/lib/openpress/store` and the log
   `/var/log/openpress/web.DATE.log` belong to `tomcat`; the database is
   `openpress`, its tables made by the migrator (`openpress`'s
-  `schema.sql` is now `001-works.sql`, listed by `Works.changes()`; the
+  `schema.sql` is now `001-works.sql`, listed by `Tables.changes()`; the
   wiring's `migrator` component checks them at start, and `install` runs
   `java com.iterator.container.Command /etc/openpress/web migrator
   migrate`, the one-shot command added to `iterator-container`).
@@ -846,8 +893,9 @@ open questions closed).
   thousand rounds, about 13 ms in the guest; tried by the rounds written
   in the stored text. Account history is `op_account_event`, state
   `active`. Roles are deliberately not there yet. Tables are change
-  `002-accounts.sql`; `org.openpress.Tables.changes()` now lists the
-  changes (`Works.changes()` is gone). Pages: `Register` at `/register`
+  `002-accounts.sql`; `org.openpress.tables.Tables.changes()` lists the
+  changes (`Works.changes()` is gone; **every change is in
+  `src/org/openpress/tables`**, the bullet "Where the tables are made"). Pages: `Register` at `/register`
   (GET and POST), `ShowPage` at `/register/sent`, `Confirm` at
   `/confirm/:token` (a GET that changes state, once; 404 when unusable).
   The letter is sent by the mail worker (below).
@@ -1588,7 +1636,7 @@ open questions closed).
   `Typesettings.record` records, in its own transaction, each handle the
   kept references name (`Citations.record(session, n, references)`;
   table `op_cited_handle`: `typesetting_no`, `place` from 1, `handle`;
-  change `018-citations.sql` beside `Citations`; never changed; written
+  change `018-citations.sql`; never changed; written
   whether or not the press holds such a work). `Reference.getHandle()`
   is the field out of TeX and trimmed, null when empty. **A citation is
   not stored**: `Citations(database).citedBy(workNo)` gives a `Citation`
@@ -1616,7 +1664,7 @@ open questions closed).
   the press keeps (`op_person`), with or without an account; an
   **attribution** is a name at a place in the byline of the published
   revision; an **identification** says which person an attribution is.
-  Change `019-identity.sql` beside `Identities`: `op_identification`
+  Change `019-identity.sql`: `op_identification`
   (work, revision, place, `person_no` null for nobody, `made_by`,
   `made_at`; never changed, **the latest for a place stands**) and
   `op_person_handle` (**a handle is given at the first identification**,
@@ -1651,8 +1699,8 @@ open questions closed).
   `Proposals`, `Claims`, `Objections` and `Records`, classes of the
   package with static methods that take the caller's transaction, and
   every statement is in `identities.sql`. Changes
-  `020-proposals-claims.sql`, `021-objections.sql`, `022-same-person.sql`
-  beside `Identities`; none of their tables is ever changed.
+  `020-proposals-claims.sql`, `021-objections.sql`,
+  `022-same-person.sql`; none of their tables is ever changed.
   *Proposals* (3): `mayPropose(account, work)` (the submitter, while the
   work is accepted, passed for press or published), `proposed(work)`
   (the byline of the **latest** revision, each `Attribution` with
@@ -1847,8 +1895,8 @@ claim a record.**
   6 December 2026): JUnit 2 keeps every test object of a class, with what
   its `setUp` made, until the class is done, about 2 MB a test in
   `openpress`'s page tests, and a class of seventeen ran out of the default
-  heap. A whole build is now 106 test classes and takes about 49 minutes
-  (2949 and 2944 seconds on 12 December 2026).
+  heap. A whole build is now 107 test classes and takes about 48 minutes
+  (2944 and 2880 seconds on 12 December 2026).
   **`Scratch.database()` now makes its `Database` once a test** (11
   December 2026): it used to read every statement file again at each
   call, about fifteen times a page test, which is very probably what the

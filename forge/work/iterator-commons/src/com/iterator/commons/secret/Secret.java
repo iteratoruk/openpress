@@ -30,10 +30,12 @@ import java.security.SecureRandom;
  * Whoever can guess one has what it guards, so java.util.Random
  * will not do.
  *
- * <p>The generator is one for the whole program.  It takes some
- * twelve seconds to find its seed the first time it is asked;
- * ready() asks it, and is called when a program starts so that the
- * wait is not the first reader's.
+ * <p>The generator is one for the whole program.  Its seed is
+ * taken from the random bits the kernel keeps and is not left for
+ * Java to find, which on this JDK takes some twelve seconds and
+ * sometimes does not end (note SECRET-1).  ready() makes the
+ * generator, and is called when a program starts so that what
+ * wait there is is not the first reader's.
  */
 public final class Secret {
 
@@ -72,6 +74,11 @@ public final class Secret {
             return null;
         }
         // Given its seed, the generator does not go looking for one.
+        // mm 04.10: never "new SecureRandom()" on this JDK where there
+        // is a /dev/urandom.  Sun's seed generator takes twelve
+        // seconds when it works and, with native threads, sometimes
+        // does not come back at all.  The kernel hands out random
+        // bits for the asking.  I want those hours back.
         return new SecureRandom(seed);
     }
 

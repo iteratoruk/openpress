@@ -70,6 +70,11 @@ public class Mapper {
                 statements.put(names[j], files[i].get(names[j]));
             }
         }
+        // mm: the driver makes bytes of a String with whatever
+        // encoding the JVM woke up in, and has no setting for it.
+        // Here that is Latin-1, and everything outside it went in as
+        // "?".  So we send the UTF-8 bytes ourselves, one to a
+        // character.
         if (!keepsBytes(null)) {
             throw new IllegalStateException("the Java machine's own encoding ("
                     + System.getProperty("file.encoding") + ") does not keep"

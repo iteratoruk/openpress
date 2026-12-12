@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.12.23.30.23;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.06.17.24.54;	author miles;	state Exp;
@@ -20,16 +25,10 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@The second round (note ROUND-1).  Whoever agrees to review a revised
-paper reads the reports on the earlier version, as its author was shown
-them, and the author's reply, on a page of the earlier rounds; not the
-editors' words.  The editors read it too.  The reviewers' page asks an
-earlier reviewer again with one button, by an ordinary request, and the
-letter says which revision it is and whether they have reviewed the paper
-before.  The page of a work gives the proof of each revision.  The form of
-revision and the page of writing a review say who else will read.
+@Remarks left beside the places where a tool made us go round it, by
+those who went round.  Comments only: nothing that runs is changed.
 @
 text
 @-- The statements of the editors' decisions (note DECISION-1).
@@ -42,6 +41,8 @@ values (:assertionNo, :workNo, :revisionNo, :lastRequestNo, :decision);
 -- name: decision.lastRequest
 -- The number of the last request for a review there is, of any work;
 -- null when nobody has ever been asked.
+-- ad: requests are closed by number and not by time, on purpose.
+-- now in 6.5 is whole seconds, and two things do happen in one second.
 select max(request_no) as last_request_no from op_review_request;
 
 -- name: decision.ofWork
@@ -77,6 +78,22 @@ select count(*) as decided
  where d.work_no = :workNo
    and d.revision_no = (select max(x.revision_no) from op_revision x
                          where x.work_no = :workNo);
+@
+
+
+1.2
+log
+@The second round (note ROUND-1).  Whoever agrees to review a revised
+paper reads the reports on the earlier version, as its author was shown
+them, and the author's reply, on a page of the earlier rounds; not the
+editors' words.  The editors read it too.  The reviewers' page asks an
+earlier reviewer again with one button, by an ordinary request, and the
+letter says which revision it is and whether they have reviewed the paper
+before.  The page of a work gives the proof of each revision.  The form of
+revision and the page of writing a review say who else will read.
+@
+text
+@d11 2
 @
 
 

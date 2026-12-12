@@ -46,7 +46,7 @@ check "JUnit passes the tests that come with it" 'java -classpath /usr/local/jun
 check "PostgreSQL answers the user openpress over TCP in both databases" 'for d in openpress openpress_test; do PGUSER=openpress PGHOST=127.0.0.1 psql -q -t -d $d -c "select 6*7" | grep 42 >/dev/null || exit 1; done'
 check "dates come out of PostgreSQL year-month-day" 'PGUSER=openpress PGHOST=127.0.0.1 psql -q -t -d openpress_test -c "select date_trunc('"'"'day'"'"', '"'"'31 Jan 2000'"'"'::datetime)" | grep "2000-01-31" >/dev/null'
 check "the postmaster writes to its log and not to the console" --root --via telnet --timeout 120 "$(cat provision/checks/postgres-log.sh)"
-check "a Java program reaches PostgreSQL through the JDBC 2 driver" --via telnet "$(cat provision/checks/jdbc.sh)"
+check "a Java program reaches PostgreSQL through the JDBC 2 driver" --via telnet --timeout 900 "$(cat provision/checks/jdbc.sh)"
 check "syslogd keeps a datagram of facility local0" --root --via telnet "$(cat provision/checks/syslog.sh)"
 check "Apache 1.3.9 serves a page"               --via telnet 'python -c "
 import urllib, sys
@@ -60,6 +60,8 @@ check "the test database is vacuumed at every boot and not from cron" --root --v
 check "Postfix keeps mail for outside addresses and can send nothing" --root --via telnet --timeout 120 "$(cat provision/checks/postfix.sh)"
 check "Lynx, nsgmls with the HTML 4.01 DTDs and mutt are installed" --via telnet --timeout 120 "$(cat provision/checks/readers.sh)"
 check "ht://Dig digs two pages and htsearch answers as a program" --via telnet --timeout 300 "$(cat provision/checks/htdig.sh)"
+check "the logs that no package turns over are turned over each week" --root --via telnet --timeout 120 "$(cat provision/checks/logs.sh)"
+check "logcheck mails root what is unusual in the system log, and Postfix logs no warning of its own for it" --root --via telnet --timeout 120 "$(cat provision/checks/logcheck.sh)"
 check "Open Press answers through Apache, with sessions and its registration form, and sends its letters" --root --via telnet --timeout 300 "$(cat provision/checks/openpress.sh)"
 want="$(md5sum < forge/cvsroot/CVSROOT/modules,v | cut -c1-32)"
 check "the CVS repository is restored from the mirror" "test \"\`md5sum < /var/lib/cvs/CVSROOT/modules,v | cut -c1-32\`\" = $want"

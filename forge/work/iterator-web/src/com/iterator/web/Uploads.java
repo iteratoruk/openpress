@@ -215,6 +215,10 @@ public class Uploads {
          * reading is no matter now: only the answer is.
          */
         void drain() {
+            // mm 02.40: yes, we read megabytes only to throw them
+            // away.  If we answer before the body is all read,
+            // mod_jserv resets the connection and the reader gets
+            // Apache's 500 in place of our 413.
             byte[] dropped = new byte[8192];
             try {
                 while (said != 0 && count < bound) {

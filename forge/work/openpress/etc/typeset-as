@@ -11,6 +11,10 @@
 # clean environment, for at most SECONDS, and ends as the program does;
 # with 124 if it had to stop it.  Installed by the "install" script of
 # Open Press, which replaces it each time.
+#
+# gp: no, -dSAFER is not enough.  Ghostscript reads any file it is
+# asked for with it on, and TeX is no better.  They run as a user who
+# owns nothing, and that is the end of the discussion.
 
 if test $# -lt 3; then
     echo "usage: typeset-as DIRECTORY SECONDS PROGRAM [ARGUMENT ...]" >&2

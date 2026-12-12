@@ -34,7 +34,7 @@ import com.iterator.sql.Database;
 import com.iterator.sql.DatabaseSession;
 import com.iterator.sql.StatementFile;
 
-import org.openpress.Tables;
+import org.openpress.tables.Tables;
 import org.openpress.citation.Citations;
 import org.openpress.citation.References;
 import org.openpress.files.FileStoreException;

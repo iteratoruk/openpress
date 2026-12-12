@@ -25,7 +25,7 @@ import com.iterator.sql.DatabaseSession;
 import com.iterator.sql.StatementFile;
 import com.iterator.sql.Work;
 
-import org.openpress.Tables;
+import org.openpress.tables.Tables;
 
 /**
  * The keeping of assertions (note REVIEW-2, 2 and 7).  What an
@@ -41,6 +41,11 @@ public class Assertions {
      * may be three.
      */
     static final int PART = 2000;
+    // pn: what if a referee writes forty thousand characters?
+    // mm: then it is twenty rows.  6.5 holds no row over about 8000
+    //     bytes and no statement over 16382, and I am not telling an
+    //     editor that a review was too long for the database.  There
+    //     is a test.
 
     private Database database;
 

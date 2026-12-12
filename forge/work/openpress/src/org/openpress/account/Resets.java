@@ -29,7 +29,7 @@ import com.iterator.sql.DatabaseSession;
 import com.iterator.sql.StatementFile;
 import com.iterator.sql.Work;
 
-import org.openpress.Tables;
+import org.openpress.tables.Tables;
 
 /**
  * Forgotten passwords (note doc/forgotten.txt, ACCOUNT-3): the

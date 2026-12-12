@@ -36,7 +36,7 @@ import com.iterator.sql.Mapper;
 import com.iterator.sql.PostgresConverters;
 import com.iterator.sql.StatementFile;
 
-import org.openpress.Tables;
+import org.openpress.tables.Tables;
 import org.openpress.account.Accounts;
 
 /**

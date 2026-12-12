@@ -1,0 +1,69 @@
+Open Press                                                      Miles
+Note: TABLES-1                                           January 2000
+
+
+                      Where the Tables Are Made
+
+
+Status of this Note
+
+   This note says where the numbered changes that make and alter the
+   tables of Open Press are kept, and what a programmer who adds one
+   does.  The key words MUST, MUST NOT and SHOULD are to be read as in
+   RFC 2119.
+
+1.  Purpose
+
+   The tables of Open Press are made by numbered changes, which the
+   migrator of iterator-sql applies to a database once each and in
+   order (note SQL-6).  Until now each change lay beside the classes
+   it was written for, in seven directories, and the order in which
+   a database receives them could be read only from a list in Java.
+   Whoever looks after the database reads SQL, in the order in which
+   it happened, and should not have to open the Java to find it.
+
+2.  The One Directory
+
+   2.1.  Every change of the series "openpress" MUST be a file of
+         the directory src/org/openpress/tables, named as SQL-6, 3.9
+         says: "001-works.sql".  Listed by name, the directory is the
+         history of the database.
+
+   2.2.  No change is kept anywhere else in the source of Open
+         Press.
+
+   2.3.  org.openpress.tables.Tables.changes() lists the changes for
+         the migrator.  It MUST list every file of 2.1, in the order
+         of the numbers, and nothing else.  The list is written by
+         hand on purpose: a file that is in the directory by mistake
+         is then not run, and the tests say that it is there.
+
+   2.4.  The changes are numbered from 1 without a gap (SQL-6, 3.2).
+
+3.  Adding a Change
+
+   3.1.  A new change takes the next number, is put into the
+         directory and is added at the end of the list.
+
+   3.2.  A change that has been applied anywhere MUST NOT be edited
+         (SQL-6, 4.1).  Moving the files into the one directory
+         altered none of them, and no number or name: a database
+         made before the move agrees with the program after it.
+
+   3.3.  A test that makes tables of its own drops them again;
+         a new table SHOULD be added to the list of the tests'
+         scratch database when the change is written.
+
+4.  What Is Not Here
+
+   4.1.  The statements that read and write the tables are not
+         changes.  They stay in the statement files beside the
+         classes that use them.
+
+   4.2.  The libraries have series of their own ("queue", "web"),
+         kept in their own modules and versioned with them.
+
+   4.3.  Nothing here finds the changes by looking into the
+         directory when the program runs.  That was considered and
+         put off: it is a new thing to get wrong, and 1.0.0 is not
+         the release for it.

@@ -1,9 +1,14 @@
-head	1.2;
+head	1.3;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.12.23.30.05;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.11.16.11.06;	author miles;	state Exp;
@@ -20,20 +25,21 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Citations between works held here (note CITE-3).  A typesetting
-records, with itself, the handles that its references name (table
-op_cited_handle, change 18, never changed).  A published article cites
-a work when the proof that was passed for press names the handle of
-that work; nothing more is stored, and the citation is read afresh.
-The page of an article lists under "Cited by" the published articles
-that cite it, a retracted one marked, one whose text is withheld left
-out, and the list is kept out of the index of the search.  In the list
-of references, a reference that names a published article here is
-followed by a link to it.  The page of a work is given the citations;
-both wirings have their statements.  The house style test has 129
-pages.
+@The numbered changes that make the tables are all in one directory,
+src/org/openpress/tables, where listed by name they are the history of
+the database (note doc/tables.txt, TABLES-1).  The class Tables, which
+lists them for the migrator, is there with them as
+org.openpress.tables.Tables, and the two wirings that have a migrator
+of the series name it so.  No change is altered, nor any number or
+name.  A new test says that no change lies anywhere else and that the
+list is the directory in the order of the numbers.
+
+Moved, and their earlier history is in the Attic of the directory each
+came from: 001 from work; 002 to 004 from account; 005, 007 and 009 to
+017 from journal; 006 from typeset; 008 from assertion; 018 from
+citation; 019 to 023 from identity; Tables.java from org/openpress.
 @
 text
 @// Open Press's typesetting: the worker of the queue "typeset" and how
@@ -70,7 +76,7 @@ text
   // written for.
   migrator: { class: "com.iterator.sql.DatabaseMigrator",
               args: [{ ref: "pool" }, "openpress",
-                     { class: "org.openpress.Tables", method: "changes" }],
+                     { class: "org.openpress.tables.Tables", method: "changes" }],
               start: "check" },
   queueMigrator: { class: "com.iterator.sql.DatabaseMigrator",
                    args: [{ ref: "pool" }, "queue",
@@ -117,6 +123,28 @@ text
                    5000, { ref: "log" }],
             start: "start", stop: "stop" }
 }
+@
+
+
+1.2
+log
+@Citations between works held here (note CITE-3).  A typesetting
+records, with itself, the handles that its references name (table
+op_cited_handle, change 18, never changed).  A published article cites
+a work when the proof that was passed for press names the handle of
+that work; nothing more is stored, and the citation is read afresh.
+The page of an article lists under "Cited by" the published articles
+that cite it, a retracted one marked, one whose text is withheld left
+out, and the list is kept out of the index of the search.  In the list
+of references, a reference that names a published article here is
+followed by a link to it.  The page of a work is given the citations;
+both wirings have their statements.  The house style test has 129
+pages.
+@
+text
+@d35 1
+a35 1
+                     { class: "org.openpress.Tables", method: "changes" }],
 @
 
 

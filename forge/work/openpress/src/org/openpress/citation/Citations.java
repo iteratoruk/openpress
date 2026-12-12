@@ -24,7 +24,7 @@ import com.iterator.sql.Database;
 import com.iterator.sql.DatabaseSession;
 import com.iterator.sql.StatementFile;
 
-import org.openpress.Tables;
+import org.openpress.tables.Tables;
 
 /**
  * The citations between works held here (note doc/citation-3.txt,

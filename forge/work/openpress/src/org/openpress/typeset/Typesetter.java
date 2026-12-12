@@ -286,6 +286,11 @@ public class Typesetter implements Consumer {
         if (!pdf.isFile()) {
             return "TeX made no PDF.";
         }
+        // kn: for whoever next asks why we do not go by dvips and
+        // Ghostscript like everybody else: GNU gs 5.10 makes every
+        // Type 1 font a Type 3 font, and the page reads like a fax.
+        // pdfTeX keeps the outlines.  EC fonts are METAFONT only and
+        // fail here, rightly.
         if (read(pdf).indexOf("/Type3") >= 0) {
             return "TeX could embed a font only as a bitmap, which reads"
                     + " badly on the screen; the fonts must be Type 1"

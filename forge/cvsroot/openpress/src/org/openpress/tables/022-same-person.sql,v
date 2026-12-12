@@ -1,0 +1,116 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.12.23.30.05;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@The numbered changes that make the tables are all in one directory,
+src/org/openpress/tables, where listed by name they are the history of
+the database (note doc/tables.txt, TABLES-1).  The class Tables, which
+lists them for the migrator, is there with them as
+org.openpress.tables.Tables, and the two wirings that have a migrator
+of the series name it so.  No change is altered, nor any number or
+name.  A new test says that no change lies anywhere else and that the
+list is the directory in the order of the numbers.
+
+Moved, and their earlier history is in the Attic of the directory each
+came from: 001 from work; 002 to 004 from account; 005, 007 and 009 to
+017 from journal; 006 from typeset; 008 from assertion; 018 from
+citation; 019 to 023 from identity; Tables.java from org/openpress.
+@
+text
+@-- Change 22 of Open Press: the claim of a person that a record made
+-- without them is themselves, and the statement that two records are
+-- one person (note IDENT-2, 6).  Applied to a database once and never
+-- edited afterwards (note SQL-6 of iterator-sql).
+
+-- name: record_claim_number
+create sequence op_record_claim_number;
+
+-- name: record_claim
+-- That a person said the record record_no is themselves.
+create table op_record_claim (
+    claim_no  int4 not null,
+    record_no int4 not null,
+    person_no int4 not null,
+    made_at   datetime not null
+);
+
+-- name: record_claim_key
+create unique index op_record_claim_key on op_record_claim (claim_no);
+
+-- name: record_claim_record
+create index op_record_claim_record on op_record_claim (record_no);
+
+-- name: record_claim_no_update
+create rule op_record_claim_no_update as on update to op_record_claim
+    do instead insert into op_refusal values ('update of op_record_claim');
+
+-- name: record_claim_no_delete
+create rule op_record_claim_no_delete as on delete to op_record_claim
+    do instead insert into op_refusal values ('delete from op_record_claim');
+
+-- name: record_claim_outcome
+create table op_record_claim_outcome (
+    claim_no    int4 not null,
+    outcome     text not null
+                check (outcome = 'confirmed' or outcome = 'declined'),
+    answered_by int4 not null,
+    answered_at datetime not null
+);
+
+-- name: record_claim_outcome_key
+create unique index op_record_claim_outcome_key
+    on op_record_claim_outcome (claim_no);
+
+-- name: record_claim_outcome_no_update
+create rule op_record_claim_outcome_no_update as
+    on update to op_record_claim_outcome
+    do instead insert into op_refusal
+               values ('update of op_record_claim_outcome');
+
+-- name: record_claim_outcome_no_delete
+create rule op_record_claim_outcome_no_delete as
+    on delete to op_record_claim_outcome
+    do instead insert into op_refusal
+               values ('delete from op_record_claim_outcome');
+
+-- name: same_person
+-- That the record record_no and the person person_no are one human
+-- being, as an editor stated in confirming a claim.  A record is the
+-- same as one person at most.
+create table op_same_person (
+    record_no int4 not null,
+    person_no int4 not null,
+    claim_no  int4 not null,
+    made_by   int4 not null,
+    made_at   datetime not null
+);
+
+-- name: same_person_record
+create unique index op_same_person_record on op_same_person (record_no);
+
+-- name: same_person_person
+create index op_same_person_person on op_same_person (person_no);
+
+-- name: same_person_no_update
+create rule op_same_person_no_update as on update to op_same_person
+    do instead insert into op_refusal values ('update of op_same_person');
+
+-- name: same_person_no_delete
+create rule op_same_person_no_delete as on delete to op_same_person
+    do instead insert into op_refusal values ('delete from op_same_person');
+@

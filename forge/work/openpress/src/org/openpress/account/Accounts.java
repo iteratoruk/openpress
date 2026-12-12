@@ -29,7 +29,7 @@ import com.iterator.sql.DatabaseSession;
 import com.iterator.sql.StatementFile;
 import com.iterator.sql.Work;
 
-import org.openpress.Tables;
+import org.openpress.tables.Tables;
 
 /**
  * Persons and their accounts, and how somebody comes to have one

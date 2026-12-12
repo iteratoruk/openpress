@@ -32,7 +32,7 @@
   // written for.
   migrator: { class: "com.iterator.sql.DatabaseMigrator",
               args: [{ ref: "pool" }, "openpress",
-                     { class: "org.openpress.Tables", method: "changes" }],
+                     { class: "org.openpress.tables.Tables", method: "changes" }],
               start: "check" },
   queueMigrator: { class: "com.iterator.sql.DatabaseMigrator",
                    args: [{ ref: "pool" }, "queue",

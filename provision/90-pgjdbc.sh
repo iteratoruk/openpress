@@ -8,7 +8,7 @@ PG_SRC_URL=http://archive.debian.org/debian/dists/potato/main/source/misc/postgr
 PG_SRC_SUM=098d1ee4316500a2d033ced3ebd5b831
 
 verify() {
-  guest --via telnet --timeout 300 "$(cat provision/checks/jdbc.sh)" >/dev/null 2>&1
+  guest --via telnet --timeout 900 "$(cat provision/checks/jdbc.sh)" >/dev/null 2>&1
 }
 
 apply() {

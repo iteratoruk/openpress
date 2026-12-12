@@ -1,10 +1,15 @@
-head	1.10;
+head	1.11;
 access;
 symbols
 	start:1.1.1.1 openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.11
+date	2026.12.12.23.30.05;	author miles;	state Exp;
+branches;
+next	1.10;
 
 1.10
 date	2026.12.12.16.26.20;	author miles;	state Exp;
@@ -67,11 +72,21 @@ desc
 @@
 
 
-1.10
+1.11
 log
-@The copyright of Open Press is held in the name of Open Press: every
-notice now reads "Copyright (C) 2000 Open Press" in place of the
-provisional "The Open Press Project".  No other change.
+@The numbered changes that make the tables are all in one directory,
+src/org/openpress/tables, where listed by name they are the history of
+the database (note doc/tables.txt, TABLES-1).  The class Tables, which
+lists them for the migrator, is there with them as
+org.openpress.tables.Tables, and the two wirings that have a migrator
+of the series name it so.  No change is altered, nor any number or
+name.  A new test says that no change lies anywhere else and that the
+list is the directory in the order of the numbers.
+
+Moved, and their earlier history is in the Attic of the directory each
+came from: 001 from work; 002 to 004 from account; 005, 007 and 009 to
+017 from journal; 006 from typeset; 008 from assertion; 018 from
+citation; 019 to 023 from identity; Tables.java from org/openpress.
 @
 text
 @Open Press
@@ -130,12 +145,14 @@ Whoever has forgotten a password asks at /forgotten for a letter
 with a link, good for a day and once, at which a new one is chosen;
 that signs out whoever was signed in.  Set out in doc/forgotten.txt.
 
-The tables are made, and will be altered, by numbered changes kept
-beside the classes (001-works.sql, 002-accounts.sql,
-003-sign-in.sql, 004-password-reset.sql), which the
-migrator of iterator-sql applies to a database once each;
-org.openpress.Tables.changes() lists them.  The statements used are
-in works.sql and accounts.sql.  What works are required to do is set
+The tables are made, and will be altered, by numbered changes
+(001-works.sql, 002-accounts.sql, and so on), all in the one
+directory src/org/openpress/tables, which listed by name is the
+history of the database; the migrator of iterator-sql applies them to
+a database once each, and org.openpress.tables.Tables.changes()
+lists them.  Set out in doc/tables.txt.  The statements used stay
+beside the classes that use them, in works.sql, accounts.sql and
+the like.  What works are required to do is set
 out in doc/works.txt.
 
 Letters are written from forms that anybody can edit, the templates
@@ -170,6 +187,24 @@ modules checked out side by side:
 Copyright (C) 2000 Open Press.  This is free software,
 distributed under the GNU General Public License, version 2 or later;
 see the file COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.10
+log
+@The copyright of Open Press is held in the name of Open Press: every
+notice now reads "Copyright (C) 2000 Open Press" in place of the
+provisional "The Open Press Project".  No other change.
+@
+text
+@d57 8
+a64 6
+The tables are made, and will be altered, by numbered changes kept
+beside the classes (001-works.sql, 002-accounts.sql,
+003-sign-in.sql, 004-password-reset.sql), which the
+migrator of iterator-sql applies to a database once each;
+org.openpress.Tables.changes() lists them.  The statements used are
+in works.sql and accounts.sql.  What works are required to do is set
 @
 
 

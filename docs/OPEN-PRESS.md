@@ -1245,7 +1245,19 @@ says of the last that it is not Iterator's business and somebody else can
 solve it. The other is **a pass of refactoring**, at the head of which
 the technical lead puts the schema changes: the SQL of each lies beside
 the class that owns it, and he wants them all visible in the order of
-their numbers in one directory.
+their numbers in one directory. **That item was done before the tag**
+(12 December 2026; note TABLES-1 in the module): it had been set down
+for after the release, and the technical lead did it first, because a
+tag fixes the layout that others will read and copy and he would not
+publish one he already meant to change. The 23 changes and the class
+that lists them are now in `src/org/openpress/tables`; no change was
+altered, nor any number or name, so a database made before the move
+agrees with the program after it. The list stays written by hand, with
+a test that it is the directory in the order of the numbers and that no
+change lies anywhere else; finding the changes by reading the directory
+when the program runs was considered and left, as a new thing to get
+wrong in a release whose scope is closed. The libraries' own series
+stay in their modules. Nothing else of the pass is named yet.
 
 ## 14. Later releases
 

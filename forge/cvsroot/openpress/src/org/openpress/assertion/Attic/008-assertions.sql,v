@@ -1,0 +1,106 @@
+head	1.2;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.2
+date	2026.12.12.23.30.05;	author miles;	state dead;
+branches;
+next	1.1;
+
+1.1
+date	2026.12.06.13.37.18;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.2
+log
+@The numbered changes that make the tables are all in one directory,
+src/org/openpress/tables, where listed by name they are the history of
+the database (note doc/tables.txt, TABLES-1).  The class Tables, which
+lists them for the migrator, is there with them as
+org.openpress.tables.Tables, and the two wirings that have a migrator
+of the series name it so.  No change is altered, nor any number or
+name.  A new test says that no change lies anywhere else and that the
+list is the directory in the order of the numbers.
+
+Moved, and their earlier history is in the Attic of the directory each
+came from: 001 from work; 002 to 004 from account; 005, 007 and 009 to
+017 from journal; 006 from typeset; 008 from assertion; 018 from
+citation; 019 to 023 from identity; Tables.java from org/openpress.
+@
+text
+@-- Change 8 of Open Press: assertions (note REVIEW-2).  Applied to a
+-- database once and never edited afterwards (note SQL-6 of
+-- iterator-sql).
+
+-- name: assertion_number
+create sequence op_assertion_number;
+
+-- name: assertion
+-- A statement signed by a person about a revision of a work.
+-- signed_as is their name as it was when they signed.  The kinds are
+-- the program's to know; "review" is the first.
+create table op_assertion (
+    assertion_no int4 not null,
+    kind         text not null,
+    work_no      int4 not null,
+    revision_no  int4 not null,
+    person_no    int4 not null,
+    signed_as    text not null,
+    asserted_at  datetime not null
+);
+
+-- name: assertion_key
+create unique index op_assertion_key on op_assertion (assertion_no);
+
+-- name: assertion_work
+create index op_assertion_work on op_assertion (work_no);
+
+-- name: assertion_no_update
+create rule op_assertion_no_update as on update to op_assertion
+    do instead insert into op_refusal values ('update of op_assertion');
+
+-- name: assertion_no_delete
+create rule op_assertion_no_delete as on delete to op_assertion
+    do instead insert into op_refusal values ('delete from op_assertion');
+
+-- name: assertion_text
+-- The text of an assertion, in parts numbered from 1, because no row
+-- may be larger than about 8000 bytes.
+create table op_assertion_text (
+    assertion_no int4 not null,
+    part_no      int4 not null,
+    body         text not null
+);
+
+-- name: assertion_text_key
+create unique index op_assertion_text_key
+    on op_assertion_text (assertion_no, part_no);
+
+-- name: assertion_text_no_update
+create rule op_assertion_text_no_update as on update to op_assertion_text
+    do instead insert into op_refusal
+    values ('update of op_assertion_text');
+
+-- name: assertion_text_no_delete
+create rule op_assertion_text_no_delete as on delete to op_assertion_text
+    do instead insert into op_refusal
+    values ('delete from op_assertion_text');
+@
+
+
+1.1
+log
+@Reviewers return their reviews (note REVIEW-2): a recommendation, a report for the author and a note for the editors, shown as it will read and signed only as shown.  A review is kept as an assertion, its text in parts of 2000 characters because PostgreSQL holds no larger row; it is read by the editors of the work and whoever signed it, and the editor who asked is written to.  The page of a work gives the reviewer the way, and the list of reviewers links each review.
+@
+text
+@@
+

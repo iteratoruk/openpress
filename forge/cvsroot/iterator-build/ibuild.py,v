@@ -1,10 +1,15 @@
-head	1.5;
+head	1.6;
 access;
 symbols
 	start:1.1.1.1 iterator:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.6
+date	2026.12.12.23.30.22;	author miles;	state Exp;
+branches;
+next	1.5;
 
 1.5
 date	2026.12.06.21.28.08;	author miles;	state Exp;
@@ -42,12 +47,10 @@ desc
 @@
 
 
-1.5
+1.6
 log
-@Each test class is run with a heap of 128 megabytes (BUILD 3.3).
-JUnit keeps every test of a class, with what its setUp made, until
-the class has been run, and a class of seventeen tests that each
-open a database and a set of pages ran out of the 64 it had.
+@Remarks left beside the places where a tool made us go round it, by
+those who went round.  Comments only: nothing that runs is changed.
 @
 text
 @# The Iterator build.  doc/build.txt says what it is required to do.
@@ -249,6 +252,8 @@ def _build_java(tree, area, name, log):
 def _passed(output):
     """Whether JUnit's text runner reported success.  It exits with
     status 0 whatever happened, so what it printed is all there is."""
+    # pn: a test runner that exits 0 when tests fail.  It is JUnit's,
+    # not ours.  We go by "OK" and nothing else.
     for line in string.split(output, '\n'):
         if line[:2] == 'OK':
             return 1
@@ -278,6 +283,18 @@ def main(names, tree, area, log):
     for name in build_order(tree, names):
         log.write('built %s\n' % name)
     return 0
+@
+
+
+1.5
+log
+@Each test class is run with a heap of 128 megabytes (BUILD 3.3).
+JUnit keeps every test of a class, with what its setUp made, until
+the class has been run, and a class of seventeen tests that each
+open a database and a set of pages ran out of the 64 it had.
+@
+text
+@d200 2
 @
 
 

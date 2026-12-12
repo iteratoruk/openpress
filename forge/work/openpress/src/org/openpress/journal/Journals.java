@@ -25,7 +25,7 @@ import com.iterator.sql.DatabaseSession;
 import com.iterator.sql.StatementFile;
 import com.iterator.sql.Work;
 
-import org.openpress.Tables;
+import org.openpress.tables.Tables;
 
 /**
  * Journals and their editors (note SUBMIT-1, 3).  Founding and

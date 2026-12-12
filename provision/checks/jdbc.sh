@@ -1,6 +1,17 @@
 # Run in the guest as miles: succeeds when a Java program reaches PostgreSQL
 # through the JDBC 2 driver. Used by step 90-pgjdbc and by the provisioning test.
+#
+# It makes a table in the test database, which the boot vacuums in the
+# background (step 87-vacuum), and in PostgreSQL 6.5 a vacuum that meets
+# a table being made wrecks the database: on 12 December 2026 the
+# provisioning test ran this a minute after a boot and did exactly that.
+# So it waits, up to ten minutes, until no vacuum is running.
 set -e
+i=0
+while ps ax | grep "[v]acuum" >/dev/null && [ $i -lt 120 ]; do
+  sleep 5
+  i=`expr $i + 1`
+done
 rm -rf /tmp/jdbc-check && mkdir /tmp/jdbc-check && cd /tmp/jdbc-check
 cat > JdbcCheck.java <<'JAVA'
 import java.sql.*;

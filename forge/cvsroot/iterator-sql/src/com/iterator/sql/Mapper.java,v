@@ -1,9 +1,14 @@
-head	1.5;
+head	1.6;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.6
+date	2026.12.12.23.30.19;	author miles;	state Exp;
+branches;
+next	1.5;
 
 1.5
 date	2026.12.06.13.37.16;	author miles;	state Exp;
@@ -35,9 +40,10 @@ desc
 @@
 
 
-1.5
+1.6
 log
-@Text that is not ASCII is sent to PostgreSQL and read from it as UTF-8 (note SQL-7).  The driver knows only the machine's own encoding and made a question mark of every character outside Latin-1.
+@Remarks left beside the places where a tool made us go round it, by
+those who went round.  Comments only: nothing that runs is changed.
 @
 text
 @/*
@@ -112,6 +118,11 @@ public class Mapper {
                 statements.put(names[j], files[i].get(names[j]));
             }
         }
+        // mm: the driver makes bytes of a String with whatever
+        // encoding the JVM woke up in, and has no setting for it.
+        // Here that is Latin-1, and everything outside it went in as
+        // "?".  So we send the UTF-8 bytes ourselves, one to a
+        // character.
         if (!keepsBytes(null)) {
             throw new IllegalStateException("the Java machine's own encoding ("
                     + System.getProperty("file.encoding") + ") does not keep"
@@ -345,6 +356,15 @@ public class Mapper {
         return bean;
     }
 }
+@
+
+
+1.5
+log
+@Text that is not ASCII is sent to PostgreSQL and read from it as UTF-8 (note SQL-7).  The driver knows only the machine's own encoding and made a question mark of every character outside Latin-1.
+@
+text
+@d73 5
 @
 
 

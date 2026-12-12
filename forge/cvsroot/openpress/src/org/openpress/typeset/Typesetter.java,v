@@ -1,9 +1,14 @@
-head	1.3;
+head	1.4;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.12.23.30.23;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.12.16.26.20;	author miles;	state Exp;
@@ -25,11 +30,10 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@The copyright of Open Press is held in the name of Open Press: every
-notice now reads "Copyright (C) 2000 Open Press" in place of the
-provisional "The Open Press Project".  No other change.
+@Remarks left beside the places where a tool made us go round it, by
+those who went round.  Comments only: nothing that runs is changed.
 @
 text
 @/*
@@ -320,6 +324,11 @@ public class Typesetter implements Consumer {
         if (!pdf.isFile()) {
             return "TeX made no PDF.";
         }
+        // kn: for whoever next asks why we do not go by dvips and
+        // Ghostscript like everybody else: GNU gs 5.10 makes every
+        // Type 1 font a Type 3 font, and the page reads like a fax.
+        // pdfTeX keeps the outlines.  EC fonts are METAFONT only and
+        // fail here, rightly.
         if (read(pdf).indexOf("/Type3") >= 0) {
             return "TeX could embed a font only as a bitmap, which reads"
                     + " badly on the screen; the fonts must be Type 1"
@@ -556,6 +565,17 @@ public class Typesetter implements Consumer {
         file.delete();
     }
 }
+@
+
+
+1.3
+log
+@The copyright of Open Press is held in the name of Open Press: every
+notice now reads "Copyright (C) 2000 Open Press" in place of the
+provisional "The Open Press Project".  No other change.
+@
+text
+@d289 5
 @
 
 

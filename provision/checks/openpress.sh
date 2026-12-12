@@ -61,6 +61,11 @@ reviews=`PGUSER=openpress PGHOST=127.0.0.1 psql -t -q -d openpress -c "select co
 case "$reviews" in
   *ERROR*|"") echo "no table of reviews: $reviews"; exit 1;;
 esac
+# The numbered changes are in the one directory (TABLES-1): both wirings
+# that have a migrator of the series name the class that lists them there.
+for w in web typeset; do
+  grep "org.openpress.tables.Tables" /etc/openpress/$w >/dev/null || { echo "the wiring $w does not take the changes from the one directory"; exit 1; }
+done
 grep "org.openpress.web.WriteReview" /etc/openpress/web >/dev/null || { echo "the wiring has no page for writing a review"; exit 1; }
 decisions=`PGUSER=openpress PGHOST=127.0.0.1 psql -t -q -d openpress -c "select count(*) from op_decision" 2>&1`
 case "$decisions" in

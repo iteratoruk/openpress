@@ -28,7 +28,7 @@ import com.iterator.sql.Database;
 import com.iterator.sql.DatabaseSession;
 import com.iterator.sql.StatementFile;
 
-import org.openpress.Tables;
+import org.openpress.tables.Tables;
 import org.openpress.account.Account;
 import org.openpress.typeset.Typesettings;
 import org.openpress.work.Manuscript;

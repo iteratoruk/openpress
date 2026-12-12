@@ -160,6 +160,9 @@ abstract class Condition {
             if (a == null || b == null) {
                 return a == b;
             }
+            // dw: Condition.number, not number.  javac 1.2 will not
+            // let a nested subclass call the outer class's private
+            // static by its plain name.  Do not tidy it.
             if (a instanceof Number && b instanceof Number) {
                 return Condition.number(a).compareTo(Condition.number(b)) == 0;
             }
