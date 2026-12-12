@@ -3489,3 +3489,17 @@ The guide's sections 3 (scope), 6 (the `nsgmls` row: installed, for the
 pages only), 8, 14 and 16 are changed to match. Every item of the scope
 list is now built. Not built, though the guide's section 9 names them:
 the nightly database dump, link checking and image conversion.
+
+## 12 December 2026: what stands before the release
+
+Asked whether 1.0.0 was ready to ship, we answered that the scope is
+built and the release is not made, and gave three ways to make it. The
+user took the middle one and enlarged it; the list is in the guide's
+section 13 ("Before 1.0.0 is released"). In short: the sysadmin's backup;
+the sysadmin's and the DBA's housekeeping of spent tokens and logs; the
+designer's error pages; HTTPS with a certificate of our own; operator's
+notes, a run book for the data centre and some answer on watching and
+reporting; then the rebuild from the base image, and only then the tags.
+Open Press and the Iterator libraries are to be versioned separately.
+`iterator-test` was never needed. The forge web site and the refactoring
+pass are Iterator's own wishes and hold nothing up.

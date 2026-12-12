@@ -108,7 +108,7 @@ not listening on the line.
 `forge/` holds everything in the Iterator and Open Press namespaces.
 `forge/work` is the working copy, one directory per CVS module (the
 libraries of section 7 of the guide, `iterator-build`, and `openpress`;
-`iterator-test` is not written yet).
+`iterator-test` was never needed and is not written).
 `forge/cvsroot` is a mirror of the guest's repository, kept in git so that a
 rebuilt guest gets its history back; never edit it by hand.
 
@@ -299,6 +299,19 @@ open questions closed).
   shows no state; the editors' list does not say how long a paper has
   lain), the Debian package, and the "still to verify" list of the
   guide's section 16.
+- **Before 1.0.0 is released** (the user's list of 12 December 2026;
+  `docs/OPEN-PRESS.md` section 13): a backup with a restore tried;
+  housekeeping of what only grows (spent tokens, done jobs, PostgreSQL's
+  log and the rest); the error pages in the house style (the
+  dispatcher's and Apache's); HTTPS with a certificate of our own;
+  operator's notes, a run book for the data centre's support, and how the
+  machine is watched and its errors reported; then
+  `tests/provision.test.sh`; **only then any tag**. Open Press and the
+  Iterator libraries are versioned separately. `iterator-test` is not
+  needed and will not be written. Not blocking, for later: small faults
+  of concurrency; Iterator's forge web site ("Forge Source"); a
+  refactoring pass, first of all the schema changes into one directory
+  in numeric order. Tick these off here as they are done.
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
   the monitor and the forward to telnetd all work as described above. The

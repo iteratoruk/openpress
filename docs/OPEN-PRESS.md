@@ -260,7 +260,7 @@ equivalent existed.
 | `iterator-web` | Request dispatch, database-backed sessions, form handling, the base servlet |
 | `iterator-queue` | The work table, claimer and worker |
 | `iterator-mail` | A mail message and the sending of it by SMTP. Not in the guide's first list; added 4 December 2026 |
-| `iterator-test` | Test harness, fixtures and database test support |
+| `iterator-test` | Test harness, fixtures and database test support. **Never written**: it turned out not to be needed for Open Press 1.0.0 (decided 12 December 2026). The tests run on JUnit 2 as it is, the build reads the runner's output, and each module keeps its own fixtures. The technical lead may yet introduce one |
 | `iterator-build` | Build and release scripts in Python |
 
 A sensible order of construction **(proposed)** is the order above, then the
@@ -1047,19 +1047,68 @@ build caches by content hash and produces versioned `.deb` packages in a
 private apt repository, giving atomic upgrades and one-command rollback.
 Starting with plain scripts and growing towards that is **(proposed)**.
 
-Development is test-first. Tests run under `iterator-test`, which is built on
-JUnit 2 of January 1999, installed in `/usr/local/junit2`. JUnit 3.2 of
+Development is test-first. Tests run on JUnit 2 of January 1999, installed
+in `/usr/local/junit2`; the `iterator-test` first planned to stand on it
+was not needed and is not written (section 7). JUnit 3.2 of
 25 January 2000 also survives and was deliberately passed over: the test
 framework is something a shop chooses early and is slow to change. JUnit 2's
 text runner always exits with status 0, and reports failure only in what it
-prints, so the build has to read its output or `iterator-test` has to supply
-a runner that sets a status. Database tests run against a scratch
+prints, so the build reads its output. Database tests run against a scratch
 database.
 
 Source lives in CVS in the guest, one module per library, plus
 `iterator-build` and `openpress`. The Iterator libraries are in Java packages
 under `com.iterator` (Iterator is a company) and Open Press under
 `org.openpress`. Every source file carries the GPL version 2 notice.
+
+### Before 1.0.0 is released (decided 12 December 2026)
+
+Every item of the scope is built; the release is not made until the
+following are done. They are the user's decisions, given as the positions
+of those who would hold them.
+
+- **A backup.** The system administrator will not let it go live without
+  one: the database dumped each night and the file store copied, and a
+  restore tried.
+- **Housekeeping of what only grows.** The system administrator and the
+  DBA want the spent tokens (done rows of the work queue among them) and
+  PostgreSQL's log dealt with before go-live: on machines of this size
+  they are outages waiting to happen. The same eye goes over everything
+  else that grows without limit.
+- **The error pages in the house style.** The designer insists: the 404,
+  the 500 and the body of a redirect that `iterator-web` makes, and
+  Apache's own.
+- **HTTPS.** With a certificate of our own making that stands for a real
+  one.
+- **Operator's notes**, for whoever administers the press from the shell;
+  **a run book** for the technical support on site at the data centre,
+  who do not know the system; and an answer to how the machine's state is
+  watched and its errors reported.
+- Then the rebuild from the base image (`tests/provision.test.sh`), and
+  only then the tags.
+
+**Versions.** Open Press and the Iterator libraries do not share a version
+number or a cadence of release. The libraries are general, the technical
+lead means to use them for other clients and to grow them into a family of
+their own, and each is released on its own account; Open Press 1.0.0 names
+the release of each library it was built with. No tag is made until the
+list above is done.
+
+**Not holding the release up.** The small faults of concurrency, such as
+two editors answering one claim in the same moment, are for a later
+release. So are two things Iterator wants for itself. One is a **forge
+web site**, named "Forge Source" in the pub (the architect's argument:
+it publishes the libraries *and* their source, so that order of words is
+the correct one): at the least it lists the Iterator libraries, offers
+their binary and source jars and shows their documentation and Javadoc.
+The architect would also have a private side for clients' projects, with
+their builds, entity-relationship and class diagrams and the management
+of items of work; the technical lead thinks that a great deal of work and
+says of the last that it is not Iterator's business and somebody else can
+solve it. The other is **a pass of refactoring**, at the head of which
+the technical lead puts the schema changes: the SQL of each lies beside
+the class that owns it, and he wants them all visible in the order of
+their numbers in one directory.
 
 ## 14. Later releases
 
