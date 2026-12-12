@@ -1,9 +1,14 @@
-head	1.11;
+head	1.12;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
+
+1.12
+date	2026.12.12.20.59.01;	author miles;	state Exp;
+branches;
+next	1.11;
 
 1.11
 date	2026.12.12.19.59.16;	author miles;	state Exp;
@@ -65,14 +70,16 @@ desc
 @@
 
 
-1.11
+1.12
 log
-@The pages nobody designed are in the house style (note STYLE-1,
-new section 8).  HouseNotice sets iterator-web's notices with the
-template site/notice.html, and the page for 404 says how to go on.  The
-pages Apache sends by itself, 403, 404 and the 500 it gives when Tomcat
-does not answer, are made from the same template by the install script
-and kept as files in /var/www/errors.
+@Watching the press (note doc/watching.txt, WATCH-1).  etc/morning-report
+writes one letter to root each morning, whose subject says whether
+anything wants looking at: the night's copy, failed jobs, works whose
+state is not their history's, full disks, programs not running.  The
+install script puts it in /usr/local/lib/openpress with its settings in
+/etc/openpress/report, and cron runs it at half past seven.  With it,
+notes for whoever administers the press from the shell (doc/operating.txt,
+OPS-1) and the run book for the machine room (doc/runbook.txt, RUN-1).
 @
 text
 @#!/bin/sh
@@ -100,6 +107,9 @@ text
 #   puts cron's instructions in /etc/cron.d/openpress;
 #   puts the program that removes the logs of days long past in
 #     /usr/local/lib/openpress/old-logs (HOUSE-1);
+#   puts the program that writes the morning report in
+#     /usr/local/lib/openpress/morning-report, and its settings in
+#     /etc/openpress/report the first time (WATCH-1);
 #   puts the program that makes the night's copy of the database and
 #     the file store in /usr/local/lib/openpress/backup, and its
 #     settings in /etc/openpress/backup the first time (BACKUP-1);
@@ -239,6 +249,20 @@ cp $HERE/etc/old-logs /usr/local/lib/openpress/old-logs
 chown root.root /usr/local/lib/openpress/old-logs
 chmod 755 /usr/local/lib/openpress/old-logs
 
+# The morning report (note WATCH-1), which cron runs as root.  Its
+# settings are the machine's own once they are there.
+cp $HERE/etc/morning-report /usr/local/lib/openpress/morning-report
+chown root.root /usr/local/lib/openpress/morning-report
+chmod 755 /usr/local/lib/openpress/morning-report
+if [ ! -f /etc/openpress/report ]; then
+    cp $HERE/etc/report.settings /etc/openpress/report
+    chown root.root /etc/openpress/report
+    chmod 644 /etc/openpress/report
+elif ! cmp -s $HERE/etc/report.settings /etc/openpress/report; then
+    echo "/etc/openpress/report is not the one this Open Press comes with."
+    echo "It is left as it is; compare it with $HERE/etc/report.settings."
+fi
+
 # What cron is to do for us.
 if [ -d /etc/cron.d ]; then
     cp $HERE/etc/cron /etc/cron.d/openpress
@@ -276,6 +300,21 @@ done
 /etc/init.d/openpress-mail start >/dev/null
 /etc/init.d/openpress-typeset start >/dev/null
 echo "Open Press is installed in $PLACE/webapp"
+@
+
+
+1.11
+log
+@The pages nobody designed are in the house style (note STYLE-1,
+new section 8).  HouseNotice sets iterator-web's notices with the
+template site/notice.html, and the page for 404 says how to go on.  The
+pages Apache sends by itself, 403, 404 and the 500 it gives when Tomcat
+does not answer, are made from the same template by the install script
+and kept as files in /var/www/errors.
+@
+text
+@d26 3
+d167 14
 @
 
 

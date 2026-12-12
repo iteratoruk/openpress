@@ -1,0 +1,38 @@
+# /etc/openpress/report: what the morning report looks at and whom it
+# writes to (note WATCH-1 of Open Press, 3).  Read by
+# /usr/local/lib/openpress/morning-report as a file of shell
+# assignments.  Installed once by the "install" script of Open Press,
+# and the machine's own from then on.
+
+# The database, and how to reach it.
+DATABASE=openpress
+PGUSER=openpress
+PGHOST=127.0.0.1
+
+# The statements of the application, for the rule by which a work's
+# state is checked against its history.
+CLASSES=/usr/local/openpress/webapp/WEB-INF/classes
+STATEMENTS=$CLASSES/org/openpress/work/works.sql
+
+# Where the night's copy leaves its line (BACKUP-1), and how many
+# hours old that may be before a night has been missed.
+BACKUPS=/var/backups/openpress
+HOURS=26
+
+# How full, per cent, a disk may be.
+FULL=85
+
+# The programs that must be running: a name, a colon, and words found
+# in the line ps prints for it.
+PROGRAMS='PostgreSQL:postgresql/bin/postmaster
+Tomcat:org.apache.tomcat.shell.Startup
+The mail worker:Program /etc/openpress/mail
+The typesetter:Program /etc/openpress/typeset
+Apache:/usr/sbin/apache
+Postfix:postfix/master
+syslogd:/sbin/syslogd
+cron:/usr/sbin/cron'
+
+# Whom the letter is for, and the program it is handed to.
+TO=root
+MAILER="/usr/sbin/sendmail -t"

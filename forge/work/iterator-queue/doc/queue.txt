@@ -108,6 +108,12 @@ Status of this Note
          sequence greater than the last": a job with a lesser
          sequence may be committed after one with a greater.
 
+   4.10. Nothing in the library tries a failed job again.  A person
+         who has seen to its trouble makes it wait once more in the
+         table itself (state waiting, attempts 0, no time before
+         which it may not be tried), and it is then claimed like any
+         other, in the order of its sequence.
+
 5.  Doing the Jobs
 
    5.1.  A consumer is what does the jobs of a queue.  A worker is a

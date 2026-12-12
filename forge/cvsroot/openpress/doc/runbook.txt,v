@@ -1,0 +1,215 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.12.20.59.01;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Watching the press (note doc/watching.txt, WATCH-1).  etc/morning-report
+writes one letter to root each morning, whose subject says whether
+anything wants looking at: the night's copy, failed jobs, works whose
+state is not their history's, full disks, programs not running.  The
+install script puts it in /usr/local/lib/openpress with its settings in
+/etc/openpress/report, and cron runs it at half past seven.  With it,
+notes for whoever administers the press from the shell (doc/operating.txt,
+OPS-1) and the run book for the machine room (doc/runbook.txt, RUN-1).
+@
+text
+@Open Press                                                      Miles
+Note: RUN-1                                              January 2000
+
+
+                    The Run Book for the Machine Room
+
+
+Status of this Note
+
+   This book is for the staff of the machine room in which the
+   machines of Open Press stand.  It supposes that you know Unix and
+   do not know Open Press, and that you are reading it because
+   something is wrong and nobody of ours is there.  It says what you
+   may do, what you must not, and when to telephone.  Whoever
+   administers the press has a longer note, OPS-1.  Comments to the
+   author.
+
+1.  Before Anything Else
+
+   1.1.  Open Press publishes scholarly journals.  What it holds
+         cannot be made again: papers, the reviews of them, and the
+         record of who decided what.  A reader who cannot reach it
+         for an hour has lost an hour.  A paper that is lost is lost.
+         When in doubt, leave the machines as they are and
+         telephone.
+
+   1.2.  The names and numbers to telephone are on the sheet kept
+         with this book.  Telephone at once, at any hour, for
+         anything in section 6.
+
+   1.3.  Write down what you saw, what you did and when, and leave
+         it with the book.
+
+2.  The Machines
+
+   Each machine has its name on its front.  A small press may have
+   them all in one.
+
+      gate        the packet filter and router; nothing reaches the
+                  others but through it
+      www1, www2  answer the readers: Apache, and behind it Tomcat,
+                  which runs the press's own program
+      db1         the database, PostgreSQL
+      db2         a copy of the database, restored each night, and
+                  the tape
+      files       every file the press holds
+      work        sends the press's letters, typesets its papers
+                  and does the night's work
+      mx          the mail
+      forge       the developers' machine; the press does not need
+                  it to run
+
+   What a reader sees when one is away: without gate or both www,
+   nothing; without db1 or files, a page that says something went
+   wrong; without work or mx, everything, but no letters arrive and
+   no paper is typeset until they are back, and nothing is lost by
+   the wait.
+
+3.  How To Tell That All Is Well
+
+   3.1.  Ask for the first page of the press with any browser.  It
+         lists the journals.  A page headed "Not Answering Just Now"
+         means that Apache runs and Tomcat does not (5.1).  A page
+         headed "Something Went Wrong" carries a number: write it
+         down (5.3).
+
+   3.2.  On a machine, as any user, each of these prints a line if
+         the program is running and nothing if it is not:
+
+            ps ax | grep '[p]ostmaster'           the database
+            ps ax | grep '[t]omcat.shell'         Tomcat
+            ps ax | grep '[s]bin/apache'          Apache
+            ps ax | grep '[o]penpress/mail'       the letters
+            ps ax | grep '[o]penpress/typeset'    the typesetting
+            ps ax | grep '[p]ostfix/master'       the mail
+
+   3.3.  A letter is sent to root every morning at half past seven,
+         headed "Open Press on" and the machine's name.  It says
+         "all is well" or what wants looking at.  As root you may
+         have it written again at any time:
+
+            /usr/local/lib/openpress/morning-report \
+               /etc/openpress/report
+
+4.  What You May Do Without Asking
+
+   4.1.  Look: anything in section 3; df; ps; the logs under
+         /var/log, which are for reading.
+
+   4.2.  Start a program that is not running, as root, by its script
+         with the word start:
+
+            /etc/init.d/postgresql start
+            /etc/init.d/postfix start
+            /etc/init.d/tomcat start
+            /etc/init.d/apache start
+            /etc/init.d/openpress-mail start
+            /etc/init.d/openpress-typeset start
+
+         In that order if several are down: the database before
+         anything that uses it.  Tomcat takes half a minute before
+         it answers; wait a full minute before deciding that it has
+         not.  If a program will not stay up after one start, do not
+         go on trying: telephone.
+
+   4.3.  Restart a machine that is up, as root, with
+
+            shutdown -r now
+
+         and no other way.  Every twentieth start the machine checks
+         its disk before it does anything else, which takes some
+         minutes and prints nothing meanwhile: wait.
+
+   4.4.  Start a machine that is off.  If several are off, start
+         them in this order, each when the one before shows its
+         login prompt: gate, db1, files, mx, work, www1 and www2.
+         To shut several down, go the other way.
+
+5.  What You Will See, and What To Do
+
+   5.1.  Readers get "Not Answering Just Now".  Tomcat is not
+         running on that machine, or is still starting.  Wait a
+         minute and ask again.  If it is the same, see with 3.2 that
+         the database runs, then start Tomcat (4.2) and wait a
+         minute.  Telephone if it is still the same.
+
+   5.2.  Readers get nothing at all.  See that the machine is up
+         and that Apache runs (3.2); start Apache if it does not.
+         If the machine and Apache are up, it is the network or
+         gate, which are yours to judge.
+
+   5.3.  Readers get "Something Went Wrong" and a number.  The
+         program is running and has met a fault.  Do not restart
+         anything for one such page.  If every page says so, see
+         that the database runs and that its disk is not full, and
+         telephone with the number.
+
+   5.4.  The morning report says that a program is not running.
+         Start it (4.2).
+
+   5.5.  The morning report says that the night's copy was not
+         made, that jobs have failed, or that works disagree with
+         their history.  These are not yours to mend.  Telephone in
+         office hours; nothing is being lost meanwhile.
+
+   5.6.  A disk is full, or nearly.  Remove nothing.  Telephone.
+
+   5.7.  A machine will not start, or stops at a prompt that asks
+         about its disk.  Answer nothing.  Telephone.
+
+   5.8.  No morning report has come.  See that the machine is up
+         and that cron and Postfix run; then have the report written
+         by hand (3.3).
+
+6.  Telephone At Once
+
+   Any message that names a damaged filesystem or a failing disk.
+   Smoke, water or heat.  A machine that was switched off by its
+   switch or lost its power while running: start it (4.4), and
+   telephone whether or not it comes up.  Anything you believe to
+   be somebody breaking in: and then leave the machines running and
+   untouched unless you are told otherwise.
+
+7.  What You Must Never Do
+
+   7.1.  Never switch a running machine off by its switch, or pull
+         its cable, while it still answers at its console.  Its
+         filesystem keeps no journal, and the database is on it.
+
+   7.2.  Never remove, move or edit anything under /var/lib or
+         /var/backups, however full the disk and whatever a message
+         suggests.  The press itself is there.
+
+   7.3.  Never send a signal to the database (the postmaster and
+         its postgres processes).  Stop it only by its script.
+
+   7.4.  Never restore anything from the night's copies or from
+         tape.  That is decided by the press, not in the machine
+         room.
+
+   7.5.  Never run the press's own commands (they begin with java
+         and name com.iterator.container.Command), and never edit a
+         file under /etc/openpress.
+
+   7.6.  Never start a second copy of a program that is running.
+@

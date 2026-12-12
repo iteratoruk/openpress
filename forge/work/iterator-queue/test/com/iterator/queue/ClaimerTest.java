@@ -199,6 +199,25 @@ public class ClaimerTest extends TestCase {
                      table.found(JOBS));
     }
 
+    /** 4.10 */
+    public void testAFailedJobAPersonMakesWaitAgainIsClaimedAgain()
+            throws Exception {
+        put("mail", "a");
+        put("mail", "b");
+        Claimer claimer = claimer(1, 60);
+        claimer.failed(claimer.claim(), "no such user");
+        assertEquals("a|failed|1\nb|waiting|0", table.found(JOBS));
+
+        // What whoever keeps the machine types.
+        table.run("update job set state = 'waiting', attempts = 0,"
+                  + " not_before = null where sequence = 1");
+
+        Job again = claimer.claim();
+        assertEquals("a", again.getBody());
+        claimer.done(again);
+        assertEquals("a|done|0\nb|waiting|0", table.found(JOBS));
+    }
+
     /** 4.3 */
     public void testOnlyAClaimedJobCanBeSaidToBeDoneOrToHaveFailed()
             throws Exception {

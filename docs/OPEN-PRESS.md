@@ -903,6 +903,45 @@ turn their logs over with `savelog`, which moves them), whether that
 version can empty a log in place was not established, and thirty lines
 of shell do the whole of what is wanted.
 
+**Watching the press** (decided and built 12 December 2026; note
+`openpress/doc/watching.txt`, WATCH-1). Until now what went wrong was
+written down faithfully and told to nobody. Two things tell somebody in
+1.0.0. The first is **the morning report**, a shell script of ours
+(`etc/morning-report`, installed in `/usr/local/lib/openpress`, settings
+`/etc/openpress/report`) that cron runs as root at 07:30: one letter to
+root every morning, well or not, so that a morning without one is itself
+the news. Its subject says the machine and either "all is well" or how
+many things want looking at; what wants looking at comes first, and
+after it the facts it was judged from: the line the night's copy left
+(stale after 26 hours), the work queue's counts with each failed job and
+its trouble, the works whose state is not the one their history ends in
+(the application's own statement `work.disagreements`, read out of the
+installed statement file so that the rule is written once; this is the
+nightly check the design always named and nothing ran), how full the
+disks are (85 per cent), and whether each program the settings name is
+running. If the database does not answer the letter goes all the same.
+The second is **`logcheck`** from potato (provisioning step
+`96-logcheck`), which reads what is new in the system's logs at two
+minutes past each hour and mails root every line it has not been told to
+pass over; Open Press's warnings and errors are already there, since
+syslog keeps `local0` in `/var/log/syslog` as well as in
+`/var/log/openpress.log`. Neither notices within minutes that the press
+does not answer, and neither is asked from outside: that is the watcher
+of section 14.
+
+**For those who keep it running** (12 December 2026). Two notes in the
+module, in the period's words. `openpress/doc/operating.txt` (OPS-1) is
+for whoever administers the press from its shell: what runs and in what
+order, where everything is, the press's commands and the warning that
+they are sharp, the night's timetable, and what to do about each thing
+the morning report can say. `openpress/doc/runbook.txt` (RUN-1) is the
+run book for the staff of the machine room, who know Unix and do not
+know Open Press: how to tell that all is well, what they may do without
+asking (look; start a program that is down; restart a machine cleanly),
+what they will see and what to do, when to telephone, and what they must
+never do. It is written by the roles of section 5; the names and numbers
+to telephone are left to a sheet kept with it.
+
 ### Message format
 
 Java serialization is not used. A serialized object breaks when its class
@@ -1179,7 +1218,9 @@ of those who would hold them.
   potato, which mails whatever is unusual in the system log, Open Press's
   own warnings and errors among it. A watcher that polls the services
   and raises an alarm within minutes (`mon`, with an address of ours for
-  it to ask) is for a later release (section 14).
+  it to ask) is for a later release (section 14). *Done 12 December
+  2026* (section 9, "Watching the press" and "For those who keep it
+  running").
 - Then the rebuild from the base image (`tests/provision.test.sh`), and
   only then the tags.
 

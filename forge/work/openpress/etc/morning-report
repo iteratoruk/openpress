@@ -1,0 +1,193 @@
+#!/bin/sh
+# Writes the morning report on the press and hands it to the mail
+# system (note doc/watching.txt, WATCH-1, 2).
+#
+#     morning-report SETTINGS
+#
+# SETTINGS is a file of shell assignments, as etc/report.settings is.
+# One letter is sent every morning, well or not.  Its subject says
+# whether anything wants looking at; what does comes first in it, and
+# after that the facts it was judged from: the night's copy, the work
+# queue, the record, the disks and the programs.
+#
+# Status 0 when the letter was handed over, whatever it says; 1, with a
+# line on standard error, when it could not be.
+#
+# Copyright (C) 2000 Open Press.  This program is free
+# software; you can redistribute it and/or modify it under the terms of
+# the GNU General Public License, version 2 or (at your option) any
+# later version.  It comes with NO WARRANTY.  See the file COPYING.
+
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export PATH
+
+fail() {
+    echo "morning-report: $1" >&2
+    exit 1
+}
+
+[ $# -eq 1 ] && [ -r "$1" ] || fail "usage: morning-report SETTINGS"
+. "$1"
+export PGUSER PGHOST
+umask 077
+
+# mkdir fails if the name is taken, so nobody can have put it there.
+work=/tmp/morning-report.$$
+mkdir -m 700 $work || fail "no place to work in"
+trap 'rm -rf $work' 0
+want=$work/want
+facts=$work/facts
+: > $want
+: > $facts
+
+# A thing that wants looking at.
+want() {
+    echo "$1" >> $want
+}
+
+# A heading among the facts, and lines under it from standard input.
+heading() {
+    echo >> $facts
+    echo "$1" >> $facts
+}
+under() {
+    tr '\t' ' ' | fold -s -w 68 | sed 's/^/  /' >> $facts
+}
+
+# What a query finds, a row a line, the columns parted by bars.
+sql() {
+    psql -q -t -A -F '|' -d "$DATABASE" -c "$1" 2>&1
+}
+
+# 2.5  The night's copy.
+heading "The night's copy"
+if [ ! -f "$BACKUPS/last" ]; then
+    want "No copy has ever been made: there is no $BACKUPS/last."
+    echo "none" | under
+else
+    under < "$BACKUPS/last"
+    old=`expr $HOURS \* 60`
+    if [ -n "`find "$BACKUPS/last" -mmin +$old`" ]; then
+        want "The night's copy was not made: the last is more than\
+ $HOURS hours old."
+    fi
+fi
+
+# 2.10  Does the database answer?
+if [ "`sql 'select 1' | head -1`" = 1 ]; then
+    answers=yes
+else
+    answers=no
+    want "The database $DATABASE does not answer."
+fi
+
+# 2.6  The work queue.
+heading "The work queue"
+if [ $answers = no ]; then
+    echo "could not be asked" | under
+else
+    counts=
+    for state in waiting claimed failed done; do
+        n=`sql "select count(*) from job where state = '$state'"`
+        counts="$counts $state: $n"
+    done
+    echo $counts | under
+    failed=`sql "select count(*) from job where state = 'failed'"`
+    if [ "$failed" != 0 ]; then
+        want "Jobs have failed and wait for a person: $failed."
+        sql "select sequence, queue, attempts from job
+              where state = 'failed' order by sequence" |
+            while IFS='|' read sequence queue attempts; do
+                trouble=`sql "select trouble from job
+                               where sequence = $sequence" | tr '\n' ' '`
+                echo "job $sequence, $queue, attempts $attempts: $trouble" |
+                    under
+            done
+    fi
+    retried=`sql "select count(*) from job
+                   where state = 'waiting' and attempts > 0"`
+    if [ "$retried" != 0 ]; then
+        want "Jobs wait to be tried again after an attempt that\
+ failed: $retried."
+    fi
+fi
+
+# 2.7  The record.  The rule is the application's own statement.
+heading "The record"
+if [ $answers = no ]; then
+    echo "could not be asked" | under
+elif [ ! -r "$STATEMENTS" ]; then
+    want "The record could not be checked: there is no $STATEMENTS."
+    echo "could not be asked" | under
+else
+    awk '/^-- name: / { on = ($3 == "work.disagreements") }
+         on && !/^--/' "$STATEMENTS" > $work/disagreements.sql
+    psql -q -t -A -d "$DATABASE" -f $work/disagreements.sql \
+        > $work/disagreements 2>&1
+    if grep "ERROR" $work/disagreements > /dev/null ||
+            [ ! -s $work/disagreements.sql ]; then
+        want "The record could not be checked."
+        under < $work/disagreements
+    elif [ -s $work/disagreements ]; then
+        n=`wc -l < $work/disagreements | tr -d ' '`
+        want "Works whose state is not the one their history ends in:\
+ $n."
+        echo "The state kept is not the one the history ends in:" | under
+        under < $work/disagreements
+    else
+        echo "Every work's state is the one its history ends in." | under
+    fi
+fi
+
+# 2.8  The disks.
+heading "The disks"
+df -k | awk 'NR > 1 && NF >= 6 { print $6 ": " $5 " full, " $4 "K free" }' |
+    under
+df -k | awk 'NR > 1 && NF >= 6 { sub(/%/, "", $5); print $6, $5 }' |
+    while read mounted full; do
+        if [ "$full" -gt "$FULL" ]; then
+            want "The disk at $mounted is $full per cent full."
+        fi
+    done
+
+# 2.9  The programs.
+heading "The programs"
+ps axww | grep -v morning-report > $work/processes
+echo "$PROGRAMS" | while IFS=: read name pattern; do
+    [ -n "$name" ] || continue
+    if grep -- "$pattern" $work/processes > /dev/null; then
+        echo "$name: running" | under
+    else
+        echo "$name: NOT RUNNING" | under
+        want "$name is not running."
+    fi
+done
+
+# 2.2, 2.4  The letter.
+host=`hostname`
+n=`wc -l < $want | tr -d ' '`
+case $n in
+    0) verdict="all is well" ;;
+    1) verdict="1 thing wants looking at" ;;
+    *) verdict="$n things want looking at" ;;
+esac
+{
+    echo "To: $TO"
+    echo "Subject: Open Press on $host: $verdict"
+    echo
+    echo "Open Press on $host, `date '+%A %e %B %Y, %H:%M'`."
+    echo
+    if [ $n = 0 ]; then
+        echo "All is well."
+    else
+        echo "Wants looking at:"
+        echo
+        while read line; do
+            echo "$line" | fold -s -w 66 | sed '1s/^/  * /;2,$s/^/    /'
+        done < $want
+    fi
+    cat $facts
+} > $work/letter
+
+$MAILER < $work/letter || fail "the letter could not be handed to $MAILER"
+exit 0

@@ -1751,3 +1751,13 @@ M6b1da794|miles|<remote>|openpress/etc|1.32|web
 A6b1da794|miles|<remote>|openpress/src/org/openpress/web|1.1|HouseNotice.java
 M6b1da794|miles|<remote>|openpress/test/org/openpress/web|1.29|HouseStyleTest.java
 A6b1da794|miles|<remote>|openpress/web/WEB-INF/templates/site|1.1|notice.html
+M6b1db57e|miles|<remote>|iterator-queue/doc|1.9|queue.txt
+M6b1db57e|miles|<remote>|iterator-queue/test/com/iterator/queue|1.2|ClaimerTest.java
+M6b1db595|miles|<remote>|openpress|1.12|install
+A6b1db595|miles|<remote>|openpress/doc|1.1|operating.txt
+A6b1db595|miles|<remote>|openpress/doc|1.1|runbook.txt
+A6b1db595|miles|<remote>|openpress/doc|1.1|watching.txt
+M6b1db595|miles|<remote>|openpress/etc|1.4|cron
+A6b1db595|miles|<remote>|openpress/etc|1.1|morning-report
+A6b1db595|miles|<remote>|openpress/etc|1.1|report.settings
+A6b1db595|miles|<remote>|openpress/test/org/openpress/report|1.1|MorningReportTest.java

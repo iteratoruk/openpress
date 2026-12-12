@@ -23,6 +23,9 @@
 #   puts cron's instructions in /etc/cron.d/openpress;
 #   puts the program that removes the logs of days long past in
 #     /usr/local/lib/openpress/old-logs (HOUSE-1);
+#   puts the program that writes the morning report in
+#     /usr/local/lib/openpress/morning-report, and its settings in
+#     /etc/openpress/report the first time (WATCH-1);
 #   puts the program that makes the night's copy of the database and
 #     the file store in /usr/local/lib/openpress/backup, and its
 #     settings in /etc/openpress/backup the first time (BACKUP-1);
@@ -161,6 +164,20 @@ fi
 cp $HERE/etc/old-logs /usr/local/lib/openpress/old-logs
 chown root.root /usr/local/lib/openpress/old-logs
 chmod 755 /usr/local/lib/openpress/old-logs
+
+# The morning report (note WATCH-1), which cron runs as root.  Its
+# settings are the machine's own once they are there.
+cp $HERE/etc/morning-report /usr/local/lib/openpress/morning-report
+chown root.root /usr/local/lib/openpress/morning-report
+chmod 755 /usr/local/lib/openpress/morning-report
+if [ ! -f /etc/openpress/report ]; then
+    cp $HERE/etc/report.settings /etc/openpress/report
+    chown root.root /etc/openpress/report
+    chmod 644 /etc/openpress/report
+elif ! cmp -s $HERE/etc/report.settings /etc/openpress/report; then
+    echo "/etc/openpress/report is not the one this Open Press comes with."
+    echo "It is left as it is; compare it with $HERE/etc/report.settings."
+fi
 
 # What cron is to do for us.
 if [ -d /etc/cron.d ]; then

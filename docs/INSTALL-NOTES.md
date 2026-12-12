@@ -3683,3 +3683,82 @@ with "Not Open to Readers"; the body under the redirect from `/account`
 is the house's page too. With Tomcat stopped, a work's address answers
 500 with "Not Answering Just Now" while the style sheet is still served,
 and 200 again 45 seconds after Tomcat was started.
+
+## 12 December 2026: watching the press, operator's notes, the run book
+
+The fourth item of the list before release, after the user's answer on
+how the machine is watched (the entry above).
+
+**The morning report** (WATCH-1). A shell script, because its reader is
+the system administrator and half of what it reports is the machine's
+(disks, processes, the copy's line); the database's half is asked with
+`psql`. Tried first: 6.5's `psql -q -t -A -F '|'` prints rows bare with
+bars between columns; `-c` ends with 1 on an SQL error; a database that
+is not there prints "Connection to database ... failed". The rule for a
+work whose state disagrees with its history is not written a second
+time: `awk` takes the statement `work.disagreements` out of the
+installed `works.sql` and `psql -f` runs it. `job` has no time of
+putting, so "has waited long" cannot be said; what is said is "waits to
+be tried again after an attempt that failed". **Potato's `mktemp` has no
+`-d`** ("-d option is not supported under Linux"): the script makes its
+working directory with `mkdir -m 700 /tmp/morning-report.$$`, which
+fails if the name is taken. Test-first as the backup was:
+`MorningReportTest` (7 tests, the letter handed to `cat`) red 7 of 7
+with no script (status 127), red 7 of 7 again on the `mktemp` fault,
+then OK (7). The first letter, about the installed machine, said that
+all was well: 169 done jobs, no disagreement, the disk 12 per cent full.
+
+**Trying a failed job again.** The operator's notes tell whoever keeps
+the machine to make a failed job wait once more with an `UPDATE` (state
+`waiting`, attempts 0, `not_before` null), there being no command for
+it. So that the notes do not recommend what was never tried,
+`ClaimerTest` has a test of exactly that statement (QUEUE-1, new 4.10);
+it passed at once, being a test of what the claimer already did.
+
+**`logcheck`** (step `96-logcheck`). The package was fetched and
+unpacked in `/tmp` to be read before anything was installed: 1.1.1-4
+runs `/usr/sbin/logcheck.sh` from `/etc/cron.d/logcheck` at two minutes
+past each hour; the script reads five logs whose names are written into
+it (`messages`, `syslog`, `auth.log`, `mail.log`, `daemon.log`) from
+where `logtail` left off, and mails with the command `mail`, which the
+package does not depend on and the machine did not have. `apt-get -s`
+showed that `mailx` brings only `liblockfile1` (Postfix is the
+mail-transport-agent it asks for, so no second mailer comes). The step
+marks the logs as read when it installs, or the first letter would be
+the whole of them.
+
+Its list of what to pass over was written from this machine's own
+logs, in two parts kept apart in the step: what a machine of the press
+would have (the line of a copy that was made, Postfix's lines about a
+letter that went as it should, `sudo`'s line at every typesetting), and
+what only this reconstruction has (telnet and CVS from the host,
+guest-run's logging in and its `su` to root, the tests' and checks' own
+lines). On a real machine a login and an `su` to root are what logcheck
+is for; here there are hundreds a day. Each line of a log is in two of
+the five files (`syslog` and one other), so a letter says most things
+twice; that is the package's script and was left. **A loop was found
+and closed**: Postfix told a biff service of each local delivery, none
+runs, it logged "warning: biff_notify: Connection refused", and logcheck
+files that under "Security Violations"; since logcheck's own letters
+are delivered locally, each letter would have put a warning into the
+next. The step now sets `biff = no` in `main.cf` (its check failed
+first, then passed; nothing about where mail may go changes, and step
+86's check still passes).
+
+`scripts/provision.sh`: `96-logcheck` applied, "built in 2944 seconds"
+(106 test classes), installed, step 99's check passed, which now writes
+a morning report and waits for it in root's mail. The report on the
+installed machine: all is well, 171 done jobs, no disagreement, the disk
+12 per cent full, all eight programs running. A warning logged as the
+web application logs them was in logcheck's next letter, and the letter
+held nothing else.
+
+**The operator's notes and the run book** (OPS-1, RUN-1) were written
+from the scripts as they are: the order of `/etc/rc2.d`, what `install`
+stops and starts, the lines of `/etc/cron.d/openpress` and of
+`/etc/crontab`. The run book is written by the roles of the guide's
+section 5, for a rack this reconstruction does not have; what in it can
+be tried on one machine was tried (the `ps` lines of its section 3.2,
+starting Tomcat and waiting, the report by hand). Not written:
+anything about the hardware, the network or the tape, which are the
+machine room's own.

@@ -309,7 +309,7 @@ open questions closed).
   machine is watched and its errors reported (**decided 12 December
   2026: a morning report of our own by cron, one letter a day to root,
   and potato's `logcheck`; `mon` with a `/status` address is for a later
-  release**); then
+  release**; all **done**, the bullet "Watching the press"); then
   `tests/provision.test.sh`; **only then any tag**. **HTTPS was struck from the
   list** (the user's, same day; guide section 15): potato's SSL and a
   browser of today have no cipher in common, so it could be built but
@@ -405,6 +405,43 @@ open questions closed).
   Explorer 5's own error pages (from memory, not tried). `HouseStyleTest`
   has 160 pages. Step 99's check asks Apache for a 403, a 404 of its own
   and a 404 of Open Press's and looks for the banner in each.
+- **Watching the press, the operator's notes and the run book** (notes
+  `openpress/doc/watching.txt`, WATCH-1; `doc/operating.txt`, OPS-1;
+  `doc/runbook.txt`, RUN-1; 12 December 2026; done, installed).
+  **The morning report**: `/usr/local/lib/openpress/morning-report
+  /etc/openpress/report` (the module's `etc/morning-report`, a shell
+  script, and `etc/report.settings`, read as shell: `DATABASE`,
+  `PGUSER`, `PGHOST`, `STATEMENTS`, `BACKUPS`, `HOURS`, `FULL`,
+  `PROGRAMS` as lines of `Name:words in its ps line`, `TO`, `MAILER`),
+  cron as root at 07:30: one letter to root (so to `/var/mail/miles`)
+  every morning, subject `Open Press on HOST: all is well` or `N things
+  want looking at`; first what wants looking at, then the facts under
+  "The night's copy" (stale after 26 hours), "The work queue" (counts;
+  each failed job; a failed job and a waiting job with attempts want
+  looking at), "The record" (`work.disagreements`, **taken by `awk` out
+  of the installed `works.sql`**, so that statement must stay
+  parameterless and under that name), "The disks" (over 85 per cent)
+  and "The programs". Status 0 once the letter is handed over. **Run it
+  by hand as root to see the state of the machine.** `MorningReportTest`
+  runs the script with `MAILER=cat`. Step 99's check runs it and waits
+  for the letter in `/var/mail/miles`; the step removes
+  `/etc/openpress/report` with the wirings. **`logcheck`** 1.1.1 with
+  `mailx` (step `96-logcheck`): hourly at :02 it mails root what is new
+  in `messages`, `syslog`, `auth.log`, `mail.log` and `daemon.log` and
+  not passed over by `/etc/logcheck/logcheck.ignore` (the package's own
+  kept as `.orig`; ours added in two parts, the press's and this
+  reconstruction's, which passes over guest-run's logins and `su`; the step also sets `biff =
+  no` in Postfix's `main.cf`, without which each local delivery logs a
+  warning that the next letter reports).
+  **So `/var/mail/miles` gains a letter most hours the machine is up,**
+  and a line logged under `openpress-backup-test` or `provision: check`
+  is passed over on purpose. Potato's `mktemp` has no `-d`. A failed job
+  is tried again by hand: `update job set state = 'waiting', attempts =
+  0, not_before = null where sequence = N` (QUEUE-1 4.10, tested in
+  `ClaimerTest`). **A change to how the press is started, stopped,
+  installed or watched goes into OPS-1 and RUN-1 too.** Not done: `mon`;
+  a `/status` address; graphs; how long a job has waited (`job` has no
+  time of putting).
 - The guest boots headless, and the whole cycle of boot, login, `su`, clean
   shutdown and monitor `quit` has been carried out several times. The serial console,
   the monitor and the forward to telnetd all work as described above. The
@@ -1810,8 +1847,8 @@ claim a record.**
   6 December 2026): JUnit 2 keeps every test object of a class, with what
   its `setUp` made, until the class is done, about 2 MB a test in
   `openpress`'s page tests, and a class of seventeen ran out of the default
-  heap. A whole build is now 105 test classes and takes about 49 minutes
-  (2943 and 2949 seconds on 12 December 2026).
+  heap. A whole build is now 106 test classes and takes about 49 minutes
+  (2949 and 2944 seconds on 12 December 2026).
   **`Scratch.database()` now makes its `Database` once a test** (11
   December 2026): it used to read every statement file again at each
   call, about fifteen times a page test, which is very probably what the

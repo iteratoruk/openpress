@@ -19,3 +19,7 @@
 29 3 * * * tomcat /usr/local/jdk1.2.2/bin/java -classpath /usr/local/openpress/webapp/WEB-INF/classes:/usr/local/lib/postgresql.jar com.iterator.container.Command /etc/openpress/web doneJobs sweep >> /var/log/openpress/cron.log 2>&1
 35 3 * * * tomcat /usr/local/jdk1.2.2/bin/java -classpath /usr/local/openpress/webapp/WEB-INF/classes:/usr/local/lib/postgresql.jar com.iterator.container.Command /etc/openpress/web housekeeping sweep >> /var/log/openpress/cron.log 2>&1
 41 3 * * * tomcat /usr/local/lib/openpress/old-logs /var/log/openpress 60
+#
+# And in the morning, say how the night went: one letter to root,
+# whose subject says whether anything wants looking at (note WATCH-1).
+30 7 * * * root /usr/local/lib/openpress/morning-report /etc/openpress/report

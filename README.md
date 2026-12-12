@@ -177,6 +177,7 @@ steps are:
 | `95-syslog` | `syslogd` accepts messages over UDP (`-r`) and keeps facility `local0` in `/var/log/openpress.log` |
 | `96-apache` | Apache 1.3.9 from potato, answering on host port 8080; `mod_jserv.so` taken from potato's `jserv` package into `/usr/local/lib/apache` |
 | `96-htdig` | ht://Dig 3.1.5 from potato, the search engine, with its endings database made and the package's sample search page removed from the site |
+| `96-logcheck` | `logcheck` and `mailx` from potato: whatever is unusual in the system log, Open Press's own warnings and errors among it, mailed to root each hour |
 | `97-tomcat` | Tomcat 3.0 of December 1999 in `/usr/local/tomcat`, run by the user `tomcat` from `/etc/init.d/tomcat`, reached through Apache and `mod_jserv` |
 | `98-logs` | The logs that no package rotates (PostgreSQL's, Tomcat's, `mod_jserv`'s and the file of kept mail) copied and emptied each week by `/etc/cron.weekly/local-logs`, four old ones kept |
 | `98-tomcat-mended` | Tomcat 3.0 mended in two places, each class rebuilt from the release's source with a patch in `provision/patches/`: `RequestMapper`, so that a servlet can be mapped to `/*`, and `Ajp12ConnectionHandler`, so that request headers, cookies and posted forms arrive from `mod_jserv` 1.1. The released `webserver.jar` is kept as `webserver.jar.orig` |

@@ -1,0 +1,159 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.12.20.59.01;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Watching the press (note doc/watching.txt, WATCH-1).  etc/morning-report
+writes one letter to root each morning, whose subject says whether
+anything wants looking at: the night's copy, failed jobs, works whose
+state is not their history's, full disks, programs not running.  The
+install script puts it in /usr/local/lib/openpress with its settings in
+/etc/openpress/report, and cron runs it at half past seven.  With it,
+notes for whoever administers the press from the shell (doc/operating.txt,
+OPS-1) and the run book for the machine room (doc/runbook.txt, RUN-1).
+@
+text
+@Open Press                                                      Miles
+Note: WATCH-1                                            January 2000
+
+
+                          Watching the Press
+
+
+Status of this Note
+
+   This note says how whoever looks after the machines of the press
+   learns that something is wrong: by a letter each morning, which a
+   program of ours writes, and by the system log, which logcheck
+   reads each hour.  It says also what neither notices.  Comments to
+   the author.
+
+1.  Purpose
+
+   A press that runs by itself at night must say in the morning how
+   the night went, and must not wait to be asked.  Until now what
+   went wrong was written down faithfully and told to nobody: a job
+   that failed stayed in its table, a copy that was not made left no
+   line, a program that had died said nothing at all.
+
+   Decided January 2000, for the first release: one letter every
+   morning to whoever looks after the machine, whose subject says
+   whether anything wants looking at; and logcheck, which mails
+   whatever is unusual in the system log within the hour.  A program
+   that asks every service every few minutes and raises an alarm is
+   wanted and is for a later release (section 5).
+
+2.  The Morning Report
+
+   2.1.  The program morning-report, given a file of settings
+         (section 3), writes one letter and hands it to the mail
+         system.  cron runs it as root each morning at half past
+         seven.
+
+   2.2.  The letter is plain text in lines of at most 72 characters,
+         as Pine shows them.  Its subject names the machine and says
+         either "all is well" or how many things want looking at,
+         so that on a good morning it need not be opened.
+
+   2.3.  A letter is sent every morning, well or not.  A morning
+         without one is itself the news: the machine, cron or the
+         mail is down.
+
+   2.4.  What wants looking at comes first, a line each.  After it
+         come the facts it was judged from, under five headings, so
+         that the reader need not go to the machine to learn more.
+
+   2.5.  The night's copy: the line the copy left (BACKUP-1, 3.1).
+         It wants looking at when there is no line, and when the
+         line is older than a night can account for (26 hours as
+         installed).  A copy that failed leaves no new line.
+
+   2.6.  The work queue: how many jobs wait, are claimed, have
+         failed and are done (QUEUE-1), and each failed job with its
+         queue, its attempts and its trouble.  A failed job wants
+         looking at, since nothing but a person will ever move it
+         (HOUSE-1, 2.6); so does a job that waits to be tried again
+         after an attempt that failed.
+
+   2.7.  The record: the works whose state is not the one their
+         history ends in (WORK-1).  The rule is the application's
+         own statement, work.disagreements, read from the installed
+         file of statements, so that it is written in one place.
+         There should never be one, and any wants looking at.
+
+   2.8.  The disks: how full each is.  One fuller than the settings
+         allow (85 per cent as installed) wants looking at.
+
+   2.9.  The programs: for each program the settings name, whether
+         a process of it is running.  One that is not wants looking
+         at.
+
+   2.10. When the database does not answer, that is the one thing
+         said of it: the queue and the record are reported as not
+         asked, and the letter goes all the same.
+
+   2.11. The program ends with status 0 when the letter was handed
+         over, whatever the letter says, and with 1 and a line on
+         standard error when it could not be, which cron then mails
+         if it can.
+
+3.  The Settings
+
+   The file is read as shell assignments: DATABASE, PGUSER and
+   PGHOST, the database and how to reach it; STATEMENTS, the file
+   of the application's statements about works; BACKUPS, where the
+   night's copy leaves its line, and HOURS, how old that may be;
+   FULL, how full a disk may be, per cent; PROGRAMS, a line for each
+   program, its name, a colon, and words found in the line ps prints
+   for it; TO, whom the letter is for; MAILER, the program the
+   letter is handed to on its standard input.
+
+   It is installed once as /etc/openpress/report and is the
+   machine's own from then on: a machine that does not run the
+   typesetter takes its line out.
+
+4.  The System Log
+
+   4.1.  The programs of Open Press send their warnings and errors
+         to the system log (LOG-1), each in one line under the
+         program's name; the night's copy sends its line there too
+         (BACKUP-1, 3).  They are kept in /var/log/openpress.log and,
+         with everything else, in /var/log/syslog.
+
+   4.2.  logcheck, which the machine is given when it is made ready
+         for the press, reads what is new in the system's logs once
+         an hour and mails root every line it has not been told to
+         pass over.  A warning or an error of ours is therefore in
+         somebody's mail within the hour, with whatever else on the
+         machine was out of the ordinary.
+
+   4.3.  Its list of what to pass over is the machine's.  The line
+         of a night's copy that was made is on it, since the morning
+         report says the same.
+
+5.  What Is Not Noticed
+
+   A program that dies without a word is found by the morning
+   report, which may be a day late.  A machine that is down sends
+   no letter, and the absence of a letter is noticed only by
+   somebody who expects one.  Nothing here asks the press from
+   outside whether it answers.  For that a watcher of the services
+   is wanted (mon), on another machine, with an address of the
+   press's that says in a line whether it is well; that is for a
+   later release.  Nor is anything drawn: how the load, the disks
+   and the queue move over the months is not kept.
+@

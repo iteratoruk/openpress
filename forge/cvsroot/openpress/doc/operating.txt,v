@@ -1,0 +1,300 @@
+head	1.1;
+access;
+symbols;
+locks; strict;
+comment	@# @;
+
+
+1.1
+date	2026.12.12.20.59.01;	author miles;	state Exp;
+branches;
+next	;
+
+
+desc
+@@
+
+
+1.1
+log
+@Watching the press (note doc/watching.txt, WATCH-1).  etc/morning-report
+writes one letter to root each morning, whose subject says whether
+anything wants looking at: the night's copy, failed jobs, works whose
+state is not their history's, full disks, programs not running.  The
+install script puts it in /usr/local/lib/openpress with its settings in
+/etc/openpress/report, and cron runs it at half past seven.  With it,
+notes for whoever administers the press from the shell (doc/operating.txt,
+OPS-1) and the run book for the machine room (doc/runbook.txt, RUN-1).
+@
+text
+@Open Press                                                      Miles
+Note: OPS-1                                              January 2000
+
+
+                          Operating the Press
+
+
+Status of this Note
+
+   This note is for whoever administers a machine of Open Press from
+   its shell.  It says what runs, where everything is kept, what
+   happens each night, how the press's own commands are given, and
+   what to do about each thing the morning report can say.  It is
+   not the book for the staff of the machine room, who do not know
+   the system: theirs is RUN-1.  Comments to the author.
+
+1.  What Runs
+
+   1.1.  Seven things make the press, here in the order in which
+         the machine starts them; they are stopped in the reverse
+         order.
+
+            syslogd      the system log
+            Postfix      takes the letters and sends them on
+            PostgreSQL   the database
+            cron         the night's work (section 4)
+            Tomcat       the web application, behind Apache
+            Apache       answers the readers
+            the workers  two programs of ours: one sends the
+                         letters, one typesets the papers
+
+   1.2.  Each is started and stopped by its script in /etc/init.d,
+         as root, with the word start or stop:
+
+            sysklogd  postfix  postgresql  cron  tomcat  apache
+            openpress-mail  openpress-typeset
+
+         Tomcat takes half a minute to start, and until it has,
+         Apache answers readers with the page "Not Answering Just
+         Now".  A worker finishes the job in hand before it stops
+         and is given a minute to do so.
+
+   1.3.  The programs of ours run as the user tomcat, who has no
+         shell and no password.  TeX and Ghostscript run as the user
+         typeset, who can read nothing of the press (TYPESET-1, 5).
+         The database's own user is postgres; the press connects to
+         it as openpress.
+
+   1.4.  Never stop a Java program of ours with kill unless its
+         script has failed to stop it: the Java we have dies at once
+         on a signal and finishes nothing.
+
+2.  Where Things Are
+
+      /usr/local/openpress/webapp     the application, as installed
+      /etc/openpress/web              its wiring: the database, the
+                                      routes, every number that may
+                                      be changed
+      /etc/openpress/mail, typeset    the wirings of the two workers
+      /etc/openpress/backup, report   the settings of the night's
+                                      copy and the morning report
+      /etc/openpress/search           how the search engine answers
+      /etc/cron.d/openpress           the night's work
+      /usr/local/lib/openpress        the programs cron runs
+      /var/lib/openpress/store        every file the press holds
+      /var/lib/openpress/uploads      files on their way in
+      /var/lib/openpress/typesetting  papers while they are typeset
+      /var/backups/openpress          the night's copies
+      /var/log/openpress              a log a day from each program
+      /var/log/openpress.log          their warnings and errors
+      /var/www                        what Apache serves as files
+      /etc/apache/openpress.conf      what Apache hands to Tomcat
+
+   The wirings and settings in /etc/openpress are the machine's own.
+   Installing a new version leaves them alone and says when one
+   differs from the version's (section 7).  They hold the password
+   of the database and are not for everybody's eyes.
+
+   The store and the database belong together: a file is named by a
+   row and a row names a file.  Never remove, rename or edit
+   anything under /var/lib/openpress/store.
+
+3.  The Commands of the Press
+
+   3.1.  The press has no pages for its own administration.  What
+         the editor-in-chief decides, whoever keeps the machine does
+         from the shell, on her written word.  Each command is a
+         method of a component of the web wiring, given to the
+         container's Command as the user tomcat.  As root, once:
+
+            PRESS="/usr/local/jdk1.2.2/bin/java -classpath \
+            /usr/local/openpress/webapp/WEB-INF/classes:\
+            /usr/local/lib/postgresql.jar \
+            com.iterator.container.Command /etc/openpress/web"
+
+         and then, for instance,
+
+            su tomcat -s /bin/sh -c "$PRESS journals found stubbs \
+               'The Stubbs Review'"
+
+         A command that did what it was told prints nothing.  One
+         that would not says why in a line.
+
+   3.2.  The commands, written as the words after $PRESS:
+
+            journals found CODE 'TITLE'
+               founds a journal; CODE is the word in its addresses
+
+            journals appoint CODE ADDRESS
+               makes the holder of the account with that address
+               one of the journal's editors
+
+            typesettings queue HANDLE REVISION
+               has a revision of a paper typeset again
+
+            withholdings withhold HANDLE 'STATEMENT'
+               stops the text of a published article being sent,
+               when the law requires it, and shows the statement in
+               its place (WITHHOLD-1)
+
+            identities join HANDLE HANDLE
+            identities part HANDLE HANDLE
+               states that two records of persons are one person,
+               and takes that back (IDENT-3, 6)
+
+   3.3.  THESE COMMANDS ARE SHARP.  They do what they are told and
+         ask nothing: they are refused only what cannot be done at
+         all.  Nothing can take back a founding, an appointment or a
+         withholding, and the press will join any two records it is
+         told to.  Read each handle and each address twice, look the
+         thing up on the press's pages first, and keep the
+         editor-in-chief's letter.
+
+4.  What Happens Each Night
+
+      02:17  the night's copy: the database is dumped, the dump is
+             restored into the standby database and compared, and
+             what is new in the store is added to the copy of it
+             (BACKUP-1)
+      03:23  sessions that have ended are removed
+      03:29  jobs done more than a month ago are removed
+      03:35  registrations, attempts to sign in and askings for a
+             password that are a month dead are removed
+      03:41  the day's logs older than sixty days are removed
+             (all four: HOUSE-1)
+      04:00  PostgreSQL's own maintenance, with its VACUUM
+      06:25  the system's daily work, in which the search engine
+             digs the site again and Apache's logs are turned over
+      06:47  on Sundays, the system's weekly work, in which the
+             other logs are turned over
+      07:30  the morning report is written and sent (WATCH-1)
+      hourly, at two minutes past: logcheck reads the system log
+
+   A machine that is switched off at night does none of it.  Each
+   line of /etc/cron.d/openpress can be run by hand, as the user it
+   names.
+
+5.  The Morning Report, and What To Do
+
+   The report comes to root every morning.  If none has come, the
+   machine, cron or the mail is down: begin there.  Otherwise its
+   subject says whether to read on.  For each thing it can say:
+
+   5.1.  "The night's copy was not made."  Run it by hand and read
+         what it says:
+
+            /usr/local/lib/openpress/backup /etc/openpress/backup
+
+         It says in a line what it could not do.  If it names a file
+         that is "not in the copy as it is in the store", stop: a
+         stored file has changed, which must never happen, or a copy
+         is damaged.  Compare the two by hand and tell the
+         developers before anything is removed.
+
+   5.2.  "Jobs have failed and wait for a person."  The report gives
+         each job's number, queue and trouble; the worker's log of
+         that day in /var/log/openpress has the whole of it.  A
+         letter that could not be sent has usually a bad address.  A
+         job is tried again by making it wait once more:
+
+            psql -d openpress -c "update job set state = 'waiting',
+               attempts = 0, not_before = null where sequence = N"
+
+         (as the user openpress: PGUSER=openpress PGHOST=127.0.0.1)
+         and given up, once somebody has dealt with what it was for,
+         by deleting that row.  A failed job holds up nothing: the
+         worker has gone on to the next.
+
+   5.3.  "Jobs wait to be tried again."  An attempt failed and the
+         worker will try again by itself, five times ten minutes
+         apart for a letter.  It holds up the jobs of its queue
+         behind it meanwhile.  If it is the letters, see whether
+         Postfix is running and what /var/log/mail.log says.
+
+   5.4.  "Works whose state is not the one their history ends in."
+         This is a fault of the program and not of the machine.  Do
+         not mend it in the database.  Send the handles to the
+         developers.
+
+   5.5.  "The disk is ... per cent full."  What grows without limit
+         is the store, the database and the night's copies, which
+         are the press itself and need a larger disk.  Everything
+         else is removed in time (HOUSE-1); if something else has
+         grown, a removal is not running.
+
+   5.6.  "... is not running."  Start it by its script (1.2) and
+         read its log: /var/log/tomcat/tomcat.log, the day's log and
+         the file NAME.out in /var/log/openpress for a worker,
+         /var/log/postgres.log for the database.
+
+   5.7.  "The database does not answer."  Nothing of the press works
+         without it.  See whether the postmaster runs, read
+         /var/log/postgres.log, and start it by its script.  Do not
+         remove files under /var/lib/postgres whatever a message
+         suggests.
+
+   logcheck's letters are lines of the system log that it was not
+   told to pass over.  A line under the name of one of our programs
+   is a warning or an error of ours, and the program's own log of
+   that day says more.
+
+6.  Putting the Press Back
+
+   The standby database, openpress_standby, is the press as it was
+   at the last night's copy.  It may be looked at with psql at any
+   time.  It MUST NOT be written to, and nothing may be kept in it:
+   it is removed and made anew each night.
+
+   Restoring is section 4 of BACKUP-1 and is not done lightly, since
+   everything stored after that night is lost by it.  It is the
+   decision of the editor-in-chief and the developers together.
+
+7.  A New Version
+
+   A new version comes as a built module.  As root, in the module:
+
+      sh install WEBAPP
+
+   where WEBAPP is the web application as the build left it.  It
+   stops Tomcat and the workers, puts the application in place,
+   brings the tables of the database up to date, and starts them
+   again; readers see "Not Answering Just Now" for about a minute.
+   It leaves the wirings and settings in /etc/openpress as they are
+   and says of each that differs from the version's own.  Read what
+   it says: a new version may need a new line in a wiring, and will
+   not start without it.
+
+   The night before, see that the night's copy was made.
+
+8.  The Database We Have
+
+   PostgreSQL 6.5 gives back the room of removed rows only when it
+   is told to VACUUM, which its package does at four each night; a
+   machine that is off at night must be made to do it by hand.  It
+   never shrinks an index: a table from which much is removed every
+   night grows slowly all the same, and in time the database is
+   dumped and restored to make it small again, which the night's
+   copy proves every night can be done.
+
+   Its log, /var/log/postgres.log, is appended to for ever by the
+   package; the machine turns it over each week.
+
+9.  Not Here
+
+   Pages for the administration of the press.  Letters coming in:
+   the press sends and does not read, and what comes back to its
+   address goes to root.  A watcher that notices within minutes
+   that the press does not answer (WATCH-1, 5).  Copies of the
+   night's copy on another machine or on tape, which the machine
+   room sees to.
+@

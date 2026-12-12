@@ -293,6 +293,15 @@ case "$same" in
 esac
 grep "org.openpress.web.ClaimRecord" /etc/openpress/web >/dev/null || { echo "the wiring has no page on which a record is claimed"; exit 1; }
 grep "org.openpress.web.SamePerson" /etc/openpress/web >/dev/null || { echo "the wiring has no page on which records are stated to be one person"; exit 1; }
+grep "root /usr/local/lib/openpress/morning-report /etc/openpress/report" /etc/cron.d/openpress >/dev/null || { echo "cron is not told to write the morning report"; exit 1; }
+before=`grep -c "^Subject: Open Press on " /var/mail/miles 2>/dev/null || true`
+/usr/local/lib/openpress/morning-report /etc/openpress/report || { echo "the morning report could not be written"; exit 1; }
+n=0
+until test "`grep -c "^Subject: Open Press on " /var/mail/miles 2>/dev/null || true`" != "$before"; do
+  n=`expr $n + 1`
+  test $n -lt 20 || { echo "the morning report did not reach root's mail"; exit 1; }
+  sleep 1
+done
 grep "org.openpress.account.Housekeeping" /etc/openpress/web >/dev/null || { echo "the wiring has nothing that removes what is not kept for ever"; exit 1; }
 grep "com.iterator.queue.DoneJobs" /etc/openpress/web >/dev/null || { echo "the wiring has nothing that removes done jobs"; exit 1; }
 for swept in "sessions sweep" "doneJobs sweep" "housekeeping sweep" "/usr/local/lib/openpress/old-logs /var/log/openpress 60"; do
