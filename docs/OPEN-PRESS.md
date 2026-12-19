@@ -1225,11 +1225,25 @@ of those who would hold them.
   only then the tags.
 
 **Versions.** Open Press and the Iterator libraries do not share a version
-number or a cadence of release. The libraries are general, the technical
-lead means to use them for other clients and to grow them into a family of
-their own, and each is released on its own account; Open Press 1.0.0 names
-the release of each library it was built with. No tag is made until the
-list above is done.
+number or a cadence of release. There are **two trains** (decided
+13 December 2026, the user's): Open Press, which is 1.0.0, and Iterator,
+which is 0.9.0 and is all ten of its modules (the nine libraries and
+`iterator-build`) released together under the one number. Open Press 1.0.0
+names the Iterator release it was built with.
+The libraries are general and the technical lead means to use them for
+other clients and to grow them into a family of their own, but in January
+2000 they are built together from one tree and have one client. A number
+for each would promise that releases of them can be mixed, which nobody
+has tried; and a 1.0 would promise interfaces that hold, for which the
+evidence is a second application standing on them. So Iterator becomes
+1.0 when a second client's application runs on it, and a library gets a
+number of its own when a client needs it at another release than the
+rest. Until this decision the guide said that each library was released
+on its own account, and a number for each had been proposed, graded by
+what its note recorded as missing: that measured completeness, not
+whether an interface holds. CVS allows no dot in a tag, so the tags are
+`openpress-1_0_0` on the module `openpress` and `iterator-0_9_0` on each
+of the ten Iterator modules. No tag is made until the list above is done.
 
 **Not holding the release up.** The small faults of concurrency, such as
 two editors answering one claim in the same moment, are for a later

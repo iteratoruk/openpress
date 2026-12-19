@@ -15,8 +15,9 @@ apply() {
   # Built by miles; only the copy into /usr/local/lib is root's.
   guest --via telnet --timeout 2400 "
     set -e
+    $(cat provision/fetch.sh)
     rm -rf /tmp/pgsrc && mkdir /tmp/pgsrc && cd /tmp/pgsrc
-    python -c 'import urllib; urllib.urlretrieve(\"$PG_SRC_URL\", \"pg.tar.gz\")'
+    fetch \"$PG_SRC_URL\" pg.tar.gz
     test \"\`md5sum < pg.tar.gz | cut -c1-32\`\" = $PG_SRC_SUM
     tar xzf pg.tar.gz postgresql-6.5.3/src/interfaces/jdbc
     cd postgresql-6.5.3/src/interfaces/jdbc

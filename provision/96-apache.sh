@@ -36,8 +36,9 @@ apply() {
     sleep 3'
   guest_root --timeout 900 "
     set -e
+    $(cat provision/fetch.sh)
     rm -rf /tmp/jserv && mkdir /tmp/jserv && cd /tmp/jserv
-    python -c 'import urllib; urllib.urlretrieve(\"$JSERV_URL\", \"jserv.deb\")'
+    fetch \"$JSERV_URL\" jserv.deb
     test \"\`md5sum < jserv.deb | cut -c1-32\`\" = $JSERV_SUM
     dpkg --fsys-tarfile jserv.deb | tar xf - ./usr/lib/apache/1.3/mod_jserv.so
     mkdir -p /usr/local/lib/apache
