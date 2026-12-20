@@ -3879,4 +3879,14 @@ export of each tag was compared with it and was the same. A tag makes CVS
 write each history file anew, with other spacing, so the mirror changed in
 606 files; they were compared with the old ones and differ in nothing but
 the tags and the spacing. Git has the tag `openpress-1.0.0` on the commit
-that mirrors them, `0dc9d52`. This entry is later than the tag.
+that mirrors them. This entry is later than the tag.
+
+The same night, before anybody else had the tags, the README of the
+module `openpress` was brought up to the release: its first words still
+said "This is the beginning of it", and it did not name the Iterator
+release, as the guide's section 13 says it does, nor all that the program
+needs. `openpress-1_0_0` was moved to the new revision of that one file
+(1.12) and the tag in git from `0dc9d52` to `5fb26bb`. The README is
+the only file of the release that differs from what the rebuild was made
+from; nothing in the build or the tests reads it, so neither was run
+again. An export of the moved tag was the same as the working copy.

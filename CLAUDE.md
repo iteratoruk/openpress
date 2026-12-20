@@ -320,7 +320,7 @@ rebuild from the base image passes; two trains of release).
   Open Press is 1.0.0, tag `openpress-1_0_0` on the module `openpress`;
   Iterator is 0.9.0, all ten of its modules under one number, tag
   `iterator-0_9_0` on each; and git has the tag `openpress-1.0.0` on the
-  commit that mirrors them (`0dc9d52`). `iterator-test` is not
+  commit that mirrors them (`5fb26bb`). `iterator-test` is not
   needed and will not be written. **The refactoring's first item, the
   schema changes in one directory in numeric order, was done before the
   tag after all** (the user's, 12 December 2026: the technical lead
