@@ -3,6 +3,12 @@
 Everything written for this project, as opposed to the machine it is written
 on.
 
+All of it was written in December 2026. The notices dated 2000, the notes
+headed January 2000 and the initials in some comments belong to the
+exercise, which is to write the program as it could have been written then.
+They are not evidence of anything that happened in 2000. See `NOTICE` at the
+top of the repository.
+
 `work/` is the working copy: one directory per CVS module, read and edited
 here on the host. Nothing in it is compiled here. `scripts/forge-push` copies
 it to the build tree on the dev server (the guest), where it is built and

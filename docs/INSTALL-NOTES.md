@@ -3,6 +3,13 @@
 What actually happened when the environment was first built, on
 1 December 2026. Add to this whenever a rebuild behaves differently.
 
+These are working notes, kept while the machine and Open Press were built
+with Claude Code in December 2026. "The user" is the author of this
+repository, who took the decisions; "our recommendation" is what Claude
+advised, and "I" is Claude. Where an entry weighs a choice by what a DBA, a
+system administrator, a lawyer or an editor of 1999 would have said, those
+are positions set out for the argument. No such people were consulted.
+
 ## Fetching
 
 - `images-2.88/compact/rescue.bin` on archive.debian.org has md5

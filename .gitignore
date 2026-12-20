@@ -4,3 +4,5 @@ images/
 *.iml
 forge/.cvspass
 __pycache__/
+.remember/
+Claude outputs/

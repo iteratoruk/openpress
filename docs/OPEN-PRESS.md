@@ -12,11 +12,15 @@ Open Press is a platform for publishing scholarly journals on the web, free to
 read and free to publish in. It takes a manuscript from submission through peer
 review to a typeset, permanently identified article in a journal issue.
 
-It comes from a work of fiction. In the story it is written between July 1998
-and December 1999 by one person, a history postgraduate at Oxford, and released
-as version 1.0.0 in January 2000. The general-purpose libraries and tooling
-underneath it come from a loose international group of engineers who had just
-started calling themselves Iterator. This project builds that release for real.
+Open Press comes from a story of the author's, which is not in this
+repository. In the story it is written between July 1998 and December 1999
+by a history postgraduate at Oxford and released as version 1.0.0 in January
+2000, on general-purpose libraries from Iterator, a small company of
+engineers. None of that happened. There was no such release in 2000, and the
+company is invented; the people named or described in these documents as
+building it are invented. The software is real: it was written in December
+2026, for a machine of January 2000, under rules that keep it to what existed
+by then.
 
 Version 1.0.0 is a demonstration that the model works. It is deliberately
 narrow: it does the editorial and publishing core properly and leaves almost
@@ -39,7 +43,7 @@ everything else for later.
 5. **Every choice has a 1999 reason.** Where the design avoids something that
    later proved a mistake, the justification given is one that was available
    at the time.
-6. **Free software.** GNU GPL version 2 throughout.
+6. **Free software.** GNU GPL, version 2 or later, throughout.
 
 ## 3. Scope of 1.0.0
 
@@ -1183,7 +1187,8 @@ database.
 Source lives in CVS in the guest, one module per library, plus
 `iterator-build` and `openpress`. The Iterator libraries are in Java packages
 under `com.iterator` (Iterator is a company) and Open Press under
-`org.openpress`. Every source file carries the GPL version 2 notice.
+`org.openpress`. Every Java source file carries the notice of the GPL,
+version 2 or later.
 
 ### Before 1.0.0 is released (decided 12 December 2026)
 
