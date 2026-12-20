@@ -1,6 +1,7 @@
 head	1.29;
 access;
-symbols;
+symbols
+	openpress-1_0_0:1.29;
 locks; strict;
 comment	@# @;
 

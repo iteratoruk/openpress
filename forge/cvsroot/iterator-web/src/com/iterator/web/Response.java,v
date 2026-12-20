@@ -1,6 +1,7 @@
 head	1.4;
 access;
-symbols;
+symbols
+	iterator-0_9_0:1.4;
 locks; strict;
 comment	@# @;
 

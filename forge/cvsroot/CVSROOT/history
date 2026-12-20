@@ -1822,3 +1822,14 @@ M6b1dd90f|miles|<remote>|openpress/src/org/openpress/journal|1.3|decisions.sql
 M6b1dd90f|miles|<remote>|openpress/src/org/openpress/typeset|1.4|Typesetter.java
 M6b1dd90f|miles|<remote>|openpress/web/WEB-INF|1.3|web.xml
 M6b1dd911|miles|<remote>|iterator-commons/src/com/iterator/commons/secret|1.3|Secret.java
+E6b271ae8|miles|<remote>/*0|openpress|openpress-1_0_0|openpress
+E6b271aed|miles|<remote>/*0|iterator-bind|iterator-0_9_0|iterator-bind
+E6b271aee|miles|<remote>/*0|iterator-build|iterator-0_9_0|iterator-build
+E6b271aef|miles|<remote>/*0|iterator-commons|iterator-0_9_0|iterator-commons
+E6b271af1|miles|<remote>/*0|iterator-container|iterator-0_9_0|iterator-container
+E6b271af2|miles|<remote>/*0|iterator-mail|iterator-0_9_0|iterator-mail
+E6b271af3|miles|<remote>/*0|iterator-queue|iterator-0_9_0|iterator-queue
+E6b271af4|miles|<remote>/*0|iterator-sql|iterator-0_9_0|iterator-sql
+E6b271af5|miles|<remote>/*0|iterator-template|iterator-0_9_0|iterator-template
+E6b271af6|miles|<remote>/*0|iterator-text|iterator-0_9_0|iterator-text
+E6b271af7|miles|<remote>/*0|iterator-web|iterator-0_9_0|iterator-web
