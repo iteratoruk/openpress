@@ -312,15 +312,15 @@ rebuild from the base image passes; two trains of release).
   and potato's `logcheck`; `mon` with a `/status` address is for a later
   release**; all **done**, the bullet "Watching the press"); then
   `tests/provision.test.sh` (**passed 19 December 2026, 31 of 31**);
-  **only then any tag**: none is made yet, in CVS or in git. **HTTPS was struck from the
+  **only then any tag: made 20 December 2026**. **HTTPS was struck from the
   list** (the user's, same day; guide section 15): potato's SSL and a
   browser of today have no cipher in common, so it could be built but
   not seen. **There are two
   trains of release** (the user's, 13 December 2026; guide section 13):
   Open Press is 1.0.0, tag `openpress-1_0_0` on the module `openpress`;
   Iterator is 0.9.0, all ten of its modules under one number, tag
-  `iterator-0_9_0` on each; and git gets the tag `openpress-1.0.0` on the
-  commit that mirrors them. **The tags wait for the user's word.** `iterator-test` is not
+  `iterator-0_9_0` on each; and git has the tag `openpress-1.0.0` on the
+  commit that mirrors them (`0dc9d52`). `iterator-test` is not
   needed and will not be written. **The refactoring's first item, the
   schema changes in one directory in numeric order, was done before the
   tag after all** (the user's, 12 December 2026: the technical lead

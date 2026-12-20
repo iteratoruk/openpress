@@ -3869,3 +3869,14 @@ gone through again.
 
 A slip: running `mutt` as root to read a letter made an empty directory
 `/root/Mail` in the guest. It was removed; no letter was touched.
+
+## 20 December 2026: Open Press 1.0.0 and Iterator 0.9.0 tagged
+
+`openpress-1_0_0` is on the 389 files of the module `openpress` and
+`iterator-0_9_0` on the 217 files of the ten Iterator modules. Nothing in
+the working copy had changed since the rebuild of the day before; an
+export of each tag was compared with it and was the same. A tag makes CVS
+write each history file anew, with other spacing, so the mirror changed in
+606 files; they were compared with the old ones and differ in nothing but
+the tags and the spacing. Git has the tag `openpress-1.0.0` on the commit
+that mirrors them, `0dc9d52`. This entry is later than the tag.
