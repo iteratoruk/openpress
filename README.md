@@ -3,30 +3,62 @@
 This repository builds a working Linux and Java development machine exactly
 as one could have stood on a desk on 31 January 2000, and runs it under QEMU.
 It is Debian GNU/Linux 2.2 "potato" with a 2.2 kernel, glibc 2.1, GCC 2.95,
-Python 1.5.2, CVS 1.10 and the Blackdown port of the Java 2 SDK 1.2.2. Every
-piece is the original binary, fetched from an archive and checked against the
-checksum its publisher gave at the time. Nothing is back-ported, rebuilt with
-modern tools or copied in from the host.
+Python 1.5.2, CVS 1.10 and the Blackdown port of the Java 2 SDK 1.2.2. Almost
+every piece is the original binary, fetched from an archive. Where its
+publisher gave a checksum at the time it is checked against that; none was
+ever published for JUnit 2 or Tomcat 3.0, so theirs are of the copies that
+survive. The JDBC driver and two classes of Tomcat are compiled in the
+machine itself from their period source. Nothing is back-ported or built
+with modern tools.
 
 It exists for retro-programming: writing software the way it had to be
-written then, with the tools and the limits of the day. The machine is being
-used to write a web application in Java 1.2 against PostgreSQL 6.5;
-`docs/OPEN-PRESS.md` describes that project for anyone curious, and nothing
-below depends on it. The machine is useful on its own to anyone who wants to
-know what `javac` felt like before generics, or what `apt-get` did in its
-first release.
+written then, with the tools and the limits of the day. What was written on
+it is a web application in Java 1.2 against PostgreSQL 6.5, Open Press. The
+machine is useful on its own to anyone who wants to know what `javac` felt
+like before generics, or what `apt-get` did in its first release.
+
+## What was built on it
+
+Open Press 1.0.0 publishes scholarly journals on the web. An author submits a
+paper in LaTeX; the editors ask for reviews by mail, decide, and ask for
+revisions; the press typesets the paper to PDF; the author passes the proof;
+the editors publish it in an issue. A published article is never altered:
+corrections and retractions are signed and published beside it. Articles and
+their authors have permanent identifiers, articles cite one another, and the
+whole can be searched.
+
+![A published article in a browser](docs/pictures/article-in-a-browser.png)
+
+Every page can be read without pictures or a mouse, and every letter in a
+plain-text mail program:
+
+![The same article in Lynx](docs/pictures/article-in-lynx.png)
+
+![A letter asking for a review, in mutt](docs/pictures/letter-in-mutt.png)
+
+The journal, the paper and the people in the pictures are invented.
+
+It is 210 Java source files and 135 of tests, with no framework beyond the
+libraries written for it here. It was written in December 2026 with Claude
+Code, under one rule: treat 31 January 2000 as today, in the software, the
+language and the vocabulary. `CLAUDE.md` is the rulebook Claude worked under,
+and lists the few exceptions. `docs/OPEN-PRESS.md` describes the design, and
+`forge/work/openpress/doc` holds the requirements for each part.
+
+## What the repository holds
 
 The repository holds no disk images and no downloads. It holds the scripts
 that fetch the originals, one manual step (the Debian installer, which is
 part of the exhibit), and a provisioning script that takes the freshly
-installed system the rest of the way. From an empty checkout to a finished
-machine takes about half an hour, most of it the installer.
+installed system the rest of the way. After the
+installer, allow an hour for the rest, most of it building Open Press and
+running its tests.
 
 ## What you need
 
 A Linux host with `qemu-system-i386` and `qemu-img`, `curl`,
 `python3` (standard library only), `rsync`, `cvs`, `bash`, and one of `xorriso`,
-`genisoimage` or `mkisofs`. About 1 GB of disk. No root access is needed
+`genisoimage` or `mkisofs`. Allow 3 GB of disk. No root access is needed
 and nothing is installed on the host. The scripts have been run with QEMU
 10.2 and Python 3.14.
 
@@ -55,7 +87,9 @@ scripts/mkdisk.sh       # create the empty 6 GB disk, images/potato.qcow2
 against Debian's own `md5sum.txt`. `fetch-jdk.sh` takes about 40 MB from the
 Internet Archive's copy of a Blackdown mirror, the only place the JDK
 survives, and verifies it against the checksums Blackdown published beside
-it.
+it. Tomcat is fetched later, from the Apache Software Foundation's archive,
+by the provisioning steps that need it, and the machine fetches its own
+packages from archive.debian.org.
 
 ### 2. Run the Debian installer
 
@@ -155,7 +189,8 @@ JDK_LICENCE=accept scripts/provision.sh
 
 This starts the machine without a window, applies each step in `provision/`
 that is not yet in place, checks each one, and shuts the machine down again.
-It takes about five minutes. `scripts/provision.sh --list` says what the
+It takes about an hour, 48 minutes of it building Open Press with its tests.
+`scripts/provision.sh --list` says what the
 steps are:
 
 | Step | What it adds |
@@ -173,6 +208,7 @@ steps are:
 | `86-postfix` | Postfix from potato (the snapshot of 31 December 1999), unable to send to another machine: `master.cf` offers no SMTP client, mail for any outside address is appended to `/var/mail/kept`, the SMTP server listens on 127.0.0.1 only, and root's mail goes to `miles` |
 | `87-vacuum` | Vacuums the test database once at boot (not from cron, which collided with running tests): PostgreSQL 6.5 never does so itself |
 | `88-readers` | Lynx 2.8.3, James Clark's `nsgmls` with the HTML 4.01 DTDs, and mutt, from potato: what the pages and letters are read and checked with |
+| `89-tex` | teTeX 1.0 and Ghostscript 5.10 from potato, which typeset the papers, and `sudo`, by which Open Press runs them as a user of their own |
 | `90-pgjdbc` | The JDBC 2 driver, built from the PostgreSQL 6.5.3 source with the JDK, as `/usr/local/lib/postgresql.jar` |
 | `95-syslog` | `syslogd` accepts messages over UDP (`-r`) and keeps facility `local0` in `/var/log/openpress.log` |
 | `96-apache` | Apache 1.3.9 from potato, answering on host port 8080; `mod_jserv.so` taken from potato's `jserv` package into `/usr/local/lib/apache` |
@@ -181,7 +217,7 @@ steps are:
 | `97-tomcat` | Tomcat 3.0 of December 1999 in `/usr/local/tomcat`, run by the user `tomcat` from `/etc/init.d/tomcat`, reached through Apache and `mod_jserv` |
 | `98-logs` | The logs that no package rotates (PostgreSQL's, Tomcat's, `mod_jserv`'s and the file of kept mail) copied and emptied each week by `/etc/cron.weekly/local-logs`, four old ones kept |
 | `98-tomcat-mended` | Tomcat 3.0 mended in two places, each class rebuilt from the release's source with a patch in `provision/patches/`: `RequestMapper`, so that a servlet can be mapped to `/*`, and `Ajp12ConnectionHandler`, so that request headers, cookies and posted forms arrive from `mod_jserv` 1.1. The released `webserver.jar` is kept as `webserver.jar.orig` |
-| `99-openpress` | The machine made ready for Open Press (Tomcat's root context, the JDBC driver on Tomcat's class path, Apache passing every address that is not a file to Tomcat by `mod_rewrite`), and Open Press built from `forge/work` and installed in `/usr/local/openpress` with `scripts/forge-install`: its wiring, its tables (three series of changes), its nightly cron job, and the program that sends its letters, `/etc/init.d/openpress-mail` |
+| `99-openpress` | The machine made ready for Open Press (Tomcat's root context, the JDBC driver on Tomcat's class path, Apache passing every address that is not a file to Tomcat by `mod_rewrite`), and Open Press built from `forge/work` and installed in `/usr/local/openpress` with `scripts/forge-install`: its wiring, its tables (three series of changes), what cron does for it (the night's backup, the clearing out of what is spent, the morning report), and the two programs that run beside it, `/etc/init.d/openpress-mail`, which sends its letters, and `/etc/init.d/openpress-typeset`, which typesets its papers |
 
 The JDK's installer shows Sun's binary code licence of the time and asks for
 agreement. `JDK_LICENCE=accept` is how you give it; without it the script
@@ -303,6 +339,7 @@ tests/monitor.test.sh             # qemu-monitor and guest-screen
 tests/guest-mail.test.sh          # guest-mail (leaves one message in the guest)
 tests/stop.test.sh                # stop.sh (stops the machine)
 tests/forge.test.sh               # the CVS server and the forge-* scripts
+tests/provision-fetch.test.sh     # the guest's own downloads, tried again when refused
 tests/provision.test.sh           # potato-base.qcow2 to a finished machine, on a scratch copy
 ```
 
@@ -337,3 +374,9 @@ tests/provision.test.sh           # potato-base.qcow2 to a finished machine, on 
 can be fetched again and is checksummed. `images/potato-base.qcow2` is worth
 backing up: it is the only artefact here that cannot be regenerated by a
 script.
+
+## Licence
+
+The GNU General Public License, version 2 or later (`LICENCE`), except for
+the patches made from Tomcat's source, which are under Apache's. `NOTICE`
+says whose work this is, and why many of its files are dated 2000.
