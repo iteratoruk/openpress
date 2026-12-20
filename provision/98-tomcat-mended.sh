@@ -1,5 +1,9 @@
 describe="Mend Tomcat 3.0 in two places (a servlet mapped to /*; headers from mod_jserv 1.1): the classes rebuilt from the release's own source with the patches in provision/patches and put into webserver.jar"
 
+# The README this step writes in the guest says that the patches were sent
+# to tomcat-dev. That is part of the fiction; they never were
+# (provision/patches/README.md).
+
 SRC_SUM=7f469f0f753771d125188e8cdcf2eca6
 
 verify() {
