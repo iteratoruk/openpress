@@ -1,3 +1,5 @@
+[Fiction, written in December 2026. Never sent. See README.md in this directory.]
+
 From: Martin McCarthy <martin@iterator.example>
 To: tomcat-dev@jakarta.apache.org
 Subject: [PATCH] 3.0: NullPointerException for a servlet mapped to /*
