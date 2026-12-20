@@ -3821,3 +3821,51 @@ was not built by itself. The second dozen CVS connections of the move
 passed inetd's limit of forty a minute after the last commit was
 complete; inetd was sent a HUP and the working copy checked against the
 repository again: nothing left over. Mirror: 651 history files.
+
+## 13 December 2026: the rebuild fails on one refused connection; two trains
+
+`tests/provision.test.sh` was run again from the golden image after the
+JDBC check had been made to wait for the boot's vacuum: **19 checks passed
+and 12 failed, for one reason**. Step `96-apache` fetches potato's `jserv`
+package in the guest, and archive.debian.org refused that one connection.
+Provisioning stopped there, and what comes after it was not there to be
+checked.
+
+The two steps that fetch a file themselves (`90-pgjdbc` and `96-apache`)
+now share a shell function, `fetch URL FILE` in `provision/fetch.sh`,
+which each puts in front of its script for the guest. It tries five times,
+half a minute apart, and then fails; the step still checks the file's MD5
+sum. Test-first: `tests/provision-fetch.test.sh` starts its server 45
+seconds after the guest first asks. With a single try it was red in 1 of
+2 (the second, that a far end which stays away fails the fetch, cannot
+fail against a single try); with five tries, 2 of 2. What `apt-get`
+fetches is not tried again by anything of ours.
+
+A third run was cut off when the session on the host ended, and proves
+nothing either way.
+
+**Two trains of release** (decided by the user). The numbers first
+proposed gave each library its own, graded by what its note recorded as
+missing. That measured completeness, where a 1.0 promises that an
+interface holds, and the evidence for that is a second application
+standing on it. So Open Press is 1.0.0 and Iterator is 0.9.0, all ten of
+its modules together; the tags are to be `openpress-1_0_0` and
+`iterator-0_9_0` in CVS and `openpress-1.0.0` in git. The guide's section
+13 has the reasons. No tag has been made.
+
+## 19 December 2026: the rebuild from the base image passes
+
+`tests/provision.test.sh` from the golden image, on the working copy of
+12 December and the steps of 13 December: **31 passed, 0 failed**, from
+22:54 to 23:56. The build inside it took 2853 seconds. It is the first
+pass with everything 1.0.0 contains; the one before it was on 11 December
+(29 of 29). The scratch disk was removed by the test.
+
+Before it, the mirror in `forge/cvsroot` was compared with the guest's
+repository file by file (651 files, no difference), and every file that
+the fetch scripts bring was downloaded anew into a fresh clone: each
+address still answers and each sum still matches. The installer was not
+gone through again.
+
+A slip: running `mutt` as root to read a letter made an empty directory
+`/root/Mail` in the guest. It was removed; no letter was touched.

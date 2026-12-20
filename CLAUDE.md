@@ -272,8 +272,9 @@ downloads) instead of leaving them for later.
 
 Update this section as the project moves. Last updated 11 December 2026
 (search finished; the provisioning test; citations finished, CITE-1 to
-CITE-3; persons, IDENT-1 and IDENT-2) and 12 December 2026 (IDENT-3; the guide's
-open questions closed).
+CITE-3; persons, IDENT-1 and IDENT-2), 12 December 2026 (IDENT-3; the guide's
+open questions closed; the list before release) and 19 December 2026 (the
+rebuild from the base image passes; two trains of release).
 
 - **The guide's open questions are all closed** (the user's decisions of
   12 December 2026; `docs/OPEN-PRESS.md` sections 3, 14 and 16). The
@@ -310,11 +311,16 @@ open questions closed).
   2026: a morning report of our own by cron, one letter a day to root,
   and potato's `logcheck`; `mon` with a `/status` address is for a later
   release**; all **done**, the bullet "Watching the press"); then
-  `tests/provision.test.sh`; **only then any tag**. **HTTPS was struck from the
+  `tests/provision.test.sh` (**passed 19 December 2026, 31 of 31**);
+  **only then any tag**: none is made yet, in CVS or in git. **HTTPS was struck from the
   list** (the user's, same day; guide section 15): potato's SSL and a
   browser of today have no cipher in common, so it could be built but
-  not seen. Open Press and the
-  Iterator libraries are versioned separately. `iterator-test` is not
+  not seen. **There are two
+  trains of release** (the user's, 13 December 2026; guide section 13):
+  Open Press is 1.0.0, tag `openpress-1_0_0` on the module `openpress`;
+  Iterator is 0.9.0, all ten of its modules under one number, tag
+  `iterator-0_9_0` on each; and git gets the tag `openpress-1.0.0` on the
+  commit that mirrors them. **The tags wait for the user's word.** `iterator-test` is not
   needed and will not be written. **The refactoring's first item, the
   schema changes in one directory in numeric order, was done before the
   tag after all** (the user's, 12 December 2026: the technical lead
@@ -1759,7 +1765,7 @@ open questions closed).
   an author by letter; taking a claim back; two editors answering one
   claim of a record at once (the second gets a 500 from the unique
   index). **IDENT-3 (below) replaced `op_same_person` and changed who may
-claim a record.**
+  claim a record.**
 - **Records that are one person, and that are not** (decided 12 December
   2026 on our recommendation in all four questions; note
   `openpress/doc/identity-3.txt`, IDENT-3; done, installed). Sameness is
@@ -1943,7 +1949,12 @@ claim a record.**
   base install, from the numbered steps in `provision/`. **Every further
   change to the guest's system goes in as a new step there**, with a check
   and an idempotent apply, never as a one-off command; `tests/provision.test.sh`
-  proves the whole chain from `potato-base.qcow2` (about 35 minutes).
+  proves the whole chain from `potato-base.qcow2` (62 minutes on
+  19 December 2026, 48 of them the build). A step that brings a file into
+  the guest from outside puts `$(cat provision/fetch.sh)` in front of its
+  script and uses `fetch URL FILE`, which tries five times, half a minute
+  apart (`tests/provision-fetch.test.sh`, which needs a running guest);
+  what `apt-get` fetches is not tried again.
   **Run it only on a working copy that builds, and leave `forge/work`
   alone until it reports**: step 99 builds Open Press from it. When the
   first pass fails at step 99, five more checks fail after it for that
