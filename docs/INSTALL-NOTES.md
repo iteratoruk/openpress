@@ -40,7 +40,9 @@ are positions set out for the argument. No such people were consulted.
 - The network is configured by DHCP: `pump -i eth0` is running in the
   installed system. It obtains 10.0.2.15, gateway 10.0.2.2 and name server
   10.0.2.3, the same values the README gives for a static configuration.
-- The password options: _to be filled in._
+- The password options: MD5 passwords no, shadow passwords yes, as the
+  README's step 14 has them (seen when the install was repeated, below; what
+  was answered the first time was not noted).
 
 ## First boot
 

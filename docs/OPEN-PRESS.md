@@ -1192,9 +1192,9 @@ version 2 or later.
 
 ### Before 1.0.0 is released (decided 12 December 2026)
 
-Every item of the scope is built; the release is not made until the
-following are done. They are the user's decisions, given as the positions
-of those who would hold them.
+Every item of the scope is built, and the release waited until the
+following were done; it was tagged on 20 December 2026. They are the user's
+decisions, given as the positions of those who would hold them.
 
 - **A backup.** The system administrator will not let it go live without
   one: the database dumped each night and the file store copied, and a
@@ -1227,7 +1227,8 @@ of those who would hold them.
   2026* (section 9, "Watching the press" and "For those who keep it
   running").
 - Then the rebuild from the base image (`tests/provision.test.sh`), and
-  only then the tags.
+  only then the tags. *The rebuild passed 19 December 2026; the tags were
+  made the next day.*
 
 **Versions.** Open Press and the Iterator libraries do not share a version
 number or a cadence of release. There are **two trains** (decided
@@ -1248,7 +1249,7 @@ on its own account, and a number for each had been proposed, graded by
 what its note recorded as missing: that measured completeness, not
 whether an interface holds. CVS allows no dot in a tag, so the tags are
 `openpress-1_0_0` on the module `openpress` and `iterator-0_9_0` on each
-of the ten Iterator modules. No tag is made until the list above is done.
+of the ten Iterator modules. The tags waited until the list above was done.
 
 **Not holding the release up.** The small faults of concurrency, such as
 two editors answering one claim in the same moment, are for a later
