@@ -1,12 +1,17 @@
-head	1.11;
+head	1.12;
 access;
 symbols
-	openpress-1_0_0:1.11
+	openpress-1_0_0:1.12
 	start:1.1.1.1
 	openpress:1.1.1;
 locks; strict;
 comment	@# @;
 
+
+1.12
+date	2026.12.20.00.04.26;	author miles;	state Exp;
+branches;
+next	1.11;
 
 1.11
 date	2026.12.12.23.30.05;	author miles;	state Exp;
@@ -74,29 +79,31 @@ desc
 @@
 
 
-1.11
+1.12
 log
-@The numbered changes that make the tables are all in one directory,
-src/org/openpress/tables, where listed by name they are the history of
-the database (note doc/tables.txt, TABLES-1).  The class Tables, which
-lists them for the migrator, is there with them as
-org.openpress.tables.Tables, and the two wirings that have a migrator
-of the series name it so.  No change is altered, nor any number or
-name.  A new test says that no change lies anywhere else and that the
-list is the directory in the order of the numbers.
-
-Moved, and their earlier history is in the Attic of the directory each
-came from: 001 from work; 002 to 004 from account; 005, 007 and 009 to
-017 from journal; 006 from typeset; 008 from assertion; 018 from
-citation; 019 to 023 from identity; Tables.java from org/openpress.
+@The README says what release 1.0.0 does, the release of the Iterator libraries it was built with, and all that it needs.
 @
 text
 @Open Press
 ==========
 
 Scholarly journals published on the web, free to read and free to
-publish in.  This is the beginning of it: works and their revisions,
-and persons and their accounts.
+publish in.  This is release 1.0.0, built with release 0.9.0 of the
+Iterator libraries.
+
+An author submits a paper in LaTeX, and it is typeset as a PDF file.
+The editors of the journal ask for reviews by mail, decide, and may
+ask for a revised paper.  Once it is accepted the author passes the
+proof for press, and an editor publishes it in an issue, where anybody
+may read it.  A published article is never altered: corrections, and
+the notice if its editors retract it, are published beside it.  Works
+and the people who wrote them have handles that do not change,
+articles say which others here cite them, and the public pages can be
+searched.
+
+Each part is set out in a note of its own in doc.  Whoever keeps the
+machine should begin with doc/operating.txt.  The classes to begin
+with are these:
 
     org.openpress.work.Works        submits a manuscript, revises a
                                     work, finds a work by its handle
@@ -179,16 +186,50 @@ guidelines to Double-A, one plain style sheet in static/style) in
 doc/style.txt.  The test HouseStyleTest holds every page to it and
 needs nsgmls and lynx installed.
 
-It needs iterator-web, iterator-template, iterator-queue and
-iterator-mail, iterator-sql and what that needs, a PostgreSQL database and its JDBC driver.  The tests use
-the database openpress_test, and make and drop their own tables.  To build it and run its tests, with the
-modules checked out side by side:
+It needs iterator-web, iterator-template, iterator-queue,
+iterator-mail, iterator-text and iterator-sql, and what those need; a
+PostgreSQL database and its JDBC driver; a servlet engine; a mail
+system that takes letters by SMTP; teTeX and Ghostscript, for
+typesetting, and sudo, by which they are run as a user of their own;
+and ht://Dig, for the search.  The tests use the database
+openpress_test, and make and drop their own tables.  To build it and
+run its tests, with the modules checked out side by side:
 
     python iterator-build/build openpress
 
 Copyright (C) 2000 Open Press.  This is free software,
 distributed under the GNU General Public License, version 2 or later;
 see the file COPYING.  It comes with NO WARRANTY.
+@
+
+
+1.11
+log
+@The numbered changes that make the tables are all in one directory,
+src/org/openpress/tables, where listed by name they are the history of
+the database (note doc/tables.txt, TABLES-1).  The class Tables, which
+lists them for the migrator, is there with them as
+org.openpress.tables.Tables, and the two wirings that have a migrator
+of the series name it so.  No change is altered, nor any number or
+name.  A new test says that no change lies anywhere else and that the
+list is the directory in the order of the numbers.
+
+Moved, and their earlier history is in the Attic of the directory each
+came from: 001 from work; 002 to 004 from account; 005, 007 and 009 to
+017 from journal; 006 from typeset; 008 from assertion; 018 from
+citation; 019 to 023 from identity; Tables.java from org/openpress.
+@
+text
+@d5 16
+a20 2
+publish in.  This is the beginning of it: works and their revisions,
+and persons and their accounts.
+d103 8
+a110 4
+It needs iterator-web, iterator-template, iterator-queue and
+iterator-mail, iterator-sql and what that needs, a PostgreSQL database and its JDBC driver.  The tests use
+the database openpress_test, and make and drop their own tables.  To build it and run its tests, with the
+modules checked out side by side:
 @
 
 
