@@ -1,10 +1,15 @@
-head	1.29;
+head	1.30;
 access;
 symbols
 	openpress-1_0_0:1.29;
 locks; strict;
 comment	@# @;
 
+
+1.30
+date	2026.12.29.23.27.50;	author miles;	state Exp;
+branches;
+next	1.29;
 
 1.29
 date	2026.12.12.19.59.16;	author miles;	state Exp;
@@ -156,14 +161,12 @@ desc
 @@
 
 
-1.29
+1.30
 log
-@The pages nobody designed are in the house style (note STYLE-1,
-new section 8).  HouseNotice sets iterator-web's notices with the
-template site/notice.html, and the page for 404 says how to go on.  The
-pages Apache sends by itself, 403, 404 and the 500 it gives when Tomcat
-does not answer, are made from the same template by the install script
-and kept as files in /var/www/errors.
+@Two greys for rules, #999999 under the banner and over the foot and
+#CCCCCC over each part of a page; the headings of the parts small and
+in moss; a wider right margin, so that lines are shorter to read;
+STYLE-1 7.2 names the greys.
 @
 text
 @/*
@@ -1490,7 +1493,7 @@ public class HouseStyleTest extends TestCase {
         }
         assert("no colours at all", colours > 0);
         String[] palette = { "#FFFFFF", "#333333", "#0066CC", "#663399",
-                             "#990000" };
+                             "#990000", "#999999", "#CCCCCC" };
         for (int i = 0; i < palette.length; i++) {
             assert("no " + palette[i], sheet.indexOf(palette[i]) >= 0);
         }
@@ -1548,6 +1551,22 @@ public class HouseStyleTest extends TestCase {
         }
     }
 }
+@
+
+
+1.29
+log
+@The pages nobody designed are in the house style (note STYLE-1,
+new section 8).  HouseNotice sets iterator-web's notices with the
+template site/notice.html, and the page for 404 says how to go on.  The
+pages Apache sends by itself, 403, 404 and the 500 it gives when Tomcat
+does not answer, are made from the same template by the install script
+and kept as files in /var/www/errors.
+@
+text
+@d1325 1
+a1325 1
+                             "#990000" };
 @
 
 

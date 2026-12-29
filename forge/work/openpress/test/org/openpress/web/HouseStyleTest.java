@@ -1322,7 +1322,7 @@ public class HouseStyleTest extends TestCase {
         }
         assert("no colours at all", colours > 0);
         String[] palette = { "#FFFFFF", "#333333", "#0066CC", "#663399",
-                             "#990000" };
+                             "#990000", "#999999", "#CCCCCC" };
         for (int i = 0; i < palette.length; i++) {
             assert("no " + palette[i], sheet.indexOf(palette[i]) >= 0);
         }

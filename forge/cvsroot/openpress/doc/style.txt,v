@@ -1,10 +1,15 @@
-head	1.4;
+head	1.5;
 access;
 symbols
 	openpress-1_0_0:1.4;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.29.23.27.50;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.12.19.59.16;	author miles;	state Exp;
@@ -31,14 +36,12 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@The pages nobody designed are in the house style (note STYLE-1,
-new section 8).  HouseNotice sets iterator-web's notices with the
-template site/notice.html, and the page for 404 says how to go on.  The
-pages Apache sends by itself, 403, 404 and the 500 it gives when Tomcat
-does not answer, are made from the same template by the install script
-and kept as files in /var/www/errors.
+@Two greys for rules, #999999 under the banner and over the foot and
+#CCCCCC over each part of a page; the headings of the parts small and
+in moss; a wider right margin, so that lines are shorter to read;
+STYLE-1 7.2 names the greys.
 @
 text
 @Open Press                                                      Miles
@@ -184,7 +187,10 @@ Status of this Note
          Links are underlined.  Two more are the palette's but
          carry no words, being too pale against white (WCAG 2.2):
          dodger blue #3399FF and banana cream #FFFF66, for
-         ornament and for grounds.
+         ornament and for grounds.  Two greys carry no words
+         either, and only draw rules: grey #999999 under the
+         banner and over the foot, and light grey #CCCCCC over
+         each part of a page, above its heading.
 
    7.3.  Sizes and margins are in em and per cent, never in points
          or pixels (WCAG 3.4): the reader's own choice of type size
@@ -243,6 +249,22 @@ Status of this Note
    within a circle, which is being drawn.
    Languages other than English within a page (WCAG 4.1).  Access
    keys and the order of tabbing (priority 3).  Printing.
+@
+
+
+1.4
+log
+@The pages nobody designed are in the house style (note STYLE-1,
+new section 8).  HouseNotice sets iterator-web's notices with the
+template site/notice.html, and the page for 404 says how to go on.  The
+pages Apache sends by itself, 403, 404 and the 500 it gives when Tomcat
+does not answer, are made from the same template by the install script
+and kept as files in /var/www/errors.
+@
+text
+@d144 4
+a147 1
+         ornament and for grounds.
 @
 
 

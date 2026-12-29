@@ -11,7 +11,12 @@
        #990000  crimson        the name of the press; a link as it is
                                pressed
        #CC0000  red            a refusal
-       #666600  moss           the small print
+       #666600  moss           the small print; the heading of a
+                               part of a page
+       #999999  grey           the rule under the banner and over
+                               the foot; never words
+       #CCCCCC  light grey     the rule over each part of a page;
+                               never words
        #3399FF  dodger blue    kept for ornament: too pale for words
        #FFFF66  banana cream   kept for ornament: a ground, never words
 
@@ -20,7 +25,7 @@
 BODY { background: #FFFFFF; color: #333333;
        font-family: Georgia, Times, serif;
        font-size: 100%; line-height: 1.5;
-       margin-left: 10%; margin-right: 10%; }
+       margin-left: 10%; margin-right: 25%; }
 
 /* Netscape 4 does not hand the type of BODY down into these. */
 P, LI, TD, TH, ADDRESS, LABEL, DIV { font-family: Georgia, Times, serif;
@@ -32,14 +37,17 @@ A:active { color: #990000; }
 
 H1, H2, H3, TH { font-family: Verdana, "Lucida Sans", sans-serif;
        font-weight: bold; color: #333333; }
-H1 { font-size: 150%; line-height: 1; margin-top: 1.5em;
-     margin-bottom: 1em; }
-H2 { font-size: 120%; line-height: 1.25; margin-top: 1.5em;
-     margin-bottom: 0.5em; }
+H1 { font-size: 200%; line-height: 1.25; margin-top: 1.25em;
+     margin-bottom: 0.75em; }
+H2 { font-size: 80%; line-height: 1.5; color: #666600;
+     text-transform: uppercase; letter-spacing: 0.1em;
+     border-top: thin solid #CCCCCC; padding-top: 0.75em;
+     margin-top: 2.5em; margin-bottom: 0.75em; }
 H3 { font-size: 100%; line-height: 1.5; margin-top: 1.5em;
      margin-bottom: 0; }
 
-.banner { margin-top: 1.5em; }
+.banner { margin-top: 1.5em; padding-bottom: 0.5em;
+          border-bottom: thin solid #999999; }
 .banner .name { font-family: Verdana, "Lucida Sans", sans-serif;
        font-size: 120%; font-weight: bold; margin-bottom: 0; }
 .banner .name A:link { color: #990000; }
@@ -51,4 +59,8 @@ STRONG.refusal { color: #CC0000; font-weight: bold; }
 TH { text-align: left; }
 TD, TH { padding-right: 2em; }
 
-ADDRESS { font-style: normal; font-size: 85%; color: #666600; }
+HR { border-style: none; border-top: thin solid #999999;
+     margin-top: 3em; }
+
+ADDRESS { font-family: Verdana, "Lucida Sans", sans-serif;
+          font-style: normal; font-size: 85%; color: #666600; }

@@ -141,7 +141,10 @@ Status of this Note
          Links are underlined.  Two more are the palette's but
          carry no words, being too pale against white (WCAG 2.2):
          dodger blue #3399FF and banana cream #FFFF66, for
-         ornament and for grounds.
+         ornament and for grounds.  Two greys carry no words
+         either, and only draw rules: grey #999999 under the
+         banner and over the foot, and light grey #CCCCCC over
+         each part of a page, above its heading.
 
    7.3.  Sizes and margins are in em and per cent, never in points
          or pixels (WCAG 3.4): the reader's own choice of type size
