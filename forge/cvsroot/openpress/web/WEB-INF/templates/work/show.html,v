@@ -1,10 +1,15 @@
-head	1.21;
+head	1.22;
 access;
 symbols
 	openpress-1_0_0:1.20;
 locks; strict;
 comment	@# @;
 
+
+1.22
+date	2026.12.30.01.47.58;	author miles;	state Exp;
+branches;
+next	1.21;
 
 1.21
 date	2026.12.30.00.52.58;	author miles;	state Exp;
@@ -116,11 +121,10 @@ desc
 @@
 
 
-1.21
+1.22
 log
-@The banner on one line, its links parted by bars (WCAG 10.5), and
-the byline of a work as a sentence: names parted by commas, the last
-two by "and", each affiliation in brackets (PAGE-1 2.6, STYLE-1 4).
+@The facts about an article as a definition list (PUBLISH-1 5.2), and
+the search's form on the first page (PUBLISH-1 6.1).
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -247,27 +251,32 @@ $!{statementHtml}
 #end
 <h2>About this article</h2>
 
-<p>Cite it as: ${article.authors}, <cite>${current.title}</cite>,
+<dl>
+<dt>Cite it as</dt>
+<dd>${article.authors}, <cite>${current.title}</cite>,
 ${article.citation}.
-<a href="/works/${work.handle}/article.bib">This reference for BibTeX</a>.<br>
-Handle: ${work.handle}<br>
-Received ${days.received}, accepted ${days.accepted}, published ${days.published}.</p>
+<a href="/works/${work.handle}/article.bib">This reference for BibTeX</a>.</dd>
+<dt>Handle</dt>
+<dd>${work.handle}</dd>
+<dt>Dates</dt>
+<dd>Received ${days.received}, accepted ${days.accepted}, published ${days.published}.</dd>
+<dt>Copyright</dt>
+#if withholding
+<dd>&copy; ${article.year} its authors.  These are
+<a href="/works/${work.handle}/press">the terms on which it was published</a>.</dd>
+#else
+<dd>&copy; ${article.year} its authors.  Anybody may copy this
+article and pass copies on, provided that each copy is the whole
+article, unaltered, with the names of its authors and with where it
+was published.  These are
+<a href="/works/${work.handle}/press">the terms on which it is published</a>.</dd>
+#end
+</dl>
 
 #if unidentified
 <p>Not every author of this article is yet identified with a person
 in the records of the press.  If you are one of them,
 <a href="/works/${work.handle}/claim">say which</a>.</p>
-#end
-
-#if withholding
-<p>Copyright &copy; ${article.year} its authors.  These are
-<a href="/works/${work.handle}/press">the terms on which it was published</a>.</p>
-#else
-<p>Copyright &copy; ${article.year} its authors.  Anybody may copy this
-article and pass copies on, provided that each copy is the whole
-article, unaltered, with the names of its authors and with where it
-was published.  These are
-<a href="/works/${work.handle}/press">the terms on which it is published</a>.</p>
 #end
 
 #if retraction
@@ -498,6 +507,36 @@ says more.</p>
 #include site/foot.html
 </body>
 </html>
+@
+
+
+1.21
+log
+@The banner on one line, its links parted by bars (WCAG 10.5), and
+the byline of a work as a sentence: names parted by commas, the last
+two by "and", each affiliation in brackets (PAGE-1 2.6, STYLE-1 4).
+@
+text
+@d125 3
+a127 1
+<p>Cite it as: ${article.authors}, <cite>${current.title}</cite>,
+d129 17
+a145 3
+<a href="/works/${work.handle}/article.bib">This reference for BibTeX</a>.<br>
+Handle: ${work.handle}<br>
+Received ${days.received}, accepted ${days.accepted}, published ${days.published}.</p>
+a150 11
+#end
+
+#if withholding
+<p>Copyright &copy; ${article.year} its authors.  These are
+<a href="/works/${work.handle}/press">the terms on which it was published</a>.</p>
+#else
+<p>Copyright &copy; ${article.year} its authors.  Anybody may copy this
+article and pass copies on, provided that each copy is the whole
+article, unaltered, with the names of its authors and with where it
+was published.  These are
+<a href="/works/${work.handle}/press">the terms on which it is published</a>.</p>
 @
 
 

@@ -1,10 +1,15 @@
-head	1.2;
+head	1.3;
 access;
 symbols
 	openpress-1_0_0:1.2;
 locks; strict;
 comment	@# @;
 
+
+1.3
+date	2026.12.30.01.47.58;	author miles;	state Exp;
+branches;
+next	1.2;
 
 1.2
 date	2026.12.06.21.28.19;	author miles;	state Exp;
@@ -21,16 +26,10 @@ desc
 @@
 
 
-1.2
+1.3
 log
-@Publication (note PUBLISH-1).  The editors of a journal open its
-issues, one after another; an editor of a paper that its author has
-passed for press publishes it with one button, into the open issue,
-with the next number in the volume.  The article is then anybody's
-to read at the address the paper always had, with its citation, the
-PDF that was passed and the terms; the record of its review stays
-with those who had it.  The first page lists the journals, a journal
-its issues, an issue its articles.  The author is written to.
+@The facts about an article as a definition list (PUBLISH-1 5.2), and
+the search's form on the first page (PUBLISH-1 6.1).
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -59,6 +58,12 @@ them is free to read, by anybody, with any browser.</p>
 <p>No journal is open yet.</p>
 #end
 
+<form method="get" action="/search">
+<p><label for="words">Search the journals</label>
+<input type="text" name="words" id="words" size="30" maxlength="200">
+<input type="submit" value="Search"></p>
+</form>
+
 <h2>What is here</h2>
 
 <ul>
@@ -69,6 +74,22 @@ them is free to read, by anybody, with any browser.</p>
 #include site/foot.html
 </body>
 </html>
+@
+
+
+1.2
+log
+@Publication (note PUBLISH-1).  The editors of a journal open its
+issues, one after another; an editor of a paper that its author has
+passed for press publishes it with one button, into the open issue,
+with the next number in the volume.  The article is then anybody's
+to read at the address the paper always had, with its citation, the
+PDF that was passed and the terms; the record of its review stays
+with those who had it.  The first page lists the journals, a journal
+its issues, an issue its articles.  The author is written to.
+@
+text
+@d27 6
 @
 
 

@@ -1,10 +1,15 @@
-head	1.3;
+head	1.4;
 access;
 symbols
 	openpress-1_0_0:1.3;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.30.01.47.58;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.10.19.54.52;	author miles;	state Exp;
@@ -26,18 +31,10 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@Withdrawing a paper (note WITHDRAW-1).  Until its proof is passed for
-press the author withdraws a paper alone, by one signed act: the state
-becomes withdrawn, the editors and whoever is reviewing it are told,
-its requests for review are closed and nothing more is done with it.
-Nothing is deleted.  Once the proof is passed the author can only ask,
-and an editor of the work releases the paper or publishes it.  Change
-15: op_withdrawal and op_release, neither ever changed.  Page
-/works/P/N/withdrawal; the page of publishing says when the author has
-asked.  Letters paper-withdrawn, review-withdrawn, withdrawal-asked
-and paper-released.  The earlier notes point here.
+@The facts about an article as a definition list (PUBLISH-1 5.2), and
+the search's form on the first page (PUBLISH-1 6.1).
 @
 text
 @Open Press                                                      Miles
@@ -188,7 +185,10 @@ Status of this Note
          itself, as a link to the PDF, with the number of its pages;
          the abstract; and that the copyright is the authors' and
          what a reader may do, with a link to the terms as they were
-         agreed (5.5).
+         agreed (5.5).  The facts about the article are a definition
+         list (DL), each term the name of a fact: "Cite it as",
+         "Handle", "Dates", "Copyright".  A reader looking for one
+         finds it by its name, and Lynx sets them out the same way.
 
    5.3.  The PDF is the proof that was passed for press, at the
          address it had as a proof (TYPESET-1, 6.4), and is sent to
@@ -211,7 +211,9 @@ Status of this Note
 
 6.  The Journal and Its Issues
 
-   6.1.  The first page of the site lists the journals, each a link.
+   6.1.  The first page of the site lists the journals, each a link,
+         and has the search's form (SEARCH-1), so that a reader who
+         has come for something in particular need not look for it.
 
    6.2.  A journal is at
 
@@ -251,6 +253,29 @@ Status of this Note
    says when the author of the paper has asked for it.)
    A description of the article in the head of its page for the
    indexing programs.
+@
+
+
+1.3
+log
+@Withdrawing a paper (note WITHDRAW-1).  Until its proof is passed for
+press the author withdraws a paper alone, by one signed act: the state
+becomes withdrawn, the editors and whoever is reviewing it are told,
+its requests for review are closed and nothing more is done with it.
+Nothing is deleted.  Once the proof is passed the author can only ask,
+and an editor of the work releases the paper or publishes it.  Change
+15: op_withdrawal and op_release, neither ever changed.  Page
+/works/P/N/withdrawal; the page of publishing says when the author has
+asked.  Letters paper-withdrawn, review-withdrawn, withdrawal-asked
+and paper-released.  The earlier notes point here.
+@
+text
+@d149 4
+a152 1
+         agreed (5.5).
+d175 3
+a177 1
+   6.1.  The first page of the site lists the journals, each a link.
 @
 
 

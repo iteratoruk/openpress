@@ -122,27 +122,32 @@ $!{statementHtml}
 #end
 <h2>About this article</h2>
 
-<p>Cite it as: ${article.authors}, <cite>${current.title}</cite>,
+<dl>
+<dt>Cite it as</dt>
+<dd>${article.authors}, <cite>${current.title}</cite>,
 ${article.citation}.
-<a href="/works/${work.handle}/article.bib">This reference for BibTeX</a>.<br>
-Handle: ${work.handle}<br>
-Received ${days.received}, accepted ${days.accepted}, published ${days.published}.</p>
+<a href="/works/${work.handle}/article.bib">This reference for BibTeX</a>.</dd>
+<dt>Handle</dt>
+<dd>${work.handle}</dd>
+<dt>Dates</dt>
+<dd>Received ${days.received}, accepted ${days.accepted}, published ${days.published}.</dd>
+<dt>Copyright</dt>
+#if withholding
+<dd>&copy; ${article.year} its authors.  These are
+<a href="/works/${work.handle}/press">the terms on which it was published</a>.</dd>
+#else
+<dd>&copy; ${article.year} its authors.  Anybody may copy this
+article and pass copies on, provided that each copy is the whole
+article, unaltered, with the names of its authors and with where it
+was published.  These are
+<a href="/works/${work.handle}/press">the terms on which it is published</a>.</dd>
+#end
+</dl>
 
 #if unidentified
 <p>Not every author of this article is yet identified with a person
 in the records of the press.  If you are one of them,
 <a href="/works/${work.handle}/claim">say which</a>.</p>
-#end
-
-#if withholding
-<p>Copyright &copy; ${article.year} its authors.  These are
-<a href="/works/${work.handle}/press">the terms on which it was published</a>.</p>
-#else
-<p>Copyright &copy; ${article.year} its authors.  Anybody may copy this
-article and pass copies on, provided that each copy is the whole
-article, unaltered, with the names of its authors and with where it
-was published.  These are
-<a href="/works/${work.handle}/press">the terms on which it is published</a>.</p>
 #end
 
 #if retraction

@@ -1,10 +1,15 @@
-head	1.4;
+head	1.5;
 access;
 symbols
 	openpress-1_0_0:1.2;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.30.01.47.58;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.30.00.52.58;	author miles;	state Exp;
@@ -31,11 +36,10 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@The banner on one line, its links parted by bars (WCAG 10.5), and
-the byline of a work as a sentence: names parted by commas, the last
-two by "and", each affiliation in brackets (PAGE-1 2.6, STYLE-1 4).
+@The facts about an article as a definition list (PUBLISH-1 5.2), and
+the search's form on the first page (PUBLISH-1 6.1).
 @
 text
 @/* Open Press: the one style sheet (note STYLE-1, section 7).
@@ -96,6 +100,11 @@ H3 { font-size: 100%; line-height: 1.5; margin-top: 1.5em;
 
 .byline { font-size: 120%; font-style: italic; }
 
+DT { font-family: Verdana, "Lucida Sans", sans-serif;
+     font-size: 80%; font-weight: bold; color: #666600;
+     text-transform: uppercase; letter-spacing: 0.1em; }
+DD { margin-left: 0; margin-bottom: 0.75em; }
+
 STRONG.refusal { color: #CC0000; font-weight: bold; }
 
 TH { text-align: left; }
@@ -106,6 +115,17 @@ HR { border-style: none; border-top: thin solid #999999;
 
 ADDRESS { font-family: Verdana, "Lucida Sans", sans-serif;
           font-style: normal; font-size: 85%; color: #666600; }
+@
+
+
+1.4
+log
+@The banner on one line, its links parted by bars (WCAG 10.5), and
+the byline of a work as a sentence: names parted by commas, the last
+two by "and", each affiliation in brackets (PAGE-1 2.6, STYLE-1 4).
+@
+text
+@d59 5
 @
 
 

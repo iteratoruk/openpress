@@ -595,9 +595,9 @@ public class WithholdingPagesTest extends TestCase {
         assertHides(page, "manias.pdf");
         assertHides(page, "Anybody may copy this");
         // What remains (5.1).
-        assertShows(page, "Cite it as:");
+        assertShows(page, "<dt>Cite it as</dt>");
         assertShows(page, "The Stubbs Review 1 (2000), no. 1");
-        assertShows(page, "Handle: 1999.1/0001");
+        assertShows(page, "<dt>Handle</dt>\n<dd>1999.1/0001</dd>");
         assertShows(page, "href=\"/works/1999.1/0001/press\"");
     }
 

@@ -56,6 +56,11 @@ H3 { font-size: 100%; line-height: 1.5; margin-top: 1.5em;
 
 .byline { font-size: 120%; font-style: italic; }
 
+DT { font-family: Verdana, "Lucida Sans", sans-serif;
+     font-size: 80%; font-weight: bold; color: #666600;
+     text-transform: uppercase; letter-spacing: 0.1em; }
+DD { margin-left: 0; margin-bottom: 0.75em; }
+
 STRONG.refusal { color: #CC0000; font-weight: bold; }
 
 TH { text-align: left; }

@@ -637,16 +637,18 @@ public class PublicationPagesTest extends TestCase {
         assertShows(page, "<a href=\"/journals/stubbs/1/1\">issue 1</a>");
         assertShows(page, "no. 1");
         assertShows(page, "The Stubbs Review 1 (2000), no. 1");
-        assertShows(page, "Handle: 1999.1/0001");
+        assertShows(page, "<dt>Cite it as</dt>");
+        assertShows(page, "<dt>Handle</dt>\n<dd>1999.1/0001</dd>");
         // CITE-1, 5.2
         assertShows(page, "<a href=\"" + WORK + "/article.bib\">"
                           + "This reference for BibTeX</a>");
         assertShows(page, "<a href=\"" + WORK + "/typeset/1/manias.pdf\">"
                           + "Read the article as PDF, 3 pages</a>");
         assertShows(page, "Who bought railway shares in 1845.");
-        assertShows(page, "Copyright &copy; 2000");
+        assertShows(page, "<dt>Copyright</dt>\n<dd>&copy; 2000 its"
+                          + " authors.");
         assertShows(page, "<a href=\"" + WORK + "/press\">");
-        assertShows(page, "Received ");
+        assertShows(page, "<dt>Dates</dt>\n<dd>Received ");
         assertShows(page, ", accepted ");
         assertShows(page, ", published ");
         assertEquals(200, work(frank).getStatus());
@@ -719,6 +721,8 @@ public class PublicationPagesTest extends TestCase {
         Response page = showHome.answer(new Request("r", "GET", "/", null));
         assertEquals(200, page.getStatus());
         assertShows(page, "<a href=\"/journals/stubbs\">The Stubbs Review</a>");
+        assertShows(page, "<form method=\"get\" action=\"/search\">");
+        assertShows(page, "<label for=\"words\">");
     }
 
     /** 6.2 */

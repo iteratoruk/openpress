@@ -1,10 +1,15 @@
-head	1.4;
+head	1.5;
 access;
 symbols
 	openpress-1_0_0:1.4;
 locks; strict;
 comment	@# @;
 
+
+1.5
+date	2026.12.30.01.47.58;	author miles;	state Exp;
+branches;
+next	1.4;
 
 1.4
 date	2026.12.12.16.26.20;	author miles;	state Exp;
@@ -31,11 +36,10 @@ desc
 @@
 
 
-1.4
+1.5
 log
-@The copyright of Open Press is held in the name of Open Press: every
-notice now reads "Copyright (C) 2000 Open Press" in place of the
-provisional "The Open Press Project".  No other change.
+@The facts about an article as a definition list (PUBLISH-1 5.2), and
+the search's form on the first page (PUBLISH-1 6.1).
 @
 text
 @/*
@@ -635,9 +639,9 @@ public class WithholdingPagesTest extends TestCase {
         assertHides(page, "manias.pdf");
         assertHides(page, "Anybody may copy this");
         // What remains (5.1).
-        assertShows(page, "Cite it as:");
+        assertShows(page, "<dt>Cite it as</dt>");
         assertShows(page, "The Stubbs Review 1 (2000), no. 1");
-        assertShows(page, "Handle: 1999.1/0001");
+        assertShows(page, "<dt>Handle</dt>\n<dd>1999.1/0001</dd>");
         assertShows(page, "href=\"/works/1999.1/0001/press\"");
     }
 
@@ -700,6 +704,22 @@ public class WithholdingPagesTest extends TestCase {
         assertHides(page, "The PDF");
     }
 }
+@
+
+
+1.4
+log
+@The copyright of Open Press is held in the name of Open Press: every
+notice now reads "Copyright (C) 2000 Open Press" in place of the
+provisional "The Open Press Project".  No other change.
+@
+text
+@d598 1
+a598 1
+        assertShows(page, "Cite it as:");
+d600 1
+a600 1
+        assertShows(page, "Handle: 1999.1/0001");
 @
 
 

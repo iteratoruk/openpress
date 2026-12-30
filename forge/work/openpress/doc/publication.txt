@@ -146,7 +146,10 @@ Status of this Note
          itself, as a link to the PDF, with the number of its pages;
          the abstract; and that the copyright is the authors' and
          what a reader may do, with a link to the terms as they were
-         agreed (5.5).
+         agreed (5.5).  The facts about the article are a definition
+         list (DL), each term the name of a fact: "Cite it as",
+         "Handle", "Dates", "Copyright".  A reader looking for one
+         finds it by its name, and Lynx sets them out the same way.
 
    5.3.  The PDF is the proof that was passed for press, at the
          address it had as a proof (TYPESET-1, 6.4), and is sent to
@@ -169,7 +172,9 @@ Status of this Note
 
 6.  The Journal and Its Issues
 
-   6.1.  The first page of the site lists the journals, each a link.
+   6.1.  The first page of the site lists the journals, each a link,
+         and has the search's form (SEARCH-1), so that a reader who
+         has come for something in particular need not look for it.
 
    6.2.  A journal is at
 
