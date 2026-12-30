@@ -1,10 +1,15 @@
-head	1.3;
+head	1.4;
 access;
 symbols
 	openpress-1_0_0:1.2;
 locks; strict;
 comment	@# @;
 
+
+1.4
+date	2026.12.30.00.52.58;	author miles;	state Exp;
+branches;
+next	1.3;
 
 1.3
 date	2026.12.29.23.27.50;	author miles;	state Exp;
@@ -26,12 +31,11 @@ desc
 @@
 
 
-1.3
+1.4
 log
-@Two greys for rules, #999999 under the banner and over the foot and
-#CCCCCC over each part of a page; the headings of the parts small and
-in moss; a wider right margin, so that lines are shorter to read;
-STYLE-1 7.2 names the greys.
+@The banner on one line, its links parted by bars (WCAG 10.5), and
+the byline of a work as a sentence: names parted by commas, the last
+two by "and", each affiliation in brackets (PAGE-1 2.6, STYLE-1 4).
 @
 text
 @/* Open Press: the one style sheet (note STYLE-1, section 7).
@@ -84,11 +88,13 @@ H3 { font-size: 100%; line-height: 1.5; margin-top: 1.5em;
 
 .banner { margin-top: 1.5em; padding-bottom: 0.5em;
           border-bottom: thin solid #999999; }
-.banner .name { font-family: Verdana, "Lucida Sans", sans-serif;
-       font-size: 120%; font-weight: bold; margin-bottom: 0; }
+.banner P { font-family: Verdana, "Lucida Sans", sans-serif;
+       margin-top: 0; margin-bottom: 0; }
+.banner .name { font-size: 120%; font-weight: bold; }
 .banner .name A:link { color: #990000; }
 .banner .name A:visited { color: #990000; }
-.banner UL { margin-top: 0; margin-left: 0; padding-left: 1.2em; }
+
+.byline { font-size: 120%; font-style: italic; }
 
 STRONG.refusal { color: #CC0000; font-weight: bold; }
 
@@ -100,6 +106,24 @@ HR { border-style: none; border-top: thin solid #999999;
 
 ADDRESS { font-family: Verdana, "Lucida Sans", sans-serif;
           font-style: normal; font-size: 85%; color: #666600; }
+@
+
+
+1.3
+log
+@Two greys for rules, #999999 under the banner and over the foot and
+#CCCCCC over each part of a page; the headings of the parts small and
+in moss; a wider right margin, so that lines are shorter to read;
+STYLE-1 7.2 names the greys.
+@
+text
+@d51 3
+a53 2
+.banner .name { font-family: Verdana, "Lucida Sans", sans-serif;
+       font-size: 120%; font-weight: bold; margin-bottom: 0; }
+d56 2
+a57 1
+.banner UL { margin-top: 0; margin-left: 0; padding-left: 1.2em; }
 @
 
 

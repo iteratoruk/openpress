@@ -1838,3 +1838,13 @@ E6b271b9b|miles|<remote>/*0|openpress|openpress-1_0_0|openpress
 M6b3441f6|miles|<remote>|openpress/static/style|1.3|openpress.css
 M6b3441f6|miles|<remote>|openpress/doc|1.5|style.txt
 M6b3441f6|miles|<remote>|openpress/test/org/openpress/web|1.30|HouseStyleTest.java
+M6b3455ea|miles|<remote>|openpress/doc|1.3|pages.txt
+M6b3455ea|miles|<remote>|openpress/doc|1.6|style.txt
+M6b3455ea|miles|<remote>|openpress/src/org/openpress/web|1.22|ShowWork.java
+M6b3455ea|miles|<remote>|openpress/static/style|1.4|openpress.css
+M6b3455ea|miles|<remote>|openpress/test/org/openpress/web|1.31|HouseStyleTest.java
+M6b3455ea|miles|<remote>|openpress/test/org/openpress/web|1.7|IdentityPagesTest.java
+M6b3455ea|miles|<remote>|openpress/test/org/openpress/web|1.11|PublicationPagesTest.java
+M6b3455ea|miles|<remote>|openpress/test/org/openpress/web|1.18|ShowWorkTest.java
+M6b3455ea|miles|<remote>|openpress/web/WEB-INF/templates/site|1.4|banner.html
+M6b3455ea|miles|<remote>|openpress/web/WEB-INF/templates/work|1.21|show.html

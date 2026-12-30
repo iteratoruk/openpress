@@ -17,21 +17,21 @@
 <h1>${current.title}</h1>
 #end
 
-<ul>
+<p class="byline">
 #each author in byline
 #if author.handle
 #if author.it.affiliation
-<li><a href="/people/${author.handle}">${author.it.name}</a>, ${author.it.affiliation}</li>
+<a href="/people/${author.handle}">${author.it.name}</a> (${author.it.affiliation})${author.after}
 #else
-<li><a href="/people/${author.handle}">${author.it.name}</a></li>
+<a href="/people/${author.handle}">${author.it.name}</a>${author.after}
 #end
 #elseif author.it.affiliation
-<li>${author.it.name}, ${author.it.affiliation}</li>
+${author.it.name} (${author.it.affiliation})${author.after}
 #else
-<li>${author.it.name}</li>
+${author.it.name}${author.after}
 #end
 #end
-</ul>
+</p>
 
 #if article
 <p><a href="/journals/${article.journalCode}">${article.journalTitle}</a>,

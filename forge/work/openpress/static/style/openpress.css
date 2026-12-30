@@ -48,11 +48,13 @@ H3 { font-size: 100%; line-height: 1.5; margin-top: 1.5em;
 
 .banner { margin-top: 1.5em; padding-bottom: 0.5em;
           border-bottom: thin solid #999999; }
-.banner .name { font-family: Verdana, "Lucida Sans", sans-serif;
-       font-size: 120%; font-weight: bold; margin-bottom: 0; }
+.banner P { font-family: Verdana, "Lucida Sans", sans-serif;
+       margin-top: 0; margin-bottom: 0; }
+.banner .name { font-size: 120%; font-weight: bold; }
 .banner .name A:link { color: #990000; }
 .banner .name A:visited { color: #990000; }
-.banner UL { margin-top: 0; margin-left: 0; padding-left: 1.2em; }
+
+.byline { font-size: 120%; font-style: italic; }
 
 STRONG.refusal { color: #CC0000; font-weight: bold; }
 

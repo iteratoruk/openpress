@@ -1,10 +1,15 @@
-head	1.21;
+head	1.22;
 access;
 symbols
 	openpress-1_0_0:1.21;
 locks; strict;
 comment	@# @;
 
+
+1.22
+date	2026.12.30.00.52.58;	author miles;	state Exp;
+branches;
+next	1.21;
 
 1.21
 date	2026.12.12.16.26.20;	author miles;	state Exp;
@@ -116,11 +121,11 @@ desc
 @@
 
 
-1.21
+1.22
 log
-@The copyright of Open Press is held in the name of Open Press: every
-notice now reads "Copyright (C) 2000 Open Press" in place of the
-provisional "The Open Press Project".  No other change.
+@The banner on one line, its links parted by bars (WCAG 10.5), and
+the byline of a work as a sentence: names parted by commas, the last
+two by "and", each affiliation in brackets (PAGE-1 2.6, STYLE-1 4).
 @
 text
 @/*
@@ -283,6 +288,7 @@ public class ShowWork implements Action {
             Map author = new HashMap();
             author.put("it", written);
             author.put("handle", null);
+            author.put("after", after(i, current.getByline().size()));
             for (int j = 0; j < attributions.size(); j++) {
                 Attribution attribution = (Attribution) attributions.get(j);
                 if (attribution.getPlace() != written.getPlace()) {
@@ -497,7 +503,34 @@ public class ShowWork implements Action {
                    new Boolean(reviews.awaited(reader, work) != null));
         values.put("returned", reviews.returnedBy(reader, work));
     }
+
+    /**
+     * What follows the name at a place, counted from 0, of a byline
+     * of so many names: a comma, "and" before the last, nothing after
+     * it (PAGE-1, 2.6).
+     */
+    static String after(int place, int names) {
+        if (place == names - 1) {
+            return "";
+        }
+        if (place == names - 2) {
+            return " and";
+        }
+        return ",";
+    }
 }
+@
+
+
+1.21
+log
+@The copyright of Open Press is held in the name of Open Press: every
+notice now reads "Copyright (C) 2000 Open Press" in place of the
+provisional "The Open Press Project".  No other change.
+@
+text
+@d161 1
+d375 15
 @
 
 

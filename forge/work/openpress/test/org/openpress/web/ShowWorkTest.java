@@ -234,4 +234,14 @@ public class ShowWorkTest extends TestCase {
                     + failed.getTypesettingNo() + "/typeset.log\">");
         assert(response.getText().indexOf("paper.pdf") < 0);
     }
+
+    /** 2.6 */
+    public void testTheBylineReadsAsASentence() {
+        assertEquals("", ShowWork.after(0, 1));
+        assertEquals(" and", ShowWork.after(0, 2));
+        assertEquals("", ShowWork.after(1, 2));
+        assertEquals(",", ShowWork.after(0, 3));
+        assertEquals(" and", ShowWork.after(1, 3));
+        assertEquals("", ShowWork.after(2, 3));
+    }
 }

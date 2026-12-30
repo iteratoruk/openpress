@@ -43,6 +43,13 @@ Status of this Note
          "not found" (status 404), and so does an address that could
          not be a handle at all.
 
+   2.6.  The byline is written as a sentence, not a list: the names
+         in their order, each followed by its affiliation, if one
+         was given, in brackets; the names parted by commas, and
+         the last two by "and".  "Miles McCarthy (Wolfson College)
+         and A. N. Other".  Brackets, because with several authors
+         commas alone would not say which college is whose.
+
 3.  Not Yet Covered
 
    Who may see it.  Until there are accounts, anyone who has the

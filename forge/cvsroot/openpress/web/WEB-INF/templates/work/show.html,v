@@ -1,10 +1,15 @@
-head	1.20;
+head	1.21;
 access;
 symbols
 	openpress-1_0_0:1.20;
 locks; strict;
 comment	@# @;
 
+
+1.21
+date	2026.12.30.00.52.58;	author miles;	state Exp;
+branches;
+next	1.20;
 
 1.20
 date	2026.12.11.20.08.47;	author miles;	state Exp;
@@ -111,23 +116,11 @@ desc
 @@
 
 
-1.20
+1.21
 log
-@What the submitter proposes of the authors of a paper, and what a
-person claims (note IDENT-2, sections 3 and 4; the rest of the note is
-not built yet).  From acceptance the submitter says, at the address
-where the editors identify, which person each name of the byline is;
-it identifies nobody, and the editors' form is set to it.  Whoever
-holds an account may claim a name of a published article that stands
-with nobody, at /works/PREFIX/NUMBER/claim; the editors are told, and
-confirm by identifying the claimant, or decline by choosing nobody or
-somebody else; the claimant is told which.  Tables op_proposal,
-op_claim and op_claim_outcome (change 20).  The page of an article
-with a name of nobody leads to the claim, and the letter of
-publication to the proposal.  The statements of identity are worked by
-Proposals and Claims behind Identities; the tests of identity share a
-fixture; a submission knows the number of its latest revision.  The
-house style test has 138 pages.
+@The banner on one line, its links parted by bars (WCAG 10.5), and
+the byline of a work as a sentence: names parted by commas, the last
+two by "and", each affiliation in brackets (PAGE-1 2.6, STYLE-1 4).
 @
 text
 @<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
@@ -149,21 +142,21 @@ text
 <h1>${current.title}</h1>
 #end
 
-<ul>
+<p class="byline">
 #each author in byline
 #if author.handle
 #if author.it.affiliation
-<li><a href="/people/${author.handle}">${author.it.name}</a>, ${author.it.affiliation}</li>
+<a href="/people/${author.handle}">${author.it.name}</a> (${author.it.affiliation})${author.after}
 #else
-<li><a href="/people/${author.handle}">${author.it.name}</a></li>
+<a href="/people/${author.handle}">${author.it.name}</a>${author.after}
 #end
 #elseif author.it.affiliation
-<li>${author.it.name}, ${author.it.affiliation}</li>
+${author.it.name} (${author.it.affiliation})${author.after}
 #else
-<li>${author.it.name}</li>
+${author.it.name}${author.after}
 #end
 #end
-</ul>
+</p>
 
 #if article
 <p><a href="/journals/${article.journalCode}">${article.journalTitle}</a>,
@@ -505,6 +498,46 @@ says more.</p>
 #include site/foot.html
 </body>
 </html>
+@
+
+
+1.20
+log
+@What the submitter proposes of the authors of a paper, and what a
+person claims (note IDENT-2, sections 3 and 4; the rest of the note is
+not built yet).  From acceptance the submitter says, at the address
+where the editors identify, which person each name of the byline is;
+it identifies nobody, and the editors' form is set to it.  Whoever
+holds an account may claim a name of a published article that stands
+with nobody, at /works/PREFIX/NUMBER/claim; the editors are told, and
+confirm by identifying the claimant, or decline by choosing nobody or
+somebody else; the claimant is told which.  Tables op_proposal,
+op_claim and op_claim_outcome (change 20).  The page of an article
+with a name of nobody leads to the claim, and the letter of
+publication to the proposal.  The statements of identity are worked by
+Proposals and Claims behind Identities; the tests of identity share a
+fixture; a submission knows the number of its latest revision.  The
+house style test has 138 pages.
+@
+text
+@d20 1
+a20 1
+<ul>
+d24 1
+a24 1
+<li><a href="/people/${author.handle}">${author.it.name}</a>, ${author.it.affiliation}</li>
+d26 1
+a26 1
+<li><a href="/people/${author.handle}">${author.it.name}</a></li>
+d29 1
+a29 1
+<li>${author.it.name}, ${author.it.affiliation}</li>
+d31 1
+a31 1
+<li>${author.it.name}</li>
+d34 1
+a34 1
+</ul>
 @
 
 

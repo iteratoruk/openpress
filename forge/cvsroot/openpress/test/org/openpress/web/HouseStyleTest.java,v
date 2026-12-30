@@ -1,10 +1,15 @@
-head	1.30;
+head	1.31;
 access;
 symbols
 	openpress-1_0_0:1.29;
 locks; strict;
 comment	@# @;
 
+
+1.31
+date	2026.12.30.00.52.58;	author miles;	state Exp;
+branches;
+next	1.30;
 
 1.30
 date	2026.12.29.23.27.50;	author miles;	state Exp;
@@ -161,12 +166,11 @@ desc
 @@
 
 
-1.30
+1.31
 log
-@Two greys for rules, #999999 under the banner and over the foot and
-#CCCCCC over each part of a page; the headings of the parts small and
-in moss; a wider right margin, so that lines are shorter to read;
-STYLE-1 7.2 names the greys.
+@The banner on one line, its links parted by bars (WCAG 10.5), and
+the byline of a work as a sentence: names parted by commas, the last
+two by "and", each affiliation in brackets (PAGE-1 2.6, STYLE-1 4).
 @
 text
 @/*
@@ -1262,8 +1266,8 @@ public class HouseStyleTest extends TestCase {
         assert(text("person").indexOf("<h1>Siobhan O&#39;Brien &amp;"
                                       + " &lt;Daughters&gt;</h1>") >= 0);
         assert(text("work, published, authors identified").indexOf(
-                "<li><a href=\"/people/1999.2/0002\">Siobhan O&#39;Brien"
-                + "</a></li>") >= 0);
+                "<a href=\"/people/1999.2/0002\">Siobhan O&#39;Brien"
+                + "</a>\n</p>") >= 0);
     }
 
     /** CITE-3, 5.1, 5.4: the two pages are the ones meant. */
@@ -1284,7 +1288,7 @@ public class HouseStyleTest extends TestCase {
             assertEquals(name, marks, count(text, "<!--htdig_noindex-->"));
             assertEquals(name, marks, count(text, "<!--/htdig_noindex-->"));
             int banner = text.indexOf("<div class=\"banner\">");
-            int search = text.indexOf("<li><a href=\"/search\">Search</a></li>");
+            int search = text.indexOf("<a href=\"/search\">Search</a> |");
             int foot = text.indexOf("<address>");
             assert(name + ": the banner", text.indexOf("<!--htdig_noindex-->")
                    < banner && banner < search
@@ -1387,6 +1391,30 @@ public class HouseStyleTest extends TestCase {
                    text.indexOf("<a href=\"/\">Open Press</a>") > 0);
             assert(name + " has no way to the account",
                    text.indexOf("<a href=\"/account\">") > 0);
+        }
+    }
+
+    /** 4: WCAG 10.5.  The banner is one line, its links parted. */
+    public void testTheBannerIsOneLineWithItsLinksParted() {
+        for (int i = 0; i < names.size(); i++) {
+            String name = (String) names.get(i);
+            String text = text(name);
+            int begins = text.indexOf("<div class=\"banner\">");
+            String banner = text.substring(begins,
+                                           text.indexOf("</div>", begins));
+            assert(name + ": the banner is a list", banner.indexOf("<li>") < 0);
+            int links = 0;
+            for (int at = banner.indexOf("</a>"); at >= 0;
+                    at = banner.indexOf("</a>", at + 1)) {
+                links++;
+                int next = banner.indexOf("<a ", at);
+                if (next < 0) {
+                    continue;
+                }
+                assert(name + ": two links side by side in the banner",
+                       banner.substring(at, next).indexOf(" |\n") >= 0);
+            }
+            assertEquals(name, 6, links);
         }
     }
 
@@ -1551,6 +1579,25 @@ public class HouseStyleTest extends TestCase {
         }
     }
 }
+@
+
+
+1.30
+log
+@Two greys for rules, #999999 under the banner and over the foot and
+#CCCCCC over each part of a page; the headings of the parts small and
+in moss; a wider right margin, so that lines are shorter to read;
+STYLE-1 7.2 names the greys.
+@
+text
+@d1094 2
+a1095 2
+                "<li><a href=\"/people/1999.2/0002\">Siobhan O&#39;Brien"
+                + "</a></li>") >= 0);
+d1116 1
+a1116 1
+            int search = text.indexOf("<li><a href=\"/search\">Search</a></li>");
+d1219 24
 @
 
 

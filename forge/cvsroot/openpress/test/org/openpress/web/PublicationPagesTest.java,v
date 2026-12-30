@@ -1,10 +1,15 @@
-head	1.10;
+head	1.11;
 access;
 symbols
 	openpress-1_0_0:1.10;
 locks; strict;
 comment	@# @;
 
+
+1.11
+date	2026.12.30.00.52.58;	author miles;	state Exp;
+branches;
+next	1.10;
 
 1.10
 date	2026.12.12.16.26.20;	author miles;	state Exp;
@@ -61,11 +66,11 @@ desc
 @@
 
 
-1.10
+1.11
 log
-@The copyright of Open Press is held in the name of Open Press: every
-notice now reads "Copyright (C) 2000 Open Press" in place of the
-provisional "The Open Press Project".  No other change.
+@The banner on one line, its links parted by bars (WCAG 10.5), and
+the byline of a work as a sentence: names parted by commas, the last
+two by "and", each affiliation in brackets (PAGE-1 2.6, STYLE-1 4).
 @
 text
 @/*
@@ -700,7 +705,8 @@ public class PublicationPagesTest extends TestCase {
         Response page = work(null);
         assertEquals(200, page.getStatus());
         assertShows(page, "<h1>The Speculative Public</h1>");
-        assertShows(page, "<li>Miles McCarthy, Wolfson College</li>");
+        assertShows(page, "<p class=\"byline\">\nMiles McCarthy"
+                          + " (Wolfson College)\n</p>");
         assertShows(page, "<a href=\"/journals/stubbs\">The Stubbs Review</a>");
         assertShows(page, "volume 1 (2000)");
         assertShows(page, "<a href=\"/journals/stubbs/1/1\">issue 1</a>");
@@ -842,6 +848,19 @@ public class PublicationPagesTest extends TestCase {
         assertNotFound(issue("nosuch", "1", "1"));
     }
 }
+@
+
+
+1.10
+log
+@The copyright of Open Press is held in the name of Open Press: every
+notice now reads "Copyright (C) 2000 Open Press" in place of the
+provisional "The Open Press Project".  No other change.
+@
+text
+@d633 2
+a634 1
+        assertShows(page, "<li>Miles McCarthy, Wolfson College</li>");
 @
 
 

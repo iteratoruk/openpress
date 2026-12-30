@@ -388,16 +388,16 @@ public class IdentityPagesTest extends TestCase {
             throws Exception {
         published();
         Response page = work(null);
-        assertShows(page, "<li>M. McCarthy</li>");
-        assertShows(page, "<li>A. N. Other, Oxford</li>");
+        assertShows(page, "<p class=\"byline\">\nM. McCarthy and\n"
+                          + "A. N. Other (Oxford)\n</p>");
         identified("1", "submitter", "", "");
         identified("2", "new", "", "Alan N. Other");
         page = work(null);
         // The name stays as it was written.
-        assertShows(page, "<li><a href=\"" + PERSON + "\">M. McCarthy</a>"
-                          + "</li>");
-        assertShows(page, "<li><a href=\"/people/1999.2/0002\">A. N. Other"
-                          + "</a>, Oxford</li>");
+        assertShows(page, "<p class=\"byline\">\n<a href=\"" + PERSON
+                          + "\">M. McCarthy</a> and\n"
+                          + "<a href=\"/people/1999.2/0002\">A. N. Other"
+                          + "</a> (Oxford)\n</p>");
     }
 
     /** 5.2 */
@@ -630,7 +630,7 @@ public class IdentityPagesTest extends TestCase {
         assertShows(page, "the editors have yet to answer");
         assertHides(page, "<form");
         // Readers are not shown it meanwhile.
-        assertShows(work(null), "<li>M. McCarthy</li>");
+        assertShows(work(null), "\nM. McCarthy and\n");
         assertNotFound(person("0001"));
         // A form without the token objects to nothing.
         identified("2", "handle", "1999.2/0001", "");
@@ -667,8 +667,8 @@ public class IdentityPagesTest extends TestCase {
         Response done = answered("1", "uphold", "He signed the terms.");
         assertEquals(302, done.getStatus());
         // It is shown again, and the person reads why.
-        assertShows(work(null), "<li><a href=\"" + PERSON
-                                + "\">M. McCarthy</a></li>");
+        assertShows(work(null), "<a href=\"" + PERSON
+                                + "\">M. McCarthy</a> and\n");
         assertHides(authors(helen), "uphold");
         page = objectToAuthorship.answer(objector(miles, "GET"));
         assertShows(page, "The editors have upheld it");

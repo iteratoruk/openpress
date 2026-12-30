@@ -1091,8 +1091,8 @@ public class HouseStyleTest extends TestCase {
         assert(text("person").indexOf("<h1>Siobhan O&#39;Brien &amp;"
                                       + " &lt;Daughters&gt;</h1>") >= 0);
         assert(text("work, published, authors identified").indexOf(
-                "<li><a href=\"/people/1999.2/0002\">Siobhan O&#39;Brien"
-                + "</a></li>") >= 0);
+                "<a href=\"/people/1999.2/0002\">Siobhan O&#39;Brien"
+                + "</a>\n</p>") >= 0);
     }
 
     /** CITE-3, 5.1, 5.4: the two pages are the ones meant. */
@@ -1113,7 +1113,7 @@ public class HouseStyleTest extends TestCase {
             assertEquals(name, marks, count(text, "<!--htdig_noindex-->"));
             assertEquals(name, marks, count(text, "<!--/htdig_noindex-->"));
             int banner = text.indexOf("<div class=\"banner\">");
-            int search = text.indexOf("<li><a href=\"/search\">Search</a></li>");
+            int search = text.indexOf("<a href=\"/search\">Search</a> |");
             int foot = text.indexOf("<address>");
             assert(name + ": the banner", text.indexOf("<!--htdig_noindex-->")
                    < banner && banner < search
@@ -1216,6 +1216,30 @@ public class HouseStyleTest extends TestCase {
                    text.indexOf("<a href=\"/\">Open Press</a>") > 0);
             assert(name + " has no way to the account",
                    text.indexOf("<a href=\"/account\">") > 0);
+        }
+    }
+
+    /** 4: WCAG 10.5.  The banner is one line, its links parted. */
+    public void testTheBannerIsOneLineWithItsLinksParted() {
+        for (int i = 0; i < names.size(); i++) {
+            String name = (String) names.get(i);
+            String text = text(name);
+            int begins = text.indexOf("<div class=\"banner\">");
+            String banner = text.substring(begins,
+                                           text.indexOf("</div>", begins));
+            assert(name + ": the banner is a list", banner.indexOf("<li>") < 0);
+            int links = 0;
+            for (int at = banner.indexOf("</a>"); at >= 0;
+                    at = banner.indexOf("</a>", at + 1)) {
+                links++;
+                int next = banner.indexOf("<a ", at);
+                if (next < 0) {
+                    continue;
+                }
+                assert(name + ": two links side by side in the banner",
+                       banner.substring(at, next).indexOf(" |\n") >= 0);
+            }
+            assertEquals(name, 6, links);
         }
     }
 

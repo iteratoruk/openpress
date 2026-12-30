@@ -630,7 +630,8 @@ public class PublicationPagesTest extends TestCase {
         Response page = work(null);
         assertEquals(200, page.getStatus());
         assertShows(page, "<h1>The Speculative Public</h1>");
-        assertShows(page, "<li>Miles McCarthy, Wolfson College</li>");
+        assertShows(page, "<p class=\"byline\">\nMiles McCarthy"
+                          + " (Wolfson College)\n</p>");
         assertShows(page, "<a href=\"/journals/stubbs\">The Stubbs Review</a>");
         assertShows(page, "volume 1 (2000)");
         assertShows(page, "<a href=\"/journals/stubbs/1/1\">issue 1</a>");

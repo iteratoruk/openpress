@@ -1,10 +1,15 @@
-head	1.6;
+head	1.7;
 access;
 symbols
 	openpress-1_0_0:1.6;
 locks; strict;
 comment	@# @;
 
+
+1.7
+date	2026.12.30.00.52.58;	author miles;	state Exp;
+branches;
+next	1.6;
 
 1.6
 date	2026.12.12.16.26.20;	author miles;	state Exp;
@@ -41,11 +46,11 @@ desc
 @@
 
 
-1.6
+1.7
 log
-@The copyright of Open Press is held in the name of Open Press: every
-notice now reads "Copyright (C) 2000 Open Press" in place of the
-provisional "The Open Press Project".  No other change.
+@The banner on one line, its links parted by bars (WCAG 10.5), and
+the byline of a work as a sentence: names parted by commas, the last
+two by "and", each affiliation in brackets (PAGE-1 2.6, STYLE-1 4).
 @
 text
 @/*
@@ -438,16 +443,16 @@ public class IdentityPagesTest extends TestCase {
             throws Exception {
         published();
         Response page = work(null);
-        assertShows(page, "<li>M. McCarthy</li>");
-        assertShows(page, "<li>A. N. Other, Oxford</li>");
+        assertShows(page, "<p class=\"byline\">\nM. McCarthy and\n"
+                          + "A. N. Other (Oxford)\n</p>");
         identified("1", "submitter", "", "");
         identified("2", "new", "", "Alan N. Other");
         page = work(null);
         // The name stays as it was written.
-        assertShows(page, "<li><a href=\"" + PERSON + "\">M. McCarthy</a>"
-                          + "</li>");
-        assertShows(page, "<li><a href=\"/people/1999.2/0002\">A. N. Other"
-                          + "</a>, Oxford</li>");
+        assertShows(page, "<p class=\"byline\">\n<a href=\"" + PERSON
+                          + "\">M. McCarthy</a> and\n"
+                          + "<a href=\"/people/1999.2/0002\">A. N. Other"
+                          + "</a> (Oxford)\n</p>");
     }
 
     /** 5.2 */
@@ -680,7 +685,7 @@ public class IdentityPagesTest extends TestCase {
         assertShows(page, "the editors have yet to answer");
         assertHides(page, "<form");
         // Readers are not shown it meanwhile.
-        assertShows(work(null), "<li>M. McCarthy</li>");
+        assertShows(work(null), "\nM. McCarthy and\n");
         assertNotFound(person("0001"));
         // A form without the token objects to nothing.
         identified("2", "handle", "1999.2/0001", "");
@@ -717,8 +722,8 @@ public class IdentityPagesTest extends TestCase {
         Response done = answered("1", "uphold", "He signed the terms.");
         assertEquals(302, done.getStatus());
         // It is shown again, and the person reads why.
-        assertShows(work(null), "<li><a href=\"" + PERSON
-                                + "\">M. McCarthy</a></li>");
+        assertShows(work(null), "<a href=\"" + PERSON
+                                + "\">M. McCarthy</a> and\n");
         assertHides(authors(helen), "uphold");
         page = objectToAuthorship.answer(objector(miles, "GET"));
         assertShows(page, "The editors have upheld it");
@@ -844,6 +849,33 @@ public class IdentityPagesTest extends TestCase {
         assertShows(page, "<a href=\"" + WORK + "\">");
     }
 }
+@
+
+
+1.6
+log
+@The copyright of Open Press is held in the name of Open Press: every
+notice now reads "Copyright (C) 2000 Open Press" in place of the
+provisional "The Open Press Project".  No other change.
+@
+text
+@d391 2
+a392 2
+        assertShows(page, "<li>M. McCarthy</li>");
+        assertShows(page, "<li>A. N. Other, Oxford</li>");
+d397 4
+a400 4
+        assertShows(page, "<li><a href=\"" + PERSON + "\">M. McCarthy</a>"
+                          + "</li>");
+        assertShows(page, "<li><a href=\"/people/1999.2/0002\">A. N. Other"
+                          + "</a>, Oxford</li>");
+d633 1
+a633 1
+        assertShows(work(null), "<li>M. McCarthy</li>");
+d670 2
+a671 2
+        assertShows(work(null), "<li><a href=\"" + PERSON
+                                + "\">M. McCarthy</a></li>");
 @
 
 

@@ -82,9 +82,11 @@ Status of this Note
 
 4.  The Way About
 
-   The banner is the same on every page (WCAG 13.4): the name of
-   the press, which leads home, and a short list of where one can
-   go.  The home page says what the site holds (WCAG 13.3).  The
+   The banner is the same on every page (WCAG 13.4): one line,
+   the name of the press, which leads home, and then where one
+   can go.  Each link is parted from the next by a bar with a
+   space either side, so that links side by side are not read as
+   one (WCAG 10.5).  The home page says what the site holds (WCAG 13.3).  The
    words of a link say where it leads when read out of their
    sentence: never "click here" (WCAG 13.1).
 

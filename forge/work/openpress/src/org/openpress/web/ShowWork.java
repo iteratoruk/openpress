@@ -158,6 +158,7 @@ public class ShowWork implements Action {
             Map author = new HashMap();
             author.put("it", written);
             author.put("handle", null);
+            author.put("after", after(i, current.getByline().size()));
             for (int j = 0; j < attributions.size(); j++) {
                 Attribution attribution = (Attribution) attributions.get(j);
                 if (attribution.getPlace() != written.getPlace()) {
@@ -371,5 +372,20 @@ public class ShowWork implements Action {
         values.put("awaited",
                    new Boolean(reviews.awaited(reader, work) != null));
         values.put("returned", reviews.returnedBy(reader, work));
+    }
+
+    /**
+     * What follows the name at a place, counted from 0, of a byline
+     * of so many names: a comma, "and" before the last, nothing after
+     * it (PAGE-1, 2.6).
+     */
+    static String after(int place, int names) {
+        if (place == names - 1) {
+            return "";
+        }
+        if (place == names - 2) {
+            return " and";
+        }
+        return ",";
     }
 }
